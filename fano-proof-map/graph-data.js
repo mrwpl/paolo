@@ -3,9 +3,9 @@ window.FANO_GRAPH = {
   "meta": {
     "title": "The rank-one Fano proof map",
     "scope": "A curated mathematical roadmap toward the 17 deformation families of smooth complex Fano threefolds with numerical Picard number one.",
-    "snapshot": "28 November 2026 · 11:31 UTC · static snapshot",
-    "checkpoint": "main library a24050a; later isolated regular-pair verification",
-    "updatedAt": "2026-11-28T11:31:03Z",
+    "snapshot": "28 November 2026 · 17:33 UTC · static snapshot",
+    "checkpoint": "main library a24050a; later isolated regular-pair, section-ring and full cubic-family verification",
+    "updatedAt": "2026-11-28T17:33:54Z",
     "fieldScope": "Final classification over ℂ. Many verified local algebraic theorems hold over algebraically closed fields of characteristic zero at arbitrary Lean universe u; the regular-pair cancellation and chart theorem hold over any field.",
     "versionPins": {
       "Lean": "v4.35.0",
@@ -32,7 +32,9 @@ window.FANO_GRAPH = {
       "Three supporting-result boxes now display the degree-five complete embedding, degree-one integral members and degree-one regular pair. The classification targets retain their earlier statements; the larger box count records a more detailed decomposition, not a completion percentage or increase in scope.",
       "At dc34039, narrow normal and separate direct audits verify 32 supporting declarations for the five-point coordinate algebra and lifting through a regular linear parameter. Their application to the global Grassmannian slice and full resolution remains open.",
       "At a24050a, eight remaining weighted-sextic, degree-bound/reduction/exhaustion and cubic-family propositions and their independent expanded-type equalities compile. Checking a proposition's definition and its type expansion does not prove that proposition.",
-      "The later regular-pair result has fresh Target, Proof and Audit builds and a separate direct Lean replay, all successful, with five matching standard-only transitive axiom reports. Its receipt preserves 152 frozen files and eleven dependency pins. This is isolated-checkout verification, not a new main-library Git checkpoint or production audit."
+      "The later regular-pair result has fresh Target, Proof and Audit builds and a separate direct Lean replay, all successful, with five matching standard-only transitive axiom reports. Its receipt preserves 152 frozen files and eleven dependency pins. This is isolated-checkout verification, not a new main-library Git checkpoint or production audit.",
+      "The complete nonempty smooth cubic-family theorem was verified in an isolated checkout at 17:33 UTC, with fresh Target, Proof and Audit builds and separate direct replay. All eight matching axiom reports use only the three standard axioms; 158 frozen files and eleven dependency pins are preserved. Main-library integration remains pending. This proves the recorded parameter-family statement, not connectedness or a deformation-classification theorem.",
+      "The degree-one actual section-ring restriction theorem was verified in an isolated checkout at 14:44 UTC. Both graded restriction maps are surjective with their stated principal kernels. This is supporting progress toward weighted-sextic recognition; the full five-variable presentation and polarized recognition theorem remain open."
     ]
   },
   "panels": [
@@ -46,7 +48,7 @@ window.FANO_GRAPH = {
       "id": "B",
       "title": "The five index-two models",
       "bookPage": 72,
-      "description": "Degrees two, three and four have verified recognition and supplied-model packages. Supporting results include the primitive degree-five complete embedding into ℙ⁶, degree-one integral members and an integral genus-one regular pair verified in an isolated checkout, with main-library integration pending. Degree-five Grassmannian recognition, the degree-one weighted-sextic package, the general degree bound and family certificates remain open."
+      "description": "Degrees two, three and four have verified recognition and supplied-model packages. The full nonempty smooth cubic-family theorem is now verified in an isolated checkout. Degree-one support includes integral members, an integral genus-one regular pair and actual section-ring restrictions. These later isolated results await main-library integration. Degree-five Grassmannian recognition, degree-one weighted-sextic recognition, the general degree bound and other family certificates remain open."
     },
     {
       "id": "C",
@@ -1770,16 +1772,48 @@ window.FANO_GRAPH = {
         "Ground field ℂ; nonzero homogeneous cubic equations up to scaling."
       ],
       "conclusion": "Smooth cubic equations in five variables form a nonempty parameter locus giving smooth cubic threefolds with the supplied-model invariants.",
-      "status": "in_progress",
+      "status": "verified",
       "origin": "project",
       "panels": [
         "B",
         "F"
       ],
       "family": "index2",
-      "details": "The actual projective coefficient space, universal cubic section and its projection are recorded in the compiled family interface. The complete nonempty smooth parameter-family proposition and independent expansion passed the selected normal build at a24050a. The family theorem, including the required fibre comparisons, flatness and invariant package, remains unproved.",
-      "leanDeclarations": [],
+      "details": "Verified in an isolated checkout at 17:33:54 UTC on 28 November 2026. The complete accepted arbitrary-universe parameter-family statement is proved over every original algebraically closed characteristic-zero field. It constructs the actual nonempty full smooth open in projective coefficient space, a proper smooth family of relative dimension three, the flat universal projection, every prescribed actual polarized Cartesian cubic fibre, smoothness exactly on the parameter open, the supplied Fano/integral Picard/numerical Picard/exact-index-two package, and scalar invariance. Fresh Target, Proof and Audit builds and separate direct Lean replay all passed; eight matching transitive axiom reports use only propext, Classical.choice and Quot.sound. All 13 proof modules compiled. The receipt preserves 158 frozen files and eleven dependency pins. Main-library integration remains pending.",
+      "leanDeclarations": [
+        "FanoThreefolds.PanelB.CubicFamily.cubicParameterFamilyStatement_proved",
+        "FanoThreefolds.PanelB.CubicFamily.cubicFiberStatement_proved",
+        "FanoThreefolds.PanelB.CubicFamily.fermatEquation_smooth",
+        "FanoThreefolds.PanelB.CubicFamily.universalProjection_flat",
+        "FanoThreefolds.PanelB.CubicFamily.universalProjection_relativeDimension",
+        "FanoThreefolds.PanelB.CubicFamily.smoothDimension_over_fullSmoothParameterOpen",
+        "FanoThreefolds.PanelB.CubicFamily.parameter_mem_smooth_iff",
+        "FanoThreefolds.PanelB.CubicFamily.invariants_of_parameter_mem"
+      ],
       "evidence": [
+        {
+          "label": "Completed full cubic-family verification receipt",
+          "path": "research/fano-panel-b/cubic-full-family-2026-11-28/control/run-20261128-161227-12075/controller-result.json",
+          "kind": "audit"
+        },
+        {
+          "label": "Full statement and independent expansion",
+          "path": "research/fano-panel-b/cubic-full-family-2026-11-28/worktree/FanoThreefolds/APICubicFullTarget.lean",
+          "sha256": "22caa704f2d39d3509eecf57868f452c19b275811e2337a0ca9cd6bc29003b1e",
+          "kind": "source"
+        },
+        {
+          "label": "Full-family theorem assembly",
+          "path": "research/fano-panel-b/cubic-full-family-2026-11-28/worktree/FanoThreefolds/APICubicFullAssembly.lean",
+          "sha256": "3ed0b25351de344db7a8205c676f4b0b2bb2e3934d9f8d56b7bebb17e58e5360",
+          "kind": "source"
+        },
+        {
+          "label": "Eight-declaration normal and direct axiom audit",
+          "path": "research/fano-panel-b/cubic-full-family-2026-11-28/worktree/FanoThreefolds/APICubicFullAudit.lean",
+          "sha256": "4ecc53ae408d968b1599e636ac71764819647deb8ec4b60455a44e5fca9cca0e",
+          "kind": "audit"
+        },
         {
           "label": "Book, rank-one progress panels A–F",
           "path": "book/chapters/fano-rank-one-progress.tex",
@@ -1797,7 +1831,12 @@ window.FANO_GRAPH = {
           "kind": "audit"
         }
       ],
-      "caveats": [],
+      "caveats": [
+        "Verified in the isolated checkout; main-library integration and its production export audit remain pending. The main-library checkpoint is still a24050a.",
+        "The theorem holds over each original algebraically closed characteristic-zero field at arbitrary Lean universe, so it covers the displayed complex-field target.",
+        "The full parameter-family theorem does not assert connectedness of a moduli/deformation base or a single deformation class.",
+        "Evidence paths identify locally retained private proof records; source files and working logs are not published by this website."
+      ],
       "dependencies": [
         "cubic-model"
       ],
@@ -3123,9 +3162,26 @@ window.FANO_GRAPH = {
         "B"
       ],
       "family": "index2",
-      "details": "A verified first step proves that every nonzero section of the original ample H has an integral full zero scheme when −K ≅ H⊗H and H³=1. A second supporting theorem now constructs an integral genus-one regular pair in an isolated checkout; integration into the main library is pending. Weighted section-ring reconstruction remains open. The original polarized weighted-sextic recognition target is unchanged. The literal target and its independent expansion compile at a24050a; that interface check does not prove recognition.",
+      "details": "Verified supporting results now include integral full zero schemes for every nonzero degree-one member, an integral genus-one regular pair, and the actual all-degree section-ring restriction theorem. The latter was verified in an isolated checkout at 14:44:47 UTC: the restriction maps from the original threefold to its actual surface member and then to its actual curve are graded algebra maps, surjective in all degrees, with the stated principal kernels. Fresh Target, Proof and Audit builds and separate direct replay passed, with five matching standard-only axiom reports, 156 frozen files and eleven dependency pins preserved. Main-library integration of the later isolated results remains pending. Lifting weights 1,2,3 to the original threefold, proving the entire five-variable sextic image ideal and constructing the actual polarized weighted-Proj isomorphism remain open. The original recognition statement is unchanged; its interface check at a24050a is not a proof.",
       "leanDeclarations": [],
       "evidence": [
+        {
+          "label": "Verified actual section-ring restrictions: completed isolated receipt",
+          "path": "research/fano-panel-b/api-dual-2026-11-28/lanes/section-ring/control/run-20261128-124446-51227/controller-result.json",
+          "kind": "audit"
+        },
+        {
+          "label": "Section-ring statement and independent expansion",
+          "path": "research/fano-panel-b/api-dual-2026-11-28/lanes/section-ring/worktree/FanoThreefolds/APISectionRingTarget.lean",
+          "sha256": "1983dddb52e856890c641e28b39c46665370f9db3846ff4d6080d10962264e93",
+          "kind": "source"
+        },
+        {
+          "label": "Section-ring proof and exact endpoint",
+          "path": "research/fano-panel-b/api-dual-2026-11-28/lanes/section-ring/worktree/FanoThreefolds/APISectionRingProof.lean",
+          "sha256": "53b420edd0b2d1e8876447a1f6860fb0066842099c28fdbcd83f0c3fb2f28a29",
+          "kind": "source"
+        },
         {
           "label": "Book, rank-one progress panels A–F",
           "path": "book/chapters/fano-rank-one-progress.tex",
@@ -3150,7 +3206,8 @@ window.FANO_GRAPH = {
         }
       ],
       "caveats": [
-        "Integral surface members and the isolated regular-pair theorem are supporting results. Special members, the full graded-ring comparison and the supplied weighted-sextic model package still require proofs."
+        "The integral surface, regular pair and actual section-ring restriction theorems are verified supporting results. The full five-variable weighted-sextic presentation and polarized original-field recognition theorem remain open.",
+        "The supplied weighted-sextic invariant, explicit example and parameter-family obligations remain separate."
       ],
       "dependencies": [
         "d1-integral-members",
