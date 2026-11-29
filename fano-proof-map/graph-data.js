@@ -3,9 +3,9 @@ window.FANO_GRAPH = {
   "meta": {
     "title": "The rank-one Fano proof map",
     "scope": "A curated mathematical roadmap toward the 17 deformation families of smooth complex Fano threefolds with numerical Picard number one.",
-    "snapshot": "29 November 2026 · main-library integration verified",
-    "checkpoint": "7625fbd · four verified milestones integrated into the main library",
-    "updatedAt": "2026-11-29T05:16:25Z",
+    "snapshot": "29 November 2026 · index-two model exhaustion verified",
+    "checkpoint": "9b7d9c7 · degree-five recognition, construction and five-model exhaustion verified",
+    "updatedAt": "2026-11-29T16:21:54.491327Z",
     "fieldScope": "Final classification over ℂ. Many verified local algebraic theorems hold over algebraically closed fields of characteristic zero at arbitrary Lean universe u; the regular-pair cancellation and chart theorem hold over any field.",
     "versionPins": {
       "Lean": "v4.35.0",
@@ -27,61 +27,62 @@ window.FANO_GRAPH = {
       "Exactly seventeen counts deformation families, not individual varieties up to isomorphism. The higher-Picard-number branches of the 105-family classification are outside this graph.",
       "The degree-four example theorem proves a nonempty smooth regular intersection over each allowed field; it does not establish a connected parameter family or one deformation class.",
       "The degree-two campaign is accepted at 8d05105: intrinsic quartic recognition, full supplied-cover invariants and the invariant-bearing Fermat example are verified. The closing public normal build and separate direct replay agree on 26 transitive axiom reports using only the standard three axioms. These model and example theorems do not prove a connected parameter family or deformation classification.",
-      "Degree-five complete embedding is publicly verified at 07fb074. Five independent quadratic relations have passed their selected normal build; they do not establish the whole image ideal. The polarized Grassmannian identification and full supplied-model invariants remain open.",
+      "Degree-five recognition and supplied-model invariants are publicly verified at source checkpoint 33ef73a and closing checkpoint 9b7d9c7. The full homogeneous image ideal, polarized native Grassmannian comparison, canonical bundle, both cubes, integral Picard group, numerical rank one and exact index two are covered. The nonempty coefficient-space open is a separate open target.",
       "The degree-one integral-member theorem is publicly verified at be523c2. The later integral genus-one regular-pair theorem is now integrated and publicly verified in the main library at 7625fbd. Neither supporting theorem alone supplies a weighted-sextic model; full intrinsic recognition is recorded separately.",
       "Three supporting-result boxes now display the degree-five complete embedding, degree-one integral members and degree-one regular pair. The classification targets retain their earlier statements; the larger box count records a more detailed decomposition, not a completion percentage or increase in scope.",
-      "At dc34039, narrow normal and separate direct audits verify 32 supporting declarations for the five-point coordinate algebra and lifting through a regular linear parameter. Their application to the global Grassmannian slice and full resolution remains open.",
-      "At a24050a, eight remaining weighted-sextic, degree-bound/reduction/exhaustion and cubic-family propositions and their independent expanded-type equalities compile. Checking a proposition's definition and its type expansion does not prove that proposition.",
+      "The earlier dc34039 audit covered 32 supporting declarations for five-point algebras and regular-parameter lifting. Their application to the actual global slice and full degree-five resolution is now part of the verified recognition and construction proofs.",
+      "The a24050a checkpoint elaborated eight proposed endpoints. Later proofs now establish intrinsic weighted-sextic recognition, the complete cubic family, the integral-generator reduction, the primitive degree bound and five-model exhaustion. The supplied weighted-sextic invariants, example and parameter-open obligations remain open.",
       "The isolated regular-pair verification had fresh Target, Proof and Audit builds and a separate direct Lean replay, five matching standard-only axiom reports, 152 preserved files and eleven pins. Its subsequent canonical main-library integration is accepted at 7625fbd under the combined production audit.",
       "The complete nonempty smooth cubic-family theorem was first verified in an isolated checkout at 17:33 UTC, with eight matching standard-only axiom reports, 158 preserved files and eleven pins. It is now integrated and publicly verified in the main library at 7625fbd. This proves the recorded parameter-family statement, not connectedness or deformation classification.",
       "The actual degree-one section-ring restriction theorem was first verified at 14:44 UTC, followed by full intrinsic weighted-sextic recognition at 23:22 UTC on 28 November. Both are now integrated and publicly verified in the main library at 7625fbd. Recognition retains the original field, arbitrary universe, Picard-generator premise and actual polarization.",
       "Full degree-one intrinsic recognition passed protected fresh Target, Proof and Audit builds and a separate direct Lean replay, with ten matching standard-only axiom reports, twelve matching proof-source hashes, 165 preserved baseline files and eleven dependency pins. The supplied weighted-sextic invariant package and explicit-example/parameter-locus obligations remain open.",
-      "At main-library checkpoint 7625fbd, the regular pair, actual section-ring restrictions, complete cubic family and full degree-one recognition are integrated as canonical sources. The public import build and the combined normal/separate-direct production audit passed; 25 exact type ascriptions and 26 matching standard-only axiom reports are recorded, with all 39 integrated source hashes and eleven dependency pins preserved. The separate Linux comparator remains unrun."
+      "At main-library checkpoint 7625fbd, the regular pair, actual section-ring restrictions, complete cubic family and full degree-one recognition are integrated as canonical sources. The public import build and the combined normal/separate-direct production audit passed; 25 exact type ascriptions and 26 matching standard-only axiom reports are recorded, with all 39 integrated source hashes and eleven dependency pins preserved. The separate Linux comparator remains unrun.",
+      "The 29 November index-two completion has a successful public library build, 21 independent arbitrary-universe type ascriptions and separate direct Lean replay; all 37 audited theorem axiom lists match and use only the standard three. The public import closure has 199 matching local source hashes. Eleven original dependency pins and the frozen del Pezzo supplement at fc6f8e1 are preserved. This proves model exhaustion, not connectedness or deformation-family classification."
     ],
-    "mainCheckpoint": "7625fbd4facd1038bc01efdbaa00b9bd09c15ec0"
+    "mainCheckpoint": "9b7d9c706582e856d293c002de10604314321515"
   },
   "panels": [
     {
       "id": "A",
       "title": "Whole rank-one classification",
-      "bookPage": 71,
+      "bookPage": 73,
       "description": "Overview: every arrow runs from a supporting result toward the result it helps prove. The final goal is exactly 17 deformation families."
     },
     {
       "id": "B",
       "title": "The five index-two models",
-      "bookPage": 72,
-      "description": "Degrees two, three and four have verified recognition and supplied-model packages. Full degree-one weighted-sextic recognition and the complete nonempty smooth cubic-family theorem are now integrated and publicly verified in the main library, together with the degree-one regular pair and actual section-ring restrictions. Degree-one supplied-model invariants and existence, degree-five Grassmannian recognition, the general degree bound and remaining family obligations are open."
+      "bookPage": 74,
+      "description": "All five intrinsic index-two recognition cases, the primitive degree bound and the integral Picard reduction are verified. Supplied-model invariants are verified in degrees two through five. The degree-one supplied-model theorem and nonempty weighted-sextic and Grassmannian parameter opens remain open; later connectedness and deformation-family certificates are separate."
     },
     {
       "id": "C",
       "title": "Degree four: intrinsic recognition",
-      "bookPage": 74,
+      "bookPage": 76,
       "description": "Completed intrinsic degree-four route: remove fixed divisors, use actual regular curves and length-two tests, embed by the complete system, and identify the full two-quadric image ideal."
     },
     {
       "id": "D",
       "title": "Degree four: supplied construction",
-      "bookPage": 75,
+      "bookPage": 77,
       "description": "Completed supplied-model route: actual Cartier cuts, geometry, adjunction, numerical and Picard invariants; an explicit smooth nonempty model exists. The first quadric may be singular. Deformation-family claims remain open."
     },
     {
       "id": "E",
       "title": "The ten index-one genera",
-      "bookPage": 76,
+      "bookPage": 78,
       "description": "All ten model branches, including special genus-three and genus-six members. Dashed high-genus routes are alternatives, not jointly mandatory."
     },
     {
       "id": "F",
       "title": "Existence, exhaustion and deformation classes",
-      "bookPage": 78,
+      "bookPage": 80,
       "description": "Close the gap between model theorems and the theorem that there are exactly seventeen deformation families."
     },
     {
       "id": "G",
       "title": "Shared inputs and high-index cases",
-      "bookPage": 71,
-      "description": "Detailed supporting interfaces and the still-open general Picard/index reduction. Scoped verified applications do not certify whole libraries."
+      "bookPage": 73,
+      "description": "Shared geometric interfaces and higher-index cases. The rank-one integral ample Picard generator is verified; the general index bound and high-index recognition remain open."
     },
     {
       "id": "H",
@@ -218,19 +219,43 @@ window.FANO_GRAPH = {
         "X is a smooth projective integral threefold over an algebraically closed field k of characteristic zero.",
         "Statements are intended at arbitrary Lean universe u unless this node explicitly restricts to ℂ.",
         "The conventional numerical Picard number ρ(X) is one.",
-        "X is Fano: its actual anticanonical invertible sheaf ω_X⁻¹ is ample."
+        "X is Fano: its actual anticanonical invertible sheaf ω_X⁻¹ is ample.",
+        "The Fano index is exactly two, measured by greatest positive integral anticanonical divisibility."
       ],
       "conclusion": "Every exact-index-two, rank-one Fano belongs to one of the five model branches d=H³∈{1,2,3,4,5}.",
-      "status": "partial",
-      "origin": "unassigned",
+      "status": "verified",
+      "origin": "project",
       "panels": [
         "A",
         "B"
       ],
       "family": "index2",
-      "details": "Degrees two, three and four have verified recognition and supplied-model packages. Full degree-one weighted-sextic intrinsic recognition and the complete nonempty smooth cubic-family theorem are integrated and publicly verified at main-library checkpoint 7625fbd, together with the degree-one regular pair and actual section-ring restrictions. Supporting results also include the degree-five complete embedding and degree-one integral members. Degree-one supplied-model invariants and existence, degree-five Grassmannian recognition, the primitive degree bound and exhaustion remain open. The a24050a interface checks alone are not proofs of those open endpoints.",
-      "leanDeclarations": [],
+      "details": "Verified over the original algebraically closed characteristic-zero field at arbitrary universe. Conventional numerical Picard rank one and exact index two give an actual ample integral Picard generator H, anticanonical line H tensor H, 1 ≤ H³ ≤ 5, and the corresponding original-field polarized weighted-sextic, quartic-double-solid, cubic, two-quadric or Grassmannian model. The two formerly explicit theorem premises of the assembly are now proved. Public source 33ef73a and closing checkpoint 9b7d9c7 have 21 type ascriptions and 37 matching standard-only axiom reports in normal and separate direct checks. This is exhaustion by geometric models; supplied weighted-sextic invariants and family certificates are separate.",
+      "leanDeclarations": [
+        "FanoThreefolds.PanelB.DegreeBound.rankOneIndexTwoModelStatement_proved"
+      ],
       "evidence": [
+        {
+          "label": "Public normal audit and separate direct replay",
+          "path": "projects/fano-threefolds/audit/panel-b-three-boxes-audit-verification.json",
+          "commit": "9b7d9c7",
+          "sha256": "cb0ea343e3be56185c9d09881738cb68d7c06676cfd30d6ccb7e4ad594223457",
+          "kind": "audit"
+        },
+        {
+          "label": "Completed endpoints and exact public theorem identities",
+          "path": "projects/fano-threefolds/audit/panel-b-three-boxes-completion.json",
+          "commit": "9b7d9c7",
+          "sha256": "c3b0cfa2c3c7de7225ff73025cc2a53a5dacfed946c6c4040d491f47cc94805c",
+          "kind": "audit"
+        },
+        {
+          "label": "Public proof source",
+          "path": "projects/fano-threefolds/FanoThreefolds/PanelBIndexTwoModels.lean",
+          "commit": "9b7d9c7",
+          "sha256": "188ab246feb174e51365cb7fbf6a6fa27e53b2bb7415526a6cc0fbbee2183592",
+          "kind": "source"
+        },
         {
           "label": "Book, rank-one progress panels A–F",
           "path": "book/chapters/fano-rank-one-progress.tex",
@@ -308,7 +333,10 @@ window.FANO_GRAPH = {
           "kind": "audit"
         }
       ],
-      "caveats": [],
+      "caveats": [
+        "The theorem retains its stated field, universe, scheme and polarization hypotheses.",
+        "Model recognition and supplied-model invariants do not establish a nonempty parameter open, connectedness or a single deformation class."
+      ],
       "dependencies": [
         "degree-bound",
         "d1-recognition",
@@ -863,15 +891,38 @@ window.FANO_GRAPH = {
         "X is Fano: its actual anticanonical invertible sheaf ω_X⁻¹ is ample."
       ],
       "conclusion": "Pic(X)≅ℤ, with a chosen primitive ample generator H; the anticanonical class is r[H] for a positive integer r.",
-      "status": "planned",
-      "origin": "unassigned",
+      "status": "verified",
+      "origin": "project",
       "panels": [
         "G"
       ],
       "family": "shared",
-      "details": "This reduction concerns every rank-one Fano, not only supplied cubics. The verified generator ⇒ ρ=1 lemma proves the opposite direction.",
-      "leanDeclarations": [],
+      "details": "The public rank-one primitive-generator theorem derives an actual ample invertible H freely generating the integral Picard group from conventional numerical Picard rank one and the Fano hypotheses. It gives a positive anticanonical power of H. Its exact-index-two specialization identifies that power as two. The general theorem is verified at arbitrary universe over the original algebraically closed characteristic-zero field; the general upper bound on the Fano index remains a separate open target.",
+      "leanDeclarations": [
+        "FanoThreefolds.PanelB.DegreeBound.rankOneFanoPrimitiveGeneratorStatement_proved"
+      ],
       "evidence": [
+        {
+          "label": "Public normal audit and separate direct replay",
+          "path": "projects/fano-threefolds/audit/panel-b-three-boxes-audit-verification.json",
+          "commit": "9b7d9c7",
+          "sha256": "cb0ea343e3be56185c9d09881738cb68d7c06676cfd30d6ccb7e4ad594223457",
+          "kind": "audit"
+        },
+        {
+          "label": "Completed endpoints and exact public theorem identities",
+          "path": "projects/fano-threefolds/audit/panel-b-three-boxes-completion.json",
+          "commit": "9b7d9c7",
+          "sha256": "c3b0cfa2c3c7de7225ff73025cc2a53a5dacfed946c6c4040d491f47cc94805c",
+          "kind": "audit"
+        },
+        {
+          "label": "Public proof source",
+          "path": "projects/fano-threefolds/FanoThreefolds/PanelBRestartBoundCombined.lean",
+          "commit": "9b7d9c7",
+          "sha256": "903aaefbab6173d2b2c0f45795a8850fe931428e74d6ddb1c29a51dc879cc13b",
+          "kind": "source"
+        },
         {
           "label": "Book, rank-one progress panels A–F",
           "path": "book/chapters/fano-rank-one-progress.tex",
@@ -883,10 +934,10 @@ window.FANO_GRAPH = {
           "kind": "literature"
         }
       ],
-      "caveats": [],
-      "dependencies": [
-        "picard-torsion"
+      "caveats": [
+        "This result does not supply the general index bound or the higher-index recognition theorems."
       ],
+      "dependencies": [],
       "alternativeDependencies": []
     },
     {
@@ -940,15 +991,39 @@ window.FANO_GRAPH = {
         "X is Fano: its actual anticanonical invertible sheaf ω_X⁻¹ is ample."
       ],
       "conclusion": "If Pic(X)=ℤ[H] and −K_X=2H with H primitive ample, then 1≤H³≤5.",
-      "status": "planned",
-      "origin": "unassigned",
+      "status": "verified",
+      "origin": "project",
       "panels": [
         "B"
       ],
       "family": "index2",
-      "details": "The exact primitive bound, the separate rank-one primitive-generator reduction and unconditional exact-index-two numerical exhaustion have compiled proposition definitions and independent expanded-type checks at a24050a. Their proofs remain open. The all-twist Hilbert formula alone does not give the bound.",
-      "leanDeclarations": [],
+      "details": "The unconditional primitive bound 1 ≤ H³ ≤ 5 and the exact-index-two allowed-degree theorem are publicly verified. Smooth integral hyperplane members are del Pezzo surfaces with canonical square H³. The ordinary pencil excludes degrees seven through nine. In degree six a marked pencil, integral residual curve, generic Picard generation and descended opposite exceptional curve give the final contradiction. The separate numerical-rank-one reduction constructs the actual integral ample generator. These results are premises already discharged in the five-model theorem, not assumptions left open.",
+      "leanDeclarations": [
+        "FanoThreefolds.PanelB.DegreeBound.primitiveIndexTwoDegreeBoundStatement_proved",
+        "FanoThreefolds.PanelB.DegreeBound.rankOneExactIndexTwoAllowedDegreesStatement_proved"
+      ],
       "evidence": [
+        {
+          "label": "Public normal audit and separate direct replay",
+          "path": "projects/fano-threefolds/audit/panel-b-three-boxes-audit-verification.json",
+          "commit": "9b7d9c7",
+          "sha256": "cb0ea343e3be56185c9d09881738cb68d7c06676cfd30d6ccb7e4ad594223457",
+          "kind": "audit"
+        },
+        {
+          "label": "Completed endpoints and exact public theorem identities",
+          "path": "projects/fano-threefolds/audit/panel-b-three-boxes-completion.json",
+          "commit": "9b7d9c7",
+          "sha256": "c3b0cfa2c3c7de7225ff73025cc2a53a5dacfed946c6c4040d491f47cc94805c",
+          "kind": "audit"
+        },
+        {
+          "label": "Public proof source",
+          "path": "projects/fano-threefolds/FanoThreefolds/PanelBMarkedPencilBound.lean",
+          "commit": "9b7d9c7",
+          "sha256": "82c4b364e2c95bc0e3239ef3318107bb67bbb9a37f91110a3dac67bd18c3a7b4",
+          "kind": "source"
+        },
         {
           "label": "Book, rank-one progress panels A–F",
           "path": "book/chapters/fano-rank-one-progress.tex",
@@ -966,7 +1041,9 @@ window.FANO_GRAPH = {
           "kind": "audit"
         }
       ],
-      "caveats": [],
+      "caveats": [
+        "This result does not supply the general index bound or the higher-index recognition theorems."
+      ],
       "dependencies": [
         "picard-generator",
         "half-sections"
@@ -3815,15 +3892,39 @@ window.FANO_GRAPH = {
         "Ground field ℂ; smooth expected-dimensional linear section with H the restricted Plücker bundle."
       ],
       "conclusion": "A smooth codimension-three linear section of Gr(2,5)⊂ℙ⁹ has −K=2H, H³=5, Pic=ℤ[H] and exact index two with ρ=1.",
-      "status": "in_progress",
+      "status": "verified",
       "origin": "project",
       "panels": [
         "B"
       ],
       "family": "index2",
-      "details": "Two coordinate presentations of the proposed transverse five-point slice are now proved isomorphic to a product of five copies of the original characteristic-zero field. A separate graded-module calculation lifts surjectivity, kernels and injectivity through a regular linear parameter. All 32 declarations passed matching narrow normal and direct axiom audits at dc34039. Identifying this algebra with the actual global Grassmannian slice and applying the lifting calculation to its full resolution remain open, as do the complete supplied-model invariants.",
-      "leanDeclarations": [],
+      "details": "For every supplied smooth expected-dimensional section by three independent Plücker hyperplanes, the public theorem proves projectivity and integrality on the supplied source, ample restricted Plücker line H, canonical line H^(-2), H³=5, anticanonical cube 40, Pic(X)=Z[H], numerical Picard number one and exact index two. The native-Grassmannian companion retains the actual comapped ideal and polarization. The finite flat projection and split five-point fibre compute the ambient degree; smooth successive cuts transfer degree, adjunction and Picard generation. Public source 33ef73a; final public audit and separate replay at 9b7d9c7.",
+      "leanDeclarations": [
+        "FanoThreefolds.PanelB.smoothDegreeFiveSectionStatement_proved",
+        "FanoThreefolds.PanelB.smoothDegreeFive_nativeSection"
+      ],
       "evidence": [
+        {
+          "label": "Public normal audit and separate direct replay",
+          "path": "projects/fano-threefolds/audit/panel-b-three-boxes-audit-verification.json",
+          "commit": "9b7d9c7",
+          "sha256": "cb0ea343e3be56185c9d09881738cb68d7c06676cfd30d6ccb7e4ad594223457",
+          "kind": "audit"
+        },
+        {
+          "label": "Completed endpoints and exact public theorem identities",
+          "path": "projects/fano-threefolds/audit/panel-b-three-boxes-completion.json",
+          "commit": "9b7d9c7",
+          "sha256": "c3b0cfa2c3c7de7225ff73025cc2a53a5dacfed946c6c4040d491f47cc94805c",
+          "kind": "audit"
+        },
+        {
+          "label": "Public proof source",
+          "path": "projects/fano-threefolds/FanoThreefolds/PanelBSuppliedGrassmannianSection.lean",
+          "commit": "9b7d9c7",
+          "sha256": "fcd725435ea831e36df4abccf351cf51d357e64a04b06fb5a524c0cff8c2936c",
+          "kind": "source"
+        },
         {
           "label": "Book, rank-one progress panels A–F",
           "path": "book/chapters/fano-rank-one-progress.tex",
@@ -3880,8 +3981,8 @@ window.FANO_GRAPH = {
         }
       ],
       "caveats": [
-        "The complete embedding theorem concerns an intrinsic input of degree five; it does not prove all invariants of an arbitrary supplied Grassmannian section.",
-        "Supporting chart and algebra builds do not by themselves give a globally identified polarized Grassmannian model. The full construction, example and parameter-open endpoints remain open."
+        "The theorem retains its stated field, universe, scheme and polarization hypotheses.",
+        "Model recognition and supplied-model invariants do not establish a nonempty parameter open, connectedness or a single deformation class."
       ],
       "dependencies": [],
       "alternativeDependencies": []
@@ -3949,15 +4050,39 @@ window.FANO_GRAPH = {
         "X is Fano: its actual anticanonical invertible sheaf ω_X⁻¹ is ample."
       ],
       "conclusion": "Every primitive index-two rank-one Fano of degree 5 is isomorphic, with polarization, to a smooth codimension-three linear section of gr(2,5)⊂ℙ⁹.",
-      "status": "in_progress",
+      "status": "verified",
       "origin": "project",
       "panels": [
         "B"
       ],
       "family": "index2",
-      "details": "The supplied primitive polarization now gives its complete closed embedding into polynomial ℙ⁶ over the original field, with seven sections and hyperplane pullback H. Five independent quadrics containing that image have a successful selected normal build. Equality with the entire image ideal, the codimension-three Pfaffian presentation and the polarized Grassmannian identification remain open. The newly audited five-point coordinate algebra and graded-lifting results support the next resolution steps; they have not yet been applied to prove the complete model identification.",
-      "leanDeclarations": [],
+      "details": "The complete intrinsic theorem is publicly verified. The original ample Picard generator H with anticanonical line H tensor H and H³=5 has seven independent sections and is very ample. Its actual homogeneous image ideal is generated by the five Pfaffians of an alternating linear matrix. The full scheme-theoretic kernel and polarization identify the original X over k with a smooth three-hyperplane section of the native Grassmannian. The actual coordinate ring, four regular parameters, ternary resolution, lifting and spanning arguments are verified. Public source 33ef73a, final checkpoint 9b7d9c7; independent type and axiom replay included.",
+      "leanDeclarations": [
+        "FanoThreefolds.PanelB.primitiveDegreeFiveRecognitionStatement_proved",
+        "FanoThreefolds.PanelB.primitiveDegreeFive_nativeGrassmannianSection"
+      ],
       "evidence": [
+        {
+          "label": "Public normal audit and separate direct replay",
+          "path": "projects/fano-threefolds/audit/panel-b-three-boxes-audit-verification.json",
+          "commit": "9b7d9c7",
+          "sha256": "cb0ea343e3be56185c9d09881738cb68d7c06676cfd30d6ccb7e4ad594223457",
+          "kind": "audit"
+        },
+        {
+          "label": "Completed endpoints and exact public theorem identities",
+          "path": "projects/fano-threefolds/audit/panel-b-three-boxes-completion.json",
+          "commit": "9b7d9c7",
+          "sha256": "c3b0cfa2c3c7de7225ff73025cc2a53a5dacfed946c6c4040d491f47cc94805c",
+          "kind": "audit"
+        },
+        {
+          "label": "Public proof source",
+          "path": "projects/fano-threefolds/FanoThreefolds/PanelBIntrinsicGrassmannianSection.lean",
+          "commit": "9b7d9c7",
+          "sha256": "96d28a025e431006219a0d29d3f79475878683df5ca3efd7bf9e53135d605595",
+          "kind": "source"
+        },
         {
           "label": "Book, rank-one progress panels A–F",
           "path": "book/chapters/fano-rank-one-progress.tex",
@@ -4008,8 +4133,8 @@ window.FANO_GRAPH = {
         }
       ],
       "caveats": [
-        "Five independent quadratic relations alone do not give the whole image ideal or a Grassmannian presentation.",
-        "The located Buchsbaum–Eisenbud result is an exactness criterion for a supplied complex, not the needed codimension-three Pfaffian structure theorem."
+        "The theorem retains its stated field, universe, scheme and polarization hypotheses.",
+        "Model recognition and supplied-model invariants do not establish a nonempty parameter open, connectedness or a single deformation class."
       ],
       "dependencies": [
         "d5-embedding"
@@ -4031,7 +4156,7 @@ window.FANO_GRAPH = {
         "F"
       ],
       "family": "index2",
-      "details": "Literature target in the local roadmap. “Planned” means no matching verified local endpoint is recorded; it does not assert that the result is absent from all Lean libraries.",
+      "details": "The explicit smooth expected-dimensional section and full supplied-model invariants are verified. The remaining target is an actual nonempty open in the 30-coefficient space, with membership equivalent to smooth expected-dimensional section. DegreeFiveParameterOpenStatement specifies this exact locus. A single smooth example does not alone establish that open-locus theorem.",
       "leanDeclarations": [],
       "evidence": [
         {
@@ -4046,7 +4171,8 @@ window.FANO_GRAPH = {
         }
       ],
       "caveats": [
-        "Explicit general models do not alone prove exhaustive recognition or a single deformation class."
+        "The smooth example and supplied invariants are verified; the actual coefficient-space open remains open.",
+        "Connectedness and deformation-family identification are later obligations."
       ],
       "dependencies": [
         "d5-construction"
