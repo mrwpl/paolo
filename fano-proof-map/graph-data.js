@@ -3,9 +3,9 @@ window.FANO_GRAPH = {
   "meta": {
     "title": "The rank-one Fano proof map",
     "scope": "A curated mathematical roadmap toward the 17 deformation families of smooth complex Fano threefolds with numerical Picard number one.",
-    "snapshot": "28 November 2026 · 17:33 UTC · static snapshot",
-    "checkpoint": "main library a24050a; later isolated regular-pair, section-ring and full cubic-family verification",
-    "updatedAt": "2026-11-28T17:33:54Z",
+    "snapshot": "29 November 2026 · degree-one recognition verified; main integration pending",
+    "checkpoint": "main library a24050a; later isolated verification through full degree-one recognition",
+    "updatedAt": "2026-11-29T03:17:29Z",
     "fieldScope": "Final classification over ℂ. Many verified local algebraic theorems hold over algebraically closed fields of characteristic zero at arbitrary Lean universe u; the regular-pair cancellation and chart theorem hold over any field.",
     "versionPins": {
       "Lean": "v4.35.0",
@@ -34,7 +34,8 @@ window.FANO_GRAPH = {
       "At a24050a, eight remaining weighted-sextic, degree-bound/reduction/exhaustion and cubic-family propositions and their independent expanded-type equalities compile. Checking a proposition's definition and its type expansion does not prove that proposition.",
       "The later regular-pair result has fresh Target, Proof and Audit builds and a separate direct Lean replay, all successful, with five matching standard-only transitive axiom reports. Its receipt preserves 152 frozen files and eleven dependency pins. This is isolated-checkout verification, not a new main-library Git checkpoint or production audit.",
       "The complete nonempty smooth cubic-family theorem was verified in an isolated checkout at 17:33 UTC, with fresh Target, Proof and Audit builds and separate direct replay. All eight matching axiom reports use only the three standard axioms; 158 frozen files and eleven dependency pins are preserved. Main-library integration remains pending. This proves the recorded parameter-family statement, not connectedness or a deformation-classification theorem.",
-      "The degree-one actual section-ring restriction theorem was verified in an isolated checkout at 14:44 UTC. Both graded restriction maps are surjective with their stated principal kernels. This is supporting progress toward weighted-sextic recognition; the full five-variable presentation and polarized recognition theorem remain open."
+      "The actual degree-one section-ring restriction theorem was verified at 14:44 UTC, followed by full intrinsic weighted-sextic recognition at 23:22 UTC on 28 November. The latter retains the original field, arbitrary universe, Picard-generator premise and actual polarization. Main-library integration of these isolated results remains pending.",
+      "Full degree-one intrinsic recognition passed protected fresh Target, Proof and Audit builds and a separate direct Lean replay, with ten matching standard-only axiom reports, twelve matching proof-source hashes, 165 preserved baseline files and eleven dependency pins. The supplied weighted-sextic invariant package and explicit-example/parameter-locus obligations remain open."
     ]
   },
   "panels": [
@@ -48,7 +49,7 @@ window.FANO_GRAPH = {
       "id": "B",
       "title": "The five index-two models",
       "bookPage": 72,
-      "description": "Degrees two, three and four have verified recognition and supplied-model packages. The full nonempty smooth cubic-family theorem is now verified in an isolated checkout. Degree-one support includes integral members, an integral genus-one regular pair and actual section-ring restrictions. These later isolated results await main-library integration. Degree-five Grassmannian recognition, degree-one weighted-sextic recognition, the general degree bound and other family certificates remain open."
+      "description": "Degrees two, three and four have verified recognition and supplied-model packages. Full degree-one weighted-sextic recognition and the complete nonempty smooth cubic-family theorem are verified in isolated checkouts. These results, together with the regular pair and actual section-ring restrictions, await main-library integration. Degree-one supplied-model invariants and existence, degree-five Grassmannian recognition, the general degree bound and remaining family obligations are open."
     },
     {
       "id": "C",
@@ -225,7 +226,7 @@ window.FANO_GRAPH = {
         "B"
       ],
       "family": "index2",
-      "details": "Degrees two, three and four have verified recognition and supplied-model packages. Supporting results include the primitive degree-five complete embedding into ℙ⁶, degree-one integral members and an integral genus-one regular pair verified in an isolated checkout, with main-library integration pending. Degree-five Grassmannian recognition, the degree-one weighted-sextic package, the general degree bound and family certificates remain open. The main-library checkpoint a24050a also records audited supporting coordinate algebra and eight compiled remaining statement interfaces, without promoting any classification endpoint.",
+      "details": "Degrees two, three and four have verified recognition and supplied-model packages. Full degree-one weighted-sextic intrinsic recognition and the complete nonempty smooth cubic-family theorem are now verified in isolated checkouts, with main-library integration pending. Supporting results include the degree-five complete embedding, degree-one integral members, an integral genus-one regular pair and actual section-ring restrictions. Degree-one supplied-model invariants and existence, degree-five Grassmannian recognition, the primitive degree bound and exhaustion remain open. The a24050a interface checks alone are not proofs of those open endpoints.",
       "leanDeclarations": [],
       "evidence": [
         {
@@ -3077,7 +3078,7 @@ window.FANO_GRAPH = {
       ],
       "caveats": [
         "No Picard-generator, global-generation or supplied-model hypothesis is added.",
-        "The full scheme structure is proved integral. This is a surface-member theorem. A separate integral genus-one regular-pair theorem is now verified in an isolated checkout; weighted-sextic reconstruction remains open."
+        "The full scheme structure is proved integral. This is a surface-member theorem. Separate isolated results now prove an integral genus-one regular pair and full polarized weighted-sextic recognition under its stated Picard-generator hypotheses."
       ],
       "dependencies": [],
       "alternativeDependencies": []
@@ -3156,15 +3157,42 @@ window.FANO_GRAPH = {
         "X is Fano: its actual anticanonical invertible sheaf ω_X⁻¹ is ample."
       ],
       "conclusion": "Every primitive index-two rank-one Fano of degree 1 is isomorphic, with polarization, to a sextic hypersurface in ℙ(1,1,1,2,3).",
-      "status": "partial",
+      "status": "verified",
       "origin": "project",
       "panels": [
         "B"
       ],
       "family": "index2",
-      "details": "Verified supporting results now include integral full zero schemes for every nonzero degree-one member, an integral genus-one regular pair, and the actual all-degree section-ring restriction theorem. The latter was verified in an isolated checkout at 14:44:47 UTC: the restriction maps from the original threefold to its actual surface member and then to its actual curve are graded algebra maps, surjective in all degrees, with the stated principal kernels. Fresh Target, Proof and Audit builds and separate direct replay passed, with five matching standard-only axiom reports, 156 frozen files and eleven dependency pins preserved. Main-library integration of the later isolated results remains pending. Lifting weights 1,2,3 to the original threefold, proving the entire five-variable sextic image ideal and constructing the actual polarized weighted-Proj isomorphism remain open. The original recognition statement is unchanged; its interface check at a24050a is not a proof.",
-      "leanDeclarations": [],
+      "details": "The complete accepted intrinsic recognition theorem was verified in an isolated checkout at 23:22:46 UTC on 28 November 2026. Over the original algebraically closed characteristic-zero field, at arbitrary universe u, it retains the supplied ample Picard generator H, the actual anticanonical isomorphism with H⊗H and H³=1. It proves h⁰(X,H)=3 and constructs an actual original-field polarized isomorphism to an admissible smooth sextic in five variables of weights 1,1,1,2,3, including the nonzero weight-two cube and weight-three square coefficients. All twelve proof modules have matching source hashes; fresh Target, Proof and Audit builds and separate direct Lean replay passed, with ten matching standard-only transitive axiom reports, 165 preserved baseline files and eleven dependency pins. The earlier regular-pair and actual all-degree section-ring restriction theorems remain verified prerequisites. Main-library integration and its production export audit remain pending.",
+      "leanDeclarations": [
+        "FanoThreefolds.PanelB.DegreeOne.intrinsicDegreeOneRecognitionStatement_proved",
+        "FanoThreefolds.PanelB.DegreeOne.regularPairStatement_proved",
+        "FanoThreefolds.PanelB.DegreeOne.sectionRingStatement_proved"
+      ],
       "evidence": [
+        {
+          "label": "Full degree-one recognition: completed isolated verification receipt",
+          "path": "research/fano-panel-b/degree-one-recognition-api-2026-11-28/control/run-20261128-222330-49175/controller-result.json",
+          "kind": "audit"
+        },
+        {
+          "label": "Exact recognition statement and independent expansion",
+          "path": "research/fano-panel-b/degree-one-recognition-api-2026-11-28/worktree/FanoThreefolds/APIDegreeOneTarget.lean",
+          "sha256": "05c636a58f3aad6c732c8cd1e7dce3e658b628f7d4b5401aef85bb478dbd47b8",
+          "kind": "source"
+        },
+        {
+          "label": "Full recognition proof and endpoint",
+          "path": "research/fano-panel-b/degree-one-recognition-api-2026-11-28/worktree/FanoThreefolds/APIDegreeOneProof.lean",
+          "sha256": "2bd90c20940a62f42fe88892c293a6cacbce9d0a30656df96f38bf78393addbb",
+          "kind": "source"
+        },
+        {
+          "label": "Named, independently expanded and axiom audit",
+          "path": "research/fano-panel-b/degree-one-recognition-api-2026-11-28/worktree/FanoThreefolds/APIDegreeOneAudit.lean",
+          "sha256": "c09ce94c8dd6491fb2a2cb83b6c33bcdfe59e5ef7c9ce788048a2b3c538096c2",
+          "kind": "source"
+        },
         {
           "label": "Verified actual section-ring restrictions: completed isolated receipt",
           "path": "research/fano-panel-b/api-dual-2026-11-28/lanes/section-ring/control/run-20261128-124446-51227/controller-result.json",
@@ -3206,8 +3234,9 @@ window.FANO_GRAPH = {
         }
       ],
       "caveats": [
-        "The integral surface, regular pair and actual section-ring restriction theorems are verified supporting results. The full five-variable weighted-sextic presentation and polarized original-field recognition theorem remain open.",
-        "The supplied weighted-sextic invariant, explicit example and parameter-family obligations remain separate."
+        "Verified in the isolated checkout; main-library integration and its production export audit remain pending.",
+        "The full recognition theorem uses the stated Picard-generator hypothesis and retains the actual polarization over the original field and universe.",
+        "The supplied weighted-sextic invariant package, explicit examples and parameter-family existence obligations remain separate and open. No deformation classification is asserted."
       ],
       "dependencies": [
         "d1-integral-members",
