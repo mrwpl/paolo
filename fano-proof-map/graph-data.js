@@ -3,9 +3,9 @@ window.FANO_GRAPH = {
   "meta": {
     "title": "The rank-one Fano proof map",
     "scope": "A curated mathematical roadmap toward the 17 deformation families of smooth complex Fano threefolds with numerical Picard number one.",
-    "snapshot": "29 November 2026 · index-two model exhaustion verified",
-    "checkpoint": "9b7d9c7 · degree-five recognition, construction and five-model exhaustion verified",
-    "updatedAt": "2026-11-29T16:21:54.491327Z",
+    "snapshot": "29 November 2026 · V₅ parameter open verified in the main library",
+    "checkpoint": "238322f · nonempty smooth Grassmannian-section locus integrated",
+    "updatedAt": "2026-11-29T18:02:11.008821Z",
     "fieldScope": "Final classification over ℂ. Many verified local algebraic theorems hold over algebraically closed fields of characteristic zero at arbitrary Lean universe u; the regular-pair cancellation and chart theorem hold over any field.",
     "versionPins": {
       "Lean": "v4.35.0",
@@ -27,7 +27,7 @@ window.FANO_GRAPH = {
       "Exactly seventeen counts deformation families, not individual varieties up to isomorphism. The higher-Picard-number branches of the 105-family classification are outside this graph.",
       "The degree-four example theorem proves a nonempty smooth regular intersection over each allowed field; it does not establish a connected parameter family or one deformation class.",
       "The degree-two campaign is accepted at 8d05105: intrinsic quartic recognition, full supplied-cover invariants and the invariant-bearing Fermat example are verified. The closing public normal build and separate direct replay agree on 26 transitive axiom reports using only the standard three axioms. These model and example theorems do not prove a connected parameter family or deformation classification.",
-      "Degree-five recognition and supplied-model invariants are publicly verified at source checkpoint 33ef73a and closing checkpoint 9b7d9c7. The full homogeneous image ideal, polarized native Grassmannian comparison, canonical bundle, both cubes, integral Picard group, numerical rank one and exact index two are covered. The nonempty coefficient-space open is a separate open target.",
+      "Degree-five recognition and supplied-model invariants are publicly verified at source checkpoint 33ef73a and closing checkpoint 9b7d9c7. The full homogeneous image ideal, polarized native Grassmannian comparison, canonical bundle, both cubes, integral Picard group, numerical rank one and exact index two are covered. The actual nonempty coefficient-space open is now proved and integrated in the later V₅-family checkpoint; connectedness and deformation-family identification remain separate.",
       "The degree-one integral-member theorem is publicly verified at be523c2. The later integral genus-one regular-pair theorem is now integrated and publicly verified in the main library at 7625fbd. Neither supporting theorem alone supplies a weighted-sextic model; full intrinsic recognition is recorded separately.",
       "Three supporting-result boxes now display the degree-five complete embedding, degree-one integral members and degree-one regular pair. The classification targets retain their earlier statements; the larger box count records a more detailed decomposition, not a completion percentage or increase in scope.",
       "The earlier dc34039 audit covered 32 supporting declarations for five-point algebras and regular-parameter lifting. Their application to the actual global slice and full degree-five resolution is now part of the verified recognition and construction proofs.",
@@ -37,9 +37,10 @@ window.FANO_GRAPH = {
       "The actual degree-one section-ring restriction theorem was first verified at 14:44 UTC, followed by full intrinsic weighted-sextic recognition at 23:22 UTC on 28 November. Both are now integrated and publicly verified in the main library at 7625fbd. Recognition retains the original field, arbitrary universe, Picard-generator premise and actual polarization.",
       "Full degree-one intrinsic recognition passed protected fresh Target, Proof and Audit builds and a separate direct Lean replay, with ten matching standard-only axiom reports, twelve matching proof-source hashes, 165 preserved baseline files and eleven dependency pins. The supplied weighted-sextic invariant package and explicit-example/parameter-locus obligations remain open.",
       "At main-library checkpoint 7625fbd, the regular pair, actual section-ring restrictions, complete cubic family and full degree-one recognition are integrated as canonical sources. The public import build and the combined normal/separate-direct production audit passed; 25 exact type ascriptions and 26 matching standard-only axiom reports are recorded, with all 39 integrated source hashes and eleven dependency pins preserved. The separate Linux comparator remains unrun.",
-      "The 29 November index-two completion has a successful public library build, 21 independent arbitrary-universe type ascriptions and separate direct Lean replay; all 37 audited theorem axiom lists match and use only the standard three. The public import closure has 199 matching local source hashes. Eleven original dependency pins and the frozen del Pezzo supplement at fc6f8e1 are preserved. This proves model exhaustion, not connectedness or deformation-family classification."
+      "The 29 November index-two completion has a successful public library build, 21 independent arbitrary-universe type ascriptions and separate direct Lean replay; all 37 audited theorem axiom lists match and use only the standard three. The public import closure has 199 matching local source hashes. Eleven original dependency pins and the frozen del Pezzo supplement at fc6f8e1 are preserved. This proves model exhaustion, not connectedness or deformation-family classification.",
+      "The V₅ parameter-open theorem is integrated under its existing original-field, arbitrary-universe statement. The public library build, named and independently expanded types, normal axiom audit and separate direct Lean replay passed. Four transitive axiom reports match and use only propext, Classical.choice and Quot.sound. All 201 source hashes in the new public import/audit closure match Git. The eleven original pins and frozen del Pezzo supplement are preserved. This gives a nonempty parameter open, not connectedness or a deformation classification."
     ],
-    "mainCheckpoint": "9b7d9c706582e856d293c002de10604314321515"
+    "mainCheckpoint": "238322f83f8337f836e3094a8ed23082694b3727"
   },
   "panels": [
     {
@@ -52,7 +53,7 @@ window.FANO_GRAPH = {
       "id": "B",
       "title": "The five index-two models",
       "bookPage": 74,
-      "description": "All five intrinsic index-two recognition cases, the primitive degree bound and the integral Picard reduction are verified. Supplied-model invariants are verified in degrees two through five. The degree-one supplied-model theorem and nonempty weighted-sextic and Grassmannian parameter opens remain open; later connectedness and deformation-family certificates are separate."
+      "description": "All five intrinsic index-two recognition cases, the primitive degree bound and the integral Picard reduction are verified. Supplied-model invariants are verified in degrees two through five. The actual nonempty smooth Grassmannian-section parameter open is now verified. The supplied weighted-sextic invariants and nonempty weighted-sextic family remain open; connectedness and deformation-family certificates are separate."
     },
     {
       "id": "C",
@@ -4149,16 +4150,56 @@ window.FANO_GRAPH = {
         "Ground field ℂ; the admissibility and smoothness conditions in the construction theorem."
       ],
       "conclusion": "The admissible grassmannian linear section v₅ parameter space has a nonempty locus of smooth models with the asserted invariants.",
-      "status": "planned",
-      "origin": "unassigned",
+      "status": "verified",
+      "origin": "project",
       "panels": [
         "B",
         "F"
       ],
       "family": "index2",
-      "details": "The explicit smooth expected-dimensional section and full supplied-model invariants are verified. The remaining target is an actual nonempty open in the 30-coefficient space, with membership equivalent to smooth expected-dimensional section. DegreeFiveParameterOpenStatement specifies this exact locus. A single smooth example does not alone establish that open-locus theorem.",
-      "leanDeclarations": [],
+      "details": "Verified and exported by the main FanoThreefolds library at 238322f. Over every original algebraically closed characteristic-zero field, at arbitrary Lean universe, DegreeFiveParameterOpenStatement constructs an actual open in Spec k[cᵢⱼ] with thirty coefficients. It contains the explicit example and a field-valued coefficient tuple belongs to it exactly when its three hyperplanes are linearly independent and their Grassmannian section is smooth of dimension three. The open is the complement of the proper image of the universal projective Pfaffian incidence locus; the verified tangent-cut criterion proves both directions. Each resulting section has the already proved supplied-model invariants recorded in d5-construction. The public build, independent expanded-type checks, normal axiom audit and separate direct Lean replay passed, with four matching standard-only axiom reports. The accepted statement is unchanged.",
+      "leanDeclarations": [
+        "FanoThreefolds.PanelB.degreeFiveParameterOpenStatement_proved",
+        "FanoThreefolds.PanelB.dualAvoidanceOpen",
+        "FanoThreefolds.PanelB.coefficientPoint_mem_dualAvoidanceOpen_iff",
+        "FanoThreefolds.PanelB.exists_coefficientPoint_dualAvoidanceOpen"
+      ],
       "evidence": [
+        {
+          "label": "Public normal audit and separate direct replay",
+          "path": "projects/fano-threefolds/audit/panel-b-parameter-open-verification.json",
+          "commit": "238322f",
+          "sha256": "d07c8a184767cd571c6a3749c8a79589b4e588d68da7b2a847a350c985525cf2",
+          "kind": "audit"
+        },
+        {
+          "label": "Public import closure checked against Git",
+          "path": "projects/fano-threefolds/audit/panel-b-parameter-open-public-closure.json",
+          "commit": "238322f",
+          "sha256": "93e34f9d50593cc1c55bdc2e8c2be97430f1013c538913ac1673297c736d42f8",
+          "kind": "audit"
+        },
+        {
+          "label": "Exact public statement and independent expansion",
+          "path": "projects/fano-threefolds/FanoThreefolds/PanelBParameterOpenAudit.lean",
+          "commit": "238322f",
+          "sha256": "c8943fa012dde600d9fe6e4b15553d2afef8b619eb125385a88a6a4c7085e3c8",
+          "kind": "source"
+        },
+        {
+          "label": "Actual nonempty smooth parameter open",
+          "path": "projects/fano-threefolds/FanoThreefolds/PanelBLinearSectionOpen.lean",
+          "commit": "238322f",
+          "sha256": "d89fcaea717110150b6c7813de095d3c648a0eedc278405fde391f6fa4f9ba74",
+          "kind": "source"
+        },
+        {
+          "label": "Full parameter-open theorem",
+          "path": "projects/fano-threefolds/FanoThreefolds/PanelBParameterLocus.lean",
+          "commit": "238322f",
+          "sha256": "1e5e4b432fc2df1faae4ca252c865463cc4ead79e57925637081137f7ff074e3",
+          "kind": "source"
+        },
         {
           "label": "Book, rank-one progress panels A–F",
           "path": "book/chapters/fano-rank-one-progress.tex",
@@ -4171,7 +4212,7 @@ window.FANO_GRAPH = {
         }
       ],
       "caveats": [
-        "The smooth example and supplied invariants are verified; the actual coefficient-space open remains open.",
+        "The statement and original field/universe are preserved. The supplied-model invariants are supplied by the separately verified d5-construction theorem.",
         "Connectedness and deformation-family identification are later obligations."
       ],
       "dependencies": [
