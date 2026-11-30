@@ -3,9 +3,9 @@ window.FANO_GRAPH = {
   "meta": {
     "title": "The rank-one Fano proof map",
     "scope": "A curated mathematical roadmap toward the 17 deformation families of smooth complex Fano threefolds with numerical Picard number one.",
-    "snapshot": "30 November 2026 · all Panel B model boxes verified in the main library",
-    "checkpoint": "7ff5b2f · weighted-sextic invariants and parameter open integrated",
-    "updatedAt": "2026-11-30T06:50:13.747333Z",
+    "snapshot": "30 November 2026 · rank-one index bound and high-index model cases integrated",
+    "checkpoint": "30 November 2026 · Panel G index bound, projective space and quadric integrated",
+    "updatedAt": "2026-11-30T15:24:45.920235Z",
     "fieldScope": "Final classification over ℂ. Many verified local algebraic theorems hold over algebraically closed fields of characteristic zero at arbitrary Lean universe u; the regular-pair cancellation and chart theorem hold over any field.",
     "versionPins": {
       "Lean": "v4.35.0",
@@ -31,17 +31,19 @@ window.FANO_GRAPH = {
       "The degree-one integral-member theorem is publicly verified at be523c2. The later integral genus-one regular-pair theorem is now integrated and publicly verified in the main library at 7625fbd. Neither supporting theorem alone supplies a weighted-sextic model; full intrinsic recognition is recorded separately.",
       "Three supporting-result boxes now display the degree-five complete embedding, degree-one integral members and degree-one regular pair. The classification targets retain their earlier statements; the larger box count records a more detailed decomposition, not a completion percentage or increase in scope.",
       "The earlier dc34039 audit covered 32 supporting declarations for five-point algebras and regular-parameter lifting. Their application to the actual global slice and full degree-five resolution is now part of the verified recognition and construction proofs.",
-      "The a24050a checkpoint elaborated eight proposed endpoints. Later proofs now establish intrinsic weighted-sextic recognition, the complete cubic family, the integral-generator reduction, the primitive degree bound and five-model exhaustion. The supplied weighted-sextic invariants, explicit example and parameter open are now verified at 7ff5b2f0b429f4dba0aac34ca1c8932215988995; deformation-family identification remains separate.",
+      "The a24050a checkpoint elaborated eight proposed endpoints. Later proofs now establish intrinsic weighted-sextic recognition, the complete cubic family, the integral-generator reduction, the primitive degree bound and five-model exhaustion. The supplied weighted-sextic invariants, explicit example and parameter open are now verified at the recorded project checkpoint; deformation-family identification remains separate.",
       "The isolated regular-pair verification had fresh Target, Proof and Audit builds and a separate direct Lean replay, five matching standard-only axiom reports, 152 preserved files and eleven pins. Its subsequent canonical main-library integration is accepted at 7625fbd under the combined production audit.",
       "The complete nonempty smooth cubic-family theorem was first verified in an isolated checkout at 17:33 UTC, with eight matching standard-only axiom reports, 158 preserved files and eleven pins. It is now integrated and publicly verified in the main library at 7625fbd. This proves the recorded parameter-family statement, not connectedness or deformation classification.",
       "The actual degree-one section-ring restriction theorem was first verified at 14:44 UTC, followed by full intrinsic weighted-sextic recognition at 23:22 UTC on 28 November. Both are now integrated and publicly verified in the main library at 7625fbd. Recognition retains the original field, arbitrary universe, Picard-generator premise and actual polarization.",
-      "Full degree-one intrinsic recognition passed protected fresh Target, Proof and Audit builds and a separate direct Lean replay, with ten matching standard-only axiom reports, twelve matching proof-source hashes, 165 preserved baseline files and eleven dependency pins. The separate supplied weighted-sextic invariant package and explicit-example/parameter-locus obligations are now verified at 7ff5b2f0b429f4dba0aac34ca1c8932215988995. These results do not assert connectedness or deformation-family identification.",
+      "Full degree-one intrinsic recognition passed protected fresh Target, Proof and Audit builds and a separate direct Lean replay, with ten matching standard-only axiom reports, twelve matching proof-source hashes, 165 preserved baseline files and eleven dependency pins. The separate supplied weighted-sextic invariant package and explicit-example/parameter-locus obligations are now verified at the recorded project checkpoint. These results do not assert connectedness or deformation-family identification.",
       "At main-library checkpoint 7625fbd, the regular pair, actual section-ring restrictions, complete cubic family and full degree-one recognition are integrated as canonical sources. The public import build and the combined normal/separate-direct production audit passed; 25 exact type ascriptions and 26 matching standard-only axiom reports are recorded, with all 39 integrated source hashes and eleven dependency pins preserved. The separate Linux comparator remains unrun.",
       "The 29 November index-two completion has a successful public library build, 21 independent arbitrary-universe type ascriptions and separate direct Lean replay; all 37 audited theorem axiom lists match and use only the standard three. The public import closure has 199 matching local source hashes. Eleven original dependency pins and the frozen del Pezzo supplement at fc6f8e1 are preserved. This proves model exhaustion, not connectedness or deformation-family classification.",
       "The V₅ parameter-open theorem is integrated under its existing original-field, arbitrary-universe statement. The public library build, named and independently expanded types, normal axiom audit and separate direct Lean replay passed. Four transitive axiom reports match and use only propext, Classical.choice and Quot.sound. All 201 source hashes in the new public import/audit closure match Git. The eleven original pins and frozen del Pezzo supplement are preserved. This gives a nonempty parameter open, not connectedness or a deformation classification.",
-      "At 7ff5b2f0b429f4dba0aac34ca1c8932215988995, the public FanoThreefolds import exports the supplied weighted-sextic invariant package, explicit Fermat example and actual nonempty coefficient-space open over the original algebraically closed characteristic-zero field at arbitrary universe. The public build, named and independently expanded type checks, normal axiom audit and separate direct Lean replay passed. Transitive axiom reports match and use only propext, Classical.choice and Quot.sound. All 213 local source hashes in the public import/audit closure match the accepted checkpoint. The eleven original dependency pins and frozen del Pezzo supplement are preserved. The graph has 129 nodes: 67 verified, 3 partial and 59 open; all 27 Panel B nodes are verified. This completes the recorded index-two model boxes, not connectedness or deformation-family classification."
+      "At the recorded project checkpoint, the public FanoThreefolds import exports the supplied weighted-sextic invariant package, explicit Fermat example and actual nonempty coefficient-space open over the original algebraically closed characteristic-zero field at arbitrary universe. The public build, named and independently expanded type checks, normal axiom audit and separate direct Lean replay passed. Transitive axiom reports match and use only propext, Classical.choice and Quot.sound. All 213 local source hashes in the public import/audit closure match the accepted checkpoint. The eleven original dependency pins and frozen del Pezzo supplement are preserved. At that checkpoint the graph had 129 nodes: 67 verified, 3 partial and 59 open; all 27 Panel B nodes are verified. This completes the recorded index-two model boxes, not connectedness or deformation-family classification.",
+      "At the recorded project checkpoint, the public FanoThreefolds import exports three Panel G packages: the rank-one primitive and conventional exact-index bound, polarized recognition and actual supplied invariants/existence for polynomial projective three-space, and polarized recognition and actual supplied invariants/existence for smooth quadratic hypersurfaces in polynomial projective four-space. All statements retain the original algebraically closed characteristic-zero field and arbitrary Lean universe u. The public build and combined named/expanded audit with separate direct Lean replay record 22 type ascriptions and three matching standard-only axiom reports. Of the 23 accepted source files, 22 are integrated byte-for-byte; the quadric recognition file has only a local tensor-category helper declaration renamed to avoid an import-name collision. Its type, body, local scope, theorem bodies, Targets and Audits are unchanged, and the original isolated campaign is preserved. Exactly five existing nodes are promoted; the graph has 129 nodes: 72 verified, 3 partial and 54 open. Panel B remains 27/27 verified. Conventional-input aggregate interfaces, the index-one branch and deformation-family identification remain separate; no additional deformation-family certificate follows from the three packages.",
+      "The public map summarizes verification and names the formal declarations. Detailed source identities, internal file locations and working records remain in the local project archive; they are not public links."
     ],
-    "mainCheckpoint": "7ff5b2f0b429f4dba0aac34ca1c8932215988995",
+    "mainCheckpoint": "30 November 2026 · Panel G integration",
     "bookPdfPages": 92,
     "bookPdfSha256": "5b2e5c2e8a11f16a496db02f9c8e632c30a8bdcaa70c72a8ec282cd6a4c221c7"
   },
@@ -86,7 +88,7 @@ window.FANO_GRAPH = {
       "id": "G",
       "title": "Shared inputs and high-index cases",
       "bookPage": 75,
-      "description": "Shared geometric interfaces and higher-index cases. The rank-one integral ample Picard generator is verified; the general index bound and high-index recognition remain open."
+      "description": "The rank-one primitive and conventional exact-index bound, polarized recognition in indices four and three, and the actual projective-space and smooth-quadric invariant/existence packages are verified. Shared infrastructure and combined conventional-input interfaces remain separate."
     },
     {
       "id": "H",
@@ -115,8 +117,7 @@ window.FANO_GRAPH = {
       "leanDeclarations": [],
       "evidence": [
         {
-          "label": "Book, rank-one progress panels A–F",
-          "path": "book/chapters/fano-rank-one-progress.tex",
+          "label": "Project source and documentation records retained locally.",
           "kind": "source"
         },
         {
@@ -152,12 +153,11 @@ window.FANO_GRAPH = {
         "G"
       ],
       "family": "shared",
-      "details": "Literature target in the local roadmap. “Planned” means no matching verified local endpoint is recorded; it does not assert that the result is absent from all Lean libraries.",
+      "details": "The primitive-generator and bounded-index constituents are separately verified. This aggregate remains open pending an exported and audited conventional-input interface that returns the primitive ample H, its actual anticanonical tensor power and the bound simultaneously. The open aggregate label does not weaken either verified ingredient.",
       "leanDeclarations": [],
       "evidence": [
         {
-          "label": "Book, rank-one progress panels A–F",
-          "path": "book/chapters/fano-rank-one-progress.tex",
+          "label": "Project source and documentation records retained locally.",
           "kind": "source"
         },
         {
@@ -191,12 +191,11 @@ window.FANO_GRAPH = {
         "A"
       ],
       "family": "shared",
-      "details": "Literature target in the local roadmap. “Planned” means no matching verified local endpoint is recorded; it does not assert that the result is absent from all Lean libraries.",
+      "details": "The fixed-root recognition cases and both supplied-model invariant/existence packages are separately verified. This aggregate remains open pending exported and audited conventional exact-index-three/four interfaces, including the passage from that input to its primitive ample root. The open label concerns that combined interface, rather than the individual model theorems.",
       "leanDeclarations": [],
       "evidence": [
         {
-          "label": "Book, rank-one progress panels A–F",
-          "path": "book/chapters/fano-rank-one-progress.tex",
+          "label": "Project source and documentation records retained locally.",
           "kind": "source"
         },
         {
@@ -240,101 +239,17 @@ window.FANO_GRAPH = {
       ],
       "evidence": [
         {
-          "label": "Public normal audit and separate direct replay",
-          "path": "projects/fano-threefolds/audit/panel-b-three-boxes-audit-verification.json",
-          "commit": "9b7d9c7",
-          "sha256": "cb0ea343e3be56185c9d09881738cb68d7c06676cfd30d6ccb7e4ad594223457",
-          "kind": "audit"
-        },
-        {
-          "label": "Completed endpoints and exact public theorem identities",
-          "path": "projects/fano-threefolds/audit/panel-b-three-boxes-completion.json",
-          "commit": "9b7d9c7",
-          "sha256": "c3b0cfa2c3c7de7225ff73025cc2a53a5dacfed946c6c4040d491f47cc94805c",
-          "kind": "audit"
-        },
-        {
-          "label": "Public proof source",
-          "path": "projects/fano-threefolds/FanoThreefolds/PanelBIndexTwoModels.lean",
-          "commit": "9b7d9c7",
-          "sha256": "188ab246feb174e51365cb7fbf6a6fa27e53b2bb7415526a6cc0fbbee2183592",
+          "label": "Project source and documentation records retained locally.",
           "kind": "source"
         },
         {
-          "label": "Book, rank-one progress panels A–F",
-          "path": "book/chapters/fano-rank-one-progress.tex",
-          "kind": "source"
+          "label": "Project verification records retained locally.",
+          "kind": "audit"
         },
         {
           "label": "Iskovskikh–Prokhorov, Fano Varieties (1999)",
           "url": "https://link.springer.com/book/9783540614685",
           "kind": "literature"
-        },
-        {
-          "label": "quadrics-acceptance.json",
-          "path": "projects/fano-threefolds/audit/quadrics-acceptance.json",
-          "commit": "3d19f62",
-          "kind": "audit"
-        },
-        {
-          "label": "DEGREE-FOUR-PROOFS.md",
-          "path": "projects/fano-threefolds/audit/DEGREE-FOUR-PROOFS.md",
-          "commit": "3d19f62",
-          "kind": "audit"
-        },
-        {
-          "label": "double-solid-cover-map-verification.json",
-          "path": "projects/fano-threefolds/audit/double-solid-cover-map-verification.json",
-          "commit": "55a6c7f",
-          "kind": "audit"
-        },
-        {
-          "label": "double-solid-fermat-verification.json",
-          "path": "projects/fano-threefolds/audit/double-solid-fermat-verification.json",
-          "commit": "2359c3e",
-          "kind": "audit"
-        },
-        {
-          "label": "double-solid-geometry-verification.json",
-          "path": "projects/fano-threefolds/audit/double-solid-geometry-verification.json",
-          "commit": "81cf101",
-          "kind": "audit"
-        },
-        {
-          "label": "double-solid-converse-verification.json",
-          "path": "projects/fano-threefolds/audit/double-solid-converse-verification.json",
-          "commit": "8d05105",
-          "kind": "audit"
-        },
-        {
-          "label": "double-solid-acceptance.json",
-          "path": "projects/fano-threefolds/audit/double-solid-acceptance.json",
-          "commit": "8d05105",
-          "kind": "audit"
-        },
-        {
-          "label": "panel-b-embedding-verification.json",
-          "path": "projects/fano-threefolds/audit/panel-b-embedding-verification.json",
-          "commit": "07fb074",
-          "kind": "audit"
-        },
-        {
-          "label": "panel-b-api-integral-member-candidate-3-public-verification.json",
-          "path": "projects/fano-threefolds/audit/panel-b-api-integral-member-candidate-3-public-verification.json",
-          "commit": "be523c2",
-          "kind": "audit"
-        },
-        {
-          "label": "Five-point algebra and graded lifting: 32 audited declarations",
-          "path": "projects/fano-threefolds/audit/panel-b-graded-pentagon-audit-verification.json",
-          "commit": "dc34039",
-          "kind": "audit"
-        },
-        {
-          "label": "Eight remaining targets: statement elaboration only",
-          "path": "projects/fano-threefolds/audit/panel-b-remaining-statements-verification.json",
-          "commit": "a24050a",
-          "kind": "audit"
         }
       ],
       "caveats": [
@@ -374,8 +289,7 @@ window.FANO_GRAPH = {
       "leanDeclarations": [],
       "evidence": [
         {
-          "label": "Book, rank-one progress panels A–F",
-          "path": "book/chapters/fano-rank-one-progress.tex",
+          "label": "Project source and documentation records retained locally.",
           "kind": "source"
         },
         {
@@ -420,8 +334,7 @@ window.FANO_GRAPH = {
       "leanDeclarations": [],
       "evidence": [
         {
-          "label": "Book, rank-one progress panels A–F",
-          "path": "book/chapters/fano-rank-one-progress.tex",
+          "label": "Project source and documentation records retained locally.",
           "kind": "source"
         },
         {
@@ -458,8 +371,7 @@ window.FANO_GRAPH = {
       "leanDeclarations": [],
       "evidence": [
         {
-          "label": "Book, rank-one progress panels A–F",
-          "path": "book/chapters/fano-rank-one-progress.tex",
+          "label": "Project source and documentation records retained locally.",
           "kind": "source"
         },
         {
@@ -498,10 +410,8 @@ window.FANO_GRAPH = {
       ],
       "evidence": [
         {
-          "label": "quadrics-numerics-verification.json",
-          "path": "projects/fano-threefolds/audit/quadrics-numerics-verification.json",
-          "kind": "audit",
-          "commit": "aeadc65"
+          "label": "Project verification records retained locally.",
+          "kind": "audit"
         }
       ],
       "caveats": [],
@@ -531,14 +441,12 @@ window.FANO_GRAPH = {
       ],
       "evidence": [
         {
-          "label": "recognition-section-count-verification.json",
-          "path": "projects/fano-threefolds/audit/recognition-section-count-verification.json",
-          "kind": "audit"
+          "label": "Project source and documentation records retained locally.",
+          "kind": "source"
         },
         {
-          "label": "FanoThreefolds/RecognitionSectionsCohomology.lean",
-          "path": "projects/fano-threefolds/FanoThreefolds/RecognitionSectionsCohomology.lean",
-          "kind": "source"
+          "label": "Project verification records retained locally.",
+          "kind": "audit"
         }
       ],
       "caveats": [
@@ -571,10 +479,8 @@ window.FANO_GRAPH = {
       ],
       "evidence": [
         {
-          "label": "quadrics-numerics-verification.json",
-          "path": "projects/fano-threefolds/audit/quadrics-numerics-verification.json",
-          "kind": "audit",
-          "commit": "aeadc65"
+          "label": "Project verification records retained locally.",
+          "kind": "audit"
         }
       ],
       "caveats": [
@@ -612,10 +518,8 @@ window.FANO_GRAPH = {
       ],
       "evidence": [
         {
-          "label": "quadrics-numerics-verification.json",
-          "path": "projects/fano-threefolds/audit/quadrics-numerics-verification.json",
-          "kind": "audit",
-          "commit": "aeadc65"
+          "label": "Project verification records retained locally.",
+          "kind": "audit"
         }
       ],
       "caveats": [
@@ -648,15 +552,12 @@ window.FANO_GRAPH = {
       ],
       "evidence": [
         {
-          "label": "cubic-picard-verification.json",
-          "path": "projects/fano-threefolds/audit/cubic-picard-verification.json",
-          "kind": "audit",
-          "commit": "27479d6"
+          "label": "Project source and documentation records retained locally.",
+          "kind": "source"
         },
         {
-          "label": "FanoThreefolds/CubicNumericalPicard.lean",
-          "path": "projects/fano-threefolds/FanoThreefolds/CubicNumericalPicard.lean",
-          "kind": "source"
+          "label": "Project verification records retained locally.",
+          "kind": "audit"
         }
       ],
       "caveats": [],
@@ -684,10 +585,8 @@ window.FANO_GRAPH = {
       ],
       "evidence": [
         {
-          "label": "cubic-picard-verification.json",
-          "path": "projects/fano-threefolds/audit/cubic-picard-verification.json",
-          "kind": "audit",
-          "commit": "27479d6"
+          "label": "Project verification records retained locally.",
+          "kind": "audit"
         },
         {
           "label": "Stacks Project, algebraization along an ample divisor, Tag 0EL6",
@@ -723,10 +622,8 @@ window.FANO_GRAPH = {
       ],
       "evidence": [
         {
-          "label": "quadrics-geometry-verification.json",
-          "path": "projects/fano-threefolds/audit/quadrics-geometry-verification.json",
-          "kind": "audit",
-          "commit": "c1588db"
+          "label": "Project verification records retained locally.",
+          "kind": "audit"
         }
       ],
       "caveats": [],
@@ -751,13 +648,7 @@ window.FANO_GRAPH = {
       "leanDeclarations": [],
       "evidence": [
         {
-          "label": "FanoThreefolds/QuadricsLinearSystem.lean",
-          "path": "projects/fano-threefolds/FanoThreefolds/QuadricsLinearSystem.lean",
-          "kind": "source"
-        },
-        {
-          "label": "FanoThreefolds/GenerationMembers.lean",
-          "path": "projects/fano-threefolds/FanoThreefolds/GenerationMembers.lean",
+          "label": "Project source and documentation records retained locally.",
           "kind": "source"
         }
       ],
@@ -783,26 +674,11 @@ window.FANO_GRAPH = {
       "leanDeclarations": [],
       "evidence": [
         {
-          "label": "cubic-verification.json",
-          "path": "projects/fano-threefolds/audit/cubic-verification.json",
-          "kind": "audit",
-          "commit": "8fb8d08"
-        },
-        {
-          "label": "FanoThreefolds/CubicGeometry.lean",
-          "path": "projects/fano-threefolds/FanoThreefolds/CubicGeometry.lean",
+          "label": "Project source and documentation records retained locally.",
           "kind": "source"
         },
         {
-          "label": "quadrics-supplied-model-verification.json",
-          "path": "projects/fano-threefolds/audit/quadrics-supplied-model-verification.json",
-          "commit": "3d19f62",
-          "kind": "audit"
-        },
-        {
-          "label": "DEGREE-FOUR-PROOFS.md",
-          "path": "projects/fano-threefolds/audit/DEGREE-FOUR-PROOFS.md",
-          "commit": "3d19f62",
+          "label": "Project verification records retained locally.",
           "kind": "audit"
         }
       ],
@@ -831,8 +707,7 @@ window.FANO_GRAPH = {
       "leanDeclarations": [],
       "evidence": [
         {
-          "label": "Book, rank-one progress panels A–F",
-          "path": "book/chapters/fano-rank-one-progress.tex",
+          "label": "Project source and documentation records retained locally.",
           "kind": "source"
         },
         {
@@ -868,8 +743,7 @@ window.FANO_GRAPH = {
       "leanDeclarations": [],
       "evidence": [
         {
-          "label": "Book, rank-one progress panels A–F",
-          "path": "book/chapters/fano-rank-one-progress.tex",
+          "label": "Project source and documentation records retained locally.",
           "kind": "source"
         },
         {
@@ -901,36 +775,18 @@ window.FANO_GRAPH = {
         "G"
       ],
       "family": "shared",
-      "details": "The public rank-one primitive-generator theorem derives an actual ample invertible H freely generating the integral Picard group from conventional numerical Picard rank one and the Fano hypotheses. It gives a positive anticanonical power of H. Its exact-index-two specialization identifies that power as two. The general theorem is verified at arbitrary universe over the original algebraically closed characteristic-zero field; the general upper bound on the Fano index remains a separate open target.",
+      "details": "The public rank-one primitive-generator theorem derives an actual ample invertible H freely generating the integral Picard group from conventional numerical Picard rank one and the Fano hypotheses. It gives a positive anticanonical power of H. Its exact-index-two specialization identifies that power as two. The general theorem is verified at arbitrary universe over the original algebraically closed characteristic-zero field; the general rank-one upper bound on the Fano index is now verified separately in the index-bound node.",
       "leanDeclarations": [
         "FanoThreefolds.PanelB.DegreeBound.rankOneFanoPrimitiveGeneratorStatement_proved"
       ],
       "evidence": [
         {
-          "label": "Public normal audit and separate direct replay",
-          "path": "projects/fano-threefolds/audit/panel-b-three-boxes-audit-verification.json",
-          "commit": "9b7d9c7",
-          "sha256": "cb0ea343e3be56185c9d09881738cb68d7c06676cfd30d6ccb7e4ad594223457",
-          "kind": "audit"
-        },
-        {
-          "label": "Completed endpoints and exact public theorem identities",
-          "path": "projects/fano-threefolds/audit/panel-b-three-boxes-completion.json",
-          "commit": "9b7d9c7",
-          "sha256": "c3b0cfa2c3c7de7225ff73025cc2a53a5dacfed946c6c4040d491f47cc94805c",
-          "kind": "audit"
-        },
-        {
-          "label": "Public proof source",
-          "path": "projects/fano-threefolds/FanoThreefolds/PanelBRestartBoundCombined.lean",
-          "commit": "9b7d9c7",
-          "sha256": "903aaefbab6173d2b2c0f45795a8850fe931428e74d6ddb1c29a51dc879cc13b",
+          "label": "Project source and documentation records retained locally.",
           "kind": "source"
         },
         {
-          "label": "Book, rank-one progress panels A–F",
-          "path": "book/chapters/fano-rank-one-progress.tex",
-          "kind": "source"
+          "label": "Project verification records retained locally.",
+          "kind": "audit"
         },
         {
           "label": "Iskovskikh–Prokhorov, Fano Varieties (1999)",
@@ -956,19 +812,26 @@ window.FANO_GRAPH = {
         "X is Fano: its actual anticanonical invertible sheaf ω_X⁻¹ is ample."
       ],
       "conclusion": "For a smooth complex Fano threefold with −K_X=rH and H primitive ample, 1≤r≤4.",
-      "status": "planned",
-      "origin": "unassigned",
+      "status": "verified",
+      "origin": "project",
       "panels": [
         "G"
       ],
       "family": "shared",
-      "details": "A Kobayashi–Ochiai-type algebraic/index argument, with exact hypotheses and equality cases, remains a classification obligation.",
-      "leanDeclarations": [],
+      "details": "For the supplied actual primitive ample invertible H and positive integer r, an isomorphism from the intrinsic anticanonical sheaf to H raised to r implies 1≤r≤4. The same package derives existence of a greatest positive anticanonical divisibility exponent, bounded between one and four, from conventional numerical Picard rank one and the actual Fano hypotheses. The canonical sheaf is the actual third relative differential forms; roots are actual integer tensor powers. Original algebraically closed characteristic-zero field and arbitrary universe are preserved.",
+      "leanDeclarations": [
+        "FanoThreefolds.PanelG.generalIndexBoundPackage_proved",
+        "FanoThreefolds.PanelG.primitiveFanoIndexBound_proved",
+        "FanoThreefolds.PanelG.exactIndexBound_of_primitive"
+      ],
       "evidence": [
         {
-          "label": "Book, rank-one progress panels A–F",
-          "path": "book/chapters/fano-rank-one-progress.tex",
+          "label": "Project source and documentation records retained locally.",
           "kind": "source"
+        },
+        {
+          "label": "Project verification records retained locally.",
+          "kind": "audit"
         },
         {
           "label": "Iskovskikh–Prokhorov, Fano Varieties (1999)",
@@ -976,7 +839,9 @@ window.FANO_GRAPH = {
           "kind": "literature"
         }
       ],
-      "caveats": [],
+      "caveats": [
+        "The recorded general bound has the rank-one scope of this node. No arbitrary-Picard-number endpoint is asserted."
+      ],
       "dependencies": [
         "picard-generator"
       ],
@@ -1008,41 +873,17 @@ window.FANO_GRAPH = {
       ],
       "evidence": [
         {
-          "label": "Public normal audit and separate direct replay",
-          "path": "projects/fano-threefolds/audit/panel-b-three-boxes-audit-verification.json",
-          "commit": "9b7d9c7",
-          "sha256": "cb0ea343e3be56185c9d09881738cb68d7c06676cfd30d6ccb7e4ad594223457",
-          "kind": "audit"
-        },
-        {
-          "label": "Completed endpoints and exact public theorem identities",
-          "path": "projects/fano-threefolds/audit/panel-b-three-boxes-completion.json",
-          "commit": "9b7d9c7",
-          "sha256": "c3b0cfa2c3c7de7225ff73025cc2a53a5dacfed946c6c4040d491f47cc94805c",
-          "kind": "audit"
-        },
-        {
-          "label": "Public proof source",
-          "path": "projects/fano-threefolds/FanoThreefolds/PanelBMarkedPencilBound.lean",
-          "commit": "9b7d9c7",
-          "sha256": "82c4b364e2c95bc0e3239ef3318107bb67bbb9a37f91110a3dac67bd18c3a7b4",
+          "label": "Project source and documentation records retained locally.",
           "kind": "source"
         },
         {
-          "label": "Book, rank-one progress panels A–F",
-          "path": "book/chapters/fano-rank-one-progress.tex",
-          "kind": "source"
+          "label": "Project verification records retained locally.",
+          "kind": "audit"
         },
         {
           "label": "Iskovskikh–Prokhorov, Fano Varieties (1999)",
           "url": "https://link.springer.com/book/9783540614685",
           "kind": "literature"
-        },
-        {
-          "label": "Eight remaining targets: statement elaboration only",
-          "path": "projects/fano-threefolds/audit/panel-b-remaining-statements-verification.json",
-          "commit": "a24050a",
-          "kind": "audit"
         }
       ],
       "caveats": [
@@ -1062,19 +903,26 @@ window.FANO_GRAPH = {
         "Ground field ℂ; H=O_{ℙ³}(1)."
       ],
       "conclusion": "ℙ³ has Pic=ℤ[O(1)], −K=4H, H³=1, (−K)³=64 and ρ=1.",
-      "status": "planned",
-      "origin": "unassigned",
+      "status": "verified",
+      "origin": "project",
       "panels": [
         "G"
       ],
       "family": "index4",
-      "details": "Literature target in the local roadmap. “Planned” means no matching verified local endpoint is recorded; it does not assert that the result is absent from all Lean libraries.",
-      "leanDeclarations": [],
+      "details": "For actual polynomial Proj P³ over the original field, with its actual Serre O(1), the package proves smoothness, projectivity, integrality, dimension three, intrinsic canonical sheaf O(−4), ampleness, H³=1 and anticanonical cube 64, the integral Picard group freely generated by H, numerical Picard number one and exact index four. The existence endpoint also proves nonemptiness of that same actual model. The algebraic theorem holds over every original algebraically closed characteristic-zero field at arbitrary universe, including the complex specialization displayed in this box.",
+      "leanDeclarations": [
+        "FanoThreefolds.PanelG.projectiveThreeSpaceInvariants_proved",
+        "FanoThreefolds.PanelG.projectiveThreeSpaceExistence_proved",
+        "FanoThreefolds.PanelG.indexFourPackage_proved"
+      ],
       "evidence": [
         {
-          "label": "Book, rank-one progress panels A–F",
-          "path": "book/chapters/fano-rank-one-progress.tex",
+          "label": "Project source and documentation records retained locally.",
           "kind": "source"
+        },
+        {
+          "label": "Project verification records retained locally.",
+          "kind": "audit"
         },
         {
           "label": "Iskovskikh–Prokhorov, Fano Varieties (1999)",
@@ -1082,7 +930,9 @@ window.FANO_GRAPH = {
           "kind": "literature"
         }
       ],
-      "caveats": [],
+      "caveats": [
+        "The invariant-bearing actual model and its nonemptiness are proved. This node does not provide a deformation-family certificate."
+      ],
       "dependencies": [],
       "alternativeDependencies": []
     },
@@ -1099,19 +949,25 @@ window.FANO_GRAPH = {
         "X is Fano: its actual anticanonical invertible sheaf ω_X⁻¹ is ample."
       ],
       "conclusion": "A smooth complex rank-one Fano with primitive −K=4H is isomorphic over ℂ to ℙ³, carrying H to O(1).",
-      "status": "planned",
-      "origin": "unassigned",
+      "status": "verified",
+      "origin": "project",
       "panels": [
         "G"
       ],
       "family": "index4",
-      "details": "Literature target in the local roadmap. “Planned” means no matching verified local endpoint is recorded; it does not assert that the result is absent from all Lean libraries.",
-      "leanDeclarations": [],
+      "details": "With the supplied primitive ample H and actual anticanonical fourth-root isomorphism, recognition constructs an actual scheme isomorphism over the original field from X to polynomial projective three-space. The pullback of its actual O(1) is isomorphic to the supplied H. The complete linear system gives a finite flat map whose degree is one. The original algebraically closed characteristic-zero field, arbitrary universe and actual polarization are retained.",
+      "leanDeclarations": [
+        "FanoThreefolds.PanelG.primitiveIndexFourRecognition_proved",
+        "FanoThreefolds.PanelG.indexFourPackage_proved"
+      ],
       "evidence": [
         {
-          "label": "Book, rank-one progress panels A–F",
-          "path": "book/chapters/fano-rank-one-progress.tex",
+          "label": "Project source and documentation records retained locally.",
           "kind": "source"
+        },
+        {
+          "label": "Project verification records retained locally.",
+          "kind": "audit"
         },
         {
           "label": "Iskovskikh–Prokhorov, Fano Varieties (1999)",
@@ -1119,7 +975,9 @@ window.FANO_GRAPH = {
           "kind": "literature"
         }
       ],
-      "caveats": [],
+      "caveats": [
+        "The primitive H and actual fourth-root isomorphism are inputs. The aggregate conventional exact-index interface is recorded separately as open."
+      ],
       "dependencies": [
         "index-bound"
       ],
@@ -1133,19 +991,26 @@ window.FANO_GRAPH = {
         "Ground field ℂ; Q is a smooth quadratic hypersurface in ℙ⁴; H is the restricted O(1)."
       ],
       "conclusion": "A smooth quadric Q³⊂ℙ⁴ has Pic=ℤ[H], −K=3H, H³=2, (−K)³=54 and ρ=1.",
-      "status": "planned",
-      "origin": "unassigned",
+      "status": "verified",
+      "origin": "project",
       "panels": [
         "G"
       ],
       "family": "index3",
-      "details": "Literature target in the local roadmap. “Planned” means no matching verified local endpoint is recorded; it does not assert that the result is absent from all Lean libraries.",
-      "leanDeclarations": [],
+      "details": "Every supplied closed immersion whose full scheme-theoretic kernel equals the zero ideal of a nonzero homogeneous quadratic form in polynomial P⁴, and whose structure map is smooth, has the full invariant package on that supplied scheme: smooth projective integral dimension three, intrinsic canonical sheaf O(−3), ample restricted O(1) and anticanonical sheaf, H³=2, anticanonical cube 54, Pic=Z[H], numerical Picard number one and exact index three. The existence endpoint gives the actual diagonal equation x0²+x1²+x2²+x3²+x4², with a nonempty smooth zero scheme. The algebraic statements retain the original algebraically closed characteristic-zero field and arbitrary universe.",
+      "leanDeclarations": [
+        "FanoThreefolds.PanelG.smoothQuadricThreefold_proved",
+        "FanoThreefolds.PanelG.smoothQuadricThreefoldExistence_proved",
+        "FanoThreefolds.PanelG.indexThreePackage_proved"
+      ],
       "evidence": [
         {
-          "label": "Book, rank-one progress panels A–F",
-          "path": "book/chapters/fano-rank-one-progress.tex",
+          "label": "Project source and documentation records retained locally.",
           "kind": "source"
+        },
+        {
+          "label": "Project verification records retained locally.",
+          "kind": "audit"
         },
         {
           "label": "Iskovskikh–Prokhorov, Fano Varieties (1999)",
@@ -1153,7 +1018,9 @@ window.FANO_GRAPH = {
           "kind": "literature"
         }
       ],
-      "caveats": [],
+      "caveats": [
+        "This is a single quadratic hypersurface in P⁴. The existing degree-four model is an intersection of two quadrics in P⁵ and is a separate construction. No deformation-family certificate is asserted."
+      ],
       "dependencies": [],
       "alternativeDependencies": []
     },
@@ -1170,19 +1037,25 @@ window.FANO_GRAPH = {
         "X is Fano: its actual anticanonical invertible sheaf ω_X⁻¹ is ample."
       ],
       "conclusion": "A smooth complex rank-one Fano with primitive −K=3H is a smooth quadric hypersurface in ℙ⁴, with its hyperplane polarization.",
-      "status": "planned",
-      "origin": "unassigned",
+      "status": "verified",
+      "origin": "project",
       "panels": [
         "G"
       ],
       "family": "index3",
-      "details": "Literature target in the local roadmap. “Planned” means no matching verified local endpoint is recorded; it does not assert that the result is absent from all Lean libraries.",
-      "leanDeclarations": [],
+      "details": "With the supplied primitive ample H and actual anticanonical third-root isomorphism, recognition constructs a closed immersion into actual polynomial P⁴ over the original field, identifies the supplied H with the restricted actual O(1), and proves that the entire scheme-theoretic kernel is the ideal of a nonzero homogeneous quadratic form. Smoothness comes from the supplied smooth X. The original algebraically closed characteristic-zero field, arbitrary universe and actual polarization are retained. The integrated proof source has one local tensor-category helper renamed to avoid an import-name collision; its type, body, local scope and all theorem bodies are unchanged. The original isolated source is retained separately in the integration-adaptation record.",
+      "leanDeclarations": [
+        "FanoThreefolds.PanelG.primitiveIndexThreeRecognition_proved",
+        "FanoThreefolds.PanelG.indexThreePackage_proved"
+      ],
       "evidence": [
         {
-          "label": "Book, rank-one progress panels A–F",
-          "path": "book/chapters/fano-rank-one-progress.tex",
+          "label": "Project source and documentation records retained locally.",
           "kind": "source"
+        },
+        {
+          "label": "Project verification records retained locally.",
+          "kind": "audit"
         },
         {
           "label": "Iskovskikh–Prokhorov, Fano Varieties (1999)",
@@ -1190,7 +1063,9 @@ window.FANO_GRAPH = {
           "kind": "literature"
         }
       ],
-      "caveats": [],
+      "caveats": [
+        "The primitive H and actual third-root isomorphism are inputs. The aggregate conventional exact-index interface is recorded separately as open."
+      ],
       "dependencies": [
         "index-bound"
       ],
@@ -1217,22 +1092,8 @@ window.FANO_GRAPH = {
       "leanDeclarations": [],
       "evidence": [
         {
-          "label": "cubic-verification.json",
-          "path": "projects/fano-threefolds/audit/cubic-verification.json",
-          "kind": "audit",
-          "commit": "8fb8d08"
-        },
-        {
-          "label": "cubic-picard-verification.json",
-          "path": "projects/fano-threefolds/audit/cubic-picard-verification.json",
-          "kind": "audit",
-          "commit": "27479d6"
-        },
-        {
-          "label": "fixed-recognition-verification.json",
-          "path": "projects/fano-threefolds/audit/fixed-recognition-verification.json",
-          "kind": "audit",
-          "commit": "e5a7252"
+          "label": "Project verification records retained locally.",
+          "kind": "audit"
         }
       ],
       "caveats": [
@@ -1268,10 +1129,8 @@ window.FANO_GRAPH = {
       ],
       "evidence": [
         {
-          "label": "cubic-verification.json",
-          "path": "projects/fano-threefolds/audit/cubic-verification.json",
-          "kind": "audit",
-          "commit": "8fb8d08"
+          "label": "Project verification records retained locally.",
+          "kind": "audit"
         }
       ],
       "caveats": [],
@@ -1299,10 +1158,8 @@ window.FANO_GRAPH = {
       ],
       "evidence": [
         {
-          "label": "cubic-index-verification.json",
-          "path": "projects/fano-threefolds/audit/cubic-index-verification.json",
-          "kind": "audit",
-          "commit": "78dc0d9"
+          "label": "Project verification records retained locally.",
+          "kind": "audit"
         }
       ],
       "caveats": [],
@@ -1333,10 +1190,8 @@ window.FANO_GRAPH = {
       ],
       "evidence": [
         {
-          "label": "cubic-picard-verification.json",
-          "path": "projects/fano-threefolds/audit/cubic-picard-verification.json",
-          "kind": "audit",
-          "commit": "27479d6"
+          "label": "Project verification records retained locally.",
+          "kind": "audit"
         }
       ],
       "caveats": [],
@@ -1364,10 +1219,8 @@ window.FANO_GRAPH = {
       ],
       "evidence": [
         {
-          "label": "cubic-picard-verification.json",
-          "path": "projects/fano-threefolds/audit/cubic-picard-verification.json",
-          "kind": "audit",
-          "commit": "27479d6"
+          "label": "Project verification records retained locally.",
+          "kind": "audit"
         }
       ],
       "caveats": [],
@@ -1398,10 +1251,8 @@ window.FANO_GRAPH = {
       ],
       "evidence": [
         {
-          "label": "cubic-picard-verification.json",
-          "path": "projects/fano-threefolds/audit/cubic-picard-verification.json",
-          "kind": "audit",
-          "commit": "27479d6"
+          "label": "Project verification records retained locally.",
+          "kind": "audit"
         }
       ],
       "caveats": [],
@@ -1431,10 +1282,8 @@ window.FANO_GRAPH = {
       ],
       "evidence": [
         {
-          "label": "cubic-picard-verification.json",
-          "path": "projects/fano-threefolds/audit/cubic-picard-verification.json",
-          "kind": "audit",
-          "commit": "27479d6"
+          "label": "Project verification records retained locally.",
+          "kind": "audit"
         }
       ],
       "caveats": [],
@@ -1469,13 +1318,7 @@ window.FANO_GRAPH = {
       ],
       "evidence": [
         {
-          "label": "recognition-section-count-verification.json",
-          "path": "projects/fano-threefolds/audit/recognition-section-count-verification.json",
-          "kind": "audit"
-        },
-        {
-          "label": "recognition-sections-and-curves-verification.json",
-          "path": "projects/fano-threefolds/audit/recognition-sections-and-curves-verification.json",
+          "label": "Project verification records retained locally.",
           "kind": "audit"
         }
       ],
@@ -1505,15 +1348,12 @@ window.FANO_GRAPH = {
       "leanDeclarations": [],
       "evidence": [
         {
-          "label": "fixed-divisors-verification.json",
-          "path": "projects/fano-threefolds/audit/fixed-divisors-verification.json",
-          "kind": "audit",
-          "commit": "5a5989b"
+          "label": "Project source and documentation records retained locally.",
+          "kind": "source"
         },
         {
-          "label": "FanoThreefolds/IntrinsicFixedDivisors.lean",
-          "path": "projects/fano-threefolds/FanoThreefolds/IntrinsicFixedDivisors.lean",
-          "kind": "source"
+          "label": "Project verification records retained locally.",
+          "kind": "audit"
         }
       ],
       "caveats": [],
@@ -1543,10 +1383,8 @@ window.FANO_GRAPH = {
       ],
       "evidence": [
         {
-          "label": "fixed-divisors-verification.json",
-          "path": "projects/fano-threefolds/audit/fixed-divisors-verification.json",
-          "kind": "audit",
-          "commit": "5a5989b"
+          "label": "Project verification records retained locally.",
+          "kind": "audit"
         }
       ],
       "caveats": [],
@@ -1582,14 +1420,7 @@ window.FANO_GRAPH = {
       ],
       "evidence": [
         {
-          "label": "recognition-sections-and-curves-verification.json",
-          "path": "projects/fano-threefolds/audit/recognition-sections-and-curves-verification.json",
-          "kind": "audit"
-        },
-        {
-          "label": "fixed-generation-verification.json",
-          "path": "projects/fano-threefolds/audit/fixed-generation-verification.json",
-          "commit": "1d56f2c",
+          "label": "Project verification records retained locally.",
           "kind": "audit"
         }
       ],
@@ -1621,10 +1452,8 @@ window.FANO_GRAPH = {
       ],
       "evidence": [
         {
-          "label": "fixed-generation-verification.json",
-          "path": "projects/fano-threefolds/audit/fixed-generation-verification.json",
-          "kind": "audit",
-          "commit": "1d56f2c"
+          "label": "Project verification records retained locally.",
+          "kind": "audit"
         }
       ],
       "caveats": [],
@@ -1656,10 +1485,8 @@ window.FANO_GRAPH = {
       ],
       "evidence": [
         {
-          "label": "fixed-generation-verification.json",
-          "path": "projects/fano-threefolds/audit/fixed-generation-verification.json",
-          "kind": "audit",
-          "commit": "1d56f2c"
+          "label": "Project verification records retained locally.",
+          "kind": "audit"
         }
       ],
       "caveats": [],
@@ -1692,10 +1519,8 @@ window.FANO_GRAPH = {
       ],
       "evidence": [
         {
-          "label": "fixed-recognition-verification.json",
-          "path": "projects/fano-threefolds/audit/fixed-recognition-verification.json",
-          "kind": "audit",
-          "commit": "e5a7252"
+          "label": "Project verification records retained locally.",
+          "kind": "audit"
         }
       ],
       "caveats": [],
@@ -1729,10 +1554,8 @@ window.FANO_GRAPH = {
       ],
       "evidence": [
         {
-          "label": "fixed-recognition-verification.json",
-          "path": "projects/fano-threefolds/audit/fixed-recognition-verification.json",
-          "kind": "audit",
-          "commit": "e5a7252"
+          "label": "Project verification records retained locally.",
+          "kind": "audit"
         }
       ],
       "caveats": [],
@@ -1764,8 +1587,7 @@ window.FANO_GRAPH = {
       "leanDeclarations": [],
       "evidence": [
         {
-          "label": "recognition-cubic-image-verification.json",
-          "path": "projects/fano-threefolds/audit/recognition-cubic-image-verification.json",
+          "label": "Project verification records retained locally.",
           "kind": "audit"
         }
       ],
@@ -1799,10 +1621,8 @@ window.FANO_GRAPH = {
       ],
       "evidence": [
         {
-          "label": "fixed-recognition-verification.json",
-          "path": "projects/fano-threefolds/audit/fixed-recognition-verification.json",
-          "kind": "audit",
-          "commit": "e5a7252"
+          "label": "Project verification records retained locally.",
+          "kind": "audit"
         }
       ],
       "caveats": [],
@@ -1836,10 +1656,8 @@ window.FANO_GRAPH = {
       ],
       "evidence": [
         {
-          "label": "fixed-reduced-pair-verification.json",
-          "path": "projects/fano-threefolds/audit/fixed-reduced-pair-verification.json",
-          "kind": "audit",
-          "commit": "d921967"
+          "label": "Project verification records retained locally.",
+          "kind": "audit"
         }
       ],
       "caveats": [],
@@ -1876,78 +1694,17 @@ window.FANO_GRAPH = {
       ],
       "evidence": [
         {
-          "label": "Main-library integration: 26-report production verification",
-          "path": "projects/fano-threefolds/audit/panel-b-api-integration-verification.json",
-          "commit": "7625fbd",
-          "sha256": "e312925eaf21dfef85b73857232b2546022dced058b7037c73b3458f6c7efc80",
+          "label": "Project source and documentation records retained locally.",
+          "kind": "source"
+        },
+        {
+          "label": "Project verification records retained locally.",
           "kind": "audit"
-        },
-        {
-          "label": "Combined public endpoint, independent-type and axiom audit",
-          "path": "projects/fano-threefolds/FanoThreefolds/PanelBIntegrationAudit.lean",
-          "commit": "7625fbd",
-          "sha256": "401ba903bbcf83865c3b05ea6d9465f152e16f11846c1fafe415c7cfa91cf64a",
-          "kind": "audit"
-        },
-        {
-          "label": "Public full cubic-family export",
-          "path": "projects/fano-threefolds/FanoThreefolds/CubicFamilyProof.lean",
-          "commit": "7625fbd",
-          "sha256": "a2175ee25644f10faa6d7ef69470a0351102910a24490ecd861b52c397a9693e",
-          "kind": "source"
-        },
-        {
-          "label": "Canonical full cubic-family theorem assembly",
-          "path": "projects/fano-threefolds/FanoThreefolds/CubicFamilyAssembly.lean",
-          "commit": "7625fbd",
-          "sha256": "686fc735dd13d1c9642614b7891fee83b6f2679e03c5b74f89d77f2c4f4e34d9",
-          "kind": "source"
-        },
-        {
-          "label": "Canonical full cubic-family statement and expansion",
-          "path": "projects/fano-threefolds/FanoThreefolds/CubicFamilyTarget.lean",
-          "commit": "7625fbd",
-          "sha256": "22caa704f2d39d3509eecf57868f452c19b275811e2337a0ca9cd6bc29003b1e",
-          "kind": "source"
-        },
-        {
-          "label": "Completed full cubic-family verification receipt",
-          "path": "research/fano-panel-b/cubic-full-family-2026-11-28/control/run-20261128-161227-12075/controller-result.json",
-          "kind": "audit"
-        },
-        {
-          "label": "Full statement and independent expansion",
-          "path": "research/fano-panel-b/cubic-full-family-2026-11-28/worktree/FanoThreefolds/APICubicFullTarget.lean",
-          "sha256": "22caa704f2d39d3509eecf57868f452c19b275811e2337a0ca9cd6bc29003b1e",
-          "kind": "source"
-        },
-        {
-          "label": "Full-family theorem assembly",
-          "path": "research/fano-panel-b/cubic-full-family-2026-11-28/worktree/FanoThreefolds/APICubicFullAssembly.lean",
-          "sha256": "3ed0b25351de344db7a8205c676f4b0b2bb2e3934d9f8d56b7bebb17e58e5360",
-          "kind": "source"
-        },
-        {
-          "label": "Eight-declaration normal and direct axiom audit",
-          "path": "research/fano-panel-b/cubic-full-family-2026-11-28/worktree/FanoThreefolds/APICubicFullAudit.lean",
-          "sha256": "4ecc53ae408d968b1599e636ac71764819647deb8ec4b60455a44e5fca9cca0e",
-          "kind": "audit"
-        },
-        {
-          "label": "Book, rank-one progress panels A–F",
-          "path": "book/chapters/fano-rank-one-progress.tex",
-          "kind": "source"
         },
         {
           "label": "Iskovskikh–Prokhorov, Fano Varieties (1999)",
           "url": "https://link.springer.com/book/9783540614685",
           "kind": "literature"
-        },
-        {
-          "label": "Eight remaining targets: statement elaboration only",
-          "path": "projects/fano-threefolds/audit/panel-b-remaining-statements-verification.json",
-          "commit": "a24050a",
-          "kind": "audit"
         }
       ],
       "caveats": [
@@ -1986,34 +1743,12 @@ window.FANO_GRAPH = {
       ],
       "evidence": [
         {
-          "label": "quadrics-supplied-model-verification.json",
-          "path": "projects/fano-threefolds/audit/quadrics-supplied-model-verification.json",
-          "commit": "3d19f62",
-          "kind": "audit"
-        },
-        {
-          "label": "quadrics-acceptance.json",
-          "path": "projects/fano-threefolds/audit/quadrics-acceptance.json",
-          "commit": "3d19f62",
-          "kind": "audit"
-        },
-        {
-          "label": "DEGREE-FOUR-PROOFS.md",
-          "path": "projects/fano-threefolds/audit/DEGREE-FOUR-PROOFS.md",
-          "commit": "3d19f62",
-          "kind": "audit"
-        },
-        {
-          "label": "FanoThreefolds/QuadricsProposal.lean",
-          "path": "projects/fano-threefolds/FanoThreefolds/QuadricsProposal.lean",
-          "commit": "3d19f62",
+          "label": "Project source and documentation records retained locally.",
           "kind": "source"
         },
         {
-          "label": "FanoThreefolds/QuadricsConstructionAudit.lean",
-          "path": "projects/fano-threefolds/FanoThreefolds/QuadricsConstructionAudit.lean",
-          "commit": "3d19f62",
-          "kind": "source"
+          "label": "Project verification records retained locally.",
+          "kind": "audit"
         }
       ],
       "caveats": [
@@ -2049,10 +1784,8 @@ window.FANO_GRAPH = {
       ],
       "evidence": [
         {
-          "label": "quadrics-numerics-verification.json",
-          "path": "projects/fano-threefolds/audit/quadrics-numerics-verification.json",
-          "kind": "audit",
-          "commit": "aeadc65"
+          "label": "Project verification records retained locally.",
+          "kind": "audit"
         }
       ],
       "caveats": [],
@@ -2082,10 +1815,8 @@ window.FANO_GRAPH = {
       ],
       "evidence": [
         {
-          "label": "quadrics-geometry-verification.json",
-          "path": "projects/fano-threefolds/audit/quadrics-geometry-verification.json",
-          "kind": "audit",
-          "commit": "c1588db"
+          "label": "Project verification records retained locally.",
+          "kind": "audit"
         }
       ],
       "caveats": [],
@@ -2117,40 +1848,12 @@ window.FANO_GRAPH = {
       ],
       "evidence": [
         {
-          "label": "quadrics-intrinsic-model-verification.json",
-          "path": "projects/fano-threefolds/audit/quadrics-intrinsic-model-verification.json",
-          "commit": "3d19f62",
-          "kind": "audit"
-        },
-        {
-          "label": "quadrics-acceptance.json",
-          "path": "projects/fano-threefolds/audit/quadrics-acceptance.json",
-          "commit": "3d19f62",
-          "kind": "audit"
-        },
-        {
-          "label": "DEGREE-FOUR-PROOFS.md",
-          "path": "projects/fano-threefolds/audit/DEGREE-FOUR-PROOFS.md",
-          "commit": "3d19f62",
-          "kind": "audit"
-        },
-        {
-          "label": "FanoThreefolds/QuadricsResidualComponents.lean",
-          "path": "projects/fano-threefolds/FanoThreefolds/QuadricsResidualComponents.lean",
-          "commit": "3d19f62",
+          "label": "Project source and documentation records retained locally.",
           "kind": "source"
         },
         {
-          "label": "FanoThreefolds/QuadricsResidualFixedPart.lean",
-          "path": "projects/fano-threefolds/FanoThreefolds/QuadricsResidualFixedPart.lean",
-          "commit": "3d19f62",
-          "kind": "source"
-        },
-        {
-          "label": "FanoThreefolds/QuadricsRecognition.lean",
-          "path": "projects/fano-threefolds/FanoThreefolds/QuadricsRecognition.lean",
-          "commit": "3d19f62",
-          "kind": "source"
+          "label": "Project verification records retained locally.",
+          "kind": "audit"
         }
       ],
       "caveats": [],
@@ -2186,34 +1889,12 @@ window.FANO_GRAPH = {
       ],
       "evidence": [
         {
-          "label": "quadrics-intrinsic-model-verification.json",
-          "path": "projects/fano-threefolds/audit/quadrics-intrinsic-model-verification.json",
-          "commit": "3d19f62",
-          "kind": "audit"
-        },
-        {
-          "label": "quadrics-acceptance.json",
-          "path": "projects/fano-threefolds/audit/quadrics-acceptance.json",
-          "commit": "3d19f62",
-          "kind": "audit"
-        },
-        {
-          "label": "DEGREE-FOUR-PROOFS.md",
-          "path": "projects/fano-threefolds/audit/DEGREE-FOUR-PROOFS.md",
-          "commit": "3d19f62",
-          "kind": "audit"
-        },
-        {
-          "label": "FanoThreefolds/QuadricsRegularCurve.lean",
-          "path": "projects/fano-threefolds/FanoThreefolds/QuadricsRegularCurve.lean",
-          "commit": "3d19f62",
+          "label": "Project source and documentation records retained locally.",
           "kind": "source"
         },
         {
-          "label": "FanoThreefolds/GenerationSectionCurves.lean",
-          "path": "projects/fano-threefolds/FanoThreefolds/GenerationSectionCurves.lean",
-          "commit": "3d19f62",
-          "kind": "source"
+          "label": "Project verification records retained locally.",
+          "kind": "audit"
         }
       ],
       "caveats": [],
@@ -2247,28 +1928,12 @@ window.FANO_GRAPH = {
       ],
       "evidence": [
         {
-          "label": "quadrics-intrinsic-model-verification.json",
-          "path": "projects/fano-threefolds/audit/quadrics-intrinsic-model-verification.json",
-          "commit": "3d19f62",
-          "kind": "audit"
-        },
-        {
-          "label": "quadrics-acceptance.json",
-          "path": "projects/fano-threefolds/audit/quadrics-acceptance.json",
-          "commit": "3d19f62",
-          "kind": "audit"
-        },
-        {
-          "label": "DEGREE-FOUR-PROOFS.md",
-          "path": "projects/fano-threefolds/audit/DEGREE-FOUR-PROOFS.md",
-          "commit": "3d19f62",
-          "kind": "audit"
-        },
-        {
-          "label": "FanoThreefolds/QuadricsRecognition.lean",
-          "path": "projects/fano-threefolds/FanoThreefolds/QuadricsRecognition.lean",
-          "commit": "3d19f62",
+          "label": "Project source and documentation records retained locally.",
           "kind": "source"
+        },
+        {
+          "label": "Project verification records retained locally.",
+          "kind": "audit"
         }
       ],
       "caveats": [],
@@ -2303,28 +1968,12 @@ window.FANO_GRAPH = {
       ],
       "evidence": [
         {
-          "label": "quadrics-intrinsic-model-verification.json",
-          "path": "projects/fano-threefolds/audit/quadrics-intrinsic-model-verification.json",
-          "commit": "3d19f62",
-          "kind": "audit"
-        },
-        {
-          "label": "quadrics-acceptance.json",
-          "path": "projects/fano-threefolds/audit/quadrics-acceptance.json",
-          "commit": "3d19f62",
-          "kind": "audit"
-        },
-        {
-          "label": "DEGREE-FOUR-PROOFS.md",
-          "path": "projects/fano-threefolds/audit/DEGREE-FOUR-PROOFS.md",
-          "commit": "3d19f62",
-          "kind": "audit"
-        },
-        {
-          "label": "FanoThreefolds/QuadricsRecognition.lean",
-          "path": "projects/fano-threefolds/FanoThreefolds/QuadricsRecognition.lean",
-          "commit": "3d19f62",
+          "label": "Project source and documentation records retained locally.",
           "kind": "source"
+        },
+        {
+          "label": "Project verification records retained locally.",
+          "kind": "audit"
         }
       ],
       "caveats": [],
@@ -2359,28 +2008,12 @@ window.FANO_GRAPH = {
       ],
       "evidence": [
         {
-          "label": "quadrics-intrinsic-model-verification.json",
-          "path": "projects/fano-threefolds/audit/quadrics-intrinsic-model-verification.json",
-          "commit": "3d19f62",
-          "kind": "audit"
-        },
-        {
-          "label": "quadrics-acceptance.json",
-          "path": "projects/fano-threefolds/audit/quadrics-acceptance.json",
-          "commit": "3d19f62",
-          "kind": "audit"
-        },
-        {
-          "label": "DEGREE-FOUR-PROOFS.md",
-          "path": "projects/fano-threefolds/audit/DEGREE-FOUR-PROOFS.md",
-          "commit": "3d19f62",
-          "kind": "audit"
-        },
-        {
-          "label": "FanoThreefolds/QuadricsRecognition.lean",
-          "path": "projects/fano-threefolds/FanoThreefolds/QuadricsRecognition.lean",
-          "commit": "3d19f62",
+          "label": "Project source and documentation records retained locally.",
           "kind": "source"
+        },
+        {
+          "label": "Project verification records retained locally.",
+          "kind": "audit"
         }
       ],
       "caveats": [],
@@ -2415,10 +2048,8 @@ window.FANO_GRAPH = {
       ],
       "evidence": [
         {
-          "label": "quadrics-geometry-verification.json",
-          "path": "projects/fano-threefolds/audit/quadrics-geometry-verification.json",
-          "kind": "audit",
-          "commit": "c1588db"
+          "label": "Project verification records retained locally.",
+          "kind": "audit"
         }
       ],
       "caveats": [
@@ -2456,34 +2087,12 @@ window.FANO_GRAPH = {
       ],
       "evidence": [
         {
-          "label": "quadrics-intrinsic-model-verification.json",
-          "path": "projects/fano-threefolds/audit/quadrics-intrinsic-model-verification.json",
-          "commit": "3d19f62",
-          "kind": "audit"
-        },
-        {
-          "label": "quadrics-acceptance.json",
-          "path": "projects/fano-threefolds/audit/quadrics-acceptance.json",
-          "commit": "3d19f62",
-          "kind": "audit"
-        },
-        {
-          "label": "DEGREE-FOUR-PROOFS.md",
-          "path": "projects/fano-threefolds/audit/DEGREE-FOUR-PROOFS.md",
-          "commit": "3d19f62",
-          "kind": "audit"
-        },
-        {
-          "label": "FanoThreefolds/QuadricsRelations.lean",
-          "path": "projects/fano-threefolds/FanoThreefolds/QuadricsRelations.lean",
-          "commit": "3d19f62",
+          "label": "Project source and documentation records retained locally.",
           "kind": "source"
         },
         {
-          "label": "FanoThreefolds/QuadricsImageIdentification.lean",
-          "path": "projects/fano-threefolds/FanoThreefolds/QuadricsImageIdentification.lean",
-          "commit": "3d19f62",
-          "kind": "source"
+          "label": "Project verification records retained locally.",
+          "kind": "audit"
         }
       ],
       "caveats": [],
@@ -2519,34 +2128,12 @@ window.FANO_GRAPH = {
       ],
       "evidence": [
         {
-          "label": "quadrics-intrinsic-model-verification.json",
-          "path": "projects/fano-threefolds/audit/quadrics-intrinsic-model-verification.json",
-          "commit": "3d19f62",
-          "kind": "audit"
-        },
-        {
-          "label": "quadrics-acceptance.json",
-          "path": "projects/fano-threefolds/audit/quadrics-acceptance.json",
-          "commit": "3d19f62",
-          "kind": "audit"
-        },
-        {
-          "label": "DEGREE-FOUR-PROOFS.md",
-          "path": "projects/fano-threefolds/audit/DEGREE-FOUR-PROOFS.md",
-          "commit": "3d19f62",
-          "kind": "audit"
-        },
-        {
-          "label": "FanoThreefolds/QuadricsRecognition.lean",
-          "path": "projects/fano-threefolds/FanoThreefolds/QuadricsRecognition.lean",
-          "commit": "3d19f62",
+          "label": "Project source and documentation records retained locally.",
           "kind": "source"
         },
         {
-          "label": "FanoThreefolds/QuadricsProposal.lean",
-          "path": "projects/fano-threefolds/FanoThreefolds/QuadricsProposal.lean",
-          "commit": "3d19f62",
-          "kind": "source"
+          "label": "Project verification records retained locally.",
+          "kind": "audit"
         }
       ],
       "caveats": [
@@ -2579,10 +2166,8 @@ window.FANO_GRAPH = {
       ],
       "evidence": [
         {
-          "label": "quadrics-geometry-verification.json",
-          "path": "projects/fano-threefolds/audit/quadrics-geometry-verification.json",
-          "kind": "audit",
-          "commit": "c1588db"
+          "label": "Project verification records retained locally.",
+          "kind": "audit"
         }
       ],
       "caveats": [],
@@ -2609,16 +2194,12 @@ window.FANO_GRAPH = {
       ],
       "evidence": [
         {
-          "label": "quadrics-chart-verification.json",
-          "path": "projects/fano-threefolds/audit/quadrics-chart-verification.json",
-          "kind": "audit",
-          "commit": "adf1a91"
+          "label": "Project source and documentation records retained locally.",
+          "kind": "source"
         },
         {
-          "label": "FanoThreefolds/QuadricsConstructionCharts.lean",
-          "path": "projects/fano-threefolds/FanoThreefolds/QuadricsConstructionCharts.lean",
-          "kind": "source",
-          "commit": "ad229d4"
+          "label": "Project verification records retained locally.",
+          "kind": "audit"
         }
       ],
       "caveats": [],
@@ -2650,28 +2231,12 @@ window.FANO_GRAPH = {
       ],
       "evidence": [
         {
-          "label": "quadrics-global-cut-verification.json",
-          "path": "projects/fano-threefolds/audit/quadrics-global-cut-verification.json",
-          "commit": "3d19f62",
-          "kind": "audit"
-        },
-        {
-          "label": "quadrics-acceptance.json",
-          "path": "projects/fano-threefolds/audit/quadrics-acceptance.json",
-          "commit": "3d19f62",
-          "kind": "audit"
-        },
-        {
-          "label": "DEGREE-FOUR-PROOFS.md",
-          "path": "projects/fano-threefolds/audit/DEGREE-FOUR-PROOFS.md",
-          "commit": "3d19f62",
-          "kind": "audit"
-        },
-        {
-          "label": "FanoThreefolds/QuadricsConstructionSecondCut.lean",
-          "path": "projects/fano-threefolds/FanoThreefolds/QuadricsConstructionSecondCut.lean",
-          "commit": "3d19f62",
+          "label": "Project source and documentation records retained locally.",
           "kind": "source"
+        },
+        {
+          "label": "Project verification records retained locally.",
+          "kind": "audit"
         }
       ],
       "caveats": [],
@@ -2705,34 +2270,12 @@ window.FANO_GRAPH = {
       ],
       "evidence": [
         {
-          "label": "quadrics-supplied-model-verification.json",
-          "path": "projects/fano-threefolds/audit/quadrics-supplied-model-verification.json",
-          "commit": "3d19f62",
-          "kind": "audit"
-        },
-        {
-          "label": "quadrics-acceptance.json",
-          "path": "projects/fano-threefolds/audit/quadrics-acceptance.json",
-          "commit": "3d19f62",
-          "kind": "audit"
-        },
-        {
-          "label": "DEGREE-FOUR-PROOFS.md",
-          "path": "projects/fano-threefolds/audit/DEGREE-FOUR-PROOFS.md",
-          "commit": "3d19f62",
-          "kind": "audit"
-        },
-        {
-          "label": "FanoThreefolds/QuadricsEmbedded.lean",
-          "path": "projects/fano-threefolds/FanoThreefolds/QuadricsEmbedded.lean",
-          "commit": "3d19f62",
+          "label": "Project source and documentation records retained locally.",
           "kind": "source"
         },
         {
-          "label": "FanoThreefolds/QuadricsSuppliedGeometry.lean",
-          "path": "projects/fano-threefolds/FanoThreefolds/QuadricsSuppliedGeometry.lean",
-          "commit": "3d19f62",
-          "kind": "source"
+          "label": "Project verification records retained locally.",
+          "kind": "audit"
         }
       ],
       "caveats": [],
@@ -2765,34 +2308,12 @@ window.FANO_GRAPH = {
       ],
       "evidence": [
         {
-          "label": "quadrics-supplied-model-verification.json",
-          "path": "projects/fano-threefolds/audit/quadrics-supplied-model-verification.json",
-          "commit": "3d19f62",
-          "kind": "audit"
-        },
-        {
-          "label": "quadrics-acceptance.json",
-          "path": "projects/fano-threefolds/audit/quadrics-acceptance.json",
-          "commit": "3d19f62",
-          "kind": "audit"
-        },
-        {
-          "label": "DEGREE-FOUR-PROOFS.md",
-          "path": "projects/fano-threefolds/audit/DEGREE-FOUR-PROOFS.md",
-          "commit": "3d19f62",
-          "kind": "audit"
-        },
-        {
-          "label": "FanoThreefolds/QuadricsSuppliedAdjunction.lean",
-          "path": "projects/fano-threefolds/FanoThreefolds/QuadricsSuppliedAdjunction.lean",
-          "commit": "3d19f62",
+          "label": "Project source and documentation records retained locally.",
           "kind": "source"
         },
         {
-          "label": "FanoThreefolds/QuadricsSuppliedNumerics.lean",
-          "path": "projects/fano-threefolds/FanoThreefolds/QuadricsSuppliedNumerics.lean",
-          "commit": "3d19f62",
-          "kind": "source"
+          "label": "Project verification records retained locally.",
+          "kind": "audit"
         }
       ],
       "caveats": [],
@@ -2824,28 +2345,12 @@ window.FANO_GRAPH = {
       ],
       "evidence": [
         {
-          "label": "quadrics-supplied-model-verification.json",
-          "path": "projects/fano-threefolds/audit/quadrics-supplied-model-verification.json",
-          "commit": "3d19f62",
-          "kind": "audit"
-        },
-        {
-          "label": "quadrics-acceptance.json",
-          "path": "projects/fano-threefolds/audit/quadrics-acceptance.json",
-          "commit": "3d19f62",
-          "kind": "audit"
-        },
-        {
-          "label": "DEGREE-FOUR-PROOFS.md",
-          "path": "projects/fano-threefolds/audit/DEGREE-FOUR-PROOFS.md",
-          "commit": "3d19f62",
-          "kind": "audit"
-        },
-        {
-          "label": "FanoThreefolds/QuadricsSuppliedNumerics.lean",
-          "path": "projects/fano-threefolds/FanoThreefolds/QuadricsSuppliedNumerics.lean",
-          "commit": "3d19f62",
+          "label": "Project source and documentation records retained locally.",
           "kind": "source"
+        },
+        {
+          "label": "Project verification records retained locally.",
+          "kind": "audit"
         }
       ],
       "caveats": [],
@@ -2882,34 +2387,12 @@ window.FANO_GRAPH = {
       ],
       "evidence": [
         {
-          "label": "quadrics-supplied-model-verification.json",
-          "path": "projects/fano-threefolds/audit/quadrics-supplied-model-verification.json",
-          "commit": "3d19f62",
-          "kind": "audit"
-        },
-        {
-          "label": "quadrics-acceptance.json",
-          "path": "projects/fano-threefolds/audit/quadrics-acceptance.json",
-          "commit": "3d19f62",
-          "kind": "audit"
-        },
-        {
-          "label": "DEGREE-FOUR-PROOFS.md",
-          "path": "projects/fano-threefolds/audit/DEGREE-FOUR-PROOFS.md",
-          "commit": "3d19f62",
-          "kind": "audit"
-        },
-        {
-          "label": "FanoThreefolds/QuadricsSuppliedPicardComplement.lean",
-          "path": "projects/fano-threefolds/FanoThreefolds/QuadricsSuppliedPicardComplement.lean",
-          "commit": "3d19f62",
+          "label": "Project source and documentation records retained locally.",
           "kind": "source"
         },
         {
-          "label": "FanoThreefolds/QuadricsSuppliedPicard.lean",
-          "path": "projects/fano-threefolds/FanoThreefolds/QuadricsSuppliedPicard.lean",
-          "commit": "3d19f62",
-          "kind": "source"
+          "label": "Project verification records retained locally.",
+          "kind": "audit"
         }
       ],
       "caveats": [
@@ -2945,34 +2428,12 @@ window.FANO_GRAPH = {
       ],
       "evidence": [
         {
-          "label": "quadrics-supplied-model-verification.json",
-          "path": "projects/fano-threefolds/audit/quadrics-supplied-model-verification.json",
-          "commit": "3d19f62",
-          "kind": "audit"
-        },
-        {
-          "label": "quadrics-acceptance.json",
-          "path": "projects/fano-threefolds/audit/quadrics-acceptance.json",
-          "commit": "3d19f62",
-          "kind": "audit"
-        },
-        {
-          "label": "DEGREE-FOUR-PROOFS.md",
-          "path": "projects/fano-threefolds/audit/DEGREE-FOUR-PROOFS.md",
-          "commit": "3d19f62",
-          "kind": "audit"
-        },
-        {
-          "label": "FanoThreefolds/QuadricsConstruction.lean",
-          "path": "projects/fano-threefolds/FanoThreefolds/QuadricsConstruction.lean",
-          "commit": "3d19f62",
+          "label": "Project source and documentation records retained locally.",
           "kind": "source"
         },
         {
-          "label": "FanoThreefolds/QuadricsSuppliedPicard.lean",
-          "path": "projects/fano-threefolds/FanoThreefolds/QuadricsSuppliedPicard.lean",
-          "commit": "3d19f62",
-          "kind": "source"
+          "label": "Project verification records retained locally.",
+          "kind": "audit"
         }
       ],
       "caveats": [],
@@ -3007,40 +2468,12 @@ window.FANO_GRAPH = {
       ],
       "evidence": [
         {
-          "label": "quadrics-supplied-model-verification.json",
-          "path": "projects/fano-threefolds/audit/quadrics-supplied-model-verification.json",
-          "commit": "3d19f62",
-          "kind": "audit"
-        },
-        {
-          "label": "quadrics-acceptance.json",
-          "path": "projects/fano-threefolds/audit/quadrics-acceptance.json",
-          "commit": "3d19f62",
-          "kind": "audit"
-        },
-        {
-          "label": "DEGREE-FOUR-PROOFS.md",
-          "path": "projects/fano-threefolds/audit/DEGREE-FOUR-PROOFS.md",
-          "commit": "3d19f62",
-          "kind": "audit"
-        },
-        {
-          "label": "FanoThreefolds/QuadricsConstruction.lean",
-          "path": "projects/fano-threefolds/FanoThreefolds/QuadricsConstruction.lean",
-          "commit": "3d19f62",
+          "label": "Project source and documentation records retained locally.",
           "kind": "source"
         },
         {
-          "label": "FanoThreefolds/QuadricsProposal.lean",
-          "path": "projects/fano-threefolds/FanoThreefolds/QuadricsProposal.lean",
-          "commit": "3d19f62",
-          "kind": "source"
-        },
-        {
-          "label": "FanoThreefolds/QuadricsConstructionAudit.lean",
-          "path": "projects/fano-threefolds/FanoThreefolds/QuadricsConstructionAudit.lean",
-          "commit": "3d19f62",
-          "kind": "source"
+          "label": "Project verification records retained locally.",
+          "kind": "audit"
         }
       ],
       "caveats": [
@@ -3077,34 +2510,12 @@ window.FANO_GRAPH = {
       ],
       "evidence": [
         {
-          "label": "quadrics-supplied-model-verification.json",
-          "path": "projects/fano-threefolds/audit/quadrics-supplied-model-verification.json",
-          "commit": "3d19f62",
-          "kind": "audit"
-        },
-        {
-          "label": "quadrics-acceptance.json",
-          "path": "projects/fano-threefolds/audit/quadrics-acceptance.json",
-          "commit": "3d19f62",
-          "kind": "audit"
-        },
-        {
-          "label": "DEGREE-FOUR-PROOFS.md",
-          "path": "projects/fano-threefolds/audit/DEGREE-FOUR-PROOFS.md",
-          "commit": "3d19f62",
-          "kind": "audit"
-        },
-        {
-          "label": "FanoThreefolds/QuadricsDiagonalSmooth.lean",
-          "path": "projects/fano-threefolds/FanoThreefolds/QuadricsDiagonalSmooth.lean",
-          "commit": "3d19f62",
+          "label": "Project source and documentation records retained locally.",
           "kind": "source"
         },
         {
-          "label": "FanoThreefolds/QuadricsJacobian.lean",
-          "path": "projects/fano-threefolds/FanoThreefolds/QuadricsJacobian.lean",
-          "commit": "3d19f62",
-          "kind": "source"
+          "label": "Project verification records retained locally.",
+          "kind": "audit"
         }
       ],
       "caveats": [
@@ -3135,41 +2546,17 @@ window.FANO_GRAPH = {
       ],
       "evidence": [
         {
-          "label": "Weighted-sextic public build, expanded-type audit and separate direct replay",
-          "path": "projects/fano-threefolds/audit/panel-b-weighted-sextic-verification.json",
-          "commit": "7ff5b2f0b429f4dba0aac34ca1c8932215988995",
-          "sha256": "38a16ac1ddd51d0e333eb4a9fe1f9ddc51a53cdcbdcaf6ad532196d025bf955e",
-          "kind": "audit"
-        },
-        {
-          "label": "Weighted-sextic public import closure and source preservation",
-          "path": "projects/fano-threefolds/audit/panel-b-weighted-sextic-public-closure.json",
-          "commit": "7ff5b2f0b429f4dba0aac34ca1c8932215988995",
-          "sha256": "f2340b7ce0024ded77ffb73b398e3712176c2f0714db1f053bc4eee6c723727f",
-          "kind": "audit"
-        },
-        {
-          "label": "Canonical supplied weighted-sextic invariant theorem",
-          "path": "projects/fano-threefolds/FanoThreefolds/SexticConstructionProof.lean",
-          "commit": "7ff5b2f0b429f4dba0aac34ca1c8932215988995",
-          "sha256": "a3de24aa7469ea673f84124b69ae684bcce9c21c0261b7fb5e08beb28fced7a5",
+          "label": "Project source and documentation records retained locally.",
           "kind": "source"
         },
         {
-          "label": "Book, rank-one progress panels A–F",
-          "path": "book/chapters/fano-rank-one-progress.tex",
-          "kind": "source"
+          "label": "Project verification records retained locally.",
+          "kind": "audit"
         },
         {
           "label": "Iskovskikh–Prokhorov, Fano Varieties (1999)",
           "url": "https://link.springer.com/book/9783540614685",
           "kind": "literature"
-        },
-        {
-          "label": "Eight remaining targets: statement elaboration only",
-          "path": "projects/fano-threefolds/audit/panel-b-remaining-statements-verification.json",
-          "commit": "a24050a",
-          "kind": "audit"
         }
       ],
       "caveats": [
@@ -3203,22 +2590,12 @@ window.FANO_GRAPH = {
       ],
       "evidence": [
         {
-          "label": "panel-b-api-integral-member-candidate-3-public-verification.json",
-          "path": "projects/fano-threefolds/audit/panel-b-api-integral-member-candidate-3-public-verification.json",
-          "commit": "be523c2",
+          "label": "Project source and documentation records retained locally.",
+          "kind": "source"
+        },
+        {
+          "label": "Project verification records retained locally.",
           "kind": "audit"
-        },
-        {
-          "label": "PanelBDegreeOneIntegralMember.lean",
-          "path": "projects/fano-threefolds/FanoThreefolds/PanelBDegreeOneIntegralMember.lean",
-          "commit": "9bae762",
-          "kind": "source"
-        },
-        {
-          "label": "PanelBDegreeOneMemberAudit.lean",
-          "path": "projects/fano-threefolds/FanoThreefolds/PanelBDegreeOneMemberAudit.lean",
-          "commit": "be523c2",
-          "kind": "source"
         }
       ],
       "caveats": [
@@ -3251,67 +2628,12 @@ window.FANO_GRAPH = {
       ],
       "evidence": [
         {
-          "label": "Main-library integration: 26-report production verification",
-          "path": "projects/fano-threefolds/audit/panel-b-api-integration-verification.json",
-          "commit": "7625fbd",
-          "sha256": "e312925eaf21dfef85b73857232b2546022dced058b7037c73b3458f6c7efc80",
+          "label": "Project source and documentation records retained locally.",
+          "kind": "source"
+        },
+        {
+          "label": "Project verification records retained locally.",
           "kind": "audit"
-        },
-        {
-          "label": "Combined public endpoint, independent-type and axiom audit",
-          "path": "projects/fano-threefolds/FanoThreefolds/PanelBIntegrationAudit.lean",
-          "commit": "7625fbd",
-          "sha256": "401ba903bbcf83865c3b05ea6d9465f152e16f11846c1fafe415c7cfa91cf64a",
-          "kind": "audit"
-        },
-        {
-          "label": "Canonical regular-pair proof",
-          "path": "projects/fano-threefolds/FanoThreefolds/DegreeOneRegularPairProof.lean",
-          "commit": "7625fbd",
-          "sha256": "d009aaa2a2113ef9b10ac8dcb0ea9530166259cd76d42f710192d8ab79a03323",
-          "kind": "source"
-        },
-        {
-          "label": "Canonical regular-pair statement and expansion",
-          "path": "projects/fano-threefolds/FanoThreefolds/DegreeOneRegularPairTarget.lean",
-          "commit": "7625fbd",
-          "sha256": "e92f145a9cf1cacc4fc28d28ef90566b0934f04c3ef01d5c65984492c4a1e388",
-          "kind": "source"
-        },
-        {
-          "label": "Canonical integral Cartier helper",
-          "path": "projects/fano-threefolds/FanoThreefolds/DegreeOneRegularPairCartier.lean",
-          "commit": "7625fbd",
-          "sha256": "c2f03e4424b64ba4d9d0006346037b896d2b86e07eef5620376eac986018cc14",
-          "kind": "source"
-        },
-        {
-          "label": "Completed isolated regular-pair verification receipt",
-          "path": "research/fano-panel-b/api-standalone-regular-pair-2026-11-28/control/run-20261128-105922-20460/controller-result.json",
-          "kind": "audit"
-        },
-        {
-          "label": "Frozen regular-pair statement and independent expansion",
-          "path": "research/fano-panel-b/api-standalone-regular-pair-2026-11-28/worktree/FanoThreefolds/APIRegularPairTarget.lean",
-          "sha256": "21673738a610d14dd41e0d01fa79101a0644f654349d7e113c89ef327474d884",
-          "kind": "source"
-        },
-        {
-          "label": "Regular-pair proof, SHA-256 d414cb16…",
-          "path": "research/fano-panel-b/api-standalone-regular-pair-2026-11-28/worktree/FanoThreefolds/APIRegularPairProof.lean",
-          "sha256": "d414cb16b4dcde9c222106b8e6a51461c6634d8e97a60737e686ccda1a628689",
-          "kind": "source"
-        },
-        {
-          "label": "Cartier helper, SHA-256 c2f03e44…",
-          "path": "research/fano-panel-b/api-standalone-regular-pair-2026-11-28/worktree/FanoThreefolds/APIRegularPairCartier.lean",
-          "sha256": "c2f03e4424b64ba4d9d0006346037b896d2b86e07eef5620376eac986018cc14",
-          "kind": "source"
-        },
-        {
-          "label": "Regular-pair theorem and axiom audit",
-          "path": "research/fano-panel-b/api-standalone-regular-pair-2026-11-28/worktree/FanoThreefolds/APIRegularPairAudit.lean",
-          "kind": "source"
         }
       ],
       "caveats": [
@@ -3351,115 +2673,17 @@ window.FANO_GRAPH = {
       ],
       "evidence": [
         {
-          "label": "Main-library integration: 26-report production verification",
-          "path": "projects/fano-threefolds/audit/panel-b-api-integration-verification.json",
-          "commit": "7625fbd",
-          "sha256": "e312925eaf21dfef85b73857232b2546022dced058b7037c73b3458f6c7efc80",
+          "label": "Project source and documentation records retained locally.",
+          "kind": "source"
+        },
+        {
+          "label": "Project verification records retained locally.",
           "kind": "audit"
-        },
-        {
-          "label": "Combined public endpoint, independent-type and axiom audit",
-          "path": "projects/fano-threefolds/FanoThreefolds/PanelBIntegrationAudit.lean",
-          "commit": "7625fbd",
-          "sha256": "401ba903bbcf83865c3b05ea6d9465f152e16f11846c1fafe415c7cfa91cf64a",
-          "kind": "audit"
-        },
-        {
-          "label": "Public degree-one recognition export",
-          "path": "projects/fano-threefolds/FanoThreefolds/DegreeOneRecognition.lean",
-          "commit": "7625fbd",
-          "sha256": "e878e2a849db83e108e2fec2121744664b0a93c9683dc241ed7eb625c9c0cfbf",
-          "kind": "source"
-        },
-        {
-          "label": "Canonical weighted-sextic recognition assembly",
-          "path": "projects/fano-threefolds/FanoThreefolds/DegreeOneRecognitionAssembly.lean",
-          "commit": "7625fbd",
-          "sha256": "5503974d10e26e74997d7086fe8cd1f6ce891f8db62dac323ec0c67d3214453d",
-          "kind": "source"
-        },
-        {
-          "label": "Canonical recognition statement and independent expansion",
-          "path": "projects/fano-threefolds/FanoThreefolds/DegreeOneRecognitionTarget.lean",
-          "commit": "7625fbd",
-          "sha256": "05c636a58f3aad6c732c8cd1e7dce3e658b628f7d4b5401aef85bb478dbd47b8",
-          "kind": "source"
-        },
-        {
-          "label": "Canonical actual section-ring restriction proof",
-          "path": "projects/fano-threefolds/FanoThreefolds/DegreeOneSectionRingProof.lean",
-          "commit": "7625fbd",
-          "sha256": "a7643ac408d8fb0f08292c59cbef8d3d45efee82b5b8bcf33f5c47246cd1aba8",
-          "kind": "source"
-        },
-        {
-          "label": "Canonical section-ring statement and expansion",
-          "path": "projects/fano-threefolds/FanoThreefolds/DegreeOneSectionRingTarget.lean",
-          "commit": "7625fbd",
-          "sha256": "1983dddb52e856890c641e28b39c46665370f9db3846ff4d6080d10962264e93",
-          "kind": "source"
-        },
-        {
-          "label": "Full degree-one recognition: completed isolated verification receipt",
-          "path": "research/fano-panel-b/degree-one-recognition-api-2026-11-28/control/run-20261128-222330-49175/controller-result.json",
-          "kind": "audit"
-        },
-        {
-          "label": "Exact recognition statement and independent expansion",
-          "path": "research/fano-panel-b/degree-one-recognition-api-2026-11-28/worktree/FanoThreefolds/APIDegreeOneTarget.lean",
-          "sha256": "05c636a58f3aad6c732c8cd1e7dce3e658b628f7d4b5401aef85bb478dbd47b8",
-          "kind": "source"
-        },
-        {
-          "label": "Full recognition proof and endpoint",
-          "path": "research/fano-panel-b/degree-one-recognition-api-2026-11-28/worktree/FanoThreefolds/APIDegreeOneProof.lean",
-          "sha256": "2bd90c20940a62f42fe88892c293a6cacbce9d0a30656df96f38bf78393addbb",
-          "kind": "source"
-        },
-        {
-          "label": "Named, independently expanded and axiom audit",
-          "path": "research/fano-panel-b/degree-one-recognition-api-2026-11-28/worktree/FanoThreefolds/APIDegreeOneAudit.lean",
-          "sha256": "c09ce94c8dd6491fb2a2cb83b6c33bcdfe59e5ef7c9ce788048a2b3c538096c2",
-          "kind": "source"
-        },
-        {
-          "label": "Verified actual section-ring restrictions: completed isolated receipt",
-          "path": "research/fano-panel-b/api-dual-2026-11-28/lanes/section-ring/control/run-20261128-124446-51227/controller-result.json",
-          "kind": "audit"
-        },
-        {
-          "label": "Section-ring statement and independent expansion",
-          "path": "research/fano-panel-b/api-dual-2026-11-28/lanes/section-ring/worktree/FanoThreefolds/APISectionRingTarget.lean",
-          "sha256": "1983dddb52e856890c641e28b39c46665370f9db3846ff4d6080d10962264e93",
-          "kind": "source"
-        },
-        {
-          "label": "Section-ring proof and exact endpoint",
-          "path": "research/fano-panel-b/api-dual-2026-11-28/lanes/section-ring/worktree/FanoThreefolds/APISectionRingProof.lean",
-          "sha256": "53b420edd0b2d1e8876447a1f6860fb0066842099c28fdbcd83f0c3fb2f28a29",
-          "kind": "source"
-        },
-        {
-          "label": "Book, rank-one progress panels A–F",
-          "path": "book/chapters/fano-rank-one-progress.tex",
-          "kind": "source"
         },
         {
           "label": "Iskovskikh–Prokhorov, Fano Varieties (1999)",
           "url": "https://link.springer.com/book/9783540614685",
           "kind": "literature"
-        },
-        {
-          "label": "panel-b-api-integral-member-candidate-3-public-verification.json",
-          "path": "projects/fano-threefolds/audit/panel-b-api-integral-member-candidate-3-public-verification.json",
-          "commit": "be523c2",
-          "kind": "audit"
-        },
-        {
-          "label": "Eight remaining targets: statement elaboration only",
-          "path": "projects/fano-threefolds/audit/panel-b-remaining-statements-verification.json",
-          "commit": "a24050a",
-          "kind": "audit"
         }
       ],
       "caveats": [
@@ -3496,48 +2720,17 @@ window.FANO_GRAPH = {
       ],
       "evidence": [
         {
-          "label": "Weighted-sextic public build, expanded-type audit and separate direct replay",
-          "path": "projects/fano-threefolds/audit/panel-b-weighted-sextic-verification.json",
-          "commit": "7ff5b2f0b429f4dba0aac34ca1c8932215988995",
-          "sha256": "38a16ac1ddd51d0e333eb4a9fe1f9ddc51a53cdcbdcaf6ad532196d025bf955e",
+          "label": "Project source and documentation records retained locally.",
+          "kind": "source"
+        },
+        {
+          "label": "Project verification records retained locally.",
           "kind": "audit"
-        },
-        {
-          "label": "Weighted-sextic public import closure and source preservation",
-          "path": "projects/fano-threefolds/audit/panel-b-weighted-sextic-public-closure.json",
-          "commit": "7ff5b2f0b429f4dba0aac34ca1c8932215988995",
-          "sha256": "f2340b7ce0024ded77ffb73b398e3712176c2f0714db1f053bc4eee6c723727f",
-          "kind": "audit"
-        },
-        {
-          "label": "Canonical actual coefficient-space parameter-open theorem",
-          "path": "projects/fano-threefolds/FanoThreefolds/SexticFamilyProof.lean",
-          "commit": "7ff5b2f0b429f4dba0aac34ca1c8932215988995",
-          "sha256": "0fe9a2011fc768ce150dee75d3f1f74194fa83350563f2a6266fb6b7ebb3e43a",
-          "kind": "source"
-        },
-        {
-          "label": "Explicit admissible Fermat sextic and invariant-bearing example",
-          "path": "projects/fano-threefolds/FanoThreefolds/SexticFamilyExample.lean",
-          "commit": "7ff5b2f0b429f4dba0aac34ca1c8932215988995",
-          "sha256": "8c5206a0cb44659dd606c10e999b577125655951e4671093d8ec1c3c90a0bfa7",
-          "kind": "source"
-        },
-        {
-          "label": "Book, rank-one progress panels A–F",
-          "path": "book/chapters/fano-rank-one-progress.tex",
-          "kind": "source"
         },
         {
           "label": "De Biase–Fatighenti–Tanturri, Fano 3-folds from homogeneous vector bundles over Grassmannians",
           "url": "https://arxiv.org/abs/2009.13382",
           "kind": "literature"
-        },
-        {
-          "label": "Eight remaining targets: statement elaboration only",
-          "path": "projects/fano-threefolds/audit/panel-b-remaining-statements-verification.json",
-          "commit": "a24050a",
-          "kind": "audit"
         }
       ],
       "caveats": [
@@ -3575,22 +2768,12 @@ window.FANO_GRAPH = {
       ],
       "evidence": [
         {
-          "label": "double-solid-generation-verification.json",
-          "path": "projects/fano-threefolds/audit/double-solid-generation-verification.json",
-          "commit": "6a77d67",
-          "kind": "audit"
-        },
-        {
-          "label": "double-solid-cover-map-verification.json",
-          "path": "projects/fano-threefolds/audit/double-solid-cover-map-verification.json",
-          "commit": "55a6c7f",
-          "kind": "audit"
-        },
-        {
-          "label": "DoubleSolidGenerationFinite.lean",
-          "path": "projects/fano-threefolds/FanoThreefolds/DoubleSolidGenerationFinite.lean",
-          "commit": "55a6c7f",
+          "label": "Project source and documentation records retained locally.",
           "kind": "source"
+        },
+        {
+          "label": "Project verification records retained locally.",
+          "kind": "audit"
         }
       ],
       "caveats": [
@@ -3623,22 +2806,12 @@ window.FANO_GRAPH = {
       ],
       "evidence": [
         {
-          "label": "double-solid-cover-map-verification.json",
-          "path": "projects/fano-threefolds/audit/double-solid-cover-map-verification.json",
-          "commit": "55a6c7f",
+          "label": "Project source and documentation records retained locally.",
+          "kind": "source"
+        },
+        {
+          "label": "Project verification records retained locally.",
           "kind": "audit"
-        },
-        {
-          "label": "DoubleCoverAlgebraCore.lean",
-          "path": "projects/fano-threefolds/FanoThreefolds/DoubleCoverAlgebraCore.lean",
-          "commit": "55a6c7f",
-          "kind": "source"
-        },
-        {
-          "label": "DoubleSolidConstructionBranch.lean",
-          "path": "projects/fano-threefolds/FanoThreefolds/DoubleSolidConstructionBranch.lean",
-          "commit": "55a6c7f",
-          "kind": "source"
         }
       ],
       "caveats": [
@@ -3670,16 +2843,12 @@ window.FANO_GRAPH = {
       ],
       "evidence": [
         {
-          "label": "double-solid-fermat-verification.json",
-          "path": "projects/fano-threefolds/audit/double-solid-fermat-verification.json",
-          "commit": "2359c3e",
-          "kind": "audit"
+          "label": "Project source and documentation records retained locally.",
+          "kind": "source"
         },
         {
-          "label": "DoubleSolidConstructionFermat.lean",
-          "path": "projects/fano-threefolds/FanoThreefolds/DoubleSolidConstructionFermat.lean",
-          "commit": "2359c3e",
-          "kind": "source"
+          "label": "Project verification records retained locally.",
+          "kind": "audit"
         }
       ],
       "caveats": [
@@ -3717,22 +2886,12 @@ window.FANO_GRAPH = {
       ],
       "evidence": [
         {
-          "label": "double-solid-geometry-verification.json",
-          "path": "projects/fano-threefolds/audit/double-solid-geometry-verification.json",
-          "commit": "81cf101",
+          "label": "Project source and documentation records retained locally.",
+          "kind": "source"
+        },
+        {
+          "label": "Project verification records retained locally.",
           "kind": "audit"
-        },
-        {
-          "label": "DoubleSolidRecognition.lean",
-          "path": "projects/fano-threefolds/FanoThreefolds/DoubleSolidRecognition.lean",
-          "commit": "81cf101",
-          "kind": "source"
-        },
-        {
-          "label": "DoubleCoverAlgebraIdentification.lean",
-          "path": "projects/fano-threefolds/FanoThreefolds/DoubleCoverAlgebraIdentification.lean",
-          "commit": "81cf101",
-          "kind": "source"
         }
       ],
       "caveats": [
@@ -3766,27 +2925,11 @@ window.FANO_GRAPH = {
       ],
       "evidence": [
         {
-          "label": "DoubleSolidConstructionPicard.lean",
-          "path": "projects/fano-threefolds/FanoThreefolds/DoubleSolidConstructionPicard.lean",
-          "commit": "8d05105",
+          "label": "Project source and documentation records retained locally.",
           "kind": "source"
         },
         {
-          "label": "DoubleSolidConverse.lean",
-          "path": "projects/fano-threefolds/FanoThreefolds/DoubleSolidConverse.lean",
-          "commit": "8d05105",
-          "kind": "source"
-        },
-        {
-          "label": "double-solid-converse-verification.json",
-          "path": "projects/fano-threefolds/audit/double-solid-converse-verification.json",
-          "commit": "8d05105",
-          "kind": "audit"
-        },
-        {
-          "label": "double-solid-acceptance.json",
-          "path": "projects/fano-threefolds/audit/double-solid-acceptance.json",
-          "commit": "8d05105",
+          "label": "Project verification records retained locally.",
           "kind": "audit"
         }
       ],
@@ -3818,27 +2961,11 @@ window.FANO_GRAPH = {
       ],
       "evidence": [
         {
-          "label": "double-solid-geometry-verification.json",
-          "path": "projects/fano-threefolds/audit/double-solid-geometry-verification.json",
-          "commit": "81cf101",
-          "kind": "audit"
-        },
-        {
-          "label": "DoubleSolidConverse.lean",
-          "path": "projects/fano-threefolds/FanoThreefolds/DoubleSolidConverse.lean",
-          "commit": "8d05105",
+          "label": "Project source and documentation records retained locally.",
           "kind": "source"
         },
         {
-          "label": "double-solid-converse-verification.json",
-          "path": "projects/fano-threefolds/audit/double-solid-converse-verification.json",
-          "commit": "8d05105",
-          "kind": "audit"
-        },
-        {
-          "label": "double-solid-acceptance.json",
-          "path": "projects/fano-threefolds/audit/double-solid-acceptance.json",
-          "commit": "8d05105",
+          "label": "Project verification records retained locally.",
           "kind": "audit"
         }
       ],
@@ -3873,16 +3000,12 @@ window.FANO_GRAPH = {
       ],
       "evidence": [
         {
-          "label": "double-solid-geometry-verification.json",
-          "path": "projects/fano-threefolds/audit/double-solid-geometry-verification.json",
-          "commit": "81cf101",
-          "kind": "audit"
+          "label": "Project source and documentation records retained locally.",
+          "kind": "source"
         },
         {
-          "label": "DoubleSolidRecognition.lean",
-          "path": "projects/fano-threefolds/FanoThreefolds/DoubleSolidRecognition.lean",
-          "commit": "81cf101",
-          "kind": "source"
+          "label": "Project verification records retained locally.",
+          "kind": "audit"
         }
       ],
       "caveats": [
@@ -3916,27 +3039,11 @@ window.FANO_GRAPH = {
       ],
       "evidence": [
         {
-          "label": "double-solid-fermat-verification.json",
-          "path": "projects/fano-threefolds/audit/double-solid-fermat-verification.json",
-          "commit": "2359c3e",
-          "kind": "audit"
-        },
-        {
-          "label": "DoubleSolidConverse.lean",
-          "path": "projects/fano-threefolds/FanoThreefolds/DoubleSolidConverse.lean",
-          "commit": "8d05105",
+          "label": "Project source and documentation records retained locally.",
           "kind": "source"
         },
         {
-          "label": "double-solid-converse-verification.json",
-          "path": "projects/fano-threefolds/audit/double-solid-converse-verification.json",
-          "commit": "8d05105",
-          "kind": "audit"
-        },
-        {
-          "label": "double-solid-acceptance.json",
-          "path": "projects/fano-threefolds/audit/double-solid-acceptance.json",
-          "commit": "8d05105",
+          "label": "Project verification records retained locally.",
           "kind": "audit"
         }
       ],
@@ -3970,79 +3077,17 @@ window.FANO_GRAPH = {
       ],
       "evidence": [
         {
-          "label": "Public normal audit and separate direct replay",
-          "path": "projects/fano-threefolds/audit/panel-b-three-boxes-audit-verification.json",
-          "commit": "9b7d9c7",
-          "sha256": "cb0ea343e3be56185c9d09881738cb68d7c06676cfd30d6ccb7e4ad594223457",
-          "kind": "audit"
-        },
-        {
-          "label": "Completed endpoints and exact public theorem identities",
-          "path": "projects/fano-threefolds/audit/panel-b-three-boxes-completion.json",
-          "commit": "9b7d9c7",
-          "sha256": "c3b0cfa2c3c7de7225ff73025cc2a53a5dacfed946c6c4040d491f47cc94805c",
-          "kind": "audit"
-        },
-        {
-          "label": "Public proof source",
-          "path": "projects/fano-threefolds/FanoThreefolds/PanelBSuppliedGrassmannianSection.lean",
-          "commit": "9b7d9c7",
-          "sha256": "fcd725435ea831e36df4abccf351cf51d357e64a04b06fb5a524c0cff8c2936c",
+          "label": "Project source and documentation records retained locally.",
           "kind": "source"
         },
         {
-          "label": "Book, rank-one progress panels A–F",
-          "path": "book/chapters/fano-rank-one-progress.tex",
-          "kind": "source"
+          "label": "Project verification records retained locally.",
+          "kind": "audit"
         },
         {
           "label": "Iskovskikh–Prokhorov, Fano Varieties (1999)",
           "url": "https://link.springer.com/book/9783540614685",
           "kind": "literature"
-        },
-        {
-          "label": "Degree-five source/API audit (unchecked drafts)",
-          "path": "research/fano-panel-b/degree-five-2026-11-28/AUDIT.md",
-          "kind": "source"
-        },
-        {
-          "label": "Exact pinned declarations and gaps",
-          "path": "research/fano-panel-b/degree-five-2026-11-28/DECLARATIONS.md",
-          "kind": "source"
-        },
-        {
-          "label": "Degree-five statement proposals (uncompiled)",
-          "path": "research/fano-panel-b/degree-five-2026-11-28/PROPOSED-STATEMENTS.lean",
-          "kind": "source"
-        },
-        {
-          "label": "Corrected Plücker compression/source audit (uncompiled draft)",
-          "path": "research/fano-panel-b/degree-five-2026-11-28/COMPRESSION-AUDIT.md",
-          "kind": "source"
-        },
-        {
-          "label": "panel-b-plucker-frame-verification.json",
-          "path": "projects/fano-threefolds/audit/panel-b-plucker-frame-verification.json",
-          "commit": "ca494b9",
-          "kind": "audit"
-        },
-        {
-          "label": "panel-b-ambient-algebra-verification.json",
-          "path": "projects/fano-threefolds/audit/panel-b-ambient-algebra-verification.json",
-          "commit": "ca494b9",
-          "kind": "audit"
-        },
-        {
-          "label": "panel-b-pentagon-chart-verification.json",
-          "path": "projects/fano-threefolds/audit/panel-b-pentagon-chart-verification.json",
-          "commit": "ca494b9",
-          "kind": "audit"
-        },
-        {
-          "label": "Five-point algebra and graded lifting: 32 audited declarations",
-          "path": "projects/fano-threefolds/audit/panel-b-graded-pentagon-audit-verification.json",
-          "commit": "dc34039",
-          "kind": "audit"
         }
       ],
       "caveats": [
@@ -4075,22 +3120,12 @@ window.FANO_GRAPH = {
       ],
       "evidence": [
         {
-          "label": "panel-b-embedding-verification.json",
-          "path": "projects/fano-threefolds/audit/panel-b-embedding-verification.json",
-          "commit": "07fb074",
+          "label": "Project source and documentation records retained locally.",
+          "kind": "source"
+        },
+        {
+          "label": "Project verification records retained locally.",
           "kind": "audit"
-        },
-        {
-          "label": "PanelBDegreeFiveEmbedding.lean",
-          "path": "projects/fano-threefolds/FanoThreefolds/PanelBDegreeFiveEmbedding.lean",
-          "commit": "8f76ce4",
-          "kind": "source"
-        },
-        {
-          "label": "PanelBEmbeddingAudit.lean",
-          "path": "projects/fano-threefolds/FanoThreefolds/PanelBEmbeddingAudit.lean",
-          "commit": "07fb074",
-          "kind": "source"
         }
       ],
       "caveats": [
@@ -4128,73 +3163,17 @@ window.FANO_GRAPH = {
       ],
       "evidence": [
         {
-          "label": "Public normal audit and separate direct replay",
-          "path": "projects/fano-threefolds/audit/panel-b-three-boxes-audit-verification.json",
-          "commit": "9b7d9c7",
-          "sha256": "cb0ea343e3be56185c9d09881738cb68d7c06676cfd30d6ccb7e4ad594223457",
-          "kind": "audit"
-        },
-        {
-          "label": "Completed endpoints and exact public theorem identities",
-          "path": "projects/fano-threefolds/audit/panel-b-three-boxes-completion.json",
-          "commit": "9b7d9c7",
-          "sha256": "c3b0cfa2c3c7de7225ff73025cc2a53a5dacfed946c6c4040d491f47cc94805c",
-          "kind": "audit"
-        },
-        {
-          "label": "Public proof source",
-          "path": "projects/fano-threefolds/FanoThreefolds/PanelBIntrinsicGrassmannianSection.lean",
-          "commit": "9b7d9c7",
-          "sha256": "96d28a025e431006219a0d29d3f79475878683df5ca3efd7bf9e53135d605595",
+          "label": "Project source and documentation records retained locally.",
           "kind": "source"
         },
         {
-          "label": "Book, rank-one progress panels A–F",
-          "path": "book/chapters/fano-rank-one-progress.tex",
-          "kind": "source"
+          "label": "Project verification records retained locally.",
+          "kind": "audit"
         },
         {
           "label": "Iskovskikh–Prokhorov, Fano Varieties (1999)",
           "url": "https://link.springer.com/book/9783540614685",
           "kind": "literature"
-        },
-        {
-          "label": "Degree-five source/API audit (unchecked drafts)",
-          "path": "research/fano-panel-b/degree-five-2026-11-28/AUDIT.md",
-          "kind": "source"
-        },
-        {
-          "label": "Exact pinned declarations and gaps",
-          "path": "research/fano-panel-b/degree-five-2026-11-28/DECLARATIONS.md",
-          "kind": "source"
-        },
-        {
-          "label": "Degree-five statement proposals (uncompiled)",
-          "path": "research/fano-panel-b/degree-five-2026-11-28/PROPOSED-STATEMENTS.lean",
-          "kind": "source"
-        },
-        {
-          "label": "Corrected Plücker compression/source audit (uncompiled draft)",
-          "path": "research/fano-panel-b/degree-five-2026-11-28/COMPRESSION-AUDIT.md",
-          "kind": "source"
-        },
-        {
-          "label": "panel-b-embedding-verification.json",
-          "path": "projects/fano-threefolds/audit/panel-b-embedding-verification.json",
-          "commit": "07fb074",
-          "kind": "audit"
-        },
-        {
-          "label": "panel-b-five-quadrics-proof-verification.json",
-          "path": "projects/fano-threefolds/audit/panel-b-five-quadrics-proof-verification.json",
-          "commit": "62cf0b1",
-          "kind": "audit"
-        },
-        {
-          "label": "Five-point algebra and graded lifting: 32 audited declarations",
-          "path": "projects/fano-threefolds/audit/panel-b-graded-pentagon-audit-verification.json",
-          "commit": "dc34039",
-          "kind": "audit"
         }
       ],
       "caveats": [
@@ -4230,44 +3209,12 @@ window.FANO_GRAPH = {
       ],
       "evidence": [
         {
-          "label": "Public normal audit and separate direct replay",
-          "path": "projects/fano-threefolds/audit/panel-b-parameter-open-verification.json",
-          "commit": "238322f",
-          "sha256": "d07c8a184767cd571c6a3749c8a79589b4e588d68da7b2a847a350c985525cf2",
+          "label": "Project source and documentation records retained locally.",
+          "kind": "source"
+        },
+        {
+          "label": "Project verification records retained locally.",
           "kind": "audit"
-        },
-        {
-          "label": "Public import closure checked against Git",
-          "path": "projects/fano-threefolds/audit/panel-b-parameter-open-public-closure.json",
-          "commit": "238322f",
-          "sha256": "93e34f9d50593cc1c55bdc2e8c2be97430f1013c538913ac1673297c736d42f8",
-          "kind": "audit"
-        },
-        {
-          "label": "Exact public statement and independent expansion",
-          "path": "projects/fano-threefolds/FanoThreefolds/PanelBParameterOpenAudit.lean",
-          "commit": "238322f",
-          "sha256": "c8943fa012dde600d9fe6e4b15553d2afef8b619eb125385a88a6a4c7085e3c8",
-          "kind": "source"
-        },
-        {
-          "label": "Actual nonempty smooth parameter open",
-          "path": "projects/fano-threefolds/FanoThreefolds/PanelBLinearSectionOpen.lean",
-          "commit": "238322f",
-          "sha256": "d89fcaea717110150b6c7813de095d3c648a0eedc278405fde391f6fa4f9ba74",
-          "kind": "source"
-        },
-        {
-          "label": "Full parameter-open theorem",
-          "path": "projects/fano-threefolds/FanoThreefolds/PanelBParameterLocus.lean",
-          "commit": "238322f",
-          "sha256": "1e5e4b432fc2df1faae4ca252c865463cc4ead79e57925637081137f7ff074e3",
-          "kind": "source"
-        },
-        {
-          "label": "Book, rank-one progress panels A–F",
-          "path": "book/chapters/fano-rank-one-progress.tex",
-          "kind": "source"
         },
         {
           "label": "De Biase–Fatighenti–Tanturri, Fano 3-folds from homogeneous vector bundles over Grassmannians",
@@ -4307,8 +3254,7 @@ window.FANO_GRAPH = {
       "leanDeclarations": [],
       "evidence": [
         {
-          "label": "Book, rank-one progress panels A–F",
-          "path": "book/chapters/fano-rank-one-progress.tex",
+          "label": "Project source and documentation records retained locally.",
           "kind": "source"
         },
         {
@@ -4346,8 +3292,7 @@ window.FANO_GRAPH = {
       "leanDeclarations": [],
       "evidence": [
         {
-          "label": "Book, rank-one progress panels A–F",
-          "path": "book/chapters/fano-rank-one-progress.tex",
+          "label": "Project source and documentation records retained locally.",
           "kind": "source"
         },
         {
@@ -4385,8 +3330,7 @@ window.FANO_GRAPH = {
       "leanDeclarations": [],
       "evidence": [
         {
-          "label": "Book, rank-one progress panels A–F",
-          "path": "book/chapters/fano-rank-one-progress.tex",
+          "label": "Project source and documentation records retained locally.",
           "kind": "source"
         },
         {
@@ -4424,8 +3368,7 @@ window.FANO_GRAPH = {
       "leanDeclarations": [],
       "evidence": [
         {
-          "label": "Book, rank-one progress panels A–F",
-          "path": "book/chapters/fano-rank-one-progress.tex",
+          "label": "Project source and documentation records retained locally.",
           "kind": "source"
         },
         {
@@ -4463,8 +3406,7 @@ window.FANO_GRAPH = {
       "leanDeclarations": [],
       "evidence": [
         {
-          "label": "Book, rank-one progress panels A–F",
-          "path": "book/chapters/fano-rank-one-progress.tex",
+          "label": "Project source and documentation records retained locally.",
           "kind": "source"
         },
         {
@@ -4502,8 +3444,7 @@ window.FANO_GRAPH = {
       "leanDeclarations": [],
       "evidence": [
         {
-          "label": "Book, rank-one progress panels A–F",
-          "path": "book/chapters/fano-rank-one-progress.tex",
+          "label": "Project source and documentation records retained locally.",
           "kind": "source"
         },
         {
@@ -4541,8 +3482,7 @@ window.FANO_GRAPH = {
       "leanDeclarations": [],
       "evidence": [
         {
-          "label": "Book, rank-one progress panels A–F",
-          "path": "book/chapters/fano-rank-one-progress.tex",
+          "label": "Project source and documentation records retained locally.",
           "kind": "source"
         },
         {
@@ -4580,8 +3520,7 @@ window.FANO_GRAPH = {
       "leanDeclarations": [],
       "evidence": [
         {
-          "label": "Book, rank-one progress panels A–F",
-          "path": "book/chapters/fano-rank-one-progress.tex",
+          "label": "Project source and documentation records retained locally.",
           "kind": "source"
         },
         {
@@ -4619,8 +3558,7 @@ window.FANO_GRAPH = {
       "leanDeclarations": [],
       "evidence": [
         {
-          "label": "Book, rank-one progress panels A–F",
-          "path": "book/chapters/fano-rank-one-progress.tex",
+          "label": "Project source and documentation records retained locally.",
           "kind": "source"
         },
         {
@@ -4658,8 +3596,7 @@ window.FANO_GRAPH = {
       "leanDeclarations": [],
       "evidence": [
         {
-          "label": "Book, rank-one progress panels A–F",
-          "path": "book/chapters/fano-rank-one-progress.tex",
+          "label": "Project source and documentation records retained locally.",
           "kind": "source"
         },
         {
@@ -4693,8 +3630,7 @@ window.FANO_GRAPH = {
       "leanDeclarations": [],
       "evidence": [
         {
-          "label": "Book, rank-one progress panels A–F",
-          "path": "book/chapters/fano-rank-one-progress.tex",
+          "label": "Project source and documentation records retained locally.",
           "kind": "source"
         },
         {
@@ -4735,8 +3671,7 @@ window.FANO_GRAPH = {
       "leanDeclarations": [],
       "evidence": [
         {
-          "label": "Book, rank-one progress panels A–F",
-          "path": "book/chapters/fano-rank-one-progress.tex",
+          "label": "Project source and documentation records retained locally.",
           "kind": "source"
         },
         {
@@ -4775,8 +3710,7 @@ window.FANO_GRAPH = {
       "leanDeclarations": [],
       "evidence": [
         {
-          "label": "Book, rank-one progress panels A–F",
-          "path": "book/chapters/fano-rank-one-progress.tex",
+          "label": "Project source and documentation records retained locally.",
           "kind": "source"
         },
         {
@@ -4814,8 +3748,7 @@ window.FANO_GRAPH = {
       "leanDeclarations": [],
       "evidence": [
         {
-          "label": "Book, rank-one progress panels A–F",
-          "path": "book/chapters/fano-rank-one-progress.tex",
+          "label": "Project source and documentation records retained locally.",
           "kind": "source"
         },
         {
@@ -4858,8 +3791,7 @@ window.FANO_GRAPH = {
       "leanDeclarations": [],
       "evidence": [
         {
-          "label": "Book, rank-one progress panels A–F",
-          "path": "book/chapters/fano-rank-one-progress.tex",
+          "label": "Project source and documentation records retained locally.",
           "kind": "source"
         },
         {
@@ -4901,8 +3833,7 @@ window.FANO_GRAPH = {
       "leanDeclarations": [],
       "evidence": [
         {
-          "label": "Book, rank-one progress panels A–F",
-          "path": "book/chapters/fano-rank-one-progress.tex",
+          "label": "Project source and documentation records retained locally.",
           "kind": "source"
         },
         {
@@ -4942,8 +3873,7 @@ window.FANO_GRAPH = {
       "leanDeclarations": [],
       "evidence": [
         {
-          "label": "Book, rank-one progress panels A–F",
-          "path": "book/chapters/fano-rank-one-progress.tex",
+          "label": "Project source and documentation records retained locally.",
           "kind": "source"
         },
         {
@@ -4986,8 +3916,7 @@ window.FANO_GRAPH = {
       "leanDeclarations": [],
       "evidence": [
         {
-          "label": "Book, rank-one progress panels A–F",
-          "path": "book/chapters/fano-rank-one-progress.tex",
+          "label": "Project source and documentation records retained locally.",
           "kind": "source"
         },
         {
@@ -5028,8 +3957,7 @@ window.FANO_GRAPH = {
       "leanDeclarations": [],
       "evidence": [
         {
-          "label": "Book, rank-one progress panels A–F",
-          "path": "book/chapters/fano-rank-one-progress.tex",
+          "label": "Project source and documentation records retained locally.",
           "kind": "source"
         },
         {
@@ -5069,8 +3997,7 @@ window.FANO_GRAPH = {
       "leanDeclarations": [],
       "evidence": [
         {
-          "label": "Book, rank-one progress panels A–F",
-          "path": "book/chapters/fano-rank-one-progress.tex",
+          "label": "Project source and documentation records retained locally.",
           "kind": "source"
         },
         {
@@ -5111,8 +4038,7 @@ window.FANO_GRAPH = {
       "leanDeclarations": [],
       "evidence": [
         {
-          "label": "Book, rank-one progress panels A–F",
-          "path": "book/chapters/fano-rank-one-progress.tex",
+          "label": "Project source and documentation records retained locally.",
           "kind": "source"
         },
         {
@@ -5151,8 +4077,7 @@ window.FANO_GRAPH = {
       "leanDeclarations": [],
       "evidence": [
         {
-          "label": "Book, rank-one progress panels A–F",
-          "path": "book/chapters/fano-rank-one-progress.tex",
+          "label": "Project source and documentation records retained locally.",
           "kind": "source"
         },
         {
@@ -5190,8 +4115,7 @@ window.FANO_GRAPH = {
       "leanDeclarations": [],
       "evidence": [
         {
-          "label": "Book, rank-one progress panels A–F",
-          "path": "book/chapters/fano-rank-one-progress.tex",
+          "label": "Project source and documentation records retained locally.",
           "kind": "source"
         },
         {
@@ -5234,8 +4158,7 @@ window.FANO_GRAPH = {
       "leanDeclarations": [],
       "evidence": [
         {
-          "label": "Book, rank-one progress panels A–F",
-          "path": "book/chapters/fano-rank-one-progress.tex",
+          "label": "Project source and documentation records retained locally.",
           "kind": "source"
         },
         {
@@ -5279,8 +4202,7 @@ window.FANO_GRAPH = {
       "leanDeclarations": [],
       "evidence": [
         {
-          "label": "Book, rank-one progress panels A–F",
-          "path": "book/chapters/fano-rank-one-progress.tex",
+          "label": "Project source and documentation records retained locally.",
           "kind": "source"
         },
         {
@@ -5320,8 +4242,7 @@ window.FANO_GRAPH = {
       "leanDeclarations": [],
       "evidence": [
         {
-          "label": "Book, rank-one progress panels A–F",
-          "path": "book/chapters/fano-rank-one-progress.tex",
+          "label": "Project source and documentation records retained locally.",
           "kind": "source"
         },
         {
@@ -5362,8 +4283,7 @@ window.FANO_GRAPH = {
       "leanDeclarations": [],
       "evidence": [
         {
-          "label": "Book, rank-one progress panels A–F",
-          "path": "book/chapters/fano-rank-one-progress.tex",
+          "label": "Project source and documentation records retained locally.",
           "kind": "source"
         },
         {
@@ -5403,8 +4323,7 @@ window.FANO_GRAPH = {
       "leanDeclarations": [],
       "evidence": [
         {
-          "label": "Book, rank-one progress panels A–F",
-          "path": "book/chapters/fano-rank-one-progress.tex",
+          "label": "Project source and documentation records retained locally.",
           "kind": "source"
         },
         {
@@ -5442,8 +4361,7 @@ window.FANO_GRAPH = {
       "leanDeclarations": [],
       "evidence": [
         {
-          "label": "Book, rank-one progress panels A–F",
-          "path": "book/chapters/fano-rank-one-progress.tex",
+          "label": "Project source and documentation records retained locally.",
           "kind": "source"
         },
         {
@@ -5484,8 +4402,7 @@ window.FANO_GRAPH = {
       "leanDeclarations": [],
       "evidence": [
         {
-          "label": "Book, rank-one progress panels A–F",
-          "path": "book/chapters/fano-rank-one-progress.tex",
+          "label": "Project source and documentation records retained locally.",
           "kind": "source"
         },
         {
@@ -5525,8 +4442,7 @@ window.FANO_GRAPH = {
       "leanDeclarations": [],
       "evidence": [
         {
-          "label": "Book, rank-one progress panels A–F",
-          "path": "book/chapters/fano-rank-one-progress.tex",
+          "label": "Project source and documentation records retained locally.",
           "kind": "source"
         },
         {
@@ -5564,8 +4480,7 @@ window.FANO_GRAPH = {
       "leanDeclarations": [],
       "evidence": [
         {
-          "label": "Book, rank-one progress panels A–F",
-          "path": "book/chapters/fano-rank-one-progress.tex",
+          "label": "Project source and documentation records retained locally.",
           "kind": "source"
         },
         {
@@ -5606,8 +4521,7 @@ window.FANO_GRAPH = {
       "leanDeclarations": [],
       "evidence": [
         {
-          "label": "Book, rank-one progress panels A–F",
-          "path": "book/chapters/fano-rank-one-progress.tex",
+          "label": "Project source and documentation records retained locally.",
           "kind": "source"
         },
         {
@@ -5647,8 +4561,7 @@ window.FANO_GRAPH = {
       "leanDeclarations": [],
       "evidence": [
         {
-          "label": "Book, rank-one progress panels A–F",
-          "path": "book/chapters/fano-rank-one-progress.tex",
+          "label": "Project source and documentation records retained locally.",
           "kind": "source"
         },
         {
@@ -5686,8 +4599,7 @@ window.FANO_GRAPH = {
       "leanDeclarations": [],
       "evidence": [
         {
-          "label": "Book, rank-one progress panels A–F",
-          "path": "book/chapters/fano-rank-one-progress.tex",
+          "label": "Project source and documentation records retained locally.",
           "kind": "source"
         },
         {
@@ -5728,8 +4640,7 @@ window.FANO_GRAPH = {
       "leanDeclarations": [],
       "evidence": [
         {
-          "label": "Book, rank-one progress panels A–F",
-          "path": "book/chapters/fano-rank-one-progress.tex",
+          "label": "Project source and documentation records retained locally.",
           "kind": "source"
         },
         {
@@ -5769,8 +4680,7 @@ window.FANO_GRAPH = {
       "leanDeclarations": [],
       "evidence": [
         {
-          "label": "Book, rank-one progress panels A–F",
-          "path": "book/chapters/fano-rank-one-progress.tex",
+          "label": "Project source and documentation records retained locally.",
           "kind": "source"
         },
         {
@@ -5808,8 +4718,7 @@ window.FANO_GRAPH = {
       "leanDeclarations": [],
       "evidence": [
         {
-          "label": "Book, rank-one progress panels A–F",
-          "path": "book/chapters/fano-rank-one-progress.tex",
+          "label": "Project source and documentation records retained locally.",
           "kind": "source"
         },
         {
@@ -5852,8 +4761,7 @@ window.FANO_GRAPH = {
       "leanDeclarations": [],
       "evidence": [
         {
-          "label": "Book, rank-one progress panels A–F",
-          "path": "book/chapters/fano-rank-one-progress.tex",
+          "label": "Project source and documentation records retained locally.",
           "kind": "source"
         },
         {
@@ -5895,8 +4803,7 @@ window.FANO_GRAPH = {
       "leanDeclarations": [],
       "evidence": [
         {
-          "label": "Book, rank-one progress panels A–F",
-          "path": "book/chapters/fano-rank-one-progress.tex",
+          "label": "Project source and documentation records retained locally.",
           "kind": "source"
         },
         {
@@ -5936,8 +4843,7 @@ window.FANO_GRAPH = {
       "leanDeclarations": [],
       "evidence": [
         {
-          "label": "Book, rank-one progress panels A–F",
-          "path": "book/chapters/fano-rank-one-progress.tex",
+          "label": "Project source and documentation records retained locally.",
           "kind": "source"
         },
         {
@@ -5968,8 +4874,7 @@ window.FANO_GRAPH = {
       "leanDeclarations": [],
       "evidence": [
         {
-          "label": "Book, rank-one progress panels A–F",
-          "path": "book/chapters/fano-rank-one-progress.tex",
+          "label": "Project source and documentation records retained locally.",
           "kind": "source"
         },
         {
@@ -6002,8 +4907,7 @@ window.FANO_GRAPH = {
       "leanDeclarations": [],
       "evidence": [
         {
-          "label": "Book, rank-one progress panels A–F",
-          "path": "book/chapters/fano-rank-one-progress.tex",
+          "label": "Project source and documentation records retained locally.",
           "kind": "source"
         },
         {
@@ -6055,8 +4959,7 @@ window.FANO_GRAPH = {
       "leanDeclarations": [],
       "evidence": [
         {
-          "label": "Book, rank-one progress panels A–F",
-          "path": "book/chapters/fano-rank-one-progress.tex",
+          "label": "Project source and documentation records retained locally.",
           "kind": "source"
         },
         {
@@ -6091,8 +4994,7 @@ window.FANO_GRAPH = {
       "leanDeclarations": [],
       "evidence": [
         {
-          "label": "Book, rank-one progress panels A–F",
-          "path": "book/chapters/fano-rank-one-progress.tex",
+          "label": "Project source and documentation records retained locally.",
           "kind": "source"
         },
         {
@@ -6127,8 +5029,7 @@ window.FANO_GRAPH = {
       "leanDeclarations": [],
       "evidence": [
         {
-          "label": "Book, rank-one progress panels A–F",
-          "path": "book/chapters/fano-rank-one-progress.tex",
+          "label": "Project source and documentation records retained locally.",
           "kind": "source"
         },
         {
@@ -6164,8 +5065,7 @@ window.FANO_GRAPH = {
       "leanDeclarations": [],
       "evidence": [
         {
-          "label": "Book, rank-one progress panels A–F",
-          "path": "book/chapters/fano-rank-one-progress.tex",
+          "label": "Project source and documentation records retained locally.",
           "kind": "source"
         },
         {
