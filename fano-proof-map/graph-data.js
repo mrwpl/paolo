@@ -3,9 +3,9 @@ window.FANO_GRAPH = {
   "meta": {
     "title": "The rank-one Fano proof map",
     "scope": "A curated mathematical roadmap toward the 17 deformation families of smooth complex Fano threefolds with numerical Picard number one.",
-    "snapshot": "29 November 2026 · V₅ parameter open verified in the main library",
-    "checkpoint": "238322f · nonempty smooth Grassmannian-section locus integrated",
-    "updatedAt": "2026-11-29T18:02:11.008821Z",
+    "snapshot": "30 November 2026 · all Panel B model boxes verified in the main library",
+    "checkpoint": "7ff5b2f · weighted-sextic invariants and parameter open integrated",
+    "updatedAt": "2026-11-30T06:50:13.747333Z",
     "fieldScope": "Final classification over ℂ. Many verified local algebraic theorems hold over algebraically closed fields of characteristic zero at arbitrary Lean universe u; the regular-pair cancellation and chart theorem hold over any field.",
     "versionPins": {
       "Lean": "v4.35.0",
@@ -31,58 +31,61 @@ window.FANO_GRAPH = {
       "The degree-one integral-member theorem is publicly verified at be523c2. The later integral genus-one regular-pair theorem is now integrated and publicly verified in the main library at 7625fbd. Neither supporting theorem alone supplies a weighted-sextic model; full intrinsic recognition is recorded separately.",
       "Three supporting-result boxes now display the degree-five complete embedding, degree-one integral members and degree-one regular pair. The classification targets retain their earlier statements; the larger box count records a more detailed decomposition, not a completion percentage or increase in scope.",
       "The earlier dc34039 audit covered 32 supporting declarations for five-point algebras and regular-parameter lifting. Their application to the actual global slice and full degree-five resolution is now part of the verified recognition and construction proofs.",
-      "The a24050a checkpoint elaborated eight proposed endpoints. Later proofs now establish intrinsic weighted-sextic recognition, the complete cubic family, the integral-generator reduction, the primitive degree bound and five-model exhaustion. The supplied weighted-sextic invariants, example and parameter-open obligations remain open.",
+      "The a24050a checkpoint elaborated eight proposed endpoints. Later proofs now establish intrinsic weighted-sextic recognition, the complete cubic family, the integral-generator reduction, the primitive degree bound and five-model exhaustion. The supplied weighted-sextic invariants, explicit example and parameter open are now verified at 7ff5b2f0b429f4dba0aac34ca1c8932215988995; deformation-family identification remains separate.",
       "The isolated regular-pair verification had fresh Target, Proof and Audit builds and a separate direct Lean replay, five matching standard-only axiom reports, 152 preserved files and eleven pins. Its subsequent canonical main-library integration is accepted at 7625fbd under the combined production audit.",
       "The complete nonempty smooth cubic-family theorem was first verified in an isolated checkout at 17:33 UTC, with eight matching standard-only axiom reports, 158 preserved files and eleven pins. It is now integrated and publicly verified in the main library at 7625fbd. This proves the recorded parameter-family statement, not connectedness or deformation classification.",
       "The actual degree-one section-ring restriction theorem was first verified at 14:44 UTC, followed by full intrinsic weighted-sextic recognition at 23:22 UTC on 28 November. Both are now integrated and publicly verified in the main library at 7625fbd. Recognition retains the original field, arbitrary universe, Picard-generator premise and actual polarization.",
-      "Full degree-one intrinsic recognition passed protected fresh Target, Proof and Audit builds and a separate direct Lean replay, with ten matching standard-only axiom reports, twelve matching proof-source hashes, 165 preserved baseline files and eleven dependency pins. The supplied weighted-sextic invariant package and explicit-example/parameter-locus obligations remain open.",
+      "Full degree-one intrinsic recognition passed protected fresh Target, Proof and Audit builds and a separate direct Lean replay, with ten matching standard-only axiom reports, twelve matching proof-source hashes, 165 preserved baseline files and eleven dependency pins. The separate supplied weighted-sextic invariant package and explicit-example/parameter-locus obligations are now verified at 7ff5b2f0b429f4dba0aac34ca1c8932215988995. These results do not assert connectedness or deformation-family identification.",
       "At main-library checkpoint 7625fbd, the regular pair, actual section-ring restrictions, complete cubic family and full degree-one recognition are integrated as canonical sources. The public import build and the combined normal/separate-direct production audit passed; 25 exact type ascriptions and 26 matching standard-only axiom reports are recorded, with all 39 integrated source hashes and eleven dependency pins preserved. The separate Linux comparator remains unrun.",
       "The 29 November index-two completion has a successful public library build, 21 independent arbitrary-universe type ascriptions and separate direct Lean replay; all 37 audited theorem axiom lists match and use only the standard three. The public import closure has 199 matching local source hashes. Eleven original dependency pins and the frozen del Pezzo supplement at fc6f8e1 are preserved. This proves model exhaustion, not connectedness or deformation-family classification.",
-      "The V₅ parameter-open theorem is integrated under its existing original-field, arbitrary-universe statement. The public library build, named and independently expanded types, normal axiom audit and separate direct Lean replay passed. Four transitive axiom reports match and use only propext, Classical.choice and Quot.sound. All 201 source hashes in the new public import/audit closure match Git. The eleven original pins and frozen del Pezzo supplement are preserved. This gives a nonempty parameter open, not connectedness or a deformation classification."
+      "The V₅ parameter-open theorem is integrated under its existing original-field, arbitrary-universe statement. The public library build, named and independently expanded types, normal axiom audit and separate direct Lean replay passed. Four transitive axiom reports match and use only propext, Classical.choice and Quot.sound. All 201 source hashes in the new public import/audit closure match Git. The eleven original pins and frozen del Pezzo supplement are preserved. This gives a nonempty parameter open, not connectedness or a deformation classification.",
+      "At 7ff5b2f0b429f4dba0aac34ca1c8932215988995, the public FanoThreefolds import exports the supplied weighted-sextic invariant package, explicit Fermat example and actual nonempty coefficient-space open over the original algebraically closed characteristic-zero field at arbitrary universe. The public build, named and independently expanded type checks, normal axiom audit and separate direct Lean replay passed. Transitive axiom reports match and use only propext, Classical.choice and Quot.sound. All 213 local source hashes in the public import/audit closure match the accepted checkpoint. The eleven original dependency pins and frozen del Pezzo supplement are preserved. The graph has 129 nodes: 67 verified, 3 partial and 59 open; all 27 Panel B nodes are verified. This completes the recorded index-two model boxes, not connectedness or deformation-family classification."
     ],
-    "mainCheckpoint": "238322f83f8337f836e3094a8ed23082694b3727"
+    "mainCheckpoint": "7ff5b2f0b429f4dba0aac34ca1c8932215988995",
+    "bookPdfPages": 92,
+    "bookPdfSha256": "5b2e5c2e8a11f16a496db02f9c8e632c30a8bdcaa70c72a8ec282cd6a4c221c7"
   },
   "panels": [
     {
       "id": "A",
       "title": "Whole rank-one classification",
-      "bookPage": 73,
+      "bookPage": 75,
       "description": "Overview: every arrow runs from a supporting result toward the result it helps prove. The final goal is exactly 17 deformation families."
     },
     {
       "id": "B",
       "title": "The five index-two models",
-      "bookPage": 74,
-      "description": "All five intrinsic index-two recognition cases, the primitive degree bound and the integral Picard reduction are verified. Supplied-model invariants are verified in degrees two through five. The actual nonempty smooth Grassmannian-section parameter open is now verified. The supplied weighted-sextic invariants and nonempty weighted-sextic family remain open; connectedness and deformation-family certificates are separate."
+      "bookPage": 76,
+      "description": "All 27 index-two boxes are verified: the five intrinsic recognition cases, primitive degree bound, integral Picard reduction, supplied-model invariants in degrees one through five, and the recorded existence results. The weighted-sextic and Grassmannian-section coefficient opens are actual nonempty parameter loci. Connectedness and deformation-family certificates remain separate."
     },
     {
       "id": "C",
       "title": "Degree four: intrinsic recognition",
-      "bookPage": 76,
+      "bookPage": 78,
       "description": "Completed intrinsic degree-four route: remove fixed divisors, use actual regular curves and length-two tests, embed by the complete system, and identify the full two-quadric image ideal."
     },
     {
       "id": "D",
       "title": "Degree four: supplied construction",
-      "bookPage": 77,
+      "bookPage": 79,
       "description": "Completed supplied-model route: actual Cartier cuts, geometry, adjunction, numerical and Picard invariants; an explicit smooth nonempty model exists. The first quadric may be singular. Deformation-family claims remain open."
     },
     {
       "id": "E",
       "title": "The ten index-one genera",
-      "bookPage": 78,
+      "bookPage": 80,
       "description": "All ten model branches, including special genus-three and genus-six members. Dashed high-genus routes are alternatives, not jointly mandatory."
     },
     {
       "id": "F",
       "title": "Existence, exhaustion and deformation classes",
-      "bookPage": 80,
+      "bookPage": 82,
       "description": "Close the gap between model theorems and the theorem that there are exactly seventeen deformation families."
     },
     {
       "id": "G",
       "title": "Shared inputs and high-index cases",
-      "bookPage": 73,
+      "bookPage": 75,
       "description": "Shared geometric interfaces and higher-index cases. The rank-one integral ample Picard generator is verified; the general index bound and high-index recognition remain open."
     },
     {
@@ -3120,15 +3123,38 @@ window.FANO_GRAPH = {
         "Ground field ℂ; quasismooth well-formed weighted model with smooth threefold and invertible restricted O(1)."
       ],
       "conclusion": "A sextic hypersurface in ℙ(1,1,1,2,3) has −K=2H, H³=1, Pic=ℤ[H] and exact index two with ρ=1.",
-      "status": "planned",
-      "origin": "unassigned",
+      "status": "verified",
+      "origin": "project",
       "panels": [
         "B"
       ],
       "family": "index2",
-      "details": "The supplied weighted-sextic invariant package has a compiled exact proposition and independent expansion at a24050a. It retains the actual weighted hypersurface, field, polarization, canonical sheaf, intersections, integral Picard group and exact index. The proposition is not proved.",
-      "leanDeclarations": [],
+      "details": "Verified and exported by the main FanoThreefolds library at 7ff5b2f0b429f4dba0aac34ca1c8932215988995. The exact SuppliedWeightedSexticStatement applies to the actual supplied quotient Proj over the original algebraically closed characteristic-zero field at arbitrary universe. Its SexticAdmissible hypothesis is smoothness and nonzero coefficients of the weight-two cube and weight-three square. It proves projectivity, integrality and dimension three; invertibility of the restricted O(1), canonical and anticanonical sheaves; canonical sheaf O(-2), anticanonical sheaf H tensor H, ampleness, H cubed equal to 1 and anticanonical cube 8, integral Picard group generated freely by H, numerical Picard number one and exact Fano index two. These invariants are conclusions, not additional formal assumptions. The public build, named and independently expanded type checks, normal axiom audit and separate direct Lean replay passed with matching standard-only transitive axiom reports. The original proposition and source hashes are preserved.",
+      "leanDeclarations": [
+        "FanoThreefolds.PanelB.DegreeOne.suppliedWeightedSexticStatement_proved"
+      ],
       "evidence": [
+        {
+          "label": "Weighted-sextic public build, expanded-type audit and separate direct replay",
+          "path": "projects/fano-threefolds/audit/panel-b-weighted-sextic-verification.json",
+          "commit": "7ff5b2f0b429f4dba0aac34ca1c8932215988995",
+          "sha256": "38a16ac1ddd51d0e333eb4a9fe1f9ddc51a53cdcbdcaf6ad532196d025bf955e",
+          "kind": "audit"
+        },
+        {
+          "label": "Weighted-sextic public import closure and source preservation",
+          "path": "projects/fano-threefolds/audit/panel-b-weighted-sextic-public-closure.json",
+          "commit": "7ff5b2f0b429f4dba0aac34ca1c8932215988995",
+          "sha256": "f2340b7ce0024ded77ffb73b398e3712176c2f0714db1f053bc4eee6c723727f",
+          "kind": "audit"
+        },
+        {
+          "label": "Canonical supplied weighted-sextic invariant theorem",
+          "path": "projects/fano-threefolds/FanoThreefolds/SexticConstructionProof.lean",
+          "commit": "7ff5b2f0b429f4dba0aac34ca1c8932215988995",
+          "sha256": "a3de24aa7469ea673f84124b69ae684bcce9c21c0261b7fb5e08beb28fced7a5",
+          "kind": "source"
+        },
         {
           "label": "Book, rank-one progress panels A–F",
           "path": "book/chapters/fano-rank-one-progress.tex",
@@ -3146,7 +3172,11 @@ window.FANO_GRAPH = {
           "kind": "audit"
         }
       ],
-      "caveats": [],
+      "caveats": [
+        "The formal endpoint uses SexticAdmissible: smoothness and the two specified nonzero axis coefficients; the original diagram statement and hypotheses are retained.",
+        "The original field, universe, actual scheme and supplied polarization are preserved. Restricted O(1) invertibility and the invariant package are conclusions of the formal theorem.",
+        "Supplied-model invariants do not alone prove existence, connectedness or deformation-family identification. The separate verified d1-existence node supplies the example and coefficient open."
+      ],
       "dependencies": [],
       "alternativeDependencies": []
     },
@@ -3435,7 +3465,7 @@ window.FANO_GRAPH = {
       "caveats": [
         "Integrated and publicly verified at main-library checkpoint 7625fbd. The combined normal and separate-direct production audit preserves the exact endpoint and its field, universe and polarization hypotheses.",
         "The full recognition theorem uses the stated Picard-generator hypothesis and retains the actual polarization over the original field and universe.",
-        "The supplied weighted-sextic invariant package, explicit examples and parameter-family existence obligations remain separate and open. No deformation classification is asserted."
+        "The supplied weighted-sextic invariant package, explicit example and parameter open are separate theorems, now verified in d1-construction and d1-existence. No deformation classification is asserted."
       ],
       "dependencies": [
         "d1-integral-members",
@@ -3451,16 +3481,48 @@ window.FANO_GRAPH = {
         "Ground field ℂ; the admissibility and smoothness conditions in the construction theorem."
       ],
       "conclusion": "The admissible weighted sextic parameter space has a nonempty locus of smooth models with the asserted invariants.",
-      "status": "planned",
-      "origin": "unassigned",
+      "status": "verified",
+      "origin": "project",
       "panels": [
         "B",
         "F"
       ],
       "family": "index2",
-      "details": "The explicit smooth weighted-sextic example and actual coefficient-space parameter-open targets have compiled proposition definitions and independent expansions at a24050a. Neither endpoint has a verified proof in this snapshot.",
-      "leanDeclarations": [],
+      "details": "Verified and exported by the main FanoThreefolds library at 7ff5b2f0b429f4dba0aac34ca1c8932215988995. WeightedSexticExampleStatement gives the explicit Fermat equation x0^6 + x1^6 + x2^6 + x3^3 + x4^2, with admissibility, an inhabited weighted quotient Proj and the full supplied-model invariants. WeightedSexticParameterOpenStatement constructs the actual universal weighted sextic and a nonempty open in its full affine coefficient scheme over the original algebraically closed characteristic-zero field at arbitrary universe. The open contains a ground-field coefficient tuple, every residue-field fibre over it is smooth, and a ground-field coefficient tuple belongs exactly when its specialization is SexticAdmissible. Every admissible ground-field specialization has the invariant package from d1-construction. The public build, named and independently expanded type checks, normal axiom audit and separate direct Lean replay passed with matching standard-only transitive axiom reports. The unchanged statement does not assert connectedness or deformation-family identification.",
+      "leanDeclarations": [
+        "FanoThreefolds.PanelB.DegreeOne.weightedSexticParameterOpenStatement_proved",
+        "FanoThreefolds.PanelB.DegreeOne.weightedSexticExampleStatement_proved",
+        "FanoThreefolds.PanelB.DegreeOne.suppliedWeightedSexticStatement_proved"
+      ],
       "evidence": [
+        {
+          "label": "Weighted-sextic public build, expanded-type audit and separate direct replay",
+          "path": "projects/fano-threefolds/audit/panel-b-weighted-sextic-verification.json",
+          "commit": "7ff5b2f0b429f4dba0aac34ca1c8932215988995",
+          "sha256": "38a16ac1ddd51d0e333eb4a9fe1f9ddc51a53cdcbdcaf6ad532196d025bf955e",
+          "kind": "audit"
+        },
+        {
+          "label": "Weighted-sextic public import closure and source preservation",
+          "path": "projects/fano-threefolds/audit/panel-b-weighted-sextic-public-closure.json",
+          "commit": "7ff5b2f0b429f4dba0aac34ca1c8932215988995",
+          "sha256": "f2340b7ce0024ded77ffb73b398e3712176c2f0714db1f053bc4eee6c723727f",
+          "kind": "audit"
+        },
+        {
+          "label": "Canonical actual coefficient-space parameter-open theorem",
+          "path": "projects/fano-threefolds/FanoThreefolds/SexticFamilyProof.lean",
+          "commit": "7ff5b2f0b429f4dba0aac34ca1c8932215988995",
+          "sha256": "0fe9a2011fc768ce150dee75d3f1f74194fa83350563f2a6266fb6b7ebb3e43a",
+          "kind": "source"
+        },
+        {
+          "label": "Explicit admissible Fermat sextic and invariant-bearing example",
+          "path": "projects/fano-threefolds/FanoThreefolds/SexticFamilyExample.lean",
+          "commit": "7ff5b2f0b429f4dba0aac34ca1c8932215988995",
+          "sha256": "8c5206a0cb44659dd606c10e999b577125655951e4671093d8ec1c3c90a0bfa7",
+          "kind": "source"
+        },
         {
           "label": "Book, rank-one progress panels A–F",
           "path": "book/chapters/fano-rank-one-progress.tex",
@@ -3479,7 +3541,9 @@ window.FANO_GRAPH = {
         }
       ],
       "caveats": [
-        "Explicit general models do not alone prove exhaustive recognition or a single deformation class."
+        "The actual universal coefficient scheme, open subset and original-field coefficient witness are part of the theorem; this is more than one isolated example.",
+        "The original field and arbitrary universe are retained. Supplied-member invariants come from the separately verified d1-construction endpoint.",
+        "Connectedness and identification with one deformation family remain separate obligations."
       ],
       "dependencies": [
         "d1-construction"
