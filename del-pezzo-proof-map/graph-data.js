@@ -1,11 +1,11 @@
-/* Curated dependency direction: supporting result -> conclusion. */
+/* Curated mathematical support, not literal kernel dependency edges. */
 window.DEL_PEZZO_GRAPH = {
   "meta": {
     "title": "The del Pezzo proof map",
     "scope": "The completed classification of smooth del Pezzo surfaces over algebraically closed fields of characteristic zero, with its proof ingredients and the twenty-seven-line theorem.",
-    "snapshot": "28 November 2026 · static snapshot of verified surface checkpoint",
-    "checkpoint": "fc6f8e1",
-    "updatedAt": "2026-11-28T05:00:00Z",
+    "snapshot": "2026-11-25T09:30:40.978283+00:00 · accepted source snapshot",
+    "checkpoint": "fc6f8e173f0f3f6286ced2a20925c947f4568540",
+    "updatedAt": "2026-11-25T09:30:40.978283+00:00",
     "fieldScope": "Headlines retain the original algebraically closed characteristic-zero field at arbitrary Lean universe u. Some individual supporting lemmas have weaker hypotheses. Isomorphisms and birationality are over that original field.",
     "versionPins": {
       "Lean": "v4.35.0",
@@ -17,7 +17,6 @@ window.DEL_PEZZO_GRAPH = {
       "This is a curated mathematical graph, not an exhaustive extraction of Lean constants.",
       "Arrows mean selected mathematical support → conclusion; they need not equal literal imports of the displayed declaration.",
       "Verified applies only to the scoped statement and recorded evidence; compiled definitions are identified as definitions.",
-      "Private source and audit files are not published; relative paths identify locally retained evidence.",
       "Provenance attributes imported work to the pinned repository rather than guessing individual authorship.",
       "The supervised Codex/SHEAF project supplied local proofs and adapters, reusing Mathlib, AxiomMath/Stacks and MMP.",
       "Public checks and separate direct Lean replay use the same Lean implementation; the Linux SHEAF comparator remains unrun.",
@@ -101,7 +100,6 @@ window.DEL_PEZZO_GRAPH = {
       "evidence": [
         {
           "label": "verification.json",
-          "path": "projects/del-pezzo/audit/verification.json",
           "commit": "f9ada65",
           "kind": "verification",
           "date": "2026-11-22T19:26:08+08:00"
@@ -134,7 +132,6 @@ window.DEL_PEZZO_GRAPH = {
       "evidence": [
         {
           "label": "axioms.json",
-          "path": "projects/del-pezzo/audit/axioms.json",
           "commit": "f9ada65",
           "kind": "verification",
           "date": "2026-11-22T19:26:08+08:00"
@@ -164,7 +161,6 @@ window.DEL_PEZZO_GRAPH = {
       "evidence": [
         {
           "label": "axioms.json",
-          "path": "projects/del-pezzo/audit/axioms.json",
           "commit": "f9ada65",
           "kind": "verification",
           "date": "2026-11-22T19:26:08+08:00"
@@ -194,7 +190,6 @@ window.DEL_PEZZO_GRAPH = {
       "evidence": [
         {
           "label": "CANONICAL-NEGATIVE.md",
-          "path": "projects/del-pezzo/audit/CANONICAL-NEGATIVE.md",
           "commit": "e0a139a",
           "kind": "report",
           "date": "2026-11-23T19:12:07+08:00"
@@ -224,7 +219,6 @@ window.DEL_PEZZO_GRAPH = {
       "evidence": [
         {
           "label": "cohomology-verification.json",
-          "path": "projects/del-pezzo/audit/cohomology-verification.json",
           "commit": "0bd13c6",
           "kind": "verification",
           "date": "2026-11-23T14:07:00+08:00"
@@ -255,7 +249,6 @@ window.DEL_PEZZO_GRAPH = {
       "evidence": [
         {
           "label": "contraction-source-axioms.json",
-          "path": "projects/del-pezzo/audit/contraction-source-axioms.json",
           "commit": "b0a47db",
           "kind": "verification",
           "date": "2026-11-22T22:12:29+08:00"
@@ -286,7 +279,6 @@ window.DEL_PEZZO_GRAPH = {
       "evidence": [
         {
           "label": "criterion-multiplicity-arithmetic-build.json",
-          "path": "projects/del-pezzo/audit/criterion-multiplicity-arithmetic-build.json",
           "commit": "fa3af27",
           "kind": "verification",
           "date": "2026-11-25T07:31:51+08:00"
@@ -317,7 +309,6 @@ window.DEL_PEZZO_GRAPH = {
       "evidence": [
         {
           "label": "pluricanonical-proof-verification.json",
-          "path": "projects/del-pezzo/audit/pluricanonical-proof-verification.json",
           "commit": "4c5d22b",
           "kind": "verification",
           "date": "2026-11-23T12:37:41+08:00"
@@ -352,7 +343,6 @@ window.DEL_PEZZO_GRAPH = {
       "evidence": [
         {
           "label": "cohomology-verification.json",
-          "path": "projects/del-pezzo/audit/cohomology-verification.json",
           "commit": "0bd13c6",
           "kind": "verification",
           "date": "2026-11-23T14:07:00+08:00"
@@ -388,7 +378,6 @@ window.DEL_PEZZO_GRAPH = {
       "evidence": [
         {
           "label": "POINT-BLOWDOWN.md",
-          "path": "projects/del-pezzo/audit/POINT-BLOWDOWN.md",
           "commit": "5fa35b0",
           "kind": "report",
           "date": "2026-11-23T15:54:33+08:00"
@@ -420,7 +409,6 @@ window.DEL_PEZZO_GRAPH = {
       "evidence": [
         {
           "label": "minimal-reduction-verification.json",
-          "path": "projects/del-pezzo/audit/minimal-reduction-verification.json",
           "commit": "ab829a8",
           "kind": "verification",
           "date": "2026-11-23T17:39:01+08:00"
@@ -454,7 +442,6 @@ window.DEL_PEZZO_GRAPH = {
       "evidence": [
         {
           "label": "minimal-reduction-verification.json",
-          "path": "projects/del-pezzo/audit/minimal-reduction-verification.json",
           "commit": "ab829a8",
           "kind": "verification",
           "date": "2026-11-23T17:39:01+08:00"
@@ -488,7 +475,6 @@ window.DEL_PEZZO_GRAPH = {
       "evidence": [
         {
           "label": "canonical-negative-verification.json",
-          "path": "projects/del-pezzo/audit/canonical-negative-verification.json",
           "commit": "e0a139a",
           "kind": "verification",
           "date": "2026-11-23T19:12:07+08:00"
@@ -523,7 +509,6 @@ window.DEL_PEZZO_GRAPH = {
       "evidence": [
         {
           "label": "CASTELNUOVO-COMPLETION.md",
-          "path": "projects/del-pezzo/audit/CASTELNUOVO-COMPLETION.md",
           "commit": "93a215d",
           "kind": "report",
           "date": "2026-11-24T10:53:03+08:00"
@@ -557,7 +542,6 @@ window.DEL_PEZZO_GRAPH = {
       "evidence": [
         {
           "label": "castelnuovo-completion-final-verification.json",
-          "path": "projects/del-pezzo/audit/castelnuovo-completion-final-verification.json",
           "commit": "93a215d",
           "kind": "verification",
           "date": "2026-11-24T10:53:03+08:00"
@@ -593,7 +577,6 @@ window.DEL_PEZZO_GRAPH = {
       "evidence": [
         {
           "label": "castelnuovo-completion-final-verification.json",
-          "path": "projects/del-pezzo/audit/castelnuovo-completion-final-verification.json",
           "commit": "93a215d",
           "kind": "verification",
           "date": "2026-11-24T10:53:03+08:00"
@@ -631,7 +614,6 @@ window.DEL_PEZZO_GRAPH = {
       "evidence": [
         {
           "label": "castelnuovo-completion-final-verification.json",
-          "path": "projects/del-pezzo/audit/castelnuovo-completion-final-verification.json",
           "commit": "93a215d",
           "kind": "verification",
           "date": "2026-11-24T10:53:03+08:00"
@@ -667,7 +649,6 @@ window.DEL_PEZZO_GRAPH = {
       "evidence": [
         {
           "label": "theorem-verification.json",
-          "path": "projects/del-pezzo/audit/theorem-verification.json",
           "commit": "918330f",
           "kind": "verification",
           "date": "2026-11-22T20:20:18+08:00"
@@ -703,7 +684,6 @@ window.DEL_PEZZO_GRAPH = {
       "evidence": [
         {
           "label": "COROLLARY.md",
-          "path": "projects/del-pezzo/audit/COROLLARY.md",
           "commit": "e49d4ca",
           "kind": "report",
           "date": "2026-11-22T21:54:18+08:00"
@@ -738,7 +718,6 @@ window.DEL_PEZZO_GRAPH = {
       "evidence": [
         {
           "label": "contraction-square-verification.json",
-          "path": "projects/del-pezzo/audit/contraction-square-verification.json",
           "commit": "f644c76",
           "kind": "verification",
           "date": "2026-11-23T10:23:33+08:00"
@@ -773,7 +752,6 @@ window.DEL_PEZZO_GRAPH = {
       "evidence": [
         {
           "label": "CONTRACTION-PROOF.md",
-          "path": "projects/del-pezzo/audit/CONTRACTION-PROOF.md",
           "commit": "0c03a7f",
           "kind": "report",
           "date": "2026-11-23T10:50:01+08:00"
@@ -809,7 +787,6 @@ window.DEL_PEZZO_GRAPH = {
       "evidence": [
         {
           "label": "contraction-curves-verification.json",
-          "path": "projects/del-pezzo/audit/contraction-curves-verification.json",
           "commit": "e40e68d",
           "kind": "verification",
           "date": "2026-11-23T10:00:20+08:00"
@@ -841,7 +818,6 @@ window.DEL_PEZZO_GRAPH = {
       "evidence": [
         {
           "label": "contraction-proof-verification.json",
-          "path": "projects/del-pezzo/audit/contraction-proof-verification.json",
           "commit": "0c03a7f",
           "kind": "verification",
           "date": "2026-11-23T10:50:01+08:00"
@@ -878,7 +854,6 @@ window.DEL_PEZZO_GRAPH = {
       "evidence": [
         {
           "label": "minimal-del-pezzo-final-verification.json",
-          "path": "projects/del-pezzo/audit/minimal-del-pezzo-final-verification.json",
           "commit": "e59fb8f",
           "kind": "verification",
           "date": "2026-11-24T14:35:38+08:00"
@@ -912,7 +887,6 @@ window.DEL_PEZZO_GRAPH = {
       "evidence": [
         {
           "label": "minimal-del-pezzo-final-verification.json",
-          "path": "projects/del-pezzo/audit/minimal-del-pezzo-final-verification.json",
           "commit": "e59fb8f",
           "kind": "verification",
           "date": "2026-11-24T14:35:38+08:00"
@@ -946,7 +920,6 @@ window.DEL_PEZZO_GRAPH = {
       "evidence": [
         {
           "label": "minimal-del-pezzo-final-verification.json",
-          "path": "projects/del-pezzo/audit/minimal-del-pezzo-final-verification.json",
           "commit": "e59fb8f",
           "kind": "verification",
           "date": "2026-11-24T14:35:38+08:00"
@@ -980,7 +953,6 @@ window.DEL_PEZZO_GRAPH = {
       "evidence": [
         {
           "label": "minimal-del-pezzo-final-verification.json",
-          "path": "projects/del-pezzo/audit/minimal-del-pezzo-final-verification.json",
           "commit": "e59fb8f",
           "kind": "verification",
           "date": "2026-11-24T14:35:38+08:00"
@@ -1013,7 +985,6 @@ window.DEL_PEZZO_GRAPH = {
       "evidence": [
         {
           "label": "minimal-del-pezzo-final-verification.json",
-          "path": "projects/del-pezzo/audit/minimal-del-pezzo-final-verification.json",
           "commit": "e59fb8f",
           "kind": "verification",
           "date": "2026-11-24T14:35:38+08:00"
@@ -1050,7 +1021,6 @@ window.DEL_PEZZO_GRAPH = {
       "evidence": [
         {
           "label": "minimal-del-pezzo-final-verification.json",
-          "path": "projects/del-pezzo/audit/minimal-del-pezzo-final-verification.json",
           "commit": "e59fb8f",
           "kind": "verification",
           "date": "2026-11-24T14:35:38+08:00"
@@ -1084,7 +1054,6 @@ window.DEL_PEZZO_GRAPH = {
       "evidence": [
         {
           "label": "QUADRIC-TO-PLANE.md",
-          "path": "projects/del-pezzo/audit/QUADRIC-TO-PLANE.md",
           "commit": "d10a85e",
           "kind": "report",
           "date": "2026-11-24T17:13:45+08:00"
@@ -1116,7 +1085,6 @@ window.DEL_PEZZO_GRAPH = {
       "evidence": [
         {
           "label": "plane-model-final-verification.json",
-          "path": "projects/del-pezzo/audit/plane-model-final-verification.json",
           "commit": "5a54de8",
           "kind": "verification",
           "date": "2026-11-24T18:34:23+08:00"
@@ -1153,7 +1121,6 @@ window.DEL_PEZZO_GRAPH = {
       "evidence": [
         {
           "label": "ORDINARY-CENTRES.md",
-          "path": "projects/del-pezzo/audit/ORDINARY-CENTRES.md",
           "commit": "404faac",
           "kind": "report",
           "date": "2026-11-24T23:47:49+08:00"
@@ -1183,7 +1150,6 @@ window.DEL_PEZZO_GRAPH = {
       "evidence": [
         {
           "label": "ordinary-centres-final-verification.json",
-          "path": "projects/del-pezzo/audit/ordinary-centres-final-verification.json",
           "commit": "404faac",
           "kind": "verification",
           "date": "2026-11-24T23:47:49+08:00"
@@ -1220,7 +1186,6 @@ window.DEL_PEZZO_GRAPH = {
       "evidence": [
         {
           "label": "ordinary-centres-final-verification.json",
-          "path": "projects/del-pezzo/audit/ordinary-centres-final-verification.json",
           "commit": "404faac",
           "kind": "verification",
           "date": "2026-11-24T23:47:49+08:00"
@@ -1255,7 +1220,6 @@ window.DEL_PEZZO_GRAPH = {
       "evidence": [
         {
           "label": "BLOWUP-CRITERION.md",
-          "path": "projects/del-pezzo/audit/BLOWUP-CRITERION.md",
           "commit": "7352dad",
           "kind": "report",
           "date": "2026-11-25T07:19:08+08:00"
@@ -1266,7 +1230,10 @@ window.DEL_PEZZO_GRAPH = {
       ],
       "dependencies": [],
       "alternativeDependencies": [],
-      "bookSection": "Chapter 2 · Definition 2.16"
+      "bookSection": "Chapter 2 · Definition 2.16",
+      "milestoneKinds": [
+        "definitions"
+      ]
     },
     {
       "id": "plane-transform",
@@ -1289,7 +1256,6 @@ window.DEL_PEZZO_GRAPH = {
       "evidence": [
         {
           "label": "criterion-finite-tower-build.json",
-          "path": "projects/del-pezzo/audit/criterion-finite-tower-build.json",
           "commit": "4506ff6",
           "kind": "verification",
           "date": "2026-11-25T09:29:40+08:00"
@@ -1323,7 +1289,6 @@ window.DEL_PEZZO_GRAPH = {
       "evidence": [
         {
           "label": "criterion-plane-build.json",
-          "path": "projects/del-pezzo/audit/criterion-plane-build.json",
           "commit": "3a594a2",
           "kind": "verification",
           "date": "2026-11-25T09:05:17+08:00"
@@ -1357,7 +1322,6 @@ window.DEL_PEZZO_GRAPH = {
       "evidence": [
         {
           "label": "blowup-criterion-final-verification.json",
-          "path": "projects/del-pezzo/audit/blowup-criterion-final-verification.json",
           "commit": "4506ff6",
           "kind": "verification",
           "date": "2026-11-25T09:29:40+08:00"
@@ -1396,7 +1360,6 @@ window.DEL_PEZZO_GRAPH = {
       "evidence": [
         {
           "label": "general-position-open-verification.json",
-          "path": "projects/del-pezzo/audit/general-position-open-verification.json",
           "commit": "479d8f7",
           "kind": "verification",
           "date": "2026-11-25T13:05:44+08:00"
@@ -1428,7 +1391,6 @@ window.DEL_PEZZO_GRAPH = {
       "evidence": [
         {
           "label": "general-position-open-verification.json",
-          "path": "projects/del-pezzo/audit/general-position-open-verification.json",
           "commit": "479d8f7",
           "kind": "verification",
           "date": "2026-11-25T13:05:44+08:00"
@@ -1461,7 +1423,6 @@ window.DEL_PEZZO_GRAPH = {
       "evidence": [
         {
           "label": "general-position-open-verification.json",
-          "path": "projects/del-pezzo/audit/general-position-open-verification.json",
           "commit": "479d8f7",
           "kind": "verification",
           "date": "2026-11-25T13:05:44+08:00"
@@ -1496,7 +1457,6 @@ window.DEL_PEZZO_GRAPH = {
       "evidence": [
         {
           "label": "classification-verification.json",
-          "path": "projects/del-pezzo/audit/classification-verification.json",
           "commit": "17aba50",
           "kind": "verification",
           "date": "2026-11-25T13:57:54+08:00"
@@ -1532,7 +1492,6 @@ window.DEL_PEZZO_GRAPH = {
       "evidence": [
         {
           "label": "classification-verification.json",
-          "path": "projects/del-pezzo/audit/classification-verification.json",
           "commit": "17aba50",
           "kind": "verification",
           "date": "2026-11-25T13:57:54+08:00"
@@ -1569,7 +1528,6 @@ window.DEL_PEZZO_GRAPH = {
       "evidence": [
         {
           "label": "classification-verification.json",
-          "path": "projects/del-pezzo/audit/classification-verification.json",
           "commit": "17aba50",
           "kind": "verification",
           "date": "2026-11-25T13:57:54+08:00"
@@ -1612,7 +1570,6 @@ window.DEL_PEZZO_GRAPH = {
       "evidence": [
         {
           "label": "exceptional-class-verification.json",
-          "path": "projects/del-pezzo/audit/exceptional-class-verification.json",
           "commit": "f37e444",
           "kind": "verification",
           "date": "2026-11-25T15:31:42+08:00"
@@ -1644,7 +1601,6 @@ window.DEL_PEZZO_GRAPH = {
       "evidence": [
         {
           "label": "exceptional-class-verification.json",
-          "path": "projects/del-pezzo/audit/exceptional-class-verification.json",
           "commit": "f37e444",
           "kind": "verification",
           "date": "2026-11-25T15:31:42+08:00"
@@ -1679,7 +1635,6 @@ window.DEL_PEZZO_GRAPH = {
       "evidence": [
         {
           "label": "exceptional-class-verification.json",
-          "path": "projects/del-pezzo/audit/exceptional-class-verification.json",
           "commit": "f37e444",
           "kind": "verification",
           "date": "2026-11-25T15:31:42+08:00"
@@ -1715,7 +1670,6 @@ window.DEL_PEZZO_GRAPH = {
       "evidence": [
         {
           "label": "cubic-lines-hypersurface-build.json",
-          "path": "projects/del-pezzo/audit/cubic-lines-hypersurface-build.json",
           "commit": "963345b",
           "kind": "verification",
           "date": "2026-11-25T16:38:15+08:00"
@@ -1748,7 +1702,6 @@ window.DEL_PEZZO_GRAPH = {
       "evidence": [
         {
           "label": "CUBIC-LINES.md",
-          "path": "projects/del-pezzo/audit/CUBIC-LINES.md",
           "commit": "4122bbc",
           "kind": "report",
           "date": "2026-11-25T16:55:12+08:00"
@@ -1783,7 +1736,6 @@ window.DEL_PEZZO_GRAPH = {
       "evidence": [
         {
           "label": "cubic-lines-verification.json",
-          "path": "projects/del-pezzo/audit/cubic-lines-verification.json",
           "commit": "f70bfe2",
           "kind": "verification",
           "date": "2026-11-25T15:50:11+08:00"
@@ -1813,7 +1765,6 @@ window.DEL_PEZZO_GRAPH = {
       "evidence": [
         {
           "label": "CUBIC-LINES.md",
-          "path": "projects/del-pezzo/audit/CUBIC-LINES.md",
           "commit": "4122bbc",
           "kind": "report",
           "date": "2026-11-25T16:55:12+08:00"
@@ -1847,7 +1798,6 @@ window.DEL_PEZZO_GRAPH = {
       "evidence": [
         {
           "label": "cubic-lines-verification.json",
-          "path": "projects/del-pezzo/audit/cubic-lines-verification.json",
           "commit": "fc6f8e1",
           "kind": "verification",
           "date": "2026-11-25T17:32:55+08:00"
@@ -1881,7 +1831,6 @@ window.DEL_PEZZO_GRAPH = {
       "evidence": [
         {
           "label": "cubic-lines-verification.json",
-          "path": "projects/del-pezzo/audit/cubic-lines-verification.json",
           "commit": "fc6f8e1",
           "kind": "verification",
           "date": "2026-11-25T17:32:55+08:00"
@@ -1921,7 +1870,10 @@ window.DEL_PEZZO_GRAPH = {
         "cohom",
         "low-degree"
       ],
-      "alternativeDependencies": []
+      "alternativeDependencies": [],
+      "milestoneKinds": [
+        "optional"
+      ]
     },
     {
       "id": "counts-extension",
@@ -1947,7 +1899,10 @@ window.DEL_PEZZO_GRAPH = {
         "exceptional",
         "lattice27"
       ],
-      "alternativeDependencies": []
+      "alternativeDependencies": [],
+      "milestoneKinds": [
+        "optional"
+      ]
     },
     {
       "id": "fields-extension",
@@ -1969,7 +1924,10 @@ window.DEL_PEZZO_GRAPH = {
         "Scope must be chosen before a proof campaign; the present theorem does not claim these extensions."
       ],
       "dependencies": [],
-      "alternativeDependencies": []
+      "alternativeDependencies": [],
+      "milestoneKinds": [
+        "optional"
+      ]
     }
   ],
   "references": [

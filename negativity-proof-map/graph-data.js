@@ -1,10 +1,10 @@
-/* Curated dependency direction: supporting result -> conclusion. */
+/* Curated mathematical support, not literal kernel dependency edges. */
 window.NEGATIVITY_GRAPH = {
   "meta": {
     "title": "The Negativity Lemma proof map",
     "scope": "The proved projective birational reverse-effectivity implication for normal varieties and Q-Cartier rational Weil divisors, together with its conventional projective Euler-nef formulation.",
-    "snapshot": "1 December 2026 · the projective Negativity Lemma and conventional Euler-nef formulation are proved",
-    "checkpoint": "Selected declarations rechecked 1 December 2026; completed proof recorded 10 November 2026",
+    "snapshot": "2026-12-01T07:23:37.502929+00:00 · accepted source snapshot",
+    "checkpoint": "d4f1148f6e9c6b75cd64518b9e7478647aa4d5a9",
     "fieldScope": "The two final theorems hold over an arbitrary field, at arbitrary Lean universe and in arbitrary dimension. No algebraic closure, perfection, characteristic-zero, smoothness or surface assumption is added. Individual ingredients retain the hypotheses displayed in their cards.",
     "versionPins": {
       "Lean": "v4.35.0",
@@ -21,7 +21,6 @@ window.NEGATIVITY_GRAPH = {
       "The accepted proof uses connected fibers via pinned Stein factorization and an actual two-point curve. It does not use resolution of singularities, an assumed negative-definite exceptional matrix, or reduction to surfaces.",
       "Exact final types and transitive axiom lists were checked in Lean for this map. The project records an earlier complete 697-module build; this map update does not claim a new full rebuild.",
       "Recorded and fresh axiom audits use only propext, Classical.choice and Quot.sound. The Linux-sandbox SHEAF comparator remains unavailable on this macOS setup; an independent checker run is not claimed.",
-      "Private source files, internal record locations, draft material and account data are not published. This map gives mathematical statements, formal declaration names and verification summaries; detailed records remain in the local project archive.",
       "Verified definitions are identified as definitions in their cards. Verification of a definition is not a proof of its mathematical consequences.",
       "Box counts describe this graph decomposition, not equal units of effort or a percentage of mathematical completion. Open extensions are not missing premises of the proved projective theorem."
     ],
@@ -630,6 +629,9 @@ window.NEGATIVITY_GRAPH = {
           "label": "Exact declarations and their transitive axioms checked in Lean on 1 December 2026. Detailed source and verification records are retained locally.",
           "kind": "verification summary"
         }
+      ],
+      "milestoneKinds": [
+        "conditional"
       ]
     },
     {
@@ -701,6 +703,9 @@ window.NEGATIVITY_GRAPH = {
           "label": "Exact declarations and their transitive axioms checked in Lean on 1 December 2026. Detailed source and verification records are retained locally.",
           "kind": "verification summary"
         }
+      ],
+      "milestoneKinds": [
+        "definitions"
       ]
     },
     {
@@ -869,6 +874,9 @@ window.NEGATIVITY_GRAPH = {
           "label": "Exact declarations and their transitive axioms checked in Lean on 1 December 2026. Detailed source and verification records are retained locally.",
           "kind": "verification summary"
         }
+      ],
+      "milestoneKinds": [
+        "definitions"
       ]
     },
     {
@@ -1034,6 +1042,9 @@ window.NEGATIVITY_GRAPH = {
           "label": "Exact declarations and their transitive axioms checked in Lean on 1 December 2026. Detailed source and verification records are retained locally.",
           "kind": "verification summary"
         }
+      ],
+      "milestoneKinds": [
+        "conditional"
       ]
     },
     {
@@ -1168,7 +1179,10 @@ window.NEGATIVITY_GRAPH = {
         "F"
       ],
       "alternativeDependencies": [],
-      "evidence": []
+      "evidence": [],
+      "milestoneKinds": [
+        "optional"
+      ]
     },
     {
       "id": "ext-unrestricted-euler",
@@ -1190,7 +1204,10 @@ window.NEGATIVITY_GRAPH = {
         "F"
       ],
       "alternativeDependencies": [],
-      "evidence": []
+      "evidence": [],
+      "milestoneKinds": [
+        "optional"
+      ]
     },
     {
       "id": "ext-proper-nonprojective",
@@ -1213,7 +1230,10 @@ window.NEGATIVITY_GRAPH = {
         "F"
       ],
       "alternativeDependencies": [],
-      "evidence": []
+      "evidence": [],
+      "milestoneKinds": [
+        "optional"
+      ]
     }
   ]
 };
