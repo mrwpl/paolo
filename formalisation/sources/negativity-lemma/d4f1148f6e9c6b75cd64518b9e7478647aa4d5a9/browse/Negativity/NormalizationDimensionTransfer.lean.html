@@ -1,0 +1,102 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Negativity/NormalizationDimensionTransfer.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/Negativity/NormalizationDimensionTransfer.lean">Raw source</a></p><h1>Negativity/NormalizationDimensionTransfer.lean</h1><p class="checkpoint">Accepted checkpoint d4f1148f6e9c6b75cd64518b9e7478647aa4d5a9</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> Negativity.CurveAffineDimension</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span><span class="keyword">import</span> Mathlib.RingTheory.Ideal.GoingUp</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span><span class="keyword">import</span> Mathlib.RingTheory.KrullDimension.Polynomial</span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span><span class="keyword">import</span> Mathlib.RingTheory.NoetherNormalization</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span></span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span>/-! Dimension control for an integral Noether-normalization tower. -/</span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span></span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span><span class="keyword">noncomputable</span> section</span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span></span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span><span class="keyword">namespace</span> Negativity</span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span></span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span>universe u v</span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span></span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span>/<span class="comment">-- An injective integral extension of domains cannot lower a one-dimensional</span></span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span>bound on Krull dimension. The proof lifts a prime and contracts its maximality. -/</span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span><span class="keyword">theorem</span> krullDimLE_one_of_integral_injective</span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span>    {R : Type u} {S : Type v}</span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span>    [CommRing R] [IsDomain R] [CommRing S] [IsDomain S]</span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span>    [Algebra R S] [Algebra.IsIntegral R S]</span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span>    [Ring.KrullDimLE 1 S]</span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span>    (hinj : Function.Injective (algebraMap R S)) :</span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span>    Ring.KrullDimLE 1 R := <span class="keyword">by</span></span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span>  <span class="keyword">apply</span> (Ring.krullDimLE_one_iff_of_noZeroDivisors).mpr</span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span>  <span class="keyword">intro</span> p hp hpprime</span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span>  letI : p.IsPrime := hpprime</span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span>  <span class="keyword">have</span> hker : RingHom.ker (algebraMap R S) ≤ p := <span class="keyword">by</span></span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span>    <span class="keyword">rw</span> [(RingHom.injective_iff_ker_eq_bot _).mp hinj]</span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span>    <span class="keyword">exact</span> bot_le</span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span>  obtain ⟨Q, hQ, hunder⟩ :=</span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span>    Ideal.exists_ideal_over_prime_of_isIntegral_of_isDomain p hker</span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span>  letI : Q.IsPrime := hQ</span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span>  <span class="keyword">have</span> hQne : Q ≠ ⊥ := <span class="keyword">by</span></span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span>    <span class="keyword">intro</span> hbot</span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span>    <span class="keyword">have</span> hcomap : (⊥ : Ideal S).under R = ⊥ := <span class="keyword">by</span></span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span>      <span class="keyword">rw</span> [Ideal.under_def, ← RingHom.ker_eq_comap_bot]</span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>      <span class="keyword">exact</span> (RingHom.injective_iff_ker_eq_bot _).mp hinj</span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span>    <span class="keyword">rw</span> [hbot, hcomap] at hunder</span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span>    <span class="keyword">exact</span> hp hunder.symm</span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span>  <span class="keyword">have</span> hQmax : Q.IsMaximal := Ideal.IsPrime.isMaximal_of_ne_bot hQ hQne</span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>  <span class="keyword">have</span> hpmax : (Q.under R).IsMaximal :=</span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>    Ideal.isMaximal_under_of_isIntegral_of_isMaximal Q</span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span>  rwa [hunder] at hpmax</span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span></span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span>/<span class="comment">-- Integral extensions of domains preserve the upper bound of dimension one.</span></span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span>Incomparability rules out a nonzero prime above the generic point. -/</span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span><span class="keyword">theorem</span> krullDimLE_one_of_integral</span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span>    {R : Type u} {S : Type v}</span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span>    [CommRing R] [IsDomain R] [CommRing S] [IsDomain S]</span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span>    [Algebra R S] [Algebra.IsIntegral R S]</span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span>    [Ring.KrullDimLE 1 R] : Ring.KrullDimLE 1 S := <span class="keyword">by</span></span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span>  <span class="keyword">apply</span> (Ring.krullDimLE_one_iff_of_noZeroDivisors).mpr</span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span>  <span class="keyword">intro</span> q hq hqprime</span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span>  letI : q.IsPrime := hqprime</span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span>  <span class="keyword">have</span> hp : (q.under R).IsPrime := inferInstance</span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span>  <span class="keyword">have</span> hpne : q.under R ≠ ⊥ :=</span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span>    Ideal.IsIntegral.under_ne_bot R hq</span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span>  <span class="keyword">have</span> hpmax : (q.under R).IsMaximal :=</span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span>    Ideal.IsPrime.isMaximal_of_ne_bot hp hpne</span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span>  <span class="keyword">exact</span> Ideal.isMaximal_of_isIntegral_of_isMaximal_under q hpmax</span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span></span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span>/<span class="comment">-- Dimension control for each integral-closure chart of a normalized curve;</span></span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span>finiteness of the integral closure is not required. -/</span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span><span class="keyword">theorem</span> integralClosure_krullDimLE_one</span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span>    (R : Type u) (K : Type v)</span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span>    [CommRing R] [IsDomain R] [Field K] [Algebra R K]</span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span>    [Ring.KrullDimLE 1 R] :</span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span>    Ring.KrullDimLE 1 (integralClosure R K) := <span class="keyword">by</span></span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span>  <span class="keyword">exact</span> krullDimLE_one_of_integral (R := R) (S := integralClosure R K)</span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span></span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span><span class="keyword">end</span> Negativity</span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span></span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span><span class="keyword">namespace</span> Negativity</span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span></span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span>/<span class="comment">-- A finite injective polynomial normalization of a domain of dimension at most</span></span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span>one has at most one polynomial <span class="keyword">variable</span>, over any base field. -/</span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span><span class="keyword">theorem</span> noetherNormalization_variable_count_le_one</span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span>    {k : Type u} {A : Type v} [Field k] [CommRing A] [IsDomain A]</span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span>    [Algebra k A] [Ring.KrullDimLE 1 A]</span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span>    {s : ℕ} (g : MvPolynomial (Fin s) k →ₐ[k] A)</span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span>    (hg : Function.Injective g) (hfin : g.Finite) : s ≤ 1 := <span class="keyword">by</span></span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span>  letI := g.toRingHom.toAlgebra</span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span>  haveI : Module.Finite (MvPolynomial (Fin s) k) A := hfin</span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span>  haveI : Algebra.IsIntegral (MvPolynomial (Fin s) k) A :=</span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span>    Algebra.IsIntegral.of_finite (MvPolynomial (Fin s) k) A</span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span>  <span class="keyword">have</span> hdim : Ring.KrullDimLE 1 (MvPolynomial (Fin s) k) :=</span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span>    krullDimLE_one_of_integral_injective hg</span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span>  <span class="keyword">rw</span> [Ring.krullDimLE_iff,</span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span>    MvPolynomial.ringKrullDim_of_isNoetherianRing,</span></span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a><span>    ringKrullDim_eq_zero_of_field] at hdim</span></span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a><span>  simpa using hdim</span></span>
+<span class="line" id="L91"><a class="ln" href="#L91">91</a><span></span></span>
+<span class="line" id="L92"><a class="ln" href="#L92">92</a><span>/<span class="comment">-- The dimension-one form of Noether normalization over an arbitrary field.</span></span></span>
+<span class="line" id="L93"><a class="ln" href="#L93">93</a><span>The finite map has zero or one polynomial variables; no separability is used. -/</span></span>
+<span class="line" id="L94"><a class="ln" href="#L94">94</a><span><span class="keyword">theorem</span> exists_finite_inj_algHom_of_fg_dimLE_one</span></span>
+<span class="line" id="L95"><a class="ln" href="#L95">95</a><span>    (k : Type u) (A : Type v) [Field k] [CommRing A] [IsDomain A]</span></span>
+<span class="line" id="L96"><a class="ln" href="#L96">96</a><span>    [Algebra k A] [Algebra.FiniteType k A] [Ring.KrullDimLE 1 A] :</span></span>
+<span class="line" id="L97"><a class="ln" href="#L97">97</a><span>    ∃ s : ℕ, s ≤ 1 ∧ ∃ g : MvPolynomial (Fin s) k →ₐ[k] A,</span></span>
+<span class="line" id="L98"><a class="ln" href="#L98">98</a><span>      Function.Injective g ∧ g.Finite := <span class="keyword">by</span></span></span>
+<span class="line" id="L99"><a class="ln" href="#L99">99</a><span>  obtain ⟨s, g, hg, hfin⟩ := exists_finite_inj_algHom_of_fg k A</span></span>
+<span class="line" id="L100"><a class="ln" href="#L100">100</a><span>  <span class="keyword">exact</span> ⟨s, noetherNormalization_variable_count_le_one g hg hfin, g, hg, hfin⟩</span></span>
+<span class="line" id="L101"><a class="ln" href="#L101">101</a><span></span></span>
+<span class="line" id="L102"><a class="ln" href="#L102">102</a><span><span class="keyword">end</span> Negativity</span></span></code></pre></main></body></html>

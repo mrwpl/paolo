@@ -1,0 +1,139 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DelPezzo/QuadricRulingTransport.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/DelPezzo/QuadricRulingTransport.lean">Raw source</a></p><h1>DelPezzo/QuadricRulingTransport.lean</h1><p class="checkpoint">Accepted checkpoint fc6f8e173f0f3f6286ced2a20925c947f4568540</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> DelPezzo.QuadricPointNormalization</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span><span class="keyword">import</span> MMP.AlgebraicGeometry.Singularities.Discrepancy.Valuation</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span></span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span><span class="keyword">open</span> CategoryTheory CategoryTheory.Limits AlgebraicGeometry TopologicalSpace</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span><span class="keyword">open</span> Stacks.AlgebraicGeometry.ProjPolyChart (polyGrading projToSpecCoeff)</span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span></span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span>universe u</span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span></span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span><span class="keyword">namespace</span> DelPezzo</span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span></span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span><span class="keyword">noncomputable</span> section</span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span></span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span>/<span class="comment">-- An isomorphism carrying one closed point to another lifts to the actual blowups, with the</span></span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span>specified isomorphism on the base. -/</span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span><span class="keyword">theorem</span> exists_quadricPointBlowup_iso_of_iso {X Y : Scheme.{u}} (e : X ≅ Y)</span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span>    (p : X) (q : Y) (hp : IsClosed ({p} : Set X)) (hq : IsClosed ({q} : Set Y))</span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span>    (he : e.hom p = q) :</span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span>    ∃ a : blowUp (quadricPointIdeal p hp) ≅ blowUp (quadricPointIdeal q hq),</span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span>      a.hom ≫ blowUpToBase (quadricPointIdeal q hq) =</span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span>        blowUpToBase (quadricPointIdeal p hp) ≫ e.hom := <span class="keyword">by</span></span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span>  subst q</span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span>  <span class="keyword">have</span> hI : (quadricPointIdeal (e.hom p) hq).comap e.hom = quadricPointIdeal p hp :=</span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span>    pointIdeal_comap_isOpenImmersion e.hom p hp hq</span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span>  <span class="keyword">have</span> hpb := exists_isPullback_blowUpToBase_comap e.hom (quadricPointIdeal (e.hom p) hq)</span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span>  <span class="keyword">rw</span> [hI] at hpb</span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span>  obtain ⟨a, ha⟩ := hpb</span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span>  letI : IsIso a := ha.isIso_snd_of_isIso</span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span>  <span class="keyword">exact</span> ⟨asIso a, ha.w.symm⟩</span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span></span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span>/<span class="comment">-- A commuting square intertwining the projection to a ruling identifies the two marked</span></span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span>strict-transform carriers, including their closures over the blowup centre. -/</span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span><span class="keyword">theorem</span> quadricRulingTransform_preimage_of_iso {Z Z&#x27; Q Q&#x27; L L&#x27; : Scheme.{u}}</span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span>    (π : Z ⟶ Q) (π&#x27; : Z&#x27; ⟶ Q&#x27;) (f : Q ⟶ L) (f&#x27; : Q&#x27; ⟶ L&#x27;)</span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span>    (a : Z ≅ Z&#x27;) (e : Q ≅ Q&#x27;) (g : L ≅ L&#x27;)</span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span>    (hπ : a.hom ≫ π&#x27; = π ≫ e.hom) (hf : e.hom ≫ f&#x27; = f ≫ g.hom) (p : Q) :</span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>    a.hom ⁻¹&#x27; quadricRulingTransform π&#x27; f&#x27; (e.hom p) = quadricRulingTransform π f p := <span class="keyword">by</span></span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span>  <span class="keyword">have</span> h₁ (z : Z) : π&#x27; (a.hom z) = e.hom (π z) :=</span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span>    congrArg (fun v : Z ⟶ Q&#x27; ↦ v z) hπ</span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span>  <span class="keyword">have</span> h₂ (x : Q) : f&#x27; (e.hom x) = g.hom (f x) :=</span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>    congrArg (fun v : Q ⟶ L&#x27; ↦ v x) hf</span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>  unfold quadricRulingTransform</span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span>  <span class="keyword">rw</span> [a.hom.isOpenEmbedding.isOpenMap.preimage_closure_eq_closure_preimage a.hom.continuous]</span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span>  congr 1</span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span>  ext z</span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span>  change (f&#x27; (π&#x27; (a.hom z)) = f&#x27; (e.hom p) ∧ π&#x27; (a.hom z) ≠ e.hom p) ↔</span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span>    f (π z) = f p ∧ π z ≠ p</span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span>  <span class="keyword">simp</span> only [h₁, h₂]</span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span>  <span class="keyword">exact</span> and_congr g.hom.isOpenEmbedding.injective.eq_iff</span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span>    (not_congr e.hom.isOpenEmbedding.injective.eq_iff)</span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span></span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span>/<span class="comment">-- The identification of the closed carriers gives equality of the ideals defining the reduced</span></span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span>strict transforms. -/</span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span><span class="keyword">theorem</span> quadricRulingTransform_vanishingIdeal_comap_of_iso {Z Z&#x27; Q Q&#x27; L L&#x27; : Scheme.{u}}</span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span>    (π : Z ⟶ Q) (π&#x27; : Z&#x27; ⟶ Q&#x27;) (f : Q ⟶ L) (f&#x27; : Q&#x27; ⟶ L&#x27;)</span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span>    (a : Z ≅ Z&#x27;) (e : Q ≅ Q&#x27;) (g : L ≅ L&#x27;)</span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span>    (hπ : a.hom ≫ π&#x27; = π ≫ e.hom) (hf : e.hom ≫ f&#x27; = f ≫ g.hom) (p : Q) :</span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span>    (Scheme.IdealSheafData.vanishingIdeal</span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span>      (⟨quadricRulingTransform π&#x27; f&#x27; (e.hom p), isClosed_closure⟩ : Closeds Z&#x27;)).comap a.hom =</span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span>    Scheme.IdealSheafData.vanishingIdeal</span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span>      (⟨quadricRulingTransform π f p, isClosed_closure⟩ : Closeds Z) := <span class="keyword">by</span></span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span>  <span class="keyword">let</span> C : Closeds Z&#x27; := ⟨quadricRulingTransform π&#x27; f&#x27; (e.hom p), isClosed_closure⟩</span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span>  <span class="keyword">let</span> I := Scheme.IdealSheafData.vanishingIdeal C</span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span>  <span class="keyword">have</span> hC : I.support = C :=</span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span>    SetLike.coe_injective (Scheme.IdealSheafData.coe_support_vanishingIdeal C)</span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span>  <span class="keyword">have</span> hI : I.radical = I := <span class="keyword">by</span></span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span>    <span class="keyword">rw</span> [← Scheme.IdealSheafData.vanishingIdeal_support, hC]</span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span>  <span class="keyword">have</span> hR : (I.comap a.hom).radical = I.comap a.hom := <span class="keyword">by</span> <span class="keyword">rw</span> [radical_comap_open, hI]</span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span>  change I.comap a.hom = _</span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span>  <span class="keyword">rw</span> [← hR, ← Scheme.IdealSheafData.vanishingIdeal_support]</span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span>  congr 1</span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span>  <span class="keyword">rw</span> [Scheme.IdealSheafData.support_comap, hC]</span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span>  <span class="keyword">exact</span> SetLike.coe_injective</span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span>    (quadricRulingTransform_preimage_of_iso π π&#x27; f f&#x27; a e g hπ hf p)</span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span></span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span>set_option backward.isDefEq.respectTransparency.types false in</span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span>set_option backward.defeqAttrib.useBackward true in</span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span>/<span class="comment">-- Transport an actual rational-map birational morphism along an isomorphism of its source. -/</span></span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span><span class="keyword">theorem</span> isBirationalMorphism_iso_hom_comp {X Y Z : Scheme.{u}} (e : X ≅ Y)</span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span>    (f : Y ⟶ Z) (hf : MMP.Mori.IsBirationalMorphism f) :</span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span>    MMP.Mori.IsBirationalMorphism (e.hom ≫ f) := <span class="keyword">by</span></span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span>  letI : IsDominant f := hf.isDominant</span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span>  obtain ⟨r, hr⟩ := hf</span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span>  <span class="keyword">rw</span> [Scheme.PartialIso.toRationalMap, Scheme.Hom.toRationalMap,</span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span>    Scheme.PartialMap.toRationalMap_eq_iff] at hr</span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span>  obtain ⟨W, hW, hrW, _, h⟩ := hr</span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span>  <span class="keyword">have</span> hrW&#x27; : W ≤ r.source := hrW</span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span>  <span class="keyword">have</span> hw : W.ι ≫ f = Y.homOfLE hrW&#x27; ≫ r.iso.hom ≫ r.target.ι := <span class="keyword">by</span> simpa using h.symm</span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span>  letI : IsOpenImmersion (W.ι ≫ f) := <span class="keyword">by</span> <span class="keyword">rw</span> [hw]; infer_instance</span></span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a><span>  letI : IsDominant W.ι := Opens.isDominant_ι hW</span></span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a><span>  <span class="keyword">let</span> s := W.ι ≫ e.inv</span></span>
+<span class="line" id="L91"><a class="ln" href="#L91">91</a><span>  <span class="keyword">let</span> b := e.hom ≫ f</span></span>
+<span class="line" id="L92"><a class="ln" href="#L92">92</a><span>  <span class="keyword">have</span> hsb : s ≫ b = W.ι ≫ f := <span class="keyword">by</span> <span class="keyword">simp</span> [s, b]</span></span>
+<span class="line" id="L93"><a class="ln" href="#L93">93</a><span>  letI : IsOpenImmersion (s ≫ b) := <span class="keyword">by</span> <span class="keyword">rw</span> [hsb]; infer_instance</span></span>
+<span class="line" id="L94"><a class="ln" href="#L94">94</a><span>  change MMP.Mori.IsBirationalMorphism b</span></span>
+<span class="line" id="L95"><a class="ln" href="#L95">95</a><span>  refine ⟨⟨s.opensRange, s.denseRange, (s ≫ b).opensRange, (s ≫ b).denseRange,</span></span>
+<span class="line" id="L96"><a class="ln" href="#L96">96</a><span>    s.isoOpensRange.symm ≪≫ (s ≫ b).isoOpensRange⟩, ?_⟩</span></span>
+<span class="line" id="L97"><a class="ln" href="#L97">97</a><span>  <span class="keyword">rw</span> [Scheme.PartialIso.toRationalMap, Scheme.Hom.toRationalMap,</span></span>
+<span class="line" id="L98"><a class="ln" href="#L98">98</a><span>    Scheme.PartialMap.toRationalMap_eq_iff]</span></span>
+<span class="line" id="L99"><a class="ln" href="#L99">99</a><span>  refine ⟨s.opensRange, s.denseRange, le_rfl, (le_top : s.opensRange ≤ ⊤), ?_⟩</span></span>
+<span class="line" id="L100"><a class="ln" href="#L100">100</a><span>  <span class="keyword">simp</span></span></span>
+<span class="line" id="L101"><a class="ln" href="#L101">101</a><span></span></span>
+<span class="line" id="L102"><a class="ln" href="#L102">102</a><span>/<span class="comment">-- It suffices to construct the plane morphism with its two labelled fibres at any one</span></span></span>
+<span class="line" id="L103"><a class="ln" href="#L103">103</a><span>specified closed quadric point. -/</span></span>
+<span class="line" id="L104"><a class="ln" href="#L104">104</a><span><span class="keyword">theorem</span> quadricToPlaneAt_of_closedPoint (k : Type u) [Field k] [IsAlgClosed k]</span></span>
+<span class="line" id="L105"><a class="ln" href="#L105">105</a><span>    (p q : (pullback (projToSpecCoeff k 1) (projToSpecCoeff k 1) : Scheme.{u}))</span></span>
+<span class="line" id="L106"><a class="ln" href="#L106">106</a><span>    (hp : IsClosed ({p} : Set _)) (hq : IsClosed ({q} : Set _)) :</span></span>
+<span class="line" id="L107"><a class="ln" href="#L107">107</a><span>    QuadricToPlaneAt k q hq → QuadricToPlaneAt k p hp := <span class="keyword">by</span></span></span>
+<span class="line" id="L108"><a class="ln" href="#L108">108</a><span>  <span class="keyword">let</span> l := projToSpecCoeff k 1</span></span>
+<span class="line" id="L109"><a class="ln" href="#L109">109</a><span>  <span class="keyword">let</span> f := pullback.fst l l</span></span>
+<span class="line" id="L110"><a class="ln" href="#L110">110</a><span>  <span class="keyword">let</span> g := pullback.snd l l</span></span>
+<span class="line" id="L111"><a class="ln" href="#L111">111</a><span>  <span class="keyword">let</span> π := blowUpToBase (quadricPointIdeal p hp)</span></span>
+<span class="line" id="L112"><a class="ln" href="#L112">112</a><span>  <span class="keyword">let</span> π&#x27; := blowUpToBase (quadricPointIdeal q hq)</span></span>
+<span class="line" id="L113"><a class="ln" href="#L113">113</a><span>  obtain ⟨e, e₁, e₂, hpq, he₁, _, h₁, h₂⟩ :=</span></span>
+<span class="line" id="L114"><a class="ln" href="#L114">114</a><span>    exists_quadric_factorwise_iso_of_closedPoints k p q hp hq</span></span>
+<span class="line" id="L115"><a class="ln" href="#L115">115</a><span>  obtain ⟨α, hα⟩ := exists_quadricPointBlowup_iso_of_iso e p q hp hq hpq</span></span>
+<span class="line" id="L116"><a class="ln" href="#L116">116</a><span>  <span class="keyword">have</span> hα&#x27; : α.hom ≫ π&#x27; = π ≫ e.hom := hα</span></span>
+<span class="line" id="L117"><a class="ln" href="#L117">117</a><span>  <span class="keyword">have</span> h₁&#x27; : e.hom ≫ f = f ≫ e₁.hom := h₁</span></span>
+<span class="line" id="L118"><a class="ln" href="#L118">118</a><span>  <span class="keyword">have</span> h₂&#x27; : e.hom ≫ g = g ≫ e₂.hom := h₂</span></span>
+<span class="line" id="L119"><a class="ln" href="#L119">119</a><span>  rintro ⟨φ, hφ, hbir, a, b, ha, hb, hab, hfa, hfb, β, hβ⟩</span></span>
+<span class="line" id="L120"><a class="ln" href="#L120">120</a><span>  refine ⟨α.hom ≫ φ, ?_, isBirationalMorphism_iso_hom_comp α φ hbir,</span></span>
+<span class="line" id="L121"><a class="ln" href="#L121">121</a><span>    a, b, ha, hb, hab, ?_, ?_, α ≪≫ β, ?_⟩</span></span>
+<span class="line" id="L122"><a class="ln" href="#L122">122</a><span>  · change (α.hom ≫ φ) ≫ projToSpecCoeff k 2 = π ≫ f ≫ l</span></span>
+<span class="line" id="L123"><a class="ln" href="#L123">123</a><span>    <span class="keyword">have</span> hφ&#x27; : φ ≫ projToSpecCoeff k 2 = π&#x27; ≫ f ≫ l := hφ</span></span>
+<span class="line" id="L124"><a class="ln" href="#L124">124</a><span>    <span class="keyword">rw</span> [Category.assoc, hφ&#x27;, ← Category.assoc, hα&#x27;, Category.assoc,</span></span>
+<span class="line" id="L125"><a class="ln" href="#L125">125</a><span>      ← Category.assoc e.hom f l, h₁&#x27;, Category.assoc, he₁]</span></span>
+<span class="line" id="L126"><a class="ln" href="#L126">126</a><span>  · change α.hom ⁻¹&#x27; (φ ⁻¹&#x27; {a}) = quadricRulingTransform π f p</span></span>
+<span class="line" id="L127"><a class="ln" href="#L127">127</a><span>    <span class="keyword">rw</span> [hfa]</span></span>
+<span class="line" id="L128"><a class="ln" href="#L128">128</a><span>    <span class="keyword">have</span> h := quadricRulingTransform_preimage_of_iso π π&#x27; f f α e e₁ hα&#x27; h₁&#x27; p</span></span>
+<span class="line" id="L129"><a class="ln" href="#L129">129</a><span>    rwa [hpq] at h</span></span>
+<span class="line" id="L130"><a class="ln" href="#L130">130</a><span>  · change α.hom ⁻¹&#x27; (φ ⁻¹&#x27; {b}) = quadricRulingTransform π g p</span></span>
+<span class="line" id="L131"><a class="ln" href="#L131">131</a><span>    <span class="keyword">rw</span> [hfb]</span></span>
+<span class="line" id="L132"><a class="ln" href="#L132">132</a><span>    <span class="keyword">have</span> h := quadricRulingTransform_preimage_of_iso π π&#x27; g g α e e₂ hα&#x27; h₂&#x27; p</span></span>
+<span class="line" id="L133"><a class="ln" href="#L133">133</a><span>    rwa [hpq] at h</span></span>
+<span class="line" id="L134"><a class="ln" href="#L134">134</a><span>  · change (α.hom ≫ β.hom) ≫ _ = α.hom ≫ φ</span></span>
+<span class="line" id="L135"><a class="ln" href="#L135">135</a><span>    <span class="keyword">rw</span> [Category.assoc, hβ]</span></span>
+<span class="line" id="L136"><a class="ln" href="#L136">136</a><span></span></span>
+<span class="line" id="L137"><a class="ln" href="#L137">137</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L138"><a class="ln" href="#L138">138</a><span></span></span>
+<span class="line" id="L139"><a class="ln" href="#L139">139</a><span><span class="keyword">end</span> DelPezzo</span></span></code></pre></main></body></html>

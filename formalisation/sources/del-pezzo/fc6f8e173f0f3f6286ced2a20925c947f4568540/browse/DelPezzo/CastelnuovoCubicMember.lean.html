@@ -1,0 +1,180 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DelPezzo/CastelnuovoCubicMember.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/DelPezzo/CastelnuovoCubicMember.lean">Raw source</a></p><h1>DelPezzo/CastelnuovoCubicMember.lean</h1><p class="checkpoint">Accepted checkpoint fc6f8e173f0f3f6286ced2a20925c947f4568540</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> DelPezzo.CastelnuovoAnticanonicalMembers</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.Curves.GenusZeroPositiveDegree.PlaneConic</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.Curves.LargeDegreeVanishing</span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.Curves.Models.PlaneCurveModel</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.Curves.VanishingResults.VeryAmpleLargeDegree</span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.ProjectiveSpaceModuli.OverBase</span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.ProjQuotientChartIdeal.Graded</span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.Variety.SeparatingPointsTangentVectors.DegreeTwoComplete</span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span></span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span><span class="keyword">open</span> CategoryTheory AlgebraicGeometry TopologicalSpace</span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span><span class="keyword">open</span> MMP.Mori (Divisor)</span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span><span class="keyword">open</span> Stacks.AlgebraicGeometry.ProjBaseChange (polynomialComparison)</span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span><span class="keyword">open</span> Stacks.AlgebraicGeometry.ProjPolyChart (polyGrading projToSpecCoeff)</span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span><span class="keyword">open</span> Stacks.AmpleProjectiveImmersion (projectiveSpaceTwistingSheaf)</span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span><span class="keyword">open</span> Stacks.ProjectiveSpaceModuli (projectiveSpaceCoordSection)</span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span></span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span>universe u</span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span></span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span><span class="keyword">namespace</span> DelPezzo</span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span></span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span>/<span class="comment">-- A basis of the actual sections of L gives a closed plane embedding, and the</span></span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span>embedded scheme is the Proj of a single nonzero homogeneous cubic over k. Both</span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span>the identification in the plane and its compatibility over Spec k are recorded. -/</span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span><span class="keyword">def</span> HasCompletePlaneCubicPresentation {k : Type u} [Field k] {Z : Scheme.{u}}</span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span>    (s : Z ⟶ Spec (.of k)) (L : Z.Modules) : Prop :=</span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span>  letI : Module k Γ(L, ⊤) := Module.compHom _ (baseRingMap s)</span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span>  <span class="keyword">let</span> S := Spec (.of k)</span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span>  ∃ (b : Module.Basis (Fin 3) k Γ(L, ⊤)) (φ : Z ⟶ projectiveSpaceOver 2 S)</span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span>    (e : (Scheme.Modules.pullback φ).obj (projectiveSpaceTwistingSheaf 2 S) ≅ L),</span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span>    IsClosedImmersion φ ∧ φ ≫ Stacks.Tag01VT.projectiveSpaceHom 2 S = s ∧</span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span>    (∀ j : Fin 3, e.hom.app ⊤ (pullbackGlobalSections φ (projectiveSpaceTwistingSheaf 2 S)</span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span>      (projectiveSpaceCoordSection 2 S j)) = b j) ∧</span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span>    ∃ (F : MvPolynomial (Fin 3) k) (_ : F ≠ 0) (hF : F.IsHomogeneous 3)</span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span>      (w : Z ≅ Stacks.Models.PlaneCurveModel.scheme F hF),</span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span>      w.hom ≫ Stacks.Models.PlaneCurveModel.embedding F hF = φ ≫ (polynomialComparison k 2).iso.hom ∧</span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>      w.hom ≫ Stacks.Models.PlaneCurveModel.toSpec F hF = s</span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span></span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span>/<span class="comment">-- A degree-three line bundle on an integral proper curve of arithmetic genus</span></span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span>one over an algebraically closed field gives the actual plane cubic. Smoothness</span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>of the curve is unnecessary for degree-two separation or the plane genus formula. -/</span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span><span class="keyword">theorem</span> completePlaneCubicPresentation_of_genus_one_degree_three</span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span>    {k : Type u} [Field k] [IsAlgClosed k] {Z : Scheme.{u}} (s : Z ⟶ Spec (.of k))</span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span>    [IsProper s] [IsCurve k s] (L : Z.Modules)</span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span>    [hL : SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.2 L]</span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span>    (hg : genus s = 1)</span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span>    (hd : invertibleCurveDegree k s (IsCurve.topologicalKrullDim_eq_one (k := k) (f := s)).le L = 3) :</span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span>    HasCompletePlaneCubicPresentation s L := <span class="keyword">by</span></span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span>  classical</span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span>  <span class="keyword">let</span> hdZ := IsCurve.topologicalKrullDim_eq_one (k := k) (f := s)</span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span>  letI : IsIso ((Scheme.ΓSpecIso (.of k)).inv ≫ s.appTop) := structureSheaf_global_constants s</span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span>  <span class="keyword">let</span> situation : CohenMacaulayCurveSituation.{u} := { k := k, X := Z, f := s, dimension_one := hdZ }</span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span>  <span class="keyword">have</span> hsep : SurjectsOnDegreeTwo s L :=</span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span>    situation.surjectsOnDegreeTwo_of_two_mul_genus_add_one_le L (show</span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span>      2 * (genus s : ℤ) + 1 ≤ invertibleCurveDegree k s hdZ.le L <span class="keyword">by</span> <span class="keyword">rw</span> [hg, hd]; decide)</span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span>  letI : Subsingleton (cohomologyOverField k s L 1) := ModuleCat.subsingleton_of_isZero</span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span>    (isZero_cohomologyOverField_one_of_two_mul_genus_sub_one_le_invertibleCurveDegree k s L hL</span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span>      (<span class="keyword">by</span> <span class="keyword">rw</span> [hg, hd]; decide))</span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span>  <span class="keyword">have</span> rr := finrank_sub_finrank_eq_invertibleCurveDegree_add_genus k s hdZ.le L</span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span>  <span class="keyword">have</span> h₁ : Module.finrank k (cohomologyOverField k s L 1) = 0 := Module.finrank_zero_of_subsingleton</span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span>  <span class="keyword">rw</span> [h₁, Nat.cast_zero, sub_zero, hd, hg] at rr</span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span>  letI : Module k Γ(L, ⊤) := Module.compHom _ (baseRingMap s)</span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span>  letI : Module.Finite k Γ(L, ⊤) := moduleFinite_sections_of_isProper s L</span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span>  <span class="keyword">have</span> hfin : Module.finrank k Γ(L, ⊤) = 3 := <span class="keyword">by</span></span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span>    <span class="keyword">have</span> he : Module.finrank k (cohomologyOverField k s L 0) = Module.finrank k Γ(L, ⊤) :=</span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span>      (cohomologyOverFieldZeroIsoSections k s L).toLinearEquiv.finrank_eq</span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span>    omega</span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span>  <span class="keyword">let</span> b : Module.Basis (Fin 3) k Γ(L, ⊤) := Module.finBasisOfFinrankEq k Γ(L, ⊤) hfin</span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span>  <span class="keyword">have</span> spans (y : Γ(L, ⊤)) : y ∈ Submodule.span k (Set.range fun i : ULift.{u} (Fin 3) =&gt; b i.down) :=</span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span>    Submodule.span_mono (<span class="keyword">by</span> rintro _ ⟨i, rfl⟩; <span class="keyword">exact</span> ⟨ULift.up i, rfl⟩) (b.mem_span y)</span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span>  <span class="keyword">have</span> generated : Stacks.ProjectiveFromSections.GeneratesStalks (fun j : Fin 3 =&gt; b j) := <span class="keyword">by</span></span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span>    <span class="keyword">rw</span> [← Stacks.ProjectiveFromSections.generatesStalks_ulift_iff]</span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span>    <span class="keyword">exact</span> generatesStalks_of_span_eq_top s L _ spans (generatesStalks_id_of_surjectsOnDegreeTwo s L hsep)</span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span>  <span class="keyword">let</span> S := Spec (.of k)</span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span>  <span class="keyword">let</span> φ := Stacks.ProjectiveFromSections.toProjectiveSpaceOver (fun j : Fin 3 =&gt; b j) generated s</span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span>  <span class="keyword">have</span> hφ : φ ≫ Stacks.Tag01VT.projectiveSpaceHom 2 S = s :=</span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span>    Stacks.ProjectiveFromSections.toProjectiveSpaceOver_fst _ generated s</span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span>  obtain ⟨e, he⟩ := Stacks.ProjectiveSpaceModuli.exists_iso_pullback_toProjectiveSpaceOver</span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span>    (fun j : Fin 3 =&gt; b j) generated s</span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span>  letI : IsProper (Stacks.Tag01VT.projectiveSpaceHom 2 S) := projectiveSpaceOver_isProper 2 S</span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span>  letI : IsClosedImmersion φ := isClosedImmersion_of_pinned_of_span s</span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span>    (Stacks.Tag01VT.projectiveSpaceHom 2 S) φ hφ (projectiveSpaceTwistingSheaf 2 S) L e</span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span>    (fun j : ULift.{u} (Fin 3) =&gt; projectiveSpaceCoordSection 2 S j.down)</span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span>    (fun j : ULift.{u} (Fin 3) =&gt; b j.down)</span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span>    (fun j =&gt; <span class="keyword">by</span> <span class="keyword">rw</span> [← pullbackGlobalSections_eq_pullbackSectionTop]; <span class="keyword">exact</span> he j.down) spans hsep</span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span>  <span class="keyword">let</span> j := φ ≫ (polynomialComparison k 2).iso.hom</span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span>  <span class="keyword">have</span> hj : j ≫ projToSpecCoeff k 2 = s :=</span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span>    (Category.assoc _ _ _).trans ((congrArg (φ ≫ ·) (polynomialComparison k 2).toBase).trans hφ)</span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span>  letI : IsClosedImmersion j := inferInstanceAs (IsClosedImmersion (φ ≫ (polynomialComparison k 2).iso.hom))</span></span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a><span>  letI : IsLocallyNoetherian Z := LocallyOfFiniteType.isLocallyNoetherian s</span></span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a><span>  <span class="keyword">have</span> hequi : ∀ W ∈ irreducibleComponents Z, topologicalKrullDim W = 1 := <span class="keyword">by</span></span></span>
+<span class="line" id="L91"><a class="ln" href="#L91">91</a><span>    <span class="keyword">intro</span> W hW</span></span>
+<span class="line" id="L92"><a class="ln" href="#L92">92</a><span>    <span class="keyword">rw</span> [irreducibleComponents_eq_singleton, Set.mem_singleton_iff] at hW</span></span>
+<span class="line" id="L93"><a class="ln" href="#L93">93</a><span>    subst W</span></span>
+<span class="line" id="L94"><a class="ln" href="#L94">94</a><span>    <span class="keyword">exact</span> (IsHomeomorph.topologicalKrullDim_eq _ (Homeomorph.Set.univ Z).isHomeomorph).trans hdZ</span></span>
+<span class="line" id="L95"><a class="ln" href="#L95">95</a><span>  <span class="keyword">let</span> C := ProjectiveSpectrum.Proj.planeCurveData k j (PlaneConic.hasNoEmbeddedPoints_of_isIntegral Z) hequi</span></span>
+<span class="line" id="L96"><a class="ln" href="#L96">96</a><span>  <span class="keyword">have</span> hcurve : genus (j ≫ projToSpecCoeff k 2) = (C.deg - 1) * (C.deg - 2) / 2 :=</span></span>
+<span class="line" id="L97"><a class="ln" href="#L97">97</a><span>    ProjectiveSpectrum.Proj.genus_planeCurve C</span></span>
+<span class="line" id="L98"><a class="ln" href="#L98">98</a><span>  <span class="keyword">rw</span> [hj, hg] at hcurve</span></span>
+<span class="line" id="L99"><a class="ln" href="#L99">99</a><span>  <span class="keyword">have</span> hdC : C.deg = 3 := <span class="keyword">by</span></span></span>
+<span class="line" id="L100"><a class="ln" href="#L100">100</a><span>    by_contra hne</span></span>
+<span class="line" id="L101"><a class="ln" href="#L101">101</a><span>    by_cases hsmall : C.deg ≤ 2</span></span>
+<span class="line" id="L102"><a class="ln" href="#L102">102</a><span>    · <span class="keyword">rw</span> [show C.deg - 2 = 0 <span class="keyword">by</span> omega, mul_zero] at hcurve</span></span>
+<span class="line" id="L103"><a class="ln" href="#L103">103</a><span>      omega</span></span>
+<span class="line" id="L104"><a class="ln" href="#L104">104</a><span>    · <span class="keyword">have</span> hlarge : 4 ≤ C.deg := <span class="keyword">by</span> omega</span></span>
+<span class="line" id="L105"><a class="ln" href="#L105">105</a><span>      <span class="keyword">have</span> hproduct : 6 ≤ (C.deg - 1) * (C.deg - 2) :=</span></span>
+<span class="line" id="L106"><a class="ln" href="#L106">106</a><span>        Nat.mul_le_mul (show 3 ≤ C.deg - 1 <span class="keyword">by</span> omega) (show 2 ≤ C.deg - 2 <span class="keyword">by</span> omega)</span></span>
+<span class="line" id="L107"><a class="ln" href="#L107">107</a><span>      omega</span></span>
+<span class="line" id="L108"><a class="ln" href="#L108">108</a><span>  <span class="keyword">have</span> hF : C.F.IsHomogeneous 3 := <span class="keyword">by</span></span></span>
+<span class="line" id="L109"><a class="ln" href="#L109">109</a><span>    <span class="keyword">have</span> hh : C.F.IsHomogeneous C.deg := (MvPolynomial.mem_homogeneousSubmodule _ _).1 C.isHomogeneous</span></span>
+<span class="line" id="L110"><a class="ln" href="#L110">110</a><span>    rwa [hdC] at hh</span></span>
+<span class="line" id="L111"><a class="ln" href="#L111">111</a><span>  <span class="keyword">let</span> I := Stacks.Models.PlaneCurveModel.equationIdeal C.F hF</span></span>
+<span class="line" id="L112"><a class="ln" href="#L112">112</a><span>  <span class="keyword">let</span> i := Stacks.Models.PlaneCurveModel.embedding C.F hF</span></span>
+<span class="line" id="L113"><a class="ln" href="#L113">113</a><span>  letI : IsProper (projToSpecCoeff k 2) := Stacks.ProjCoherentCohomologyFinite.isProper_projToSpecCoeff k 2</span></span>
+<span class="line" id="L114"><a class="ln" href="#L114">114</a><span>  letI : CompactSpace (AlgebraicGeometry.Proj (polyGrading k 2)) :=</span></span>
+<span class="line" id="L115"><a class="ln" href="#L115">115</a><span>    QuasiCompact.compactSpace_of_compactSpace (projToSpecCoeff k 2)</span></span>
+<span class="line" id="L116"><a class="ln" href="#L116">116</a><span>  <span class="keyword">have</span> hker : j.ker = i.ker := Stacks.ProjChartKerQuotient.ker_eq_ker_projMap_quotientMk</span></span>
+<span class="line" id="L117"><a class="ln" href="#L117">117</a><span>    (polyGrading k 2) j I C.span_eq.symm</span></span>
+<span class="line" id="L118"><a class="ln" href="#L118">118</a><span>      (Proj.irrelevant_le_map_of_surjective _ (Stacks.HomogeneousIdeal.surjective_quotientMk _))</span></span>
+<span class="line" id="L119"><a class="ln" href="#L119">119</a><span>  <span class="keyword">let</span> w := IsClosedImmersion.lift i j hker.ge</span></span>
+<span class="line" id="L120"><a class="ln" href="#L120">120</a><span>  letI : IsIso w := IsClosedImmersion.isIso_lift i j hker.symm</span></span>
+<span class="line" id="L121"><a class="ln" href="#L121">121</a><span>  <span class="keyword">have</span> hw : w ≫ i = j := IsClosedImmersion.lift_fac _ _ hker.ge</span></span>
+<span class="line" id="L122"><a class="ln" href="#L122">122</a><span>  <span class="keyword">exact</span> ⟨b, φ, e, inferInstance, hφ, he, C.F, C.F_ne_zero, hF, asIso w, hw,</span></span>
+<span class="line" id="L123"><a class="ln" href="#L123">123</a><span>    (Category.assoc w i _).symm.trans ((congrArg (· ≫ projToSpecCoeff k 2) hw).trans hj)⟩</span></span>
+<span class="line" id="L124"><a class="ln" href="#L124">124</a><span></span></span>
+<span class="line" id="L125"><a class="ln" href="#L125">125</a><span><span class="keyword">namespace</span> CastelnuovoSurface</span></span>
+<span class="line" id="L126"><a class="ln" href="#L126">126</a><span></span></span>
+<span class="line" id="L127"><a class="ln" href="#L127">127</a><span><span class="keyword">variable</span> {k : Type u} [Field k] [IsAlgClosed k] [CharZero k] (A : CastelnuovoSurface k)</span></span>
+<span class="line" id="L128"><a class="ln" href="#L128">128</a><span><span class="keyword">variable</span> [AlgebraicGeometry.IsProjectiveVariety k A.s] [Smooth A.s]</span></span>
+<span class="line" id="L129"><a class="ln" href="#L129">129</a><span><span class="keyword">variable</span> [IsLocallyNoetherian A.X] [IsNormal A.X] [CompactSpace A.X]</span></span>
+<span class="line" id="L130"><a class="ln" href="#L130">130</a><span></span></span>
+<span class="line" id="L131"><a class="ln" href="#L131">131</a><span>/<span class="comment">-- Any anticanonical prime on the surface has arithmetic genus one. The degree</span></span></span>
+<span class="line" id="L132"><a class="ln" href="#L132">132</a><span>of its restricted anticanonical bundle is K², even if this prime is singular. -/</span></span>
+<span class="line" id="L133"><a class="ln" href="#L133">133</a><span><span class="keyword">theorem</span> anticanonicalPrime_genus_and_degree (K : Divisor A.X) (hK : A.IsCanonical K)</span></span>
+<span class="line" id="L134"><a class="ln" href="#L134">134</a><span>    (R : MMP.Mori.PrimeDivisor A.X) (hR : Divisor.LinearlyEquivalent (Finsupp.single R 1 : Divisor A.X) (-K)) :</span></span>
+<span class="line" id="L135"><a class="ln" href="#L135">135</a><span>    genus (R.idealSheaf.subschemeι ≫ A.s) = 1 ∧ A.primeDegree (Finsupp.single R 1) R = A.divisorPair K K := <span class="keyword">by</span></span></span>
+<span class="line" id="L136"><a class="ln" href="#L136">136</a><span>  <span class="keyword">let</span> H : Divisor A.X := Finsupp.single R 1</span></span>
+<span class="line" id="L137"><a class="ln" href="#L137">137</a><span>  <span class="keyword">let</span> s := R.idealSheaf.subschemeι ≫ A.s</span></span>
+<span class="line" id="L138"><a class="ln" href="#L138">138</a><span>  <span class="keyword">let</span> sm := (MMP.Mori.isSmoothScheme_iff A.s).2 A.surface.2.1</span></span>
+<span class="line" id="L139"><a class="ln" href="#L139">139</a><span>  <span class="keyword">let</span> hc := MMP.Threefold.Resolution.isCartier_of_isSmoothScheme sm</span></span>
+<span class="line" id="L140"><a class="ln" href="#L140">140</a><span>  <span class="keyword">have</span> hC := MMP.Flips.isCurveIn_idealSheaf_of_topologicalKrullDim_eq_two A.surface.1.toIsVariety A.surface.2.2 R</span></span>
+<span class="line" id="L141"><a class="ln" href="#L141">141</a><span>  letI : IsIntegral R.idealSheaf.subscheme := hC.1</span></span>
+<span class="line" id="L142"><a class="ln" href="#L142">142</a><span>  letI : IsIso ((Scheme.ΓSpecIso (.of k)).inv ≫ s.appTop) := structureSheaf_global_constants s</span></span>
+<span class="line" id="L143"><a class="ln" href="#L143">143</a><span>  letI := Stacks.AlgebraicGeometry.CurveEulerBridge.isCoherent_unit k s</span></span>
+<span class="line" id="L144"><a class="ln" href="#L144">144</a><span>  <span class="keyword">have</span> hsk : A.primeDegree K R = -A.divisorPair K K := <span class="keyword">by</span></span></span>
+<span class="line" id="L145"><a class="ln" href="#L145">145</a><span>    <span class="keyword">rw</span> [← A.divisorPair_single_eq_primeDegree R K, A.divisorPair_eq_of_linearlyEquivalent hR, A.divisorPair_neg_left]</span></span>
+<span class="line" id="L146"><a class="ln" href="#L146">146</a><span>  <span class="keyword">have</span> hsq : A.primeDegree H R = A.divisorPair K K := <span class="keyword">by</span></span></span>
+<span class="line" id="L147"><a class="ln" href="#L147">147</a><span>    change A.primeDegree (Finsupp.single R 1) R = A.divisorPair K K</span></span>
+<span class="line" id="L148"><a class="ln" href="#L148">148</a><span>    <span class="keyword">rw</span> [← A.divisorPair_single_eq_primeDegree R (Finsupp.single R 1), A.divisorPair_eq_of_linearlyEquivalent hR,</span></span>
+<span class="line" id="L149"><a class="ln" href="#L149">149</a><span>      A.divisorPair_neg_left, A.divisorPair_comm K (Finsupp.single R 1), A.divisorPair_single_eq_primeDegree, hsk, neg_neg]</span></span>
+<span class="line" id="L150"><a class="ln" href="#L150">150</a><span>  <span class="keyword">have</span> num (D : Divisor A.X) : MMP.Mori.IsIntersectionNumber A.s (Divisor.toQDivisor D) R.idealSheaf</span></span>
+<span class="line" id="L151"><a class="ln" href="#L151">151</a><span>      (A.primeDegree D R : ℚ) :=</span></span>
+<span class="line" id="L152"><a class="ln" href="#L152">152</a><span>    (isIntersectionNumber_iff_integerDegree A.s R.idealSheaf hC.2.le D (hc D) _).2 rfl</span></span>
+<span class="line" id="L153"><a class="ln" href="#L153">153</a><span>  obtain ⟨adj, _, _⟩ := (MMP.Mori.intersectionNumber_projection_and_surface_curve k).2.1 A.s sm A.surface.2.2 K hK R</span></span>
+<span class="line" id="L154"><a class="ln" href="#L154">154</a><span>  <span class="keyword">rw</span> [map_add] at adj</span></span>
+<span class="line" id="L155"><a class="ln" href="#L155">155</a><span>  <span class="keyword">have</span> hrat := (MMP.Flips.isIntersectionNumber_add (num K) (num H)).unique adj</span></span>
+<span class="line" id="L156"><a class="ln" href="#L156">156</a><span>  <span class="keyword">have</span> hint : A.primeDegree K R + A.primeDegree H R = 2 * MMP.Mori.arithmeticGenus s - 2 := <span class="keyword">by</span> exact_mod_cast hrat</span></span>
+<span class="line" id="L157"><a class="ln" href="#L157">157</a><span>  <span class="keyword">have</span> he := eulerCharacteristic_unit_eq_one_sub_genus k s hC.2.le</span></span>
+<span class="line" id="L158"><a class="ln" href="#L158">158</a><span>  <span class="keyword">rw</span> [hsk, hsq, MMP.Mori.arithmeticGenus, he] at hint</span></span>
+<span class="line" id="L159"><a class="ln" href="#L159">159</a><span>  <span class="keyword">exact</span> ⟨<span class="keyword">by</span> change genus s = 1; omega, hsq⟩</span></span>
+<span class="line" id="L160"><a class="ln" href="#L160">160</a><span></span></span>
+<span class="line" id="L161"><a class="ln" href="#L161">161</a><span>/<span class="comment">-- The chosen integral anticanonical member on a degree-three surface is a plane</span></span></span>
+<span class="line" id="L162"><a class="ln" href="#L162">162</a><span>cubic with its actual hyperplane bundle, scheme and ground-field morphism. -/</span></span>
+<span class="line" id="L163"><a class="ln" href="#L163">163</a><span><span class="keyword">theorem</span> anticanonicalPrime_completePlaneCubic (K : Divisor A.X) (hK : A.IsCanonical K)</span></span>
+<span class="line" id="L164"><a class="ln" href="#L164">164</a><span>    (hd : A.divisorPair K K = 3) (R : MMP.Mori.PrimeDivisor A.X)</span></span>
+<span class="line" id="L165"><a class="ln" href="#L165">165</a><span>    (hR : Divisor.LinearlyEquivalent (Finsupp.single R 1 : Divisor A.X) (-K)) :</span></span>
+<span class="line" id="L166"><a class="ln" href="#L166">166</a><span>    HasCompletePlaneCubicPresentation (R.idealSheaf.subschemeι ≫ A.s)</span></span>
+<span class="line" id="L167"><a class="ln" href="#L167">167</a><span>      ((Scheme.Modules.pullback R.idealSheaf.subschemeι).obj (Divisor.divisorialSheaf (Finsupp.single R 1 : Divisor A.X))) := <span class="keyword">by</span></span></span>
+<span class="line" id="L168"><a class="ln" href="#L168">168</a><span>  <span class="keyword">let</span> H : Divisor A.X := Finsupp.single R 1</span></span>
+<span class="line" id="L169"><a class="ln" href="#L169">169</a><span>  <span class="keyword">let</span> s := R.idealSheaf.subschemeι ≫ A.s</span></span>
+<span class="line" id="L170"><a class="ln" href="#L170">170</a><span>  <span class="keyword">let</span> sm := (MMP.Mori.isSmoothScheme_iff A.s).2 A.surface.2.1</span></span>
+<span class="line" id="L171"><a class="ln" href="#L171">171</a><span>  letI := (MMP.Threefold.Resolution.isCartier_of_isSmoothScheme sm H).isInvertibleModule_divisorialSheaf</span></span>
+<span class="line" id="L172"><a class="ln" href="#L172">172</a><span>  <span class="keyword">have</span> hC := MMP.Flips.isCurveIn_idealSheaf_of_topologicalKrullDim_eq_two A.surface.1.toIsVariety A.surface.2.2 R</span></span>
+<span class="line" id="L173"><a class="ln" href="#L173">173</a><span>  letI : IsIntegral R.idealSheaf.subscheme := hC.1</span></span>
+<span class="line" id="L174"><a class="ln" href="#L174">174</a><span>  letI : IsCurve k s := (isCurve_iff k s).mpr ⟨{ }, hC.2⟩</span></span>
+<span class="line" id="L175"><a class="ln" href="#L175">175</a><span>  obtain ⟨hg, hdeg⟩ := A.anticanonicalPrime_genus_and_degree K hK R hR</span></span>
+<span class="line" id="L176"><a class="ln" href="#L176">176</a><span>  <span class="keyword">exact</span> completePlaneCubicPresentation_of_genus_one_degree_three s</span></span>
+<span class="line" id="L177"><a class="ln" href="#L177">177</a><span>    ((Scheme.Modules.pullback R.idealSheaf.subschemeι).obj H.divisorialSheaf) hg (hdeg.trans hd)</span></span>
+<span class="line" id="L178"><a class="ln" href="#L178">178</a><span></span></span>
+<span class="line" id="L179"><a class="ln" href="#L179">179</a><span><span class="keyword">end</span> CastelnuovoSurface</span></span>
+<span class="line" id="L180"><a class="ln" href="#L180">180</a><span><span class="keyword">end</span> DelPezzo</span></span></code></pre></main></body></html>

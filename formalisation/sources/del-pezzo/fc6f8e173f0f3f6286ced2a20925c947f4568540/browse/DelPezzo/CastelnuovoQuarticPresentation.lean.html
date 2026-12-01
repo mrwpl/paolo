@@ -1,0 +1,249 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DelPezzo/CastelnuovoQuarticPresentation.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/DelPezzo/CastelnuovoQuarticPresentation.lean">Raw source</a></p><h1>DelPezzo/CastelnuovoQuarticPresentation.lean</h1><p class="checkpoint">Accepted checkpoint fc6f8e173f0f3f6286ced2a20925c947f4568540</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> DelPezzo.CastelnuovoDegreeTwoRing</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.Curves.PlaneCurveGenus</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span></span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span><span class="keyword">open</span> CategoryTheory AlgebraicGeometry MvPolynomial</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span></span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span><span class="keyword">namespace</span> DelPezzo.WeightedQuartic</span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span></span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span><span class="keyword">noncomputable</span> section</span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span></span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span>attribute [local <span class="keyword">instance</span>] MvPolynomial.gradedAlgebra</span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span></span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span><span class="keyword">variable</span> {k A B : Type*} [Field k] [CommRing A] [CommRing B] [Algebra k A] [Algebra k B]</span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span></span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span>private <span class="keyword">theorem</span> eval_grade {r n : ℕ} (𝒜 : ℕ → Submodule k A) [GradedAlgebra 𝒜]</span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span>    {v : Fin r → A} (hv : ∀ i, v i ∈ 𝒜 1) (p : Forms k r n) :</span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span>    aeval v (p : MvPolynomial _ k) ∈ 𝒜 n :=</span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span>  GradedAlgebra.aeval_mem_grading_of_isWeightedHomogeneous 𝒜 (d := fun _ =&gt; 1) hv p.2</span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span></span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span>private <span class="keyword">theorem</span> normalSpace_le {r n : ℕ} (𝒜 : ℕ → Submodule k A) [GradedAlgebra 𝒜]</span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span>    {v : Fin r → A} (hv : ∀ i, v i ∈ 𝒜 1) {z : A} (hz : z ∈ 𝒜 2) :</span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span>    normalSpace (k := k) v z n ≤ 𝒜 n := <span class="keyword">by</span></span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span>  rintro _ ⟨p,q,hq,rfl⟩</span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span>  <span class="keyword">apply</span> (𝒜 n).add_mem (eval_grade 𝒜 hv p)</span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span>  by_cases h : n &lt; 2</span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span>  · <span class="keyword">simp</span> [hq h]</span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span>  · <span class="keyword">have</span> hh := SetLike.mul_mem_graded hz (eval_grade 𝒜 hv q)</span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span>    rwa [show 2+(n-2) = n <span class="keyword">by</span> omega] at hh</span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span></span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span>private <span class="keyword">theorem</span> lift_one_variable {r n : ℕ} (v : Fin r → A) (z a : A) (i : Fin r)</span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span>    (ha : a ∈ normalSpace (k := k) v z n) : v i * a ∈ normalSpace (k := k) v z (n+1) := <span class="keyword">by</span></span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span>  obtain ⟨p,q,hq,rfl⟩ := ha</span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span>  <span class="keyword">let</span> p&#x27; : Forms k r (n+1) := ⟨(p : MvPolynomial _ _) * X i, p.2.mul (isHomogeneous_X k i)⟩</span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span>  by_cases hn : n &lt; 2</span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span>  · <span class="keyword">rw</span> [hq hn, Submodule.coe_zero, map_zero, mul_zero, add_zero]</span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span>    <span class="keyword">exact</span> ⟨p&#x27;,0,fun _ =&gt; rfl,<span class="keyword">by</span> <span class="keyword">simp</span> [p&#x27;,mul_comm]⟩</span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>  · <span class="keyword">let</span> q&#x27; : Forms k r (n+1-2) := ⟨(q : MvPolynomial _ _) * X i, <span class="keyword">by</span></span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span>      <span class="keyword">have</span> hh := q.2.mul (isHomogeneous_X k i)</span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span>      rwa [show n-2+1 = n+1-2 <span class="keyword">by</span> omega] at hh⟩</span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span>    <span class="keyword">exact</span> ⟨p&#x27;,q&#x27;,<span class="keyword">by</span> omega,<span class="keyword">by</span> <span class="keyword">simp</span> [p&#x27;,q&#x27;]; ring⟩</span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span></span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>/<span class="comment">-- Lift the two ordinary member coordinates and its quadratic generator across a</span></span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span>regular hyperplane restriction. The added surface coordinate is the regular</span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span>hyperplane element. All elements <span class="keyword">have</span> the two-term form already on the actual surface. -/</span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span><span class="keyword">theorem</span> lift_member_normal_forms (𝒜 : ℕ → Submodule k A) [GradedAlgebra 𝒜]</span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span>    (ℬ : ℕ → Submodule k B) [GradedAlgebra ℬ] (H : WeightedSextic.HyperplaneRestriction 𝒜 ℬ)</span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span>    (b : Fin 2 → B) (y : B) (hb : ∀ i, b i ∈ ℬ 1) (hy : y ∈ ℬ 2)</span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span>    (hn : ∀ n, ℬ n ≤ normalSpace (k := k) b y n) :</span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span>    ∃ (v : Fin 3 → A) (z : A), (∀ j, v j ∈ 𝒜 1) ∧ z ∈ 𝒜 2 ∧</span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span>      ∀ n, 𝒜 n = normalSpace (k := k) v z n := <span class="keyword">by</span></span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span>  classical</span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span>  choose w hw hw&#x27; using fun i =&gt; H.onto 1 (b i) (hb i)</span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span>  obtain ⟨z,hz,hz&#x27;⟩ := H.onto 2 y hy</span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span>  <span class="keyword">let</span> v : Fin 3 → A := Fin.cons (α := fun _ : Fin 3 =&gt; A) H.r w</span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span>  <span class="keyword">have</span> hv (j : Fin 3) : v j ∈ 𝒜 1 := Fin.cases H.r_mem hw j</span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span>  <span class="keyword">have</span> hp (p : MvPolynomial (Fin 2) k) : H.φ (aeval v (rename Fin.succ p)) = aeval b p := <span class="keyword">by</span></span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span>    <span class="keyword">have</span> he : (H.φ.comp (aeval v)).comp (rename Fin.succ) = aeval b := <span class="keyword">by</span></span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span>      ext i</span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span>      simpa [v] using hw&#x27; i</span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span>    <span class="keyword">exact</span> congrArg (fun t : MvPolynomial (Fin 2) k →ₐ[k] B =&gt; t p) he</span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span>  <span class="keyword">have</span> lift (n : ℕ) (a : A) (ha : a ∈ 𝒜 n) :</span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span>      ∃ c ∈ normalSpace (k := k) v z n, H.φ c = H.φ a := <span class="keyword">by</span></span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span>    obtain ⟨p,q,hq,hval⟩ := hn n (H.graded n a ha)</span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span>    <span class="keyword">let</span> p&#x27; : Forms k 3 n := ⟨rename Fin.succ p.1,MvPolynomial.IsHomogeneous.rename_isHomogeneous p.2⟩</span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span>    <span class="keyword">let</span> q&#x27; : Forms k 3 (n-2) := ⟨rename Fin.succ q.1,MvPolynomial.IsHomogeneous.rename_isHomogeneous q.2⟩</span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span>    refine ⟨_, ⟨p&#x27;,q&#x27;,fun h =&gt; Subtype.ext (<span class="keyword">by</span> <span class="keyword">simp</span> [q&#x27;,hq h]),rfl⟩,?_⟩</span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span>    change H.φ (aeval v (rename Fin.succ p.1) + z * aeval v (rename Fin.succ q.1)) = _</span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span>    <span class="keyword">rw</span> [map_add,map_mul,hp,hp,hz&#x27;,hval]</span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span>  refine ⟨v,z,hv,hz,fun n =&gt; le_antisymm ?_ (normalSpace_le 𝒜 hv hz)⟩</span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span>  induction n with</span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span>  | zero =&gt;</span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span>    <span class="keyword">intro</span> a ha</span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span>    obtain ⟨c,hc,he⟩ := lift 0 a ha</span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span>    <span class="keyword">have</span> h := H.kernel_zero (a-c) ((𝒜 0).sub_mem ha (normalSpace_le 𝒜 hv hz hc)) (<span class="keyword">by</span> <span class="keyword">simp</span> [he])</span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span>    <span class="keyword">rw</span> [sub_eq_zero.mp h]</span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span>    <span class="keyword">exact</span> hc</span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span>  | succ n ih =&gt;</span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span>    <span class="keyword">intro</span> a ha</span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span>    obtain ⟨c,hc,he⟩ := lift (n+1) a ha</span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span>    obtain ⟨t,ht,hd⟩ := H.divisible n (a-c) ((𝒜 (n+1)).sub_mem ha (normalSpace_le 𝒜 hv hz hc))</span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span>      (<span class="keyword">by</span> <span class="keyword">simp</span> [he])</span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span>    <span class="keyword">rw</span> [show a = H.r*t+c <span class="keyword">by</span> <span class="keyword">rw</span> [← hd,sub_add_cancel]]</span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span>    <span class="keyword">exact</span> (normalSpace (k := k) v z (n+1)).add_mem (lift_one_variable v z t 0 (ih ht)) hc</span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span></span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span>private <span class="keyword">theorem</span> change_quadratic_generator {r : ℕ} (v : Fin r → A) (z : A) (t : Forms k r 2) (n : ℕ) :</span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span>    normalSpace (k := k) v z n ≤ normalSpace (k := k) v (z - aeval v t.1) n := <span class="keyword">by</span></span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span>  rintro a ⟨p,q,hq,hval⟩</span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span>  by_cases hn : n &lt; 2</span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span>  · <span class="keyword">exact</span> ⟨p,0,fun _ =&gt; rfl,<span class="keyword">by</span> simpa [hq hn] using hval⟩</span></span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a><span>  · <span class="keyword">let</span> s : Forms k r n := ⟨t.1 * q.1, <span class="keyword">by</span></span></span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a><span>      <span class="keyword">have</span> hh := t.2.mul q.2</span></span>
+<span class="line" id="L91"><a class="ln" href="#L91">91</a><span>      rwa [show 2+(n-2) = n <span class="keyword">by</span> omega] at hh⟩</span></span>
+<span class="line" id="L92"><a class="ln" href="#L92">92</a><span>    <span class="keyword">exact</span> ⟨p+s,q,hq,<span class="keyword">by</span> <span class="keyword">rw</span> [hval]; <span class="keyword">simp</span> [s]; ring⟩</span></span>
+<span class="line" id="L93"><a class="ln" href="#L93">93</a><span></span></span>
+<span class="line" id="L94"><a class="ln" href="#L94">94</a><span>/<span class="comment">-- Completing the square inside the actual section algebra retains the normal</span></span></span>
+<span class="line" id="L95"><a class="ln" href="#L95">95</a><span>forms in each degree. The resulting relation is a homogeneous ternary quartic. -/</span></span>
+<span class="line" id="L96"><a class="ln" href="#L96">96</a><span><span class="keyword">theorem</span> exists_short_quartic_presentation [CharZero k]</span></span>
+<span class="line" id="L97"><a class="ln" href="#L97">97</a><span>    (𝒜 : ℕ → Submodule k A) [GradedAlgebra 𝒜] (v : Fin 3 → A) (z : A)</span></span>
+<span class="line" id="L98"><a class="ln" href="#L98">98</a><span>    (hv : ∀ j, v j ∈ 𝒜 1) (hz : z ∈ 𝒜 2) (hN : ∀ n, 𝒜 n = normalSpace (k := k) v z n) :</span></span>
+<span class="line" id="L99"><a class="ln" href="#L99">99</a><span>    ∃ (w : A) (F : Forms k 3 4), w ∈ 𝒜 2 ∧ w^2 = aeval v F.1 ∧</span></span>
+<span class="line" id="L100"><a class="ln" href="#L100">100</a><span>      ∀ n, 𝒜 n = normalSpace (k := k) v w n := <span class="keyword">by</span></span></span>
+<span class="line" id="L101"><a class="ln" href="#L101">101</a><span>  <span class="keyword">have</span> hsq : z^2 ∈ normalSpace (k := k) v z 4 := <span class="keyword">by</span> <span class="keyword">rw</span> [← hN 4,pow_two]; <span class="keyword">exact</span> SetLike.mul_mem_graded hz hz</span></span>
+<span class="line" id="L102"><a class="ln" href="#L102">102</a><span>  obtain ⟨p,q,_,he⟩ := hsq</span></span>
+<span class="line" id="L103"><a class="ln" href="#L103">103</a><span>  <span class="keyword">let</span> t : Forms k 3 2 := (2:k)⁻¹ • q</span></span>
+<span class="line" id="L104"><a class="ln" href="#L104">104</a><span>  <span class="keyword">let</span> F : Forms k 3 4 := p + ⟨t.1^2, <span class="keyword">by</span> simpa using t.2.pow 2⟩</span></span>
+<span class="line" id="L105"><a class="ln" href="#L105">105</a><span>  <span class="keyword">let</span> w := z - aeval v t.1</span></span>
+<span class="line" id="L106"><a class="ln" href="#L106">106</a><span>  <span class="keyword">have</span> ht : (2:A) * aeval v t.1 = aeval v q.1 := <span class="keyword">by</span></span></span>
+<span class="line" id="L107"><a class="ln" href="#L107">107</a><span>    <span class="keyword">have</span> h : (2:k) • t = q := <span class="keyword">by</span> <span class="keyword">simp</span> [t,smul_smul]</span></span>
+<span class="line" id="L108"><a class="ln" href="#L108">108</a><span>    <span class="keyword">have</span> hh := congrArg (fun a : Forms k 3 2 =&gt; aeval v a.1) h</span></span>
+<span class="line" id="L109"><a class="ln" href="#L109">109</a><span>    simpa [Algebra.smul_def, _root_.map_ofNat] using hh</span></span>
+<span class="line" id="L110"><a class="ln" href="#L110">110</a><span>  <span class="keyword">have</span> hw : w ∈ 𝒜 2 := (𝒜 2).sub_mem hz (eval_grade 𝒜 hv t)</span></span>
+<span class="line" id="L111"><a class="ln" href="#L111">111</a><span>  refine ⟨w,F,hw,?_,fun n =&gt; le_antisymm ((hN n).le.trans (change_quadratic_generator v z t n))</span></span>
+<span class="line" id="L112"><a class="ln" href="#L112">112</a><span>    (normalSpace_le 𝒜 hv hw)⟩</span></span>
+<span class="line" id="L113"><a class="ln" href="#L113">113</a><span>  change (z - aeval v t.1)^2 = _</span></span>
+<span class="line" id="L114"><a class="ln" href="#L114">114</a><span>  <span class="keyword">simp</span> only [F,Submodule.coe_add,map_add,map_pow]</span></span>
+<span class="line" id="L115"><a class="ln" href="#L115">115</a><span>  linear_combination he - z * ht</span></span>
+<span class="line" id="L116"><a class="ln" href="#L116">116</a><span></span></span>
+<span class="line" id="L117"><a class="ln" href="#L117">117</a><span>private <span class="keyword">theorem</span> twice_ternary_dimension (k : Type*) [Field k] (n : ℕ) :</span></span>
+<span class="line" id="L118"><a class="ln" href="#L118">118</a><span>    2 * (Module.finrank k (Forms k 3 n) : ℤ) = ((n:ℤ)+2)*((n:ℤ)+1) := <span class="keyword">by</span></span></span>
+<span class="line" id="L119"><a class="ln" href="#L119">119</a><span>  <span class="keyword">rw</span> [MvPolynomial.finrank_homogeneousSubmodule, Fintype.card_fin, show 3+n-1 = n+2 <span class="keyword">by</span> omega,</span></span>
+<span class="line" id="L120"><a class="ln" href="#L120">120</a><span>    Nat.choose_symm_add]</span></span>
+<span class="line" id="L121"><a class="ln" href="#L121">121</a><span>  <span class="keyword">have</span> h := Nat.choose_succ_right_eq (n+2) 1</span></span>
+<span class="line" id="L122"><a class="ln" href="#L122">122</a><span>  <span class="keyword">rw</span> [Nat.choose_one_right, show n+2-1=n+1 <span class="keyword">by</span> omega] at h</span></span>
+<span class="line" id="L123"><a class="ln" href="#L123">123</a><span>  exact_mod_cast (show 2*(n+2).choose 2=(n+2)*(n+1) <span class="keyword">by</span> simpa [mul_comm] using h)</span></span>
+<span class="line" id="L124"><a class="ln" href="#L124">124</a><span></span></span>
+<span class="line" id="L125"><a class="ln" href="#L125">125</a><span>private <span class="keyword">theorem</span> eval_homogeneousComponent (𝒜 : ℕ → Submodule k A) [GradedAlgebra 𝒜]</span></span>
+<span class="line" id="L126"><a class="ln" href="#L126">126</a><span>    {v : Fin 3 → A} (hv : ∀ j, v j ∈ 𝒜 1) (n : ℕ) (p : MvPolynomial (Fin 3) k) :</span></span>
+<span class="line" id="L127"><a class="ln" href="#L127">127</a><span>    GradedRing.proj 𝒜 n (aeval v p) = aeval v (homogeneousComponent n p) := <span class="keyword">by</span></span></span>
+<span class="line" id="L128"><a class="ln" href="#L128">128</a><span>  classical</span></span>
+<span class="line" id="L129"><a class="ln" href="#L129">129</a><span>  <span class="keyword">apply</span> DirectSum.Decomposition.inductionOn (homogeneousSubmodule (Fin 3) k)</span></span>
+<span class="line" id="L130"><a class="ln" href="#L130">130</a><span>    (motive := fun p =&gt; GradedRing.proj 𝒜 n (aeval v p) = aeval v (homogeneousComponent n p))</span></span>
+<span class="line" id="L131"><a class="ln" href="#L131">131</a><span>    (<span class="keyword">by</span> <span class="keyword">simp</span>) (fun {i} p =&gt; ?_) (fun a b ha hb =&gt; <span class="keyword">by</span> <span class="keyword">simp</span> only [map_add,ha,hb]) p</span></span>
+<span class="line" id="L132"><a class="ln" href="#L132">132</a><span>  <span class="keyword">rw</span> [homogeneousComponent_of_mem p.2,GradedRing.proj_apply]</span></span>
+<span class="line" id="L133"><a class="ln" href="#L133">133</a><span>  by_cases h : n = i</span></span>
+<span class="line" id="L134"><a class="ln" href="#L134">134</a><span>  · subst i</span></span>
+<span class="line" id="L135"><a class="ln" href="#L135">135</a><span>    <span class="keyword">rw</span> [if_pos rfl,DirectSum.decompose_of_mem_same 𝒜 (eval_grade 𝒜 hv p)]</span></span>
+<span class="line" id="L136"><a class="ln" href="#L136">136</a><span>  · <span class="keyword">rw</span> [if_neg h,map_zero,DirectSum.decompose_of_mem_ne 𝒜 (eval_grade 𝒜 hv p) (Ne.symm h)]</span></span>
+<span class="line" id="L137"><a class="ln" href="#L137">137</a><span></span></span>
+<span class="line" id="L138"><a class="ln" href="#L138">138</a><span>private <span class="keyword">theorem</span> homogeneous_normal_form_unique (𝒜 : ℕ → Submodule k A) [GradedAlgebra 𝒜]</span></span>
+<span class="line" id="L139"><a class="ln" href="#L139">139</a><span>    {v : Fin 3 → A} {w : A} (hv : ∀ j, v j ∈ 𝒜 1) (hw : w ∈ 𝒜 2)</span></span>
+<span class="line" id="L140"><a class="ln" href="#L140">140</a><span>    (hN : ∀ n, 𝒜 n = normalSpace (k := k) v w n) (hfinite : ∀ n, Module.Finite k (𝒜 n))</span></span>
+<span class="line" id="L141"><a class="ln" href="#L141">141</a><span>    (hdim : ∀ n, 2*(Module.finrank k (𝒜 n):ℤ)=(n:ℤ)*((n:ℤ)+1)*2+2)</span></span>
+<span class="line" id="L142"><a class="ln" href="#L142">142</a><span>    (n : ℕ) (p : Forms k 3 n) (q : Forms k 3 (n-2)) (hlo : n&lt;2 → q=0)</span></span>
+<span class="line" id="L143"><a class="ln" href="#L143">143</a><span>    (he : aeval v p.1 + w*aeval v q.1 = 0) : p=0 ∧ q=0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L144"><a class="ln" href="#L144">144</a><span>  letI (m : ℕ) : Module.Finite k (Forms k 3 m) :=</span></span>
+<span class="line" id="L145"><a class="ln" href="#L145">145</a><span>    Module.finite_of_finrank_pos (<span class="keyword">by</span></span></span>
+<span class="line" id="L146"><a class="ln" href="#L146">146</a><span>      <span class="keyword">rw</span> [MvPolynomial.finrank_homogeneousSubmodule,Fintype.card_fin]</span></span>
+<span class="line" id="L147"><a class="ln" href="#L147">147</a><span>      <span class="keyword">exact</span> Nat.choose_pos (<span class="keyword">by</span> omega))</span></span>
+<span class="line" id="L148"><a class="ln" href="#L148">148</a><span>  letI := hfinite n</span></span>
+<span class="line" id="L149"><a class="ln" href="#L149">149</a><span>  <span class="keyword">let</span> e := (aeval v : MvPolynomial (Fin 3) k →ₐ[k] A).toLinearMap</span></span>
+<span class="line" id="L150"><a class="ln" href="#L150">150</a><span>  by_cases h : n &lt; 2</span></span>
+<span class="line" id="L151"><a class="ln" href="#L151">151</a><span>  · obtain rfl := hlo h</span></span>
+<span class="line" id="L152"><a class="ln" href="#L152">152</a><span>    <span class="keyword">let</span> F := (e.domRestrict (Forms k 3 n)).codRestrict (𝒜 n) (eval_grade 𝒜 hv)</span></span>
+<span class="line" id="L153"><a class="ln" href="#L153">153</a><span>    <span class="keyword">have</span> hs : Function.Surjective F := <span class="keyword">by</span></span></span>
+<span class="line" id="L154"><a class="ln" href="#L154">154</a><span>      <span class="keyword">intro</span> a</span></span>
+<span class="line" id="L155"><a class="ln" href="#L155">155</a><span>      obtain ⟨b,c,hc,heq⟩ := (hN n).le a.2</span></span>
+<span class="line" id="L156"><a class="ln" href="#L156">156</a><span>      refine ⟨b,Subtype.ext ?_⟩</span></span>
+<span class="line" id="L157"><a class="ln" href="#L157">157</a><span>      change aeval v b.1 = a.1</span></span>
+<span class="line" id="L158"><a class="ln" href="#L158">158</a><span>      simpa only [hc h,Submodule.coe_zero,map_zero,mul_zero,add_zero] using heq.symm</span></span>
+<span class="line" id="L159"><a class="ln" href="#L159">159</a><span>    <span class="keyword">have</span> hd : Module.finrank k (Forms k 3 n) = Module.finrank k (𝒜 n) := <span class="keyword">by</span></span></span>
+<span class="line" id="L160"><a class="ln" href="#L160">160</a><span>      <span class="keyword">have</span> h₁ := twice_ternary_dimension k n</span></span>
+<span class="line" id="L161"><a class="ln" href="#L161">161</a><span>      <span class="keyword">have</span> h₂ := hdim n</span></span>
+<span class="line" id="L162"><a class="ln" href="#L162">162</a><span>      rcases (show n=0 ∨ n=1 <span class="keyword">by</span> omega) with rfl|rfl &lt;;&gt; norm_num at h₁ h₂ &lt;;&gt; omega</span></span>
+<span class="line" id="L163"><a class="ln" href="#L163">163</a><span>    <span class="keyword">have</span> hF := (LinearMap.injective_iff_surjective_of_finrank_eq_finrank hd (f := F)).mpr hs</span></span>
+<span class="line" id="L164"><a class="ln" href="#L164">164</a><span>    <span class="keyword">have</span> hh : F p = F 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L165"><a class="ln" href="#L165">165</a><span>      <span class="keyword">apply</span> Subtype.ext</span></span>
+<span class="line" id="L166"><a class="ln" href="#L166">166</a><span>      change aeval v p.1 = aeval v (0 : MvPolynomial (Fin 3) k)</span></span>
+<span class="line" id="L167"><a class="ln" href="#L167">167</a><span>      simpa only [Submodule.coe_zero,map_zero,mul_zero,add_zero] using he</span></span>
+<span class="line" id="L168"><a class="ln" href="#L168">168</a><span>    <span class="keyword">exact</span> ⟨hF hh,rfl⟩</span></span>
+<span class="line" id="L169"><a class="ln" href="#L169">169</a><span>  · <span class="keyword">let</span> E := (e.domRestrict (Forms k 3 n)).coprod</span></span>
+<span class="line" id="L170"><a class="ln" href="#L170">170</a><span>      (((Algebra.lmul k A w).comp e).domRestrict (Forms k 3 (n-2)))</span></span>
+<span class="line" id="L171"><a class="ln" href="#L171">171</a><span>    <span class="keyword">let</span> F := E.codRestrict (𝒜 n) (fun r =&gt;</span></span>
+<span class="line" id="L172"><a class="ln" href="#L172">172</a><span>      normalSpace_le 𝒜 hv hw (show E r ∈ normalSpace (k := k) v w n from ⟨r.1,r.2,<span class="keyword">by</span> omega,rfl⟩))</span></span>
+<span class="line" id="L173"><a class="ln" href="#L173">173</a><span>    <span class="keyword">have</span> hs : Function.Surjective F := <span class="keyword">by</span></span></span>
+<span class="line" id="L174"><a class="ln" href="#L174">174</a><span>      <span class="keyword">intro</span> a</span></span>
+<span class="line" id="L175"><a class="ln" href="#L175">175</a><span>      obtain ⟨p&#x27;,q&#x27;,_,heq⟩ := (hN n).le a.2</span></span>
+<span class="line" id="L176"><a class="ln" href="#L176">176</a><span>      <span class="keyword">exact</span> ⟨(p&#x27;,q&#x27;),Subtype.ext heq.symm⟩</span></span>
+<span class="line" id="L177"><a class="ln" href="#L177">177</a><span>    <span class="keyword">have</span> hd : Module.finrank k (Forms k 3 n × Forms k 3 (n-2)) = Module.finrank k (𝒜 n) := <span class="keyword">by</span></span></span>
+<span class="line" id="L178"><a class="ln" href="#L178">178</a><span>      <span class="keyword">rw</span> [Module.finrank_prod]</span></span>
+<span class="line" id="L179"><a class="ln" href="#L179">179</a><span>      <span class="keyword">have</span> d := hdim n</span></span>
+<span class="line" id="L180"><a class="ln" href="#L180">180</a><span>      <span class="keyword">have</span> h₁ := twice_ternary_dimension k n</span></span>
+<span class="line" id="L181"><a class="ln" href="#L181">181</a><span>      <span class="keyword">have</span> h₂ := twice_ternary_dimension k (n-2)</span></span>
+<span class="line" id="L182"><a class="ln" href="#L182">182</a><span>      <span class="keyword">rw</span> [Nat.cast_sub (<span class="keyword">by</span> omega : 2 ≤ n)] at h₂</span></span>
+<span class="line" id="L183"><a class="ln" href="#L183">183</a><span>      push_cast at h₂</span></span>
+<span class="line" id="L184"><a class="ln" href="#L184">184</a><span>      exact_mod_cast (show (Module.finrank k (Forms k 3 n):ℤ) + Module.finrank k (Forms k 3 (n-2)) =</span></span>
+<span class="line" id="L185"><a class="ln" href="#L185">185</a><span>        Module.finrank k (𝒜 n) <span class="keyword">by</span> nlinarith)</span></span>
+<span class="line" id="L186"><a class="ln" href="#L186">186</a><span>    <span class="keyword">have</span> hF := (LinearMap.injective_iff_surjective_of_finrank_eq_finrank hd (f := F)).mpr hs</span></span>
+<span class="line" id="L187"><a class="ln" href="#L187">187</a><span>    <span class="keyword">have</span> hpair : (p,q)=(0,0) := hF (Subtype.ext (<span class="keyword">by</span> simpa [F,E,e] using he))</span></span>
+<span class="line" id="L188"><a class="ln" href="#L188">188</a><span>    <span class="keyword">exact</span> ⟨congrArg Prod.fst hpair,congrArg Prod.snd hpair⟩</span></span>
+<span class="line" id="L189"><a class="ln" href="#L189">189</a><span></span></span>
+<span class="line" id="L190"><a class="ln" href="#L190">190</a><span>/<span class="comment">-- Uniqueness of the two ordinary polynomial summands follows from the actual</span></span></span>
+<span class="line" id="L191"><a class="ln" href="#L191">191</a><span>surface Hilbert dimensions and the graded decomposition, including degrees zero and one. -/</span></span>
+<span class="line" id="L192"><a class="ln" href="#L192">192</a><span><span class="keyword">theorem</span> quartic_normal_form_unique (𝒜 : ℕ → Submodule k A) [GradedAlgebra 𝒜]</span></span>
+<span class="line" id="L193"><a class="ln" href="#L193">193</a><span>    {v : Fin 3 → A} {w : A} (hv : ∀ j, v j ∈ 𝒜 1) (hw : w ∈ 𝒜 2)</span></span>
+<span class="line" id="L194"><a class="ln" href="#L194">194</a><span>    (hN : ∀ n, 𝒜 n = normalSpace (k := k) v w n) (hfinite : ∀ n, Module.Finite k (𝒜 n))</span></span>
+<span class="line" id="L195"><a class="ln" href="#L195">195</a><span>    (hdim : ∀ n, 2*(Module.finrank k (𝒜 n):ℤ)=(n:ℤ)*((n:ℤ)+1)*2+2)</span></span>
+<span class="line" id="L196"><a class="ln" href="#L196">196</a><span>    (p q : MvPolynomial (Fin 3) k) (he : aeval v p + w * aeval v q = 0) : p=0 ∧ q=0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L197"><a class="ln" href="#L197">197</a><span>  <span class="keyword">let</span> f (m : ℕ) (a : MvPolynomial (Fin 3) k) : Forms k 3 m :=</span></span>
+<span class="line" id="L198"><a class="ln" href="#L198">198</a><span>    ⟨homogeneousComponent m a,homogeneousComponent_mem m a⟩</span></span>
+<span class="line" id="L199"><a class="ln" href="#L199">199</a><span>  <span class="keyword">have</span> hn (n : ℕ) :</span></span>
+<span class="line" id="L200"><a class="ln" href="#L200">200</a><span>      f n p = 0 ∧ (2 ≤ n → f (n-2) q = 0) := <span class="keyword">by</span></span></span>
+<span class="line" id="L201"><a class="ln" href="#L201">201</a><span>    <span class="keyword">have</span> hcomp := congrArg (GradedRing.proj 𝒜 n) he</span></span>
+<span class="line" id="L202"><a class="ln" href="#L202">202</a><span>    <span class="keyword">rw</span> [map_add,map_zero,eval_homogeneousComponent 𝒜 hv] at hcomp</span></span>
+<span class="line" id="L203"><a class="ln" href="#L203">203</a><span>    by_cases h : 2 ≤ n</span></span>
+<span class="line" id="L204"><a class="ln" href="#L204">204</a><span>    · <span class="keyword">have</span> hz : GradedRing.proj 𝒜 n (w*aeval v q) = w*aeval v (homogeneousComponent (n-2) q) :=</span></span>
+<span class="line" id="L205"><a class="ln" href="#L205">205</a><span>        (DirectSum.coe_decompose_mul_of_left_mem_of_le 𝒜 hw h).trans</span></span>
+<span class="line" id="L206"><a class="ln" href="#L206">206</a><span>          (congrArg (w * ·) (eval_homogeneousComponent 𝒜 hv (n-2) q))</span></span>
+<span class="line" id="L207"><a class="ln" href="#L207">207</a><span>      <span class="keyword">rw</span> [hz] at hcomp</span></span>
+<span class="line" id="L208"><a class="ln" href="#L208">208</a><span>      obtain ⟨hp,hq⟩ := homogeneous_normal_form_unique 𝒜 hv hw hN hfinite hdim n (f n p) (f (n-2) q)</span></span>
+<span class="line" id="L209"><a class="ln" href="#L209">209</a><span>        (<span class="keyword">by</span> omega) hcomp</span></span>
+<span class="line" id="L210"><a class="ln" href="#L210">210</a><span>      <span class="keyword">exact</span> ⟨hp,fun _ =&gt; hq⟩</span></span>
+<span class="line" id="L211"><a class="ln" href="#L211">211</a><span>    · <span class="keyword">have</span> hz : GradedRing.proj 𝒜 n (w*aeval v q) = 0 :=</span></span>
+<span class="line" id="L212"><a class="ln" href="#L212">212</a><span>        DirectSum.coe_decompose_mul_of_left_mem_of_not_le 𝒜 hw h</span></span>
+<span class="line" id="L213"><a class="ln" href="#L213">213</a><span>      <span class="keyword">rw</span> [hz,add_zero] at hcomp</span></span>
+<span class="line" id="L214"><a class="ln" href="#L214">214</a><span>      <span class="keyword">exact</span> ⟨(homogeneous_normal_form_unique 𝒜 hv hw hN hfinite hdim n (f n p) 0 (fun _ =&gt; rfl)</span></span>
+<span class="line" id="L215"><a class="ln" href="#L215">215</a><span>        (<span class="keyword">by</span> simpa [f] using hcomp)).1,fun hh =&gt; (h hh).elim⟩</span></span>
+<span class="line" id="L216"><a class="ln" href="#L216">216</a><span>  constructor</span></span>
+<span class="line" id="L217"><a class="ln" href="#L217">217</a><span>  · <span class="keyword">rw</span> [← sum_homogeneousComponent p]</span></span>
+<span class="line" id="L218"><a class="ln" href="#L218">218</a><span>    <span class="keyword">exact</span> Finset.sum_eq_zero fun n _ =&gt; congrArg Subtype.val (hn n).1</span></span>
+<span class="line" id="L219"><a class="ln" href="#L219">219</a><span>  · <span class="keyword">rw</span> [← sum_homogeneousComponent q]</span></span>
+<span class="line" id="L220"><a class="ln" href="#L220">220</a><span>    <span class="keyword">apply</span> Finset.sum_eq_zero</span></span>
+<span class="line" id="L221"><a class="ln" href="#L221">221</a><span>    <span class="keyword">intro</span> n _</span></span>
+<span class="line" id="L222"><a class="ln" href="#L222">222</a><span>    <span class="keyword">have</span> h := (hn (n+2)).2 (<span class="keyword">by</span> omega)</span></span>
+<span class="line" id="L223"><a class="ln" href="#L223">223</a><span>    simpa [f] using congrArg Subtype.val h</span></span>
+<span class="line" id="L224"><a class="ln" href="#L224">224</a><span></span></span>
+<span class="line" id="L225"><a class="ln" href="#L225">225</a><span>/<span class="comment">-- Every element of the full section algebra is a polynomial in the three linear</span></span></span>
+<span class="line" id="L226"><a class="ln" href="#L226">226</a><span>coordinates and the additional quadratic coordinate. -/</span></span>
+<span class="line" id="L227"><a class="ln" href="#L227">227</a><span><span class="keyword">theorem</span> quartic_eval_surjective (𝒜 : ℕ → Submodule k A) [GradedAlgebra 𝒜]</span></span>
+<span class="line" id="L228"><a class="ln" href="#L228">228</a><span>    (v : Fin 3 → A) (w : A) (hN : ∀ n, 𝒜 n = normalSpace (k := k) v w n) :</span></span>
+<span class="line" id="L229"><a class="ln" href="#L229">229</a><span>    Function.Surjective (aeval (Fin.snoc v w) : MvPolynomial (Fin 4) k →ₐ[k] A) := <span class="keyword">by</span></span></span>
+<span class="line" id="L230"><a class="ln" href="#L230">230</a><span>  <span class="keyword">let</span> e : MvPolynomial (Fin 4) k →ₐ[k] A := aeval (Fin.snoc v w)</span></span>
+<span class="line" id="L231"><a class="ln" href="#L231">231</a><span>  <span class="keyword">intro</span> a</span></span>
+<span class="line" id="L232"><a class="ln" href="#L232">232</a><span>  change a ∈ e.range</span></span>
+<span class="line" id="L233"><a class="ln" href="#L233">233</a><span>  <span class="keyword">apply</span> DirectSum.Decomposition.inductionOn 𝒜 (motive := fun x =&gt; x ∈ e.range)</span></span>
+<span class="line" id="L234"><a class="ln" href="#L234">234</a><span>    e.range.zero_mem (fun {n} x =&gt; ?_) (fun _ _ ha hb =&gt; e.range.add_mem ha hb) a</span></span>
+<span class="line" id="L235"><a class="ln" href="#L235">235</a><span>  obtain ⟨p,q,_,h⟩ := (hN n).le x.2</span></span>
+<span class="line" id="L236"><a class="ln" href="#L236">236</a><span>  refine ⟨rename Fin.castSucc p.1 + X 3 * rename Fin.castSucc q.1,?_⟩</span></span>
+<span class="line" id="L237"><a class="ln" href="#L237">237</a><span>  <span class="keyword">have</span> hren (t : MvPolynomial (Fin 3) k) : e (rename Fin.castSucc t) = aeval v t := <span class="keyword">by</span></span></span>
+<span class="line" id="L238"><a class="ln" href="#L238">238</a><span>    <span class="keyword">rw</span> [show e (rename Fin.castSucc t) = aeval (Fin.snoc v w ∘ Fin.castSucc) t from</span></span>
+<span class="line" id="L239"><a class="ln" href="#L239">239</a><span>      MvPolynomial.aeval_rename _ _ _, Fin.snoc_comp_castSucc]</span></span>
+<span class="line" id="L240"><a class="ln" href="#L240">240</a><span>  <span class="keyword">have</span> hw : e (X (3 : Fin 4)) = w := <span class="keyword">by</span></span></span>
+<span class="line" id="L241"><a class="ln" href="#L241">241</a><span>    change aeval (Fin.snoc v w) (X (Fin.last 3)) = w</span></span>
+<span class="line" id="L242"><a class="ln" href="#L242">242</a><span>    <span class="keyword">rw</span> [aeval_X,Fin.snoc_last]</span></span>
+<span class="line" id="L243"><a class="ln" href="#L243">243</a><span>  change e (rename Fin.castSucc p.1 + X 3 * rename Fin.castSucc q.1) = x.1</span></span>
+<span class="line" id="L244"><a class="ln" href="#L244">244</a><span>  <span class="keyword">rw</span> [map_add,map_mul,hren,hren,hw]</span></span>
+<span class="line" id="L245"><a class="ln" href="#L245">245</a><span>  <span class="keyword">exact</span> h.symm</span></span>
+<span class="line" id="L246"><a class="ln" href="#L246">246</a><span></span></span>
+<span class="line" id="L247"><a class="ln" href="#L247">247</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L248"><a class="ln" href="#L248">248</a><span></span></span>
+<span class="line" id="L249"><a class="ln" href="#L249">249</a><span><span class="keyword">end</span> DelPezzo.WeightedQuartic</span></span></code></pre></main></body></html>

@@ -1,0 +1,100 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DelPezzo/QuadricIncidenceGluing.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/DelPezzo/QuadricIncidenceGluing.lean">Raw source</a></p><h1>DelPezzo/QuadricIncidenceGluing.lean</h1><p class="checkpoint">Accepted checkpoint fc6f8e173f0f3f6286ced2a20925c947f4568540</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> DelPezzo.QuadricMarkedCharts</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span><span class="keyword">import</span> DelPezzo.QuadricGenericPoint</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span><span class="keyword">import</span> DelPezzo.QuadricAtlasGlue</span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span><span class="keyword">import</span> DelPezzo.QuadricBlowupBirational</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span><span class="keyword">import</span> DelPezzo.MinimalDelPezzoProduct</span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span></span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span><span class="keyword">open</span> CategoryTheory CategoryTheory.Limits AlgebraicGeometry</span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span><span class="keyword">open</span> Stacks.AlgebraicGeometry.ProjPolyChart (polyGrading projToSpecCoeff)</span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span></span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span>universe u</span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span><span class="keyword">namespace</span> DelPezzo.QuadricMarked</span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span><span class="keyword">noncomputable</span> section</span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span><span class="keyword">variable</span> (k : Type u) [Field k] [IsAlgClosed k]</span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span></span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span>/<span class="comment">-- Over the complement of the centre, the universal property makes a lift unique. -/</span></span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span>private <span class="keyword">theorem</span> lift_ext_off {X T : Scheme.{u}} (I : X.IdealSheafData) (f : T ⟶ X)</span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span>    (away : ∀ t, f t ∉ I.support) (a b : T ⟶ blowUp I)</span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span>    (ha : a ≫ blowUpToBase I = f) (hb : b ≫ blowUpToBase I = f) : a = b := <span class="keyword">by</span></span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span>  <span class="keyword">have</span> h : Stacks.Blowup.IsCartierOver I (Over.mk f) := <span class="keyword">by</span></span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span>    change Stacks.Divisors.IsEffectiveCartierDivisor (I.comap f)</span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span>    <span class="keyword">rw</span> [QuadricPlane.comap_eq_top_of_avoids I f away]</span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span>    <span class="keyword">exact</span> Stacks.Divisors.isEffectiveCartierDivisor_top</span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span>  <span class="keyword">exact</span> (blowUpLift_unique I f h a ha).trans (blowUpLift_unique I f h b hb).symm</span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span></span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span>private <span class="keyword">theorem</span> last_avoids (a : QuadricProduct.plane k) : π k (sourceChart k 4 a) ∉ (centreIdeal k).support := <span class="keyword">by</span></span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span>  <span class="keyword">intro</span> h</span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span>  change (away k 1 1 (<span class="keyword">by</span> decide) ≫ π k) a ∈ ((centreIdeal k).support : Set _) at h</span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span>  <span class="keyword">rw</span> [away_toBase, centreIdeal, quadricPointIdeal, Scheme.IdealSheafData.coe_support_vanishingIdeal] at h</span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span>  <span class="keyword">have</span> he : QuadricProduct.chart k 1 1 a = QuadricProduct.markedPoint k := h</span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span>  <span class="keyword">exact</span> (<span class="keyword">by</span> decide : ¬ ((1 : Fin 2) = 0 ∧ (1 : Fin 2) = 0))</span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span>    ((QuadricProduct.markedPoint_mem_chart k 1 1).mp ⟨a, he⟩)</span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span></span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span>private <span class="keyword">theorem</span> centre_ne_bot : centreIdeal k ≠ ⊥ := <span class="keyword">by</span></span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span>  <span class="keyword">intro</span> h</span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span>  <span class="keyword">apply</span> last_avoids k (QuadricPlane.origin k)</span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>  <span class="keyword">have</span> hs : (centreIdeal k).support = ⊤ := (congrArg Scheme.IdealSheafData.support h).trans</span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span>    Scheme.IdealSheafData.support_bot</span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span>  <span class="keyword">rw</span> [hs]</span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span>  trivial</span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span></span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>private <span class="keyword">theorem</span> quadric_integral : IsIntegral (QuadricProduct.quadric k) :=</span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span>  (projectiveLineProduct_surface k).1.toIsVariety.toIsIntegral</span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span></span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span>private <span class="keyword">theorem</span> quadric_separated : (QuadricProduct.quadric k).IsSeparated := <span class="keyword">by</span></span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span>  <span class="keyword">let</span> l := projToSpecCoeff k 1</span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span>  <span class="keyword">let</span> s := pullback.fst l l ≫ l</span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span>  letI : IsSeparated s := (projectiveLineProduct_surface k).1.toIsVariety.toIsSeparated</span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span>  refine ⟨?_⟩</span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span>  <span class="keyword">rw</span> [← terminal.comp_from s]</span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span>  infer_instance</span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span></span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span>private <span class="keyword">theorem</span> plane_separated : (AlgebraicGeometry.Proj (polyGrading k 2)).IsSeparated := <span class="keyword">by</span></span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span>  <span class="keyword">let</span> s := projToSpecCoeff k 2</span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span>  letI : IsProper s := Stacks.ProjCoherentCohomologyFinite.isProper_projToSpecCoeff k 2</span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span>  refine ⟨?_⟩</span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span>  <span class="keyword">rw</span> [← terminal.comp_from s]</span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span>  infer_instance</span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span></span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span>private <span class="keyword">abbrev</span> a (i : Fin 5) := QuadricGeneric.test k i ≫ sourceChart k i</span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span>private <span class="keyword">abbrev</span> b (i : Fin 5) := QuadricGeneric.test k i ≫ targetChart k i</span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span></span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span>private <span class="keyword">theorem</span> commonSource (i : Fin 5) : a k i = a k 4 := <span class="keyword">by</span></span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span>  <span class="keyword">apply</span> lift_ext_off (centreIdeal k) (a k 4 ≫ π k) (fun t =&gt; last_avoids k (QuadricGeneric.test k 4 t))</span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span>  · <span class="keyword">apply</span> pullback.hom_ext</span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span>    · <span class="keyword">simp</span> only [a, Category.assoc, sourceChart_fst, QuadricGeneric.test_xMap]</span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span>    · <span class="keyword">simp</span> only [a, Category.assoc, sourceChart_snd, QuadricGeneric.test_yMap]</span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span>  · rfl</span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span></span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span>private <span class="keyword">theorem</span> commonTarget (i : Fin 5) : b k i = b k 4 := <span class="keyword">by</span></span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span>  <span class="keyword">apply</span> lift_ext_off (QuadricPlane.ideal k) (b k 4 ≫ QuadricPlane.toPlane k)</span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span>    (fun t =&gt; QuadricPlane.toPlane_chartC_avoids k (QuadricGeneric.test k 4 t))</span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span>  · <span class="keyword">simp</span> only [b, Category.assoc, targetChart_toPlane, QuadricGeneric.test_planeMap]</span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span>  · rfl</span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span></span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span>private <span class="keyword">theorem</span> dominantTest (i : Fin 5) : IsDominant (QuadricGeneric.test k i) := <span class="keyword">by</span></span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span>  letI : IsIntegral (QuadricProduct.quadric k) := quadric_integral k</span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span>  letI : IsIntegral (Z k) := isIntegral_blowUp (centreIdeal k) (centre_ne_bot k)</span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span>  letI : IsDominant (sourceChart k 4) :=</span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span>    ⟨(sourceChart k 4).isOpenEmbedding.isOpen_range.dense</span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span>      ⟨_, QuadricPlane.origin k, rfl⟩⟩</span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span>  letI : IsDominant (QuadricGeneric.test k 4) := QuadricGeneric.test_last_dominant k</span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span>  letI : IsDominant (QuadricGeneric.test k i ≫ sourceChart k i) :=</span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span>    <span class="keyword">by</span> change IsDominant (a k i); <span class="keyword">rw</span> [commonSource k i]; infer_instance</span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span>  <span class="keyword">exact</span> IsDominant.of_comp_of_isOpenImmersion (QuadricGeneric.test k i) (sourceChart k i)</span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span></span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span>/<span class="comment">-- The five marked affine charts determine an actual isomorphism of the two incidence models. -/</span></span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span><span class="keyword">theorem</span> exists_markedIso : ∃ e : Z k ≅ QuadricPlane.W k,</span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span>    ∀ i, sourceChart k i ≫ e.hom = targetChart k i := <span class="keyword">by</span></span></span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a><span>  letI := quadric_separated k</span></span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a><span>  letI := plane_separated k</span></span>
+<span class="line" id="L91"><a class="ln" href="#L91">91</a><span>  letI : (Z k).IsSeparated := isSeparated_blowUp_of_isSeparated (centreIdeal k)</span></span>
+<span class="line" id="L92"><a class="ln" href="#L92">92</a><span>  letI : (QuadricPlane.W k).IsSeparated := isSeparated_blowUp_of_isSeparated (QuadricPlane.ideal k)</span></span>
+<span class="line" id="L93"><a class="ln" href="#L93">93</a><span>  letI (i : Fin 5) : IsDominant (QuadricGeneric.test k i) := dominantTest k i</span></span>
+<span class="line" id="L94"><a class="ln" href="#L94">94</a><span>  <span class="keyword">exact</span> QuadricAtlas.exists_iso_of_common_dense_chart_points (sourceChart k) (targetChart k)</span></span>
+<span class="line" id="L95"><a class="ln" href="#L95">95</a><span>    (sourceChart_cover k) (targetChart_cover k) (QuadricGeneric.test k)</span></span>
+<span class="line" id="L96"><a class="ln" href="#L96">96</a><span>    (fun i j =&gt; (commonSource k i).trans (commonSource k j).symm)</span></span>
+<span class="line" id="L97"><a class="ln" href="#L97">97</a><span>    (fun i j =&gt; (commonTarget k i).trans (commonTarget k j).symm)</span></span>
+<span class="line" id="L98"><a class="ln" href="#L98">98</a><span></span></span>
+<span class="line" id="L99"><a class="ln" href="#L99">99</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L100"><a class="ln" href="#L100">100</a><span><span class="keyword">end</span> DelPezzo.QuadricMarked</span></span></code></pre></main></body></html>

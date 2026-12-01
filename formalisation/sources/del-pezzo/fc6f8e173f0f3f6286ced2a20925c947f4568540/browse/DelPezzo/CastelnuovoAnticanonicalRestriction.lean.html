@@ -1,0 +1,152 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DelPezzo/CastelnuovoAnticanonicalRestriction.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/DelPezzo/CastelnuovoAnticanonicalRestriction.lean">Raw source</a></p><h1>DelPezzo/CastelnuovoAnticanonicalRestriction.lean</h1><p class="checkpoint">Accepted checkpoint fc6f8e173f0f3f6286ced2a20925c947f4568540</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> DelPezzo.CanonicalNegativeCohomology</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span><span class="keyword">import</span> DelPezzo.Cohomology</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span><span class="keyword">import</span> MMP.AlgebraicGeometry.Divisor.SectionZeroDivisor</span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span><span class="keyword">import</span> MMP.AlgebraicGeometry.MMP.Threefold.CurveNegativity</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span><span class="keyword">import</span> MMP.AlgebraicGeometry.Resolution.BlowupChartClosedImmersion</span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.AmplePositivePower.Basic</span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.Curves.LinearSeriesMorphism</span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span></span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span><span class="keyword">open</span> CategoryTheory AlgebraicGeometry TopologicalSpace</span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span><span class="keyword">open</span> MMP.Mori (Divisor)</span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span><span class="keyword">open</span> scoped Stacks.SmallDerivedModel</span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span></span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span>universe u</span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span></span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span><span class="keyword">namespace</span> DelPezzo</span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span></span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span>/<span class="comment">-- On a smooth surface the sheaf of the negative of a Cartier divisor is the dual</span></span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span>of its divisorial sheaf, <span class="keyword">by</span> actual multiplication and the <span class="keyword">structure</span>-sheaf unit. -/</span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span><span class="keyword">theorem</span> negDivisor_iso_dual {X : Scheme.{u}} [IsLocallyNoetherian X] [IsNormal X]</span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span>    [CompactSpace X] (D : Divisor X) (hc : D.IsCartier) :</span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span>    Nonempty ((-D).divisorialSheaf ≅ Stacks.AlgebraicGeometry.ReflexiveModules.dualSheaf</span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span>      D.divisorialSheaf) := <span class="keyword">by</span></span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span>  letI := hc.isInvertibleModule_divisorialSheaf</span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span>  <span class="keyword">exact</span> ⟨Stacks.SheafOfModules.Invertible.tensorInverseIsoDualSheaf X.presheaf X.ringCatSheaf.2</span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span>    D.divisorialSheaf (-D).divisorialSheaf (hc.divisorialSheafTensorIso hc.neg ≪≫</span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span>      eqToIso (congrArg Divisor.divisorialSheaf (add_neg_cancel D)) ≪≫</span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span>      Divisor.divisorialSheafZeroIso)⟩</span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span></span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span>/<span class="comment">-- A sheaf short exact sequence with vanishing first cohomology at the left induces</span></span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span>a surjection and the <span class="keyword">exact</span> kernel on actual global sections. -/</span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span><span class="keyword">theorem</span> exact_global_sections_of_subsingleton_h1 {k : Type u} [Field k] {X : Scheme.{u}}</span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span>    (sX : X ⟶ Spec (.of k)) {S : ShortComplex X.Modules} (hS : S.ShortExact)</span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span>    (hv : Subsingleton (cohomologyOverField k sX S.X₁ 1)) :</span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span>    Function.Surjective (S.g.app ⊤) ∧ Function.Exact (S.f.app ⊤) (S.g.app ⊤) := <span class="keyword">by</span></span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span>  letI := hv</span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>  obtain ⟨δ, _, hfg, hgδ, _⟩ := exists_cohomologyOverField_longExactSequence k sX hS</span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span>  <span class="keyword">let</span> e (M : X.Modules) := cohomologyOverFieldZeroEquivSections k sX M</span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span>  <span class="keyword">have</span> ez (M : X.Modules) : e M 0 = 0 := cohomologyOverFieldZeroEquivSections_zero k sX M</span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span>  <span class="keyword">have</span> nat {M N : X.Modules} (f : M ⟶ N) (x : cohomologyOverField k sX M 0) :</span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>      e N (cohomologyOverFieldMap k sX f 0 x) = f.app ⊤ (e M x) :=</span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>    cohomologyOverFieldZeroEquivSections_cohomologyOverFieldMap k sX f x</span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span>  constructor</span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span>  · <span class="keyword">intro</span> z</span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span>    obtain ⟨a, ha⟩ := (hgδ 0 ((e S.X₃).symm z)).mp (Subsingleton.elim _ _)</span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span>    <span class="keyword">exact</span> ⟨e S.X₂ a, (nat S.g a).symm.trans ((congrArg (e S.X₃) ha).trans</span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span>      ((e S.X₃).apply_symm_apply z))⟩</span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span>  · <span class="keyword">intro</span> y</span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span>    obtain ⟨b, rfl⟩ := (e S.X₂).surjective y</span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span>    constructor</span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span>    · <span class="keyword">intro</span> hb</span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span>      obtain ⟨c, hc⟩ := (hfg 0 b).mp ((e S.X₃).injective ((nat S.g b).trans (hb.trans (ez _).symm)))</span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span>      <span class="keyword">exact</span> ⟨e S.X₁ c, (nat S.f c).symm.trans (congrArg (e S.X₂) hc)⟩</span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span>    · rintro ⟨z, hz⟩</span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span>      obtain ⟨c, rfl⟩ := (e S.X₁).surjective z</span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span>      <span class="keyword">have</span> hc := (e S.X₂).injective ((nat S.f c).trans hz)</span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span>      <span class="keyword">exact</span> (nat S.g b).symm.trans ((congrArg (e S.X₃) ((hfg 0 b).mpr ⟨c, hc⟩)).trans (ez _))</span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span></span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span><span class="keyword">namespace</span> CastelnuovoSurface</span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span></span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span><span class="keyword">variable</span> {k : Type u} [Field k] [CharZero k] (A : CastelnuovoSurface k)</span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span><span class="keyword">variable</span> [AlgebraicGeometry.IsProjectiveVariety k A.s] [Smooth A.s]</span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span><span class="keyword">variable</span> [IsLocallyNoetherian A.X] [IsNormal A.X] [CompactSpace A.X]</span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span></span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span>/<span class="comment">-- For an ample anticanonical representative H and every natural n, actual</span></span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span>H¹(X,O(nH)) vanishes. Apply negative-ample Akizuki–Nakano to (n+1)H and dualize. -/</span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span><span class="keyword">theorem</span> h1_anticanonical_multiple (H : Divisor A.X) (hH : A.IsCanonical (-H))</span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span>    (hcH : H.IsCartier) (ha : H.IsAmple hcH) (n : ℕ) :</span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span>    Subsingleton (cohomologyOverField k A.s (n • H : Divisor A.X).divisorialSheaf 1) := <span class="keyword">by</span></span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span>  letI : MMP.Mori.IsVariety k A.s := ((MMP.Mori.isProjectiveVariety_iff k A.s).1 A.surface.1).1</span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span>  <span class="keyword">let</span> hsm := (MMP.Mori.isSmoothScheme_iff A.s).2 A.surface.2.1</span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span>  <span class="keyword">let</span> D := n • H</span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span>  <span class="keyword">let</span> N := (n + 1) • H</span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span>  <span class="keyword">let</span> cD : D.IsCartier := hcH.nsmul n</span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span>  <span class="keyword">let</span> cN : N.IsCartier := hcH.nsmul (n + 1)</span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span>  letI := hcH.isInvertibleModule_divisorialSheaf</span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span>  letI := cN.isInvertibleModule_divisorialSheaf</span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span>  letI := cD.neg.isInvertibleModule_divisorialSheaf</span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span>  obtain ⟨epow⟩ := MMP.LcBpf.nonempty_tensorPowModule_iso_divisorialSheaf H hcH (n + 1)</span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span>  <span class="keyword">have</span> hpow := Stacks.AmplePositivePower.isAmple_tensorPowModule_of_isAmple H.divisorialSheaf</span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span>    (n + 1) (<span class="keyword">by</span> omega) ha</span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span>  <span class="keyword">have</span> hN : Stacks.Ample.IsAmple A.X N.divisorialSheaf :=</span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span>    (stacks_isAmple_iff_of_iso epow).1 hpow</span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span>  obtain ⟨eN⟩ := negDivisor_iso_dual N cN</span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span>  <span class="keyword">have</span> hneg := (derived_cohomology_subsingleton_iff_of_iso A.s eN 1).2</span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span>    (negative_ample_derived_vanishing A.s hsm 2 A.surface.2.2 N.divisorialSheaf hN 1 (<span class="keyword">by</span> decide))</span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span>  obtain ⟨ecan⟩ := canonicalDivisor_global_iso A.s hsm (K := -H) hH</span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span>  <span class="keyword">let</span> T := Stacks.SheafOfModules.Tensor.sheafTensor.{u,u,u,u,u} A.X.toRingedSpace.sheaf</span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span>  <span class="keyword">let</span> eω : (T.obj (Scheme.Modules.exteriorPower (Scheme.Hom.relativeDifferentials A.s) 2)).obj</span></span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a><span>      (-D).divisorialSheaf ≅ (-N).divisorialSheaf :=</span></span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a><span>    (T.mapIso ecan.symm).app _ ≪≫ hcH.neg.divisorialSheafTensorIso cD.neg ≪≫</span></span>
+<span class="line" id="L91"><a class="ln" href="#L91">91</a><span>      eqToIso (congrArg Divisor.divisorialSheaf (show -H + -D = -N <span class="keyword">by</span></span></span>
+<span class="line" id="L92"><a class="ln" href="#L92">92</a><span>        dsimp [D, N]; <span class="keyword">rw</span> [succ_nsmul]; abel))</span></span>
+<span class="line" id="L93"><a class="ln" href="#L93">93</a><span>  <span class="keyword">have</span> hω := (derived_cohomology_subsingleton_iff_of_iso A.s eω 1).2 hneg</span></span>
+<span class="line" id="L94"><a class="ln" href="#L94">94</a><span>  <span class="keyword">have</span> hdual := (MMP.Mori.subsingleton_dual_iff_subsingleton_exteriorPower_tensor A.s hsm 2</span></span>
+<span class="line" id="L95"><a class="ln" href="#L95">95</a><span>    A.surface.2.2 (-D).divisorialSheaf 1).2 hω</span></span>
+<span class="line" id="L96"><a class="ln" href="#L96">96</a><span>  obtain ⟨eD⟩ := negDivisor_iso_dual (-D) cD.neg</span></span>
+<span class="line" id="L97"><a class="ln" href="#L97">97</a><span>  <span class="keyword">have</span> eD&#x27; : D.divisorialSheaf ≅ Stacks.AlgebraicGeometry.ReflexiveModules.dualSheaf</span></span>
+<span class="line" id="L98"><a class="ln" href="#L98">98</a><span>      (-D).divisorialSheaf := eqToIso (congrArg Divisor.divisorialSheaf (neg_neg D).symm) ≪≫ eD</span></span>
+<span class="line" id="L99"><a class="ln" href="#L99">99</a><span>  <span class="keyword">exact</span> (cohomology_subsingleton_iff_derived A.s D.divisorialSheaf 1).2</span></span>
+<span class="line" id="L100"><a class="ln" href="#L100">100</a><span>    ((derived_cohomology_subsingleton_iff_of_iso A.s eD&#x27; 1).2 hdual)</span></span>
+<span class="line" id="L101"><a class="ln" href="#L101">101</a><span></span></span>
+<span class="line" id="L102"><a class="ln" href="#L102">102</a><span>/<span class="comment">-- For a prime R in the anticanonical linear system, the actual restriction in</span></span></span>
+<span class="line" id="L103"><a class="ln" href="#L103">103</a><span>every positive degree is onto. Its kernel is exactly the sections multiplied <span class="keyword">by</span></span></span>
+<span class="line" id="L104"><a class="ln" href="#L104">104</a><span>the canonical section cutting out R. This also applies when R is singular. -/</span></span>
+<span class="line" id="L105"><a class="ln" href="#L105">105</a><span><span class="keyword">theorem</span> anticanonicalPrime_section_sequence (K : Divisor A.X) (hK : A.IsCanonical K)</span></span>
+<span class="line" id="L106"><a class="ln" href="#L106">106</a><span>    (hamp : HasAmpleAnticanonicalDivisor A.s) (R : MMP.Mori.PrimeDivisor A.X)</span></span>
+<span class="line" id="L107"><a class="ln" href="#L107">107</a><span>    (hR : Divisor.LinearlyEquivalent (Finsupp.single R 1 : Divisor A.X) (-K)) (n : ℕ) :</span></span>
+<span class="line" id="L108"><a class="ln" href="#L108">108</a><span>    <span class="keyword">let</span> H : Divisor A.X := Finsupp.single R 1</span></span>
+<span class="line" id="L109"><a class="ln" href="#L109">109</a><span>    <span class="keyword">let</span> E := (n • H + H).divisorialSheaf</span></span>
+<span class="line" id="L110"><a class="ln" href="#L110">110</a><span>    <span class="keyword">let</span> s := MMP.Threefold.Mori.oneSection (Finsupp.single_nonneg.mpr zero_le_one : 0 ≤ H)</span></span>
+<span class="line" id="L111"><a class="ln" href="#L111">111</a><span>    Function.Surjective (pullbackGlobalSections R.idealSheaf.subschemeι E) ∧</span></span>
+<span class="line" id="L112"><a class="ln" href="#L112">112</a><span>      Function.Exact (fun x : (n • H : Divisor A.X).divisorialSubmodule ⊤ =&gt;</span></span>
+<span class="line" id="L113"><a class="ln" href="#L113">113</a><span>        MMP.Positivity.Divisor.sectionMul x s) (pullbackGlobalSections R.idealSheaf.subschemeι E) := <span class="keyword">by</span></span></span>
+<span class="line" id="L114"><a class="ln" href="#L114">114</a><span>  letI : MMP.Mori.IsVariety k A.s := ((MMP.Mori.isProjectiveVariety_iff k A.s).1 A.surface.1).1</span></span>
+<span class="line" id="L115"><a class="ln" href="#L115">115</a><span>  <span class="keyword">let</span> hsm := (MMP.Mori.isSmoothScheme_iff A.s).2 A.surface.2.1</span></span>
+<span class="line" id="L116"><a class="ln" href="#L116">116</a><span>  <span class="keyword">let</span> hc := MMP.Threefold.Resolution.isCartier_of_isSmoothScheme hsm</span></span>
+<span class="line" id="L117"><a class="ln" href="#L117">117</a><span>  <span class="keyword">let</span> H : Divisor A.X := Finsupp.single R 1</span></span>
+<span class="line" id="L118"><a class="ln" href="#L118">118</a><span>  <span class="keyword">let</span> D := n • H</span></span>
+<span class="line" id="L119"><a class="ln" href="#L119">119</a><span>  <span class="keyword">let</span> E := (D + H).divisorialSheaf</span></span>
+<span class="line" id="L120"><a class="ln" href="#L120">120</a><span>  <span class="keyword">let</span> hpos : 0 ≤ H := Finsupp.single_nonneg.mpr zero_le_one</span></span>
+<span class="line" id="L121"><a class="ln" href="#L121">121</a><span>  <span class="keyword">let</span> hle : D ≤ D + H := le_add_of_nonneg_right hpos</span></span>
+<span class="line" id="L122"><a class="ln" href="#L122">122</a><span>  <span class="keyword">let</span> s := MMP.Threefold.Mori.oneSection hpos</span></span>
+<span class="line" id="L123"><a class="ln" href="#L123">123</a><span>  <span class="keyword">let</span> f := Divisor.divisorialSheafInclusion hle</span></span>
+<span class="line" id="L124"><a class="ln" href="#L124">124</a><span>  <span class="keyword">let</span> g := (Scheme.Modules.pullbackPushforwardAdjunction R.idealSheaf.subschemeι).unit.app E</span></span>
+<span class="line" id="L125"><a class="ln" href="#L125">125</a><span>  letI := (hc H).isInvertibleModule_divisorialSheaf</span></span>
+<span class="line" id="L126"><a class="ln" href="#L126">126</a><span>  letI := (hc (-K)).isInvertibleModule_divisorialSheaf</span></span>
+<span class="line" id="L127"><a class="ln" href="#L127">127</a><span>  obtain ⟨K₀, hK₀, h₀, ha₀⟩ := hamp</span></span>
+<span class="line" id="L128"><a class="ln" href="#L128">128</a><span>  <span class="keyword">have</span> haK := (canonical_representative_ample_iff A.s hsm hK₀ hK h₀ (hc (-K))).1 ha₀</span></span>
+<span class="line" id="L129"><a class="ln" href="#L129">129</a><span>  <span class="keyword">have</span> ha : H.IsAmple (hc H) := (stacks_isAmple_iff_of_iso hR.divisorialSheafIso).2 haK</span></span>
+<span class="line" id="L130"><a class="ln" href="#L130">130</a><span>  <span class="keyword">have</span> hcneg : (-H).IsCanonicalDivisor A.s 2 :=</span></span>
+<span class="line" id="L131"><a class="ln" href="#L131">131</a><span>    (show K.IsCanonicalDivisor A.s 2 from hK).of_linearlyEquivalent (<span class="keyword">by</span> simpa only [neg_neg] using hR.neg)</span></span>
+<span class="line" id="L132"><a class="ln" href="#L132">132</a><span>  <span class="keyword">have</span> hv := A.h1_anticanonical_multiple H hcneg (hc H) ha n</span></span>
+<span class="line" id="L133"><a class="ln" href="#L133">133</a><span>  obtain ⟨hz, hseq⟩ := Divisor.IsCartier.shortExact_divisorialSheafInclusion_restriction A.s</span></span>
+<span class="line" id="L134"><a class="ln" href="#L134">134</a><span>    inferInstance hsm R (hc D)</span></span>
+<span class="line" id="L135"><a class="ln" href="#L135">135</a><span>  <span class="keyword">have</span> q : Function.Surjective (g.app ⊤) ∧ Function.Exact (f.app ⊤) (g.app ⊤) :=</span></span>
+<span class="line" id="L136"><a class="ln" href="#L136">136</a><span>    exact_global_sections_of_subsingleton_h1 A.s hseq hv</span></span>
+<span class="line" id="L137"><a class="ln" href="#L137">137</a><span>  <span class="keyword">have</span> hm (x : D.divisorialSubmodule ⊤) : MMP.Positivity.Divisor.sectionMul x s = f.app ⊤ x := <span class="keyword">by</span></span></span>
+<span class="line" id="L138"><a class="ln" href="#L138">138</a><span>    <span class="keyword">apply</span> Subtype.ext</span></span>
+<span class="line" id="L139"><a class="ln" href="#L139">139</a><span>    change x.1 * ((Divisor.structureSheafToDivisorialSheaf hpos).app ⊤ (1 : Γ(A.X, ⊤))).1 = x.1</span></span>
+<span class="line" id="L140"><a class="ln" href="#L140">140</a><span>    <span class="keyword">rw</span> [Divisor.coe_structureSheafToDivisorialSheaf_app, map_one, mul_one]</span></span>
+<span class="line" id="L141"><a class="ln" href="#L141">141</a><span>  <span class="keyword">have</span> hg (x : Γ(E, ⊤)) : pullbackGlobalSections R.idealSheaf.subschemeι E x = g.app ⊤ x := <span class="keyword">by</span></span></span>
+<span class="line" id="L142"><a class="ln" href="#L142">142</a><span>    change ((Scheme.Modules.pullback R.idealSheaf.subschemeι).obj E).presheaf.map</span></span>
+<span class="line" id="L143"><a class="ln" href="#L143">143</a><span>      (𝟙 (Opposite.op (⊤ : R.idealSheaf.subscheme.Opens))) (g.app ⊤ x) = _</span></span>
+<span class="line" id="L144"><a class="ln" href="#L144">144</a><span>    <span class="keyword">exact</span> Functor.map_id_apply _ _ _</span></span>
+<span class="line" id="L145"><a class="ln" href="#L145">145</a><span>  change Function.Surjective (pullbackGlobalSections R.idealSheaf.subschemeι E) ∧</span></span>
+<span class="line" id="L146"><a class="ln" href="#L146">146</a><span>    Function.Exact (fun x : D.divisorialSubmodule ⊤ =&gt; MMP.Positivity.Divisor.sectionMul x s)</span></span>
+<span class="line" id="L147"><a class="ln" href="#L147">147</a><span>      (pullbackGlobalSections R.idealSheaf.subschemeι E)</span></span>
+<span class="line" id="L148"><a class="ln" href="#L148">148</a><span>  <span class="keyword">rw</span> [funext hm, funext hg]</span></span>
+<span class="line" id="L149"><a class="ln" href="#L149">149</a><span>  <span class="keyword">exact</span> q</span></span>
+<span class="line" id="L150"><a class="ln" href="#L150">150</a><span></span></span>
+<span class="line" id="L151"><a class="ln" href="#L151">151</a><span><span class="keyword">end</span> CastelnuovoSurface</span></span>
+<span class="line" id="L152"><a class="ln" href="#L152">152</a><span><span class="keyword">end</span> DelPezzo</span></span></code></pre></main></body></html>

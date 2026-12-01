@@ -1,0 +1,74 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DelPezzo/ContractionNakai.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/DelPezzo/ContractionNakai.lean">Raw source</a></p><h1>DelPezzo/ContractionNakai.lean</h1><p class="checkpoint">Accepted checkpoint fc6f8e173f0f3f6286ced2a20925c947f4568540</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> DelPezzo.ContractionProposal</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span><span class="keyword">import</span> MMP.AlgebraicGeometry.Positivity.NakaiMoishezonKleiman</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.Variety.NumericalIntersections.FiniteDominant</span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span></span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span><span class="keyword">open</span> CategoryTheory AlgebraicGeometry TopologicalSpace</span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span><span class="keyword">open</span> MMP.Mori</span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span></span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span>universe u</span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span></span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span><span class="keyword">namespace</span> DelPezzo</span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span></span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span>/<span class="comment">-- A closed embedding of full dimension in a finite-dimensional irreducible</span></span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span>space is surjective (extend a maximal chain <span class="keyword">by</span> the ambient irreducible space). -/</span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span><span class="keyword">theorem</span> closedEmbedding_surjective_of_dimension {X Y : Type*} [TopologicalSpace X]</span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span>    [TopologicalSpace Y] [IrreducibleSpace X] {f : Y → X} (hf : Topology.IsClosedEmbedding f)</span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span>    {n : ℕ} (hX : topologicalKrullDim X ≤ n) (hY : (n : WithBot ℕ∞) ≤ topologicalKrullDim Y) :</span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span>    Function.Surjective f := <span class="keyword">by</span></span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span>  by_contra hns</span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span>  <span class="keyword">have</span> hne : Set.range f ≠ Set.univ := fun h =&gt; hns (Set.range_eq_univ.mp h)</span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span>  obtain ⟨l, hl⟩ := Order.le_krullDim_iff.mp hY</span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span>  <span class="keyword">let</span> φ : IrreducibleCloseds Y → IrreducibleCloseds X :=</span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span>    fun Z =&gt; ⟨f &#x27;&#x27; Z, Z.isIrreducible.image f hf.continuous.continuousOn,</span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span>      hf.isClosedMap _ Z.isClosed⟩</span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span>  <span class="keyword">have</span> hφ : StrictMono φ := fun a b hab =&gt;</span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span>    (hf.injective.image_strictMono : StrictMono (f &#x27;&#x27; ·)) (show (a : Set Y) &lt; b from hab)</span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span>  <span class="keyword">let</span> top : IrreducibleCloseds X :=</span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span>    ⟨Set.univ, IrreducibleSpace.isIrreducible_univ X, isClosed_univ⟩</span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span>  <span class="keyword">have</span> hlt : φ l.last &lt; top := <span class="keyword">by</span></span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span>    change f &#x27;&#x27; (l.last : Set Y) &lt; Set.univ</span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span>    <span class="keyword">exact</span> lt_of_le_of_lt (Set.image_subset_range f _) (Set.ssubset_univ_iff.mpr hne)</span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span>  <span class="keyword">have</span> h := Order.LTSeries.length_le_krullDim ((l.map φ hφ).snoc top hlt)</span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span>  <span class="keyword">have</span> hlen : ((l.map φ hφ).snoc top hlt).length = n + 1 := <span class="keyword">by</span></span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span>    change l.length + 1 = n + 1</span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span>    omega</span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span>  <span class="keyword">rw</span> [hlen] at h</span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>  <span class="keyword">have</span> h2 := h.trans hX</span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span>  norm_cast at h2</span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span>  omega</span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span></span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>/<span class="comment">-- Surface specialization of projective Nakai. The curve premise quantifies</span></span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>over every integral closed immersion, including singular curves. -/</span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span><span class="keyword">theorem</span> surface_nakai {k : Type u} [Field k] {S : Scheme.{u}}</span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span>    (sS : S ⟶ Spec (.of k)) [MMP.Mori.IsProjectiveVariety k sS]</span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span>    (hS : topologicalKrullDim S = 2)</span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span>    (L : S.Modules) [SheafOfModules.IsInvertible S.presheaf S.ringCatSheaf.2 L]</span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span>    [Stacks.Ample.IsInvertibleModule S L]</span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span>    (hL2 : 0 &lt; sheafSelfIntersectionNumber k sS (𝟙 S) 2 hS.le L)</span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span>    (hdeg : ∀ (C : Scheme.{u}) (i : C ⟶ S) [IsClosedImmersion i] [IsIntegral C]</span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span>      [IsProper (i ≫ sS)] (hC : topologicalKrullDim C = 1), 0 &lt; degreeOn k sS i hC.le L) :</span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span>    Stacks.Ample.IsAmple S L := <span class="keyword">by</span></span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span>  <span class="keyword">have</span> hP : IsProjective sS := ((isProjectiveVariety_iff_isProjective&#x27; k sS).1 inferInstance).2</span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span>  refine isAmple_of_sheafSelfIntersectionNumber_pos_of_dim_pos k sS hP L</span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span>    fun V i _ _ d hd hd0 =&gt; ?_</span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span>  <span class="keyword">have</span> hVS : topologicalKrullDim V ≤ 2 :=</span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span>    ((topologicalKrullDim_range_eq i).symm.le.trans (topologicalKrullDim_subspace_le S _)).trans</span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span>      hS.le</span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span>  <span class="keyword">have</span> hd2 : d ≤ 2 := <span class="keyword">by</span></span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span>    <span class="keyword">rw</span> [hd] at hVS</span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span>    exact_mod_cast hVS</span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span>  obtain rfl | rfl : d = 1 ∨ d = 2 := <span class="keyword">by</span> omega</span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span>  · <span class="keyword">have</span> hC : topologicalKrullDim V = 1 := <span class="keyword">by</span> <span class="keyword">rw</span> [hd]; rfl</span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span>    <span class="keyword">have</span> h := hdeg V i hC</span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span>    <span class="keyword">rw</span> [degreeOn_eq_invertibleCurveDegree, ← intersectionNumber_one_eq_invertibleCurveDegree] at h</span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span>    <span class="keyword">rw</span> [sheafSelfIntersectionNumber, Snapper.sheafIntersectionNumber_eq_intersectionNumber]</span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span>    <span class="keyword">exact</span> h</span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span>  · haveI : Surjective i := ⟨closedEmbedding_surjective_of_dimension i.isClosedEmbedding (n := 2)</span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span>      (<span class="keyword">by</span> <span class="keyword">rw</span> [hS]; rfl) (<span class="keyword">by</span> <span class="keyword">rw</span> [hd])⟩</span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span>    haveI : IsIso i := isIso_of_isClosedImmersion_of_surjective i</span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span>    letI : IsLocallyNoetherian S := LocallyOfFiniteType.isLocallyNoetherian sS</span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span>    <span class="keyword">rw</span> [sheafSelfIntersectionNumber, Snapper.sheafIntersectionNumber_eq_intersectionNumber,</span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span>      AlgebraicGeometry.intersectionNumber_eq_intersectionNumber_id k sS i 2 hd.le hS.le]</span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span>    rwa [sheafSelfIntersectionNumber, Snapper.sheafIntersectionNumber_eq_intersectionNumber] at hL2</span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span></span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span><span class="keyword">end</span> DelPezzo</span></span></code></pre></main></body></html>

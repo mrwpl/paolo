@@ -1,0 +1,132 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DelPezzo/CastelnuovoPencilFlatLocus.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/DelPezzo/CastelnuovoPencilFlatLocus.lean">Raw source</a></p><h1>DelPezzo/CastelnuovoPencilFlatLocus.lean</h1><p class="checkpoint">Accepted checkpoint fc6f8e173f0f3f6286ced2a20925c947f4568540</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> DelPezzo.CastelnuovoIncidence</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.Divisors.RegularImmersion.LocallyPrincipalFibre</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.Divisors.ZeroSchemeProperties</span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.EtaleCohomology.StalkEquivalence.FieldFiber</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.MoreMorphisms.FiniteOverSmooth.ResidueFieldMap</span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.Morphisms.Flat.PointwiseOpenLocus</span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.Morphisms.CohenMacaulay.OverAField</span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span></span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span><span class="keyword">open</span> CategoryTheory CategoryTheory.Limits AlgebraicGeometry TopologicalSpace</span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span><span class="keyword">open</span> Stacks.Divisors</span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span></span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span>universe u</span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span></span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span><span class="keyword">namespace</span> DelPezzo</span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span></span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span><span class="keyword">noncomputable</span> section</span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span></span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span>/<span class="comment">-- A proper locally finitely presented family of locally principal closed subschemes</span></span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span>in a flat ambient family is flat over a neighbourhood of every Cartier fibre. -/</span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span><span class="keyword">theorem</span> exists_mem_open_flat_of_cartierFibre {A B : Scheme.{u}} (f : A ⟶ B)</span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span>    [Flat f] [LocallyOfFinitePresentation f] (Z : A.IdealSheafData)</span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span>    (hZ : IsLocallyPrincipal Z) [IsProper (Z.subschemeι ≫ f)]</span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span>    [LocallyOfFinitePresentation (Z.subschemeι ≫ f)] (b : B)</span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span>    (hC : IsEffectiveCartierDivisor (Z.comap (f.fiberι b))) :</span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span>    ∃ U : B.Opens, b ∈ U ∧ Flat ((Z.subschemeι ≫ f) ∣_ U) := <span class="keyword">by</span></span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span>  <span class="keyword">let</span> q := Z.subschemeι ≫ f</span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span>  <span class="keyword">let</span> G : Z.subscheme.Opens :=</span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span>    ⟨{z | IsFlatAt q.toLRSHom.toShHom z}, isOpen_setOf_isFlatAt q⟩</span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span>  <span class="keyword">let</span> U : B.Opens :=</span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span>    ⟨(q &#x27;&#x27; (G : Set Z.subscheme)ᶜ)ᶜ, (q.isClosedMap _ G.2.isClosed_compl).isOpen_compl⟩</span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span>  <span class="keyword">have</span> hgood (z : Z.subscheme) (hz : q z = b) : z ∈ G := <span class="keyword">by</span></span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span>    <span class="keyword">let</span> x := Z.subschemeι z</span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span>    <span class="keyword">have</span> hfib : IsEffectiveCartierDivisor (Z.comap (f.fiberι (f x))) := <span class="keyword">by</span></span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span>      <span class="keyword">have</span> hx : f x = b := hz</span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span>      <span class="keyword">rw</span> [hx]</span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>      <span class="keyword">exact</span> hC</span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span>    obtain ⟨W, hW, V, hV, hVW, hxV, a, _, ha, hf⟩ :=</span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span>      exists_affineOpen_isRegular_ideal_eq_span_of_fibre f Z x z.2 (hZ x)</span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span>        ⟨⊤, trivial, isPullbackDefined_of_flat (⊤ : (f.fiber (f x)).Opens).ι _ hfib⟩</span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>    <span class="keyword">let</span> O := Z.subschemeι ⁻¹ᵁ V</span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>    letI : Flat (q.resLE W O (fun _ hw =&gt; hVW hw)) :=</span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span>      flat_resLE_subschemeι_of_ideal_eq_span f Z hW hV hVW a ha hf</span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span>    <span class="keyword">have</span> hflat : Flat (O.ι ≫ q) := <span class="keyword">by</span></span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span>      <span class="keyword">rw</span> [← Scheme.Hom.resLE_comp_ι q (fun _ hw =&gt; hVW hw)]</span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span>      infer_instance</span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span>    <span class="keyword">let</span> o : O := ⟨z, hxV⟩</span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span>    <span class="keyword">have</span> ho := (Flat.iff_flat_stalkMap _).mp hflat o</span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span>    <span class="keyword">have</span> hcomp : ((O.ι ≫ q).stalkMap o).hom = (q.stalkMap (O.ι o) ≫ O.ι.stalkMap o).hom :=</span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span>      congrArg CommRingCat.Hom.hom (Scheme.Hom.stalkMap_comp O.ι q o)</span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span>    <span class="keyword">rw</span> [hcomp] at ho</span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span>    letI : IsIso (O.ι.stalkMap o) :=</span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span>      (IsOpenImmersion.iff_isIso_stalkMap.mp (inferInstance : IsOpenImmersion O.ι)).2 o</span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span>    <span class="keyword">exact</span> (RingHom.Flat.respectsIso.cancel_right_isIso (q.stalkMap (O.ι o))</span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span>      (O.ι.stalkMap o)).mp ho</span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span>  refine ⟨U, ?_, ?_⟩</span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span>  · rintro ⟨z, hbad, hz⟩</span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span>    <span class="keyword">exact</span> hbad (hgood z hz)</span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span>  · <span class="keyword">have</span> hf : Flat ((q ⁻¹ᵁ U).ι ≫ q) := flat_of_subset_setOf_isFlatAt q _ (<span class="keyword">by</span></span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span>      <span class="keyword">intro</span> z hz</span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span>      change q z ∉ q &#x27;&#x27; (G : Set Z.subscheme)ᶜ at hz</span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span>      by_contra hbad</span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span>      <span class="keyword">exact</span> hz ⟨z, hbad, rfl⟩)</span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span>    <span class="keyword">have</span> hcomp : Flat (q ∣_ U ≫ U.ι) := <span class="keyword">by</span> rwa [morphismRestrict_ι]</span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span>    <span class="keyword">exact</span> (MorphismProperty.IsStableUnderBaseChange.hasOfPostcompProperty_monomorphisms</span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span>      (P := @Flat)).of_postcomp _ U.ι (inferInstanceAs (Mono U.ι)) hcomp</span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span></span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span>/<span class="comment">-- The Cartier property read on an actual pullback along a rational section is the</span></span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span>Cartier property of the residue-field fibre. The rational point identifies its residue</span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span>field with the original field. -/</span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span><span class="keyword">theorem</span> cartierFibre_of_cartesian_rationalSection {k : Type u} [Field k] {A B T : Scheme.{u}}</span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span>    (p : B ⟶ Spec (.of k)) (t : Spec (.of k) ⟶ B) (ht : t ≫ p = 𝟙 _)</span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span>    (f : A ⟶ B) (j : T ⟶ A) (g : T ⟶ Spec (.of k)) (pb : IsPullback j g f t)</span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span>    (Z : A.IdealSheafData) (hZ : IsEffectiveCartierDivisor (Z.comap j)) :</span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span>    IsEffectiveCartierDivisor (Z.comap (f.fiberι (t (IsLocalRing.closedPoint k)))) := <span class="keyword">by</span></span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span>  <span class="keyword">let</span> s := IsLocalRing.closedPoint k</span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span>  letI : IsClosedImmersion t := isClosedImmersion_of_comp_eq_id p t ht</span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span>  letI : IsIso (t.residueFieldMap s) := isIso_residueFieldMap_of_isPreimmersion t s</span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span>  <span class="keyword">let</span> a : g.fiber s ⟶ f.fiber (t s) := pullback.map _ _ _ _ j</span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span>    (Spec.map (t.residueFieldMap s)) t pb.w.symm (t.SpecMap_residueFieldMap_fromSpecResidueField s).symm</span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span>  letI : IsIso a := (isPullback_fiberToSpecResidueField_of_isPullback pb s).isIso_fst_of_isIso</span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span>  letI : IsIso (g.fiberι s) := isIso_fiberι_of_isIso_fromSpecResidueField g s</span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span>    (isIso_fromSpecResidueField_of_field k s)</span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span>  <span class="keyword">let</span> v := inv a ≫ g.fiberι s</span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span>  <span class="keyword">have</span> ha : a ≫ f.fiberι (t s) = g.fiberι s ≫ j := pullback.lift_fst _ _ _</span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span>  <span class="keyword">have</span> hv : v ≫ j = f.fiberι (t s) := <span class="keyword">by</span></span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span>    <span class="keyword">rw</span> [show v = inv a ≫ g.fiberι s from rfl, Category.assoc, ← ha, IsIso.inv_hom_id_assoc]</span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span>  <span class="keyword">rw</span> [← hv, Scheme.IdealSheafData.comap_comp]</span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span>  <span class="keyword">exact</span> isPullbackDefined_of_flat v (Z.comap j) hZ</span></span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a><span></span></span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a><span>/<span class="comment">-- The affine pencil formed from the canonical section of an effective Cartier divisor</span></span></span>
+<span class="line" id="L91"><a class="ln" href="#L91">91</a><span>on a proper smooth scheme is flat over an <span class="keyword">open</span> neighbourhood of zero in its parameter</span></span>
+<span class="line" id="L92"><a class="ln" href="#L92">92</a><span>line. Only its distinguished member is used in this construction. -/</span></span>
+<span class="line" id="L93"><a class="ln" href="#L93">93</a><span><span class="keyword">theorem</span> exists_zero_mem_open_flat_affinePencil {k : Type u} [Field k] {X : Scheme.{u}}</span></span>
+<span class="line" id="L94"><a class="ln" href="#L94">94</a><span>    (sX : X ⟶ Spec (.of k)) [Smooth sX] [IsProper sX] (D : X.IdealSheafData)</span></span>
+<span class="line" id="L95"><a class="ln" href="#L95">95</a><span>    [IsEffectiveCartierDivisor D] (t : Γ(modulesInvertibleSheaf D, ⊤)) :</span></span>
+<span class="line" id="L96"><a class="ln" href="#L96">96</a><span>    <span class="keyword">let</span> B := AffineSpace (ULift.{u} Unit) (Spec (.of k))</span></span>
+<span class="line" id="L97"><a class="ln" href="#L97">97</a><span>    <span class="keyword">let</span> Z := affinePencilIncidence (modulesInvertibleSheaf D) (canonicalSection D) t</span></span>
+<span class="line" id="L98"><a class="ln" href="#L98">98</a><span>    <span class="keyword">let</span> q := Z.subschemeι ≫ AffineSpace.map (ULift.{u} Unit) sX</span></span>
+<span class="line" id="L99"><a class="ln" href="#L99">99</a><span>    <span class="keyword">let</span> z := AffineSpace.homOfVector (𝟙 (Spec (.of k))) (fun _ : ULift.{u} Unit =&gt; 0)</span></span>
+<span class="line" id="L100"><a class="ln" href="#L100">100</a><span>    ∃ U : B.Opens, z (IsLocalRing.closedPoint k) ∈ U ∧ Flat (q ∣_ U) := <span class="keyword">by</span></span></span>
+<span class="line" id="L101"><a class="ln" href="#L101">101</a><span>  <span class="keyword">intro</span> B Z q z</span></span>
+<span class="line" id="L102"><a class="ln" href="#L102">102</a><span>  <span class="keyword">let</span> I := ULift.{u} Unit</span></span>
+<span class="line" id="L103"><a class="ln" href="#L103">103</a><span>  <span class="keyword">let</span> f := AffineSpace.map I sX</span></span>
+<span class="line" id="L104"><a class="ln" href="#L104">104</a><span>  <span class="keyword">let</span> j := AffineSpace.homOfVector (𝟙 X) (fun _ : I =&gt; 0)</span></span>
+<span class="line" id="L105"><a class="ln" href="#L105">105</a><span>  <span class="keyword">let</span> p : B ⟶ Spec (.of k) := B ↘ Spec (.of k)</span></span>
+<span class="line" id="L106"><a class="ln" href="#L106">106</a><span>  letI : Flat f := MorphismProperty.of_isPullback (P := @Flat) (AffineSpace.isPullback_map sX).flip</span></span>
+<span class="line" id="L107"><a class="ln" href="#L107">107</a><span>    inferInstance</span></span>
+<span class="line" id="L108"><a class="ln" href="#L108">108</a><span>  letI : LocallyOfFinitePresentation f := MorphismProperty.of_isPullback</span></span>
+<span class="line" id="L109"><a class="ln" href="#L109">109</a><span>    (P := @LocallyOfFinitePresentation) (AffineSpace.isPullback_map sX).flip inferInstance</span></span>
+<span class="line" id="L110"><a class="ln" href="#L110">110</a><span>  letI : IsProper f := MorphismProperty.of_isPullback (P := @IsProper)</span></span>
+<span class="line" id="L111"><a class="ln" href="#L111">111</a><span>    (AffineSpace.isPullback_map sX).flip inferInstance</span></span>
+<span class="line" id="L112"><a class="ln" href="#L112">112</a><span>  letI : IsLocallyNoetherian B := LocallyOfFiniteType.isLocallyNoetherian p</span></span>
+<span class="line" id="L113"><a class="ln" href="#L113">113</a><span>  letI : IsProper (Z.subschemeι ≫ f) := inferInstance</span></span>
+<span class="line" id="L114"><a class="ln" href="#L114">114</a><span>  letI : LocallyOfFinitePresentation (Z.subschemeι ≫ f) :=</span></span>
+<span class="line" id="L115"><a class="ln" href="#L115">115</a><span>    (@LocallyOfFinitePresentation.iff_locallyOfFiniteType _ B (Z.subschemeι ≫ f)</span></span>
+<span class="line" id="L116"><a class="ln" href="#L116">116</a><span>      (inferInstance : IsLocallyNoetherian B)).2 IsProper.toLocallyOfFiniteType</span></span>
+<span class="line" id="L117"><a class="ln" href="#L117">117</a><span>  <span class="keyword">have</span> hC : IsEffectiveCartierDivisor (Z.comap j) := <span class="keyword">by</span></span></span>
+<span class="line" id="L118"><a class="ln" href="#L118">118</a><span>    <span class="keyword">have</span> heq : Z.comap j = D := <span class="keyword">by</span></span></span>
+<span class="line" id="L119"><a class="ln" href="#L119">119</a><span>      refine (affinePencilIncidence_comap (modulesInvertibleSheaf D) (canonicalSection D) t</span></span>
+<span class="line" id="L120"><a class="ln" href="#L120">120</a><span>        (0 : Γ(X, ⊤))).trans ?_</span></span>
+<span class="line" id="L121"><a class="ln" href="#L121">121</a><span>      refine (congrArg (AlgebraicGeometry.zeroScheme X (modulesInvertibleSheaf D)) ?_).trans</span></span>
+<span class="line" id="L122"><a class="ln" href="#L122">122</a><span>        (zeroScheme_canonicalSection&#x27; D)</span></span>
+<span class="line" id="L123"><a class="ln" href="#L123">123</a><span>      <span class="keyword">exact</span> (congrArg (canonicalSection D + ·) (zero_smul (Γ(X, ⊤)) t)).trans (add_zero _)</span></span>
+<span class="line" id="L124"><a class="ln" href="#L124">124</a><span>    <span class="keyword">rw</span> [heq]</span></span>
+<span class="line" id="L125"><a class="ln" href="#L125">125</a><span>    infer_instance</span></span>
+<span class="line" id="L126"><a class="ln" href="#L126">126</a><span>  <span class="keyword">exact</span> exists_mem_open_flat_of_cartierFibre f Z (AlgebraicGeometry.isLocallyPrincipal_zeroScheme _ _ _) _</span></span>
+<span class="line" id="L127"><a class="ln" href="#L127">127</a><span>    (cartierFibre_of_cartesian_rationalSection p z (AffineSpace.homOfVector_over _ _) f j sX</span></span>
+<span class="line" id="L128"><a class="ln" href="#L128">128</a><span>      (isPullback_affineLine_zeroSection sX) Z hC)</span></span>
+<span class="line" id="L129"><a class="ln" href="#L129">129</a><span></span></span>
+<span class="line" id="L130"><a class="ln" href="#L130">130</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L131"><a class="ln" href="#L131">131</a><span></span></span>
+<span class="line" id="L132"><a class="ln" href="#L132">132</a><span><span class="keyword">end</span> DelPezzo</span></span></code></pre></main></body></html>
