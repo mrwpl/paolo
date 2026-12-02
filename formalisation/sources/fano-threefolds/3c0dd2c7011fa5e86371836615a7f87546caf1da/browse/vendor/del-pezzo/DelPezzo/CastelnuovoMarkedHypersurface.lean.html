@@ -1,0 +1,220 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>vendor/del-pezzo/DelPezzo/CastelnuovoMarkedHypersurface.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../../../source.css"></head><body><header><a href="../../../../../../../">Birational Geometry in Lean</a><nav><a href="../../../../index.html">Source index</a> <a href="../../../../build.html">Build &amp; verification</a> <a href="../../../../source.tar.gz" download>Source archive</a> <a href="../../../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../../../index.html">Declaration index</a> · <a href="../../../../files/vendor/del-pezzo/DelPezzo/CastelnuovoMarkedHypersurface.lean">Raw source</a></p><h1>vendor/del-pezzo/DelPezzo/CastelnuovoMarkedHypersurface.lean</h1><p class="checkpoint">Accepted checkpoint fc6f8e173f0f3f6286ced2a20925c947f4568540</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> DelPezzo.CastelnuovoLowDegreeIncidence</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span><span class="keyword">import</span> StacksFrontier.RingTheory.GradedAlgebra.WeightedPresentation</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.HomogeneousQuotient.Basic</span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.ProjClosedImmersion.Basic</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.ProjModelStructureMap.CoefficientBaseChangeCartesian</span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span></span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory MvPolynomial</span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span><span class="keyword">open</span> Stacks.ProjectiveCohomology Stacks.RingTheory.HomogeneousQuotient</span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span></span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span>universe u</span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span></span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span><span class="keyword">namespace</span> DelPezzo.LowDegreeIncidence</span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span></span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span><span class="keyword">noncomputable</span> section</span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span>attribute [local <span class="keyword">instance</span>] MvPolynomial.gradedAlgebra MvPolynomial.weightedGradedAlgebra</span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span></span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span><span class="keyword">variable</span> {k : Type u} [Field k]</span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span></span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span>/<span class="comment">-- A homogeneous relation in four explicitly weighted projective coordinates. -/</span></span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span><span class="keyword">structure</span> HypersurfaceEquation (k : Type u) [Field k] <span class="keyword">where</span></span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span>  weights : Fin 4 → ℕ</span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span>  degree : ℕ</span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span>  polynomial : MvPolynomial (Fin 4) k</span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span>  homogeneous : IsWeightedHomogeneous weights polynomial degree</span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span></span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span><span class="keyword">namespace</span> HypersurfaceEquation</span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span></span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span><span class="keyword">variable</span> (H : HypersurfaceEquation k)</span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span></span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span><span class="keyword">def</span> ideal : HomogeneousIdeal (weightedHomogeneousSubmodule k H.weights) :=</span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span>  ⟨Ideal.span {H.polynomial}, Ideal.homogeneous_span _ _ (<span class="keyword">by</span></span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span>    rintro a ha</span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span>    obtain rfl : a = H.polynomial := Set.mem_singleton_iff.mp ha</span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span>    <span class="keyword">exact</span> ⟨H.degree, H.homogeneous⟩)⟩</span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span></span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span><span class="keyword">abbrev</span> grading := quotientGrading (weightedHomogeneousSubmodule k H.weights) H.ideal</span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span></span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span><span class="keyword">def</span> model : Scheme.{u} := AlgebraicGeometry.Proj H.grading</span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span></span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span><span class="keyword">def</span> toField : H.model ⟶ Spec (.of k) :=</span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>  Proj.toSpecZero H.grading ≫ Spec.map (CommRingCat.ofHom (algebraMap k (H.grading 0)))</span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span></span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span>/<span class="comment">-- Fixing the two binary coordinates and solving the homogeneous equation produces a closed</span></span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span>projective line on the hypersurface, compatibly with the <span class="keyword">structure</span> map over k. -/</span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span><span class="keyword">theorem</span> exists_projectiveLine_of_binary_substitution (v : Fin 4 → MvPolynomial (Fin 2) k)</span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span>    (h : ∀ i, (v i).IsHomogeneous (H.weights i))</span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span>    (h₀ : v 0 = X 0) (h₁ : v 1 = X 1) (hF : aeval v H.polynomial = 0) :</span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span>    ∃ j : AlgebraicGeometry.Proj (polyGrading k 1) ⟶ H.model,</span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span>      IsClosedImmersion j ∧ j ≫ H.toField = projModelToSpec k 1 := <span class="keyword">by</span></span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span>  <span class="keyword">let</span> g := MvPolynomial.aeval (R := k) v</span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span>  <span class="keyword">let</span> a := Ideal.Quotient.liftₐ H.ideal.toIdeal g</span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span>    (show H.ideal.toIdeal ≤ RingHom.ker g.toRingHom from</span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span>      (Ideal.span_singleton_le_iff_mem _).mpr hF)</span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span>  <span class="keyword">let</span> φ : H.grading →+*ᵍ polyGrading k 1 :=</span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span>    { __ := a.toRingHom</span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span>      map_mem := <span class="keyword">by</span></span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span>        <span class="keyword">intro</span> n b hb</span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span>        obtain ⟨c, hc, rfl⟩ := (mem_quotientGrading_iff _ _).mp hb</span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span>        <span class="keyword">exact</span> GradedAlgebra.aeval_mem_grading_of_isWeightedHomogeneous (polyGrading k 1) h hc }</span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span>  <span class="keyword">let</span> inc := MvPolynomial.aeval (R := k) (![X 0, X 1] : Fin 2 → MvPolynomial (Fin 4) k)</span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span>  <span class="keyword">have</span> hi : g.comp inc = AlgHom.id k (MvPolynomial (Fin 2) k) := <span class="keyword">by</span></span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span>    <span class="keyword">apply</span> MvPolynomial.algHom_ext</span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span>    <span class="keyword">intro</span> i</span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span>    fin_cases i &lt;;&gt; <span class="keyword">simp</span> [g, inc, h₀, h₁]</span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span>  <span class="keyword">have</span> hs : Function.Surjective φ := fun b =&gt;</span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span>    ⟨Ideal.Quotient.mk _ (inc b), AlgHom.congr_fun hi b⟩</span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span>  <span class="keyword">let</span> j := Proj.map φ (Proj.irrelevant_le_map_of_surjective φ hs)</span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span>  refine ⟨j, Proj.isClosedImmersion_map_of_surjective (Proj.irrelevant_le_map_of_surjective φ hs) hs, ?_⟩</span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span>  <span class="keyword">have</span> hh : φ.gradedZeroRingHom.comp (algebraMap k (H.grading 0)) = algebraMap k ((polyGrading k 1) 0) := <span class="keyword">by</span></span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span>    ext1 r</span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span>    <span class="keyword">exact</span> Subtype.ext (a.commutes r)</span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span>  change Proj.map _ _ ≫ Proj.toSpecZero _ ≫ Spec.map _ = _</span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span>  <span class="keyword">rw</span> [Proj.map_toSpecZero_assoc, ← Spec.map_comp, ← CommRingCat.ofHom_comp, hh,</span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span>    toSpecZero_comp_Spec_map_ofHom_algebraMap]</span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span></span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span><span class="keyword">end</span> HypersurfaceEquation</span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span></span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span><span class="keyword">namespace</span> Cubic</span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span></span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span>private <span class="keyword">def</span> weights : Fin 4 → ℕ := (1 : Fin 4 → ℕ)</span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span></span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span>/<span class="comment">-- The cubic surface with the specified coefficients. -/</span></span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span><span class="keyword">def</span> equation (x : Fin 20 → k) : HypersurfaceEquation k <span class="keyword">where</span></span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span>  weights := weights</span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span>  degree := 3</span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span>  polynomial := form (fun i =&gt; MvPolynomial.C (x i)) (X 0) (X 1) (X 2) (X 3)</span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span>  homogeneous := <span class="keyword">by</span></span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span>    <span class="keyword">have</span> h0 : IsWeightedHomogeneous weights (X 0 : MvPolynomial (Fin 4) k) 1 :=</span></span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a><span>      isWeightedHomogeneous_X (R := k) weights 0</span></span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a><span>    <span class="keyword">have</span> h1 : IsWeightedHomogeneous weights (X 1 : MvPolynomial (Fin 4) k) 1 :=</span></span>
+<span class="line" id="L91"><a class="ln" href="#L91">91</a><span>      isWeightedHomogeneous_X (R := k) weights 1</span></span>
+<span class="line" id="L92"><a class="ln" href="#L92">92</a><span>    <span class="keyword">have</span> h2 : IsWeightedHomogeneous weights (X 2 : MvPolynomial (Fin 4) k) 1 :=</span></span>
+<span class="line" id="L93"><a class="ln" href="#L93">93</a><span>      isWeightedHomogeneous_X (R := k) weights 2</span></span>
+<span class="line" id="L94"><a class="ln" href="#L94">94</a><span>    <span class="keyword">have</span> h3 : IsWeightedHomogeneous weights (X 3 : MvPolynomial (Fin 4) k) 1 :=</span></span>
+<span class="line" id="L95"><a class="ln" href="#L95">95</a><span>      isWeightedHomogeneous_X (R := k) weights 3</span></span>
+<span class="line" id="L96"><a class="ln" href="#L96">96</a><span>    <span class="keyword">have</span> c (r : k) := isWeightedHomogeneous_C weights r</span></span>
+<span class="line" id="L97"><a class="ln" href="#L97">97</a><span>    <span class="keyword">have</span> hn1 := ((h0.pow 2).mul h2).add ((h1.pow 2).mul h3)</span></span>
+<span class="line" id="L98"><a class="ln" href="#L98">98</a><span>    <span class="keyword">have</span> hn2 := (hn1).add (((c (x 0)).mul (h0.pow 2)).mul (h2))</span></span>
+<span class="line" id="L99"><a class="ln" href="#L99">99</a><span>    <span class="keyword">have</span> hn3 := (hn2).add ((((c (x 1)).mul (h0)).mul (h1)).mul (h2))</span></span>
+<span class="line" id="L100"><a class="ln" href="#L100">100</a><span>    <span class="keyword">have</span> hn4 := (hn3).add (((c (x 2)).mul (h1.pow 2)).mul (h2))</span></span>
+<span class="line" id="L101"><a class="ln" href="#L101">101</a><span>    <span class="keyword">have</span> hn5 := (hn4).add (((c (x 3)).mul (h0.pow 2)).mul (h3))</span></span>
+<span class="line" id="L102"><a class="ln" href="#L102">102</a><span>    <span class="keyword">have</span> hn6 := (hn5).add ((((c (x 4)).mul (h0)).mul (h1)).mul (h3))</span></span>
+<span class="line" id="L103"><a class="ln" href="#L103">103</a><span>    <span class="keyword">have</span> hn7 := (hn6).add (((c (x 5)).mul (h1.pow 2)).mul (h3))</span></span>
+<span class="line" id="L104"><a class="ln" href="#L104">104</a><span>    <span class="keyword">have</span> hn8 := (hn7).add (((c (x 6)).mul (h0)).mul (h2.pow 2))</span></span>
+<span class="line" id="L105"><a class="ln" href="#L105">105</a><span>    <span class="keyword">have</span> hn9 := (hn8).add (((c (x 7)).mul (h1)).mul (h2.pow 2))</span></span>
+<span class="line" id="L106"><a class="ln" href="#L106">106</a><span>    <span class="keyword">have</span> hn10 := (hn9).add ((((c (x 8)).mul (h0)).mul (h2)).mul (h3))</span></span>
+<span class="line" id="L107"><a class="ln" href="#L107">107</a><span>    <span class="keyword">have</span> hn11 := (hn10).add ((((c (x 9)).mul (h1)).mul (h2)).mul (h3))</span></span>
+<span class="line" id="L108"><a class="ln" href="#L108">108</a><span>    <span class="keyword">have</span> hn12 := (hn11).add (((c (x 10)).mul (h0)).mul (h3.pow 2))</span></span>
+<span class="line" id="L109"><a class="ln" href="#L109">109</a><span>    <span class="keyword">have</span> hn13 := (hn12).add (((c (x 11)).mul (h1)).mul (h3.pow 2))</span></span>
+<span class="line" id="L110"><a class="ln" href="#L110">110</a><span>    <span class="keyword">have</span> hn14 := (hn13).add ((c (x 12)).mul (h2.pow 3))</span></span>
+<span class="line" id="L111"><a class="ln" href="#L111">111</a><span>    <span class="keyword">have</span> hn15 := (hn14).add (((c (x 13)).mul (h2.pow 2)).mul (h3))</span></span>
+<span class="line" id="L112"><a class="ln" href="#L112">112</a><span>    <span class="keyword">have</span> hn16 := (hn15).add (((c (x 14)).mul (h2)).mul (h3.pow 2))</span></span>
+<span class="line" id="L113"><a class="ln" href="#L113">113</a><span>    <span class="keyword">have</span> hn17 := (hn16).add ((c (x 15)).mul (h3.pow 3))</span></span>
+<span class="line" id="L114"><a class="ln" href="#L114">114</a><span>    <span class="keyword">have</span> hb0 := (hn17).add ((c (x 16)).mul (h0.pow 3))</span></span>
+<span class="line" id="L115"><a class="ln" href="#L115">115</a><span>    <span class="keyword">have</span> hb1 := (hb0).add (((c (x 17)).mul (h0.pow 2)).mul (h1))</span></span>
+<span class="line" id="L116"><a class="ln" href="#L116">116</a><span>    <span class="keyword">have</span> hb2 := (hb1).add (((c (x 18)).mul (h0)).mul (h1.pow 2))</span></span>
+<span class="line" id="L117"><a class="ln" href="#L117">117</a><span>    <span class="keyword">have</span> hb3 := (hb2).add ((c (x 19)).mul (h1.pow 3))</span></span>
+<span class="line" id="L118"><a class="ln" href="#L118">118</a><span>    <span class="keyword">exact</span> hb3</span></span>
+<span class="line" id="L119"><a class="ln" href="#L119">119</a><span></span></span>
+<span class="line" id="L120"><a class="ln" href="#L120">120</a><span>set_option maxHeartbeats 1600000 in</span></span>
+<span class="line" id="L121"><a class="ln" href="#L121">121</a><span>/<span class="comment">-- On every marked field-valued member, the displayed line determines an actual</span></span></span>
+<span class="line" id="L122"><a class="ln" href="#L122">122</a><span>closed projective line on its surface. -/</span></span>
+<span class="line" id="L123"><a class="ln" href="#L123">123</a><span><span class="keyword">theorem</span> exists_embedded_line (x : Fin 20 → k) :</span></span>
+<span class="line" id="L124"><a class="ln" href="#L124">124</a><span>    ∃ j : AlgebraicGeometry.Proj (polyGrading k 1) ⟶ (equation (coefficients x)).model,</span></span>
+<span class="line" id="L125"><a class="ln" href="#L125">125</a><span>      IsClosedImmersion j ∧ j ≫ (equation (coefficients x)).toField = projModelToSpec k 1 := <span class="keyword">by</span></span></span>
+<span class="line" id="L126"><a class="ln" href="#L126">126</a><span>  <span class="keyword">let</span> a (i : Fin 20) : MvPolynomial (Fin 2) k := MvPolynomial.C (x i)</span></span>
+<span class="line" id="L127"><a class="ln" href="#L127">127</a><span>  <span class="keyword">let</span> z := lineZ a (X 0) (X 1)</span></span>
+<span class="line" id="L128"><a class="ln" href="#L128">128</a><span>  <span class="keyword">let</span> w := lineW a (X 0) (X 1)</span></span>
+<span class="line" id="L129"><a class="ln" href="#L129">129</a><span>  <span class="keyword">let</span> v : Fin 4 → MvPolynomial (Fin 2) k := ![X 0, X 1, z, w]</span></span>
+<span class="line" id="L130"><a class="ln" href="#L130">130</a><span>  <span class="keyword">have</span> hlin (b c : k) : ((MvPolynomial.C b * X 0 + MvPolynomial.C c * X 1 : MvPolynomial (Fin 2) k)).IsHomogeneous 1 :=</span></span>
+<span class="line" id="L131"><a class="ln" href="#L131">131</a><span>    ((isHomogeneous_C (Fin 2) b).mul (isHomogeneous_X k 0)).add ((isHomogeneous_C (Fin 2) c).mul (isHomogeneous_X k 1))</span></span>
+<span class="line" id="L132"><a class="ln" href="#L132">132</a><span>  refine (equation (coefficients x)).exists_projectiveLine_of_binary_substitution v ?_ rfl rfl ?_</span></span>
+<span class="line" id="L133"><a class="ln" href="#L133">133</a><span>  · <span class="keyword">intro</span> i</span></span>
+<span class="line" id="L134"><a class="ln" href="#L134">134</a><span>    fin_cases i</span></span>
+<span class="line" id="L135"><a class="ln" href="#L135">135</a><span>    · <span class="keyword">exact</span> isHomogeneous_X k 0</span></span>
+<span class="line" id="L136"><a class="ln" href="#L136">136</a><span>    · <span class="keyword">exact</span> isHomogeneous_X k 1</span></span>
+<span class="line" id="L137"><a class="ln" href="#L137">137</a><span>    · <span class="keyword">exact</span> hlin (x 16) (x 17)</span></span>
+<span class="line" id="L138"><a class="ln" href="#L138">138</a><span>    · <span class="keyword">exact</span> hlin (x 18) (x 19)</span></span>
+<span class="line" id="L139"><a class="ln" href="#L139">139</a><span>  · <span class="keyword">have</span> hc (i : Fin 20) : MvPolynomial.C (coefficients x i) = coefficients a i := <span class="keyword">by</span></span></span>
+<span class="line" id="L140"><a class="ln" href="#L140">140</a><span>      fin_cases i &lt;;&gt; <span class="keyword">simp</span> [coefficients, a, map_ofNat]</span></span>
+<span class="line" id="L141"><a class="ln" href="#L141">141</a><span>    <span class="keyword">have</span> hf := restrict_to_line a (X 0) (X 1)</span></span>
+<span class="line" id="L142"><a class="ln" href="#L142">142</a><span>    change MvPolynomial.aeval v (form (fun i =&gt; MvPolynomial.C (coefficients x i)) (X 0) (X 1) (X 2) (X 3)) = 0</span></span>
+<span class="line" id="L143"><a class="ln" href="#L143">143</a><span>    <span class="keyword">simp</span> only [form, normalTerms, map_add, map_mul, map_pow, map_sub, MvPolynomial.aeval_X,</span></span>
+<span class="line" id="L144"><a class="ln" href="#L144">144</a><span>      MvPolynomial.aeval_C, MvPolynomial.algebraMap_eq, hc, v, Matrix.cons_val_zero,</span></span>
+<span class="line" id="L145"><a class="ln" href="#L145">145</a><span>      Matrix.cons_val_one, Matrix.head_cons, Matrix.cons_val_fin_one] at *</span></span>
+<span class="line" id="L146"><a class="ln" href="#L146">146</a><span>    <span class="keyword">exact</span> hf</span></span>
+<span class="line" id="L147"><a class="ln" href="#L147">147</a><span></span></span>
+<span class="line" id="L148"><a class="ln" href="#L148">148</a><span><span class="keyword">end</span> Cubic</span></span>
+<span class="line" id="L149"><a class="ln" href="#L149">149</a><span></span></span>
+<span class="line" id="L150"><a class="ln" href="#L150">150</a><span><span class="keyword">namespace</span> Quartic</span></span>
+<span class="line" id="L151"><a class="ln" href="#L151">151</a><span></span></span>
+<span class="line" id="L152"><a class="ln" href="#L152">152</a><span>private <span class="keyword">def</span> weights : Fin 4 → ℕ := ![1, 1, 1, 2]</span></span>
+<span class="line" id="L153"><a class="ln" href="#L153">153</a><span></span></span>
+<span class="line" id="L154"><a class="ln" href="#L154">154</a><span>/<span class="comment">-- The double plane covering the quartic with the specified coefficients. -/</span></span></span>
+<span class="line" id="L155"><a class="ln" href="#L155">155</a><span><span class="keyword">def</span> equation (x : Fin 15 → k) : HypersurfaceEquation k <span class="keyword">where</span></span></span>
+<span class="line" id="L156"><a class="ln" href="#L156">156</a><span>  weights := weights</span></span>
+<span class="line" id="L157"><a class="ln" href="#L157">157</a><span>  degree := 4</span></span>
+<span class="line" id="L158"><a class="ln" href="#L158">158</a><span>  polynomial := X 3 ^ 2 - (form (fun i =&gt; MvPolynomial.C (x i)) (X 0) (X 1) (X 2))</span></span>
+<span class="line" id="L159"><a class="ln" href="#L159">159</a><span>  homogeneous := <span class="keyword">by</span></span></span>
+<span class="line" id="L160"><a class="ln" href="#L160">160</a><span>    <span class="keyword">have</span> h0 : IsWeightedHomogeneous weights (X 0 : MvPolynomial (Fin 4) k) 1 :=</span></span>
+<span class="line" id="L161"><a class="ln" href="#L161">161</a><span>      isWeightedHomogeneous_X (R := k) weights 0</span></span>
+<span class="line" id="L162"><a class="ln" href="#L162">162</a><span>    <span class="keyword">have</span> h1 : IsWeightedHomogeneous weights (X 1 : MvPolynomial (Fin 4) k) 1 :=</span></span>
+<span class="line" id="L163"><a class="ln" href="#L163">163</a><span>      isWeightedHomogeneous_X (R := k) weights 1</span></span>
+<span class="line" id="L164"><a class="ln" href="#L164">164</a><span>    <span class="keyword">have</span> h2 : IsWeightedHomogeneous weights (X 2 : MvPolynomial (Fin 4) k) 1 :=</span></span>
+<span class="line" id="L165"><a class="ln" href="#L165">165</a><span>      isWeightedHomogeneous_X (R := k) weights 2</span></span>
+<span class="line" id="L166"><a class="ln" href="#L166">166</a><span>    <span class="keyword">have</span> h3 : IsWeightedHomogeneous weights (X 3 : MvPolynomial (Fin 4) k) 2 :=</span></span>
+<span class="line" id="L167"><a class="ln" href="#L167">167</a><span>      isWeightedHomogeneous_X (R := k) weights 3</span></span>
+<span class="line" id="L168"><a class="ln" href="#L168">168</a><span>    <span class="keyword">have</span> c (r : k) := isWeightedHomogeneous_C weights r</span></span>
+<span class="line" id="L169"><a class="ln" href="#L169">169</a><span>    <span class="keyword">have</span> hn1 := ((h0.pow 3).mul h2).add (((c (x 0)).mul (h0.pow 3)).mul (h2))</span></span>
+<span class="line" id="L170"><a class="ln" href="#L170">170</a><span>    <span class="keyword">have</span> hn2 := (hn1).add ((((c (x 1)).mul (h0.pow 2)).mul (h1)).mul (h2))</span></span>
+<span class="line" id="L171"><a class="ln" href="#L171">171</a><span>    <span class="keyword">have</span> hn3 := (hn2).add ((((c (x 2)).mul (h0)).mul (h1.pow 2)).mul (h2))</span></span>
+<span class="line" id="L172"><a class="ln" href="#L172">172</a><span>    <span class="keyword">have</span> hn4 := (hn3).add (((c (x 3)).mul (h1.pow 3)).mul (h2))</span></span>
+<span class="line" id="L173"><a class="ln" href="#L173">173</a><span>    <span class="keyword">have</span> hn5 := (hn4).add (((c (x 4)).mul (h0.pow 2)).mul (h2.pow 2))</span></span>
+<span class="line" id="L174"><a class="ln" href="#L174">174</a><span>    <span class="keyword">have</span> hn6 := (hn5).add ((((c (x 5)).mul (h0)).mul (h1)).mul (h2.pow 2))</span></span>
+<span class="line" id="L175"><a class="ln" href="#L175">175</a><span>    <span class="keyword">have</span> hn7 := (hn6).add (((c (x 6)).mul (h1.pow 2)).mul (h2.pow 2))</span></span>
+<span class="line" id="L176"><a class="ln" href="#L176">176</a><span>    <span class="keyword">have</span> hn8 := (hn7).add (((c (x 7)).mul (h0)).mul (h2.pow 3))</span></span>
+<span class="line" id="L177"><a class="ln" href="#L177">177</a><span>    <span class="keyword">have</span> hn9 := (hn8).add (((c (x 8)).mul (h1)).mul (h2.pow 3))</span></span>
+<span class="line" id="L178"><a class="ln" href="#L178">178</a><span>    <span class="keyword">have</span> hn10 := (hn9).add ((c (x 9)).mul (h2.pow 4))</span></span>
+<span class="line" id="L179"><a class="ln" href="#L179">179</a><span>    <span class="keyword">have</span> hb0 := (hn10).add (h1.pow 4)</span></span>
+<span class="line" id="L180"><a class="ln" href="#L180">180</a><span>    <span class="keyword">have</span> hb1 := (hb0).add ((c (x 10)).mul (h0.pow 4))</span></span>
+<span class="line" id="L181"><a class="ln" href="#L181">181</a><span>    <span class="keyword">have</span> hb2 := (hb1).add (((c (x 11)).mul (h0.pow 3)).mul (h1))</span></span>
+<span class="line" id="L182"><a class="ln" href="#L182">182</a><span>    <span class="keyword">have</span> hb3 := (hb2).add (((c (x 12)).mul (h0.pow 2)).mul (h1.pow 2))</span></span>
+<span class="line" id="L183"><a class="ln" href="#L183">183</a><span>    <span class="keyword">have</span> hb4 := (hb3).add (((c (x 13)).mul (h0)).mul (h1.pow 3))</span></span>
+<span class="line" id="L184"><a class="ln" href="#L184">184</a><span>    <span class="keyword">have</span> hb5 := (hb4).add ((c (x 14)).mul (h1.pow 4))</span></span>
+<span class="line" id="L185"><a class="ln" href="#L185">185</a><span>    <span class="keyword">exact</span> (h3.pow 2).sub hb5</span></span>
+<span class="line" id="L186"><a class="ln" href="#L186">186</a><span></span></span>
+<span class="line" id="L187"><a class="ln" href="#L187">187</a><span>/<span class="comment">-- On every marked field-valued member, the displayed contact quadratic determines an actual</span></span></span>
+<span class="line" id="L188"><a class="ln" href="#L188">188</a><span>closed projective line on its surface. -/</span></span>
+<span class="line" id="L189"><a class="ln" href="#L189">189</a><span><span class="keyword">theorem</span> exists_embedded_line (x : Fin 15 → k) :</span></span>
+<span class="line" id="L190"><a class="ln" href="#L190">190</a><span>    ∃ j : AlgebraicGeometry.Proj (polyGrading k 1) ⟶ (equation (coefficients x)).model,</span></span>
+<span class="line" id="L191"><a class="ln" href="#L191">191</a><span>      IsClosedImmersion j ∧ j ≫ (equation (coefficients x)).toField = projModelToSpec k 1 := <span class="keyword">by</span></span></span>
+<span class="line" id="L192"><a class="ln" href="#L192">192</a><span>  <span class="keyword">let</span> a (i : Fin 15) : MvPolynomial (Fin 2) k := MvPolynomial.C (x i)</span></span>
+<span class="line" id="L193"><a class="ln" href="#L193">193</a><span>  <span class="keyword">let</span> z := lineZ a (X 0) (X 1)</span></span>
+<span class="line" id="L194"><a class="ln" href="#L194">194</a><span>  <span class="keyword">let</span> w := squareRoot a (X 0) (X 1)</span></span>
+<span class="line" id="L195"><a class="ln" href="#L195">195</a><span>  <span class="keyword">let</span> v : Fin 4 → MvPolynomial (Fin 2) k := ![X 0, X 1, z, w]</span></span>
+<span class="line" id="L196"><a class="ln" href="#L196">196</a><span>  <span class="keyword">have</span> hlin (b c : k) : ((MvPolynomial.C b * X 0 + MvPolynomial.C c * X 1 : MvPolynomial (Fin 2) k)).IsHomogeneous 1 :=</span></span>
+<span class="line" id="L197"><a class="ln" href="#L197">197</a><span>    ((isHomogeneous_C (Fin 2) b).mul (isHomogeneous_X k 0)).add ((isHomogeneous_C (Fin 2) c).mul (isHomogeneous_X k 1))</span></span>
+<span class="line" id="L198"><a class="ln" href="#L198">198</a><span>  refine (equation (coefficients x)).exists_projectiveLine_of_binary_substitution v ?_ rfl rfl ?_</span></span>
+<span class="line" id="L199"><a class="ln" href="#L199">199</a><span>  · <span class="keyword">intro</span> i</span></span>
+<span class="line" id="L200"><a class="ln" href="#L200">200</a><span>    fin_cases i</span></span>
+<span class="line" id="L201"><a class="ln" href="#L201">201</a><span>    · <span class="keyword">exact</span> isHomogeneous_X k 0</span></span>
+<span class="line" id="L202"><a class="ln" href="#L202">202</a><span>    · <span class="keyword">exact</span> isHomogeneous_X k 1</span></span>
+<span class="line" id="L203"><a class="ln" href="#L203">203</a><span>    · <span class="keyword">exact</span> hlin (x 10) (x 11)</span></span>
+<span class="line" id="L204"><a class="ln" href="#L204">204</a><span>    · <span class="keyword">exact</span> (((isHomogeneous_X_pow 1 2).add ((isHomogeneous_C_mul_X_pow (x 12) (0 : Fin 2) 2))).add</span></span>
+<span class="line" id="L205"><a class="ln" href="#L205">205</a><span>        (((isHomogeneous_C (Fin 2) (x 13)).mul (isHomogeneous_X k 0)).mul (isHomogeneous_X k 1))).add</span></span>
+<span class="line" id="L206"><a class="ln" href="#L206">206</a><span>        (isHomogeneous_C_mul_X_pow (x 14) 1 2)</span></span>
+<span class="line" id="L207"><a class="ln" href="#L207">207</a><span>  · <span class="keyword">have</span> hc (i : Fin 15) : MvPolynomial.C (coefficients x i) = coefficients a i := <span class="keyword">by</span></span></span>
+<span class="line" id="L208"><a class="ln" href="#L208">208</a><span>      fin_cases i &lt;;&gt; <span class="keyword">simp</span> [coefficients, a, map_ofNat]</span></span>
+<span class="line" id="L209"><a class="ln" href="#L209">209</a><span>    <span class="keyword">have</span> hf := restrict_to_line a (X 0) (X 1)</span></span>
+<span class="line" id="L210"><a class="ln" href="#L210">210</a><span>    change MvPolynomial.aeval v (X 3 ^ 2 - form (fun i =&gt; MvPolynomial.C (coefficients x i)) (X 0) (X 1) (X 2)) = 0</span></span>
+<span class="line" id="L211"><a class="ln" href="#L211">211</a><span>    <span class="keyword">simp</span> only [form, normalTerms, map_add, map_mul, map_pow, map_sub, MvPolynomial.aeval_X,</span></span>
+<span class="line" id="L212"><a class="ln" href="#L212">212</a><span>      MvPolynomial.aeval_C, MvPolynomial.algebraMap_eq, hc, v, Matrix.cons_val_zero,</span></span>
+<span class="line" id="L213"><a class="ln" href="#L213">213</a><span>      Matrix.cons_val_one, Matrix.head_cons, Matrix.cons_val_fin_one] at *</span></span>
+<span class="line" id="L214"><a class="ln" href="#L214">214</a><span>    <span class="keyword">exact</span> sub_eq_zero.mpr hf.symm</span></span>
+<span class="line" id="L215"><a class="ln" href="#L215">215</a><span></span></span>
+<span class="line" id="L216"><a class="ln" href="#L216">216</a><span><span class="keyword">end</span> Quartic</span></span>
+<span class="line" id="L217"><a class="ln" href="#L217">217</a><span></span></span>
+<span class="line" id="L218"><a class="ln" href="#L218">218</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L219"><a class="ln" href="#L219">219</a><span></span></span>
+<span class="line" id="L220"><a class="ln" href="#L220">220</a><span><span class="keyword">end</span> DelPezzo.LowDegreeIncidence</span></span></code></pre></main></body></html>

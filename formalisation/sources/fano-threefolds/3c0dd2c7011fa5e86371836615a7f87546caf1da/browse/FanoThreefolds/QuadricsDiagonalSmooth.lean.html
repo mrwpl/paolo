@@ -1,0 +1,286 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FanoThreefolds/QuadricsDiagonalSmooth.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/FanoThreefolds/QuadricsDiagonalSmooth.lean">Raw source</a></p><h1>FanoThreefolds/QuadricsDiagonalSmooth.lean</h1><p class="checkpoint">Accepted checkpoint 3c0dd2c7011fa5e86371836615a7f87546caf1da</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> FanoThreefolds.QuadricsRelations</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span><span class="keyword">import</span> Mathlib.Algebra.Polynomial.Roots</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span><span class="keyword">import</span> FanoThreefolds.QuadricsConstructionCharts</span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span><span class="keyword">import</span> FanoThreefolds.QuadricsJacobian</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span><span class="keyword">import</span> FanoThreefolds.QuadricsSuppliedGeometry</span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span></span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span>section</span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span></span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory MvPolynomial</span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span><span class="keyword">open</span> Stacks.AlgebraicGeometry.ProjPolyChart (polyGrading projToSpecCoeff)</span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span></span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span>universe u</span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span>attribute [local <span class="keyword">instance</span>] MvPolynomial.gradedAlgebra</span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span></span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span><span class="keyword">namespace</span> FanoThreefolds</span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span></span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span>/<span class="comment">-- The homogeneous equation of a diagonal quadric in the original six coordinates. -/</span></span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span><span class="keyword">noncomputable</span> <span class="keyword">def</span> diagonalQuadric {k : Type u} [Field k] (a : Fin 6 → k) : polyGrading k 5 2 :=</span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span>  ⟨∑ i, C (a i) * X i ^ 2,</span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span>    MvPolynomial.IsHomogeneous.sum _ _ _ fun i _ =&gt; MvPolynomial.isHomogeneous_C_mul_X_pow _ _ _⟩</span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span></span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span>private <span class="keyword">theorem</span> monic_relPrime_constant {A : Type*} [CommRing A] [IsDomain A]</span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span>    {p : Polynomial A} (hp : p.Monic) {a : A} (ha : a ≠ 0) :</span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span>    IsRelPrime p (Polynomial.C a) := <span class="keyword">by</span></span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span>  <span class="keyword">intro</span> q hqp hqa</span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span>  <span class="keyword">have</span> hdeg : q.natDegree ≤ 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span>    simpa using Polynomial.natDegree_le_of_dvd hqa (Polynomial.C_ne_zero.mpr ha)</span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span>  <span class="keyword">have</span> hq := Polynomial.eq_C_of_natDegree_le_zero hdeg</span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span>  <span class="keyword">have</span> hunit := hp.isUnit_leadingCoeff_of_dvd hqp</span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span>  <span class="keyword">rw</span> [hq, Polynomial.leadingCoeff_C] at hunit</span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span>  <span class="keyword">rw</span> [hq]</span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span>  <span class="keyword">exact</span> hunit.map Polynomial.C</span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span></span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span>/<span class="comment">-- Setting the coefficient of the first square to zero makes the second</span></span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span>equation constant as a polynomial in the first coordinate. The first</span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>equation is monic of degree two in that coordinate. -/</span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span><span class="keyword">theorem</span> diagonalQuadric_example_regular (k : Type u) [Field k] [CharZero k] :</span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span>    IsRegularQuadricPair (diagonalQuadric (fun _ =&gt; (1 : k)))</span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span>      (diagonalQuadric (fun i =&gt; (i.val : k))) := <span class="keyword">by</span></span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>  classical</span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>  <span class="keyword">let</span> e := MvPolynomial.finSuccEquiv k 5</span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span>  <span class="keyword">let</span> f := diagonalQuadric (fun _ =&gt; (1 : k))</span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span>  <span class="keyword">let</span> g := diagonalQuadric (fun i =&gt; (i.val : k))</span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span>  <span class="keyword">let</span> b : MvPolynomial (Fin 5) k := ∑ i, X i ^ 2</span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span>  <span class="keyword">let</span> d : MvPolynomial (Fin 5) k := ∑ i, C (i.succ.val : k) * X i ^ 2</span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span>  <span class="keyword">have</span> ef : e f.val = Polynomial.X ^ 2 + Polynomial.C b := <span class="keyword">by</span></span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span>    change e (∑ i : Fin 6, C (1 : k) * X i ^ 2) = _</span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span>    <span class="keyword">rw</span> [Fin.sum_univ_succ]</span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span>    <span class="keyword">simp</span> [b, e, map_sum, MvPolynomial.finSuccEquiv_X_zero, MvPolynomial.finSuccEquiv_X_succ]</span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span>  <span class="keyword">have</span> eg : e g.val = Polynomial.C d := <span class="keyword">by</span></span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span>    change e (∑ i : Fin 6, C (i.val : k) * X i ^ 2) = _</span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span>    <span class="keyword">rw</span> [Fin.sum_univ_succ]</span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span>    <span class="keyword">simp</span> [d, e, map_sum, MvPolynomial.finSuccEquiv_apply]</span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span>  <span class="keyword">have</span> d0 : d ≠ 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span>    <span class="keyword">intro</span> h</span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span>    <span class="keyword">have</span> he := congrArg (MvPolynomial.eval (Pi.single (0 : Fin 5) (1 : k))) h</span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span>    norm_num [d, Fin.sum_univ_succ, Pi.single_apply] at he</span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span>  <span class="keyword">have</span> mf : (e f.val).Monic := ef.symm ▸ Polynomial.monic_X_pow_add_C b (<span class="keyword">by</span> decide : 2 ≠ 0)</span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span>  <span class="keyword">apply</span> quadrics_regular_of_relPrime f g</span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span>  · <span class="keyword">intro</span> h</span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span>    <span class="keyword">exact</span> mf.ne_zero ((congrArg e h).trans (map_zero e))</span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span>  · <span class="keyword">intro</span> q hq hq&#x27;</span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span>    <span class="keyword">have</span> hc := monic_relPrime_constant mf d0</span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span>    <span class="keyword">rw</span> [← eg] at hc</span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span>    <span class="keyword">have</span> hu := hc (map_dvd e hq) (map_dvd e hq&#x27;)</span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span>    simpa using hu.map e.symm.toRingHom</span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span></span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span>/<span class="comment">-- At a projective common zero of the two diagonal forms, at least two</span></span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span>nonzero coordinates remain after a chosen nonzero coordinate is omitted.</span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span>Their Jacobian minor is nonzero since the diagonal coefficients are distinct. -/</span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span><span class="keyword">theorem</span> diagonalQuadric_minor_coordinates {K : Type*} [CommRing K] [IsDomain K] (a x : Fin 6 → K)</span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span>    (distinct : Function.Injective a) (hf : ∑ i, x i ^ 2 = 0)</span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span>    (hg : ∑ i, a i * x i ^ 2 = 0) (j : Fin 6) (hj : x j ≠ 0) :</span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span>    ∃ p q : Fin 6, p ≠ j ∧ q ≠ j ∧ p ≠ q ∧</span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span>      (a q - a p) * x p * x q ≠ 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span>  classical</span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span>  obtain ⟨p, hp, hxp⟩ : ∃ p, p ≠ j ∧ x p ≠ 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span>    by_contra! all</span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span>    <span class="keyword">rw</span> [Finset.sum_eq_single j (fun i _ h =&gt; <span class="keyword">by</span> <span class="keyword">simp</span> [all i h]) (<span class="keyword">by</span> <span class="keyword">simp</span>)] at hf</span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span>    <span class="keyword">exact</span> (pow_ne_zero 2 hj) hf</span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span>  suffices ex : ∃ q, q ≠ j ∧ q ≠ p ∧ x q ≠ 0 <span class="keyword">by</span></span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span>    obtain ⟨q, hq, hqp, hxq⟩ := ex</span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span>    <span class="keyword">exact</span> ⟨p, q, hp, hq, hqp.symm,</span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span>      mul_ne_zero (mul_ne_zero (sub_ne_zero.mpr (distinct.ne hqp)) hxp) hxq⟩</span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span>  by_contra! all</span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span>  <span class="keyword">have</span> comb : ∑ i, (a i - a p) * x i ^ 2 = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span>    <span class="keyword">simp</span> only [sub_mul, Finset.sum_sub_distrib, ← Finset.mul_sum, hf, hg, mul_zero, sub_zero]</span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span>  <span class="keyword">rw</span> [Finset.sum_eq_single j (fun i _ hij =&gt; <span class="keyword">by</span></span></span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a><span>    by_cases hip : i = p</span></span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a><span>    · <span class="keyword">simp</span> [hip]</span></span>
+<span class="line" id="L91"><a class="ln" href="#L91">91</a><span>    · <span class="keyword">simp</span> [all i hij hip]) (<span class="keyword">by</span> <span class="keyword">simp</span>)] at comb</span></span>
+<span class="line" id="L92"><a class="ln" href="#L92">92</a><span>  <span class="keyword">exact</span> (mul_ne_zero (sub_ne_zero.mpr (distinct.ne hp.symm)) (pow_ne_zero 2 hj)) comb</span></span>
+<span class="line" id="L93"><a class="ln" href="#L93">93</a><span></span></span>
+<span class="line" id="L94"><a class="ln" href="#L94">94</a><span><span class="keyword">end</span> FanoThreefolds</span></span>
+<span class="line" id="L95"><a class="ln" href="#L95">95</a><span></span></span>
+<span class="line" id="L96"><a class="ln" href="#L96">96</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L97"><a class="ln" href="#L97">97</a><span></span></span>
+<span class="line" id="L98"><a class="ln" href="#L98">98</a><span>section</span></span>
+<span class="line" id="L99"><a class="ln" href="#L99">99</a><span></span></span>
+<span class="line" id="L100"><a class="ln" href="#L100">100</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory MvPolynomial</span></span>
+<span class="line" id="L101"><a class="ln" href="#L101">101</a><span><span class="keyword">open</span> Stacks.ProjectiveChart</span></span>
+<span class="line" id="L102"><a class="ln" href="#L102">102</a><span><span class="keyword">open</span> Stacks.AlgebraicGeometry.ProjPolyChart (polyGrading projToSpecCoeff)</span></span>
+<span class="line" id="L103"><a class="ln" href="#L103">103</a><span></span></span>
+<span class="line" id="L104"><a class="ln" href="#L104">104</a><span>universe u</span></span>
+<span class="line" id="L105"><a class="ln" href="#L105">105</a><span>attribute [local <span class="keyword">instance</span>] MvPolynomial.gradedAlgebra</span></span>
+<span class="line" id="L106"><a class="ln" href="#L106">106</a><span></span></span>
+<span class="line" id="L107"><a class="ln" href="#L107">107</a><span><span class="keyword">namespace</span> FanoThreefolds</span></span>
+<span class="line" id="L108"><a class="ln" href="#L108">108</a><span></span></span>
+<span class="line" id="L109"><a class="ln" href="#L109">109</a><span>/<span class="comment">-- The chart coordinate ring of the simultaneous zero scheme uses the two</span></span></span>
+<span class="line" id="L110"><a class="ln" href="#L110">110</a><span>dehomogenizations of the supplied equations, also at a singular point. -/</span></span>
+<span class="line" id="L111"><a class="ln" href="#L111">111</a><span><span class="keyword">theorem</span> quadrics_chartKernel {k : Type u} [Field k] (F G : polyGrading k 5 2) (j : Fin 6) :</span></span>
+<span class="line" id="L112"><a class="ln" href="#L112">112</a><span>    <span class="keyword">let</span> D := quadricIdeal k F ⊔ quadricIdeal k G</span></span>
+<span class="line" id="L113"><a class="ln" href="#L113">113</a><span>    RingHom.ker (chartPresentation D.subschemeι j) =</span></span>
+<span class="line" id="L114"><a class="ln" href="#L114">114</a><span>      Ideal.span (Set.range ![dehomCoeff k j F, dehomCoeff k j G]) := <span class="keyword">by</span></span></span>
+<span class="line" id="L115"><a class="ln" href="#L115">115</a><span>  <span class="keyword">intro</span> D</span></span>
+<span class="line" id="L116"><a class="ln" href="#L116">116</a><span>  <span class="keyword">let</span> U : (AlgebraicGeometry.Proj (polyGrading k 5)).affineOpens :=</span></span>
+<span class="line" id="L117"><a class="ln" href="#L117">117</a><span>    ⟨Proj.basicOpen (polyGrading k 5) (X j), isAffineOpen_basicOpen_X (R := k) j⟩</span></span>
+<span class="line" id="L118"><a class="ln" href="#L118">118</a><span>  <span class="keyword">let</span> e := sectionsChartEquiv k j</span></span>
+<span class="line" id="L119"><a class="ln" href="#L119">119</a><span>  <span class="keyword">let</span> J := Ideal.span (Set.range ![dehomCoeff k j F, dehomCoeff k j G])</span></span>
+<span class="line" id="L120"><a class="ln" href="#L120">120</a><span>  <span class="keyword">have</span> eqn (T : polyGrading k 5 2) : (quadricIdeal k T).ideal U = Ideal.span {e (dehomCoeff k j T)} := <span class="keyword">by</span></span></span>
+<span class="line" id="L121"><a class="ln" href="#L121">121</a><span>    <span class="keyword">rw</span> [← Scheme.IdealSheafData.ker_subschemeι (quadricIdeal k T), Scheme.Hom.ker_apply]</span></span>
+<span class="line" id="L122"><a class="ln" href="#L122">122</a><span>    <span class="keyword">exact</span> ker_app_basicOpen_X_of_ker_eq_zeroScheme k T _ (Scheme.IdealSheafData.ker_subschemeι _) j</span></span>
+<span class="line" id="L123"><a class="ln" href="#L123">123</a><span>  <span class="keyword">have</span> pair : Set.range ![dehomCoeff k j F, dehomCoeff k j G] =</span></span>
+<span class="line" id="L124"><a class="ln" href="#L124">124</a><span>      {dehomCoeff k j F, dehomCoeff k j G} := <span class="keyword">by</span></span></span>
+<span class="line" id="L125"><a class="ln" href="#L125">125</a><span>    ext x</span></span>
+<span class="line" id="L126"><a class="ln" href="#L126">126</a><span>    constructor</span></span>
+<span class="line" id="L127"><a class="ln" href="#L127">127</a><span>    · rintro ⟨a, rfl⟩</span></span>
+<span class="line" id="L128"><a class="ln" href="#L128">128</a><span>      fin_cases a &lt;;&gt; <span class="keyword">simp</span></span></span>
+<span class="line" id="L129"><a class="ln" href="#L129">129</a><span>    · rintro (rfl | hx)</span></span>
+<span class="line" id="L130"><a class="ln" href="#L130">130</a><span>      · <span class="keyword">exact</span> ⟨0,rfl⟩</span></span>
+<span class="line" id="L131"><a class="ln" href="#L131">131</a><span>      · <span class="keyword">exact</span> ⟨1, (Set.mem_singleton_iff.mp hx).symm⟩</span></span>
+<span class="line" id="L132"><a class="ln" href="#L132">132</a><span>  <span class="keyword">have</span> ker : RingHom.ker (D.subschemeι.app U.1).hom = J.map e.toRingHom := <span class="keyword">by</span></span></span>
+<span class="line" id="L133"><a class="ln" href="#L133">133</a><span>    dsimp only [J]</span></span>
+<span class="line" id="L134"><a class="ln" href="#L134">134</a><span>    <span class="keyword">rw</span> [← Scheme.Hom.ker_apply, Scheme.IdealSheafData.ker_subschemeι, Ideal.map_span, pair,</span></span>
+<span class="line" id="L135"><a class="ln" href="#L135">135</a><span>      Set.image_insert_eq, Set.image_singleton, Ideal.span_insert]</span></span>
+<span class="line" id="L136"><a class="ln" href="#L136">136</a><span>    <span class="keyword">exact</span> congrArg₂ (· ⊔ ·) (eqn F) (eqn G)</span></span>
+<span class="line" id="L137"><a class="ln" href="#L137">137</a><span>  change (RingHom.ker (D.subschemeι.app U.1).hom).comap e.toRingHom = J</span></span>
+<span class="line" id="L138"><a class="ln" href="#L138">138</a><span>  <span class="keyword">rw</span> [ker]</span></span>
+<span class="line" id="L139"><a class="ln" href="#L139">139</a><span>  <span class="keyword">exact</span> Ideal.comap_map_of_bijective e.toRingHom e.bijective (I := J)</span></span>
+<span class="line" id="L140"><a class="ln" href="#L140">140</a><span></span></span>
+<span class="line" id="L141"><a class="ln" href="#L141">141</a><span>/<span class="comment">-- Smoothness of these six explicit chart quotients gives smoothness of the</span></span></span>
+<span class="line" id="L142"><a class="ln" href="#L142">142</a><span>original scheme with its projection to the coefficient field. -/</span></span>
+<span class="line" id="L143"><a class="ln" href="#L143">143</a><span><span class="keyword">theorem</span> quadrics_smooth_of_chart_quotients {k : Type u} [Field k] (F G : polyGrading k 5 2)</span></span>
+<span class="line" id="L144"><a class="ln" href="#L144">144</a><span>    (smooth : ∀ j : Fin 6, Algebra.Smooth k</span></span>
+<span class="line" id="L145"><a class="ln" href="#L145">145</a><span>      (MvPolynomial (Fin 5) k ⧸ Ideal.span (Set.range ![dehomCoeff k j F, dehomCoeff k j G]))) :</span></span>
+<span class="line" id="L146"><a class="ln" href="#L146">146</a><span>    <span class="keyword">let</span> D := quadricIdeal k F ⊔ quadricIdeal k G</span></span>
+<span class="line" id="L147"><a class="ln" href="#L147">147</a><span>    Smooth (D.subschemeι ≫ projToSpecCoeff k 5) := <span class="keyword">by</span></span></span>
+<span class="line" id="L148"><a class="ln" href="#L148">148</a><span>  <span class="keyword">intro</span> D</span></span>
+<span class="line" id="L149"><a class="ln" href="#L149">149</a><span>  <span class="keyword">let</span> i := D.subschemeι</span></span>
+<span class="line" id="L150"><a class="ln" href="#L150">150</a><span>  refine HasRingHomProperty.of_iSup_eq_top (P := @Smooth) (Q := RingHom.Smooth)</span></span>
+<span class="line" id="L151"><a class="ln" href="#L151">151</a><span>    (fun j : Fin 6 =&gt; ⟨subschemeChart i j, isAffineOpen_subschemeChart i j⟩)</span></span>
+<span class="line" id="L152"><a class="ln" href="#L152">152</a><span>    (iSup_subschemeChart_eq_top i) fun j =&gt; ?_</span></span>
+<span class="line" id="L153"><a class="ln" href="#L153">153</a><span>  <span class="keyword">let</span> ψ := ((i ≫ projToSpecCoeff k 5).appLE ⊤ (subschemeChart i j) le_top).hom</span></span>
+<span class="line" id="L154"><a class="ln" href="#L154">154</a><span>  <span class="keyword">let</span> e := (Scheme.ΓSpecIso (.of k)).symm.commRingCatIsoToRingEquiv</span></span>
+<span class="line" id="L155"><a class="ln" href="#L155">155</a><span>  <span class="keyword">have</span> comp : ψ.comp e.toRingHom = (chartPresentation i j).comp C := <span class="keyword">by</span></span></span>
+<span class="line" id="L156"><a class="ln" href="#L156">156</a><span>    ext r</span></span>
+<span class="line" id="L157"><a class="ln" href="#L157">157</a><span>    <span class="keyword">exact</span> (chartPresentation_C i j r).symm</span></span>
+<span class="line" id="L158"><a class="ln" href="#L158">158</a><span>  <span class="keyword">let</span> J := Ideal.span (Set.range ![dehomCoeff k j F, dehomCoeff k j G])</span></span>
+<span class="line" id="L159"><a class="ln" href="#L159">159</a><span>  <span class="keyword">have</span> h : RingHom.Smooth ((chartPresentation i j).comp C) := <span class="keyword">by</span></span></span>
+<span class="line" id="L160"><a class="ln" href="#L160">160</a><span>    letI : Algebra k Γ(D.subscheme, subschemeChart i j) := ((chartPresentation i j).comp C).toAlgebra</span></span>
+<span class="line" id="L161"><a class="ln" href="#L161">161</a><span>    <span class="keyword">let</span> eq : (MvPolynomial (Fin 5) k ⧸ J) ≃ₐ[k] Γ(D.subscheme, subschemeChart i j) :=</span></span>
+<span class="line" id="L162"><a class="ln" href="#L162">162</a><span>      { (Ideal.quotEquivOfEq (quadrics_chartKernel F G j).symm).trans</span></span>
+<span class="line" id="L163"><a class="ln" href="#L163">163</a><span>        (RingHom.quotientKerEquivOfSurjective (chartPresentation_surjective i j)) with</span></span>
+<span class="line" id="L164"><a class="ln" href="#L164">164</a><span>        commutes&#x27; := fun _ =&gt; rfl }</span></span>
+<span class="line" id="L165"><a class="ln" href="#L165">165</a><span>    letI := smooth j</span></span>
+<span class="line" id="L166"><a class="ln" href="#L166">166</a><span>    <span class="keyword">exact</span> Algebra.Smooth.of_equiv eq</span></span>
+<span class="line" id="L167"><a class="ln" href="#L167">167</a><span>  <span class="keyword">have</span> finish := RingHom.Smooth.respectsIso.2 (ψ.comp e.toRingHom) e.symm (comp ▸ h)</span></span>
+<span class="line" id="L168"><a class="ln" href="#L168">168</a><span>  rwa [RingHom.comp_assoc, show e.toRingHom.comp e.symm.toRingHom = RingHom.id _ from</span></span>
+<span class="line" id="L169"><a class="ln" href="#L169">169</a><span>    RingHom.ext e.apply_symm_apply, RingHom.comp_id] at finish</span></span>
+<span class="line" id="L170"><a class="ln" href="#L170">170</a><span></span></span>
+<span class="line" id="L171"><a class="ln" href="#L171">171</a><span><span class="keyword">end</span> FanoThreefolds</span></span>
+<span class="line" id="L172"><a class="ln" href="#L172">172</a><span></span></span>
+<span class="line" id="L173"><a class="ln" href="#L173">173</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L174"><a class="ln" href="#L174">174</a><span></span></span>
+<span class="line" id="L175"><a class="ln" href="#L175">175</a><span>section</span></span>
+<span class="line" id="L176"><a class="ln" href="#L176">176</a><span></span></span>
+<span class="line" id="L177"><a class="ln" href="#L177">177</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory MvPolynomial</span></span>
+<span class="line" id="L178"><a class="ln" href="#L178">178</a><span><span class="keyword">open</span> Stacks.ProjectiveChart</span></span>
+<span class="line" id="L179"><a class="ln" href="#L179">179</a><span>universe u</span></span>
+<span class="line" id="L180"><a class="ln" href="#L180">180</a><span></span></span>
+<span class="line" id="L181"><a class="ln" href="#L181">181</a><span><span class="keyword">namespace</span> FanoThreefolds</span></span>
+<span class="line" id="L182"><a class="ln" href="#L182">182</a><span></span></span>
+<span class="line" id="L183"><a class="ln" href="#L183">183</a><span>private <span class="keyword">theorem</span> diagonal_derivative {k : Type u} [Field k] (a : Fin 6 → k) (i : Fin 6) :</span></span>
+<span class="line" id="L184"><a class="ln" href="#L184">184</a><span>    pderiv i (diagonalQuadric a).val = C (a i) * (2 * X i) := <span class="keyword">by</span></span></span>
+<span class="line" id="L185"><a class="ln" href="#L185">185</a><span>  classical</span></span>
+<span class="line" id="L186"><a class="ln" href="#L186">186</a><span>  change pderiv i (∑ j, C (a j) * X j ^ 2) = _</span></span>
+<span class="line" id="L187"><a class="ln" href="#L187">187</a><span>  <span class="keyword">rw</span> [map_sum, Finset.sum_eq_single i]</span></span>
+<span class="line" id="L188"><a class="ln" href="#L188">188</a><span>  · <span class="keyword">simp</span> [pderiv_C_mul, pderiv_pow, pderiv_X]</span></span>
+<span class="line" id="L189"><a class="ln" href="#L189">189</a><span>  · <span class="keyword">intro</span> b _ hb</span></span>
+<span class="line" id="L190"><a class="ln" href="#L190">190</a><span>    <span class="keyword">simp</span> [pderiv_C_mul, pderiv_pow, pderiv_X, hb, Ne.symm hb]</span></span>
+<span class="line" id="L191"><a class="ln" href="#L191">191</a><span>  · <span class="keyword">simp</span></span></span>
+<span class="line" id="L192"><a class="ln" href="#L192">192</a><span></span></span>
+<span class="line" id="L193"><a class="ln" href="#L193">193</a><span>/<span class="comment">-- At a domain-valued point of the diagonal affine chart, some two-by-two</span></span></span>
+<span class="line" id="L194"><a class="ln" href="#L194">194</a><span>Jacobian minor has nonzero value. -/</span></span>
+<span class="line" id="L195"><a class="ln" href="#L195">195</a><span>private <span class="keyword">theorem</span> diagonal_chart_minor {k K : Type u} [Field k] [CommRing K] [IsDomain K]</span></span>
+<span class="line" id="L196"><a class="ln" href="#L196">196</a><span>    [CharZero K] (j : Fin 6) (φ : MvPolynomial (Fin 5) k →+* K) :</span></span>
+<span class="line" id="L197"><a class="ln" href="#L197">197</a><span>    <span class="keyword">let</span> F := diagonalQuadric (fun _ =&gt; (1 : k))</span></span>
+<span class="line" id="L198"><a class="ln" href="#L198">198</a><span>    <span class="keyword">let</span> G := diagonalQuadric (fun i =&gt; (i.val : k))</span></span>
+<span class="line" id="L199"><a class="ln" href="#L199">199</a><span>    <span class="keyword">let</span> δ := dehomCoeff k j</span></span>
+<span class="line" id="L200"><a class="ln" href="#L200">200</a><span>    <span class="keyword">let</span> v : Fin 2 → MvPolynomial (Fin 5) k := ![δ F, δ G]</span></span>
+<span class="line" id="L201"><a class="ln" href="#L201">201</a><span>    φ (v 0) = 0 → φ (v 1) = 0 →</span></span>
+<span class="line" id="L202"><a class="ln" href="#L202">202</a><span>      ∃ e : Fin 2 ↪ Fin 5, φ (pderiv (e 0) (v 0) * pderiv (e 1) (v 1) -</span></span>
+<span class="line" id="L203"><a class="ln" href="#L203">203</a><span>        pderiv (e 0) (v 1) * pderiv (e 1) (v 0)) ≠ 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L204"><a class="ln" href="#L204">204</a><span>  classical</span></span>
+<span class="line" id="L205"><a class="ln" href="#L205">205</a><span>  <span class="keyword">intro</span> F G δ v first second</span></span>
+<span class="line" id="L206"><a class="ln" href="#L206">206</a><span>  <span class="keyword">let</span> σ : MvPolynomial (Fin 6) k →+* K := φ.comp δ</span></span>
+<span class="line" id="L207"><a class="ln" href="#L207">207</a><span>  <span class="keyword">let</span> ψ : k →+* K := σ.comp C</span></span>
+<span class="line" id="L208"><a class="ln" href="#L208">208</a><span>  <span class="keyword">let</span> x (i : Fin 6) := σ (X i)</span></span>
+<span class="line" id="L209"><a class="ln" href="#L209">209</a><span>  <span class="keyword">let</span> a (i : Fin 6) := (i.val : K)</span></span>
+<span class="line" id="L210"><a class="ln" href="#L210">210</a><span>  <span class="keyword">have</span> diag (b : Fin 6 → k) : σ (diagonalQuadric b).val = ∑ i, ψ (b i) * x i ^ 2 := <span class="keyword">by</span></span></span>
+<span class="line" id="L211"><a class="ln" href="#L211">211</a><span>    change σ (∑ i, C (b i) * X i ^ 2) = _</span></span>
+<span class="line" id="L212"><a class="ln" href="#L212">212</a><span>    <span class="keyword">simp</span> only [map_sum, map_mul, map_pow] &lt;;&gt; rfl</span></span>
+<span class="line" id="L213"><a class="ln" href="#L213">213</a><span>  <span class="keyword">have</span> hf : ∑ i, x i ^ 2 = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L214"><a class="ln" href="#L214">214</a><span>    <span class="keyword">have</span> h := (diag (fun _ =&gt; (1 : k))).symm.trans (show σ F.val = 0 from first)</span></span>
+<span class="line" id="L215"><a class="ln" href="#L215">215</a><span>    simpa only [map_one, one_mul] using h</span></span>
+<span class="line" id="L216"><a class="ln" href="#L216">216</a><span>  <span class="keyword">have</span> hg : ∑ i, a i * x i ^ 2 = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L217"><a class="ln" href="#L217">217</a><span>    <span class="keyword">have</span> h := (diag (fun i =&gt; (i.val : k))).symm.trans (show σ G.val = 0 from second)</span></span>
+<span class="line" id="L218"><a class="ln" href="#L218">218</a><span>    simpa only [a, map_natCast] using h</span></span>
+<span class="line" id="L219"><a class="ln" href="#L219">219</a><span>  <span class="keyword">have</span> hj : x j ≠ 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L220"><a class="ln" href="#L220">220</a><span>    change φ (dehomCoeff k j (X j)) ≠ 0</span></span>
+<span class="line" id="L221"><a class="ln" href="#L221">221</a><span>    <span class="keyword">rw</span> [dehomCoeff_X_self, map_one]</span></span>
+<span class="line" id="L222"><a class="ln" href="#L222">222</a><span>    <span class="keyword">exact</span> one_ne_zero</span></span>
+<span class="line" id="L223"><a class="ln" href="#L223">223</a><span>  obtain ⟨p, t, hp, ht, hpt, hn⟩ := diagonalQuadric_minor_coordinates a x</span></span>
+<span class="line" id="L224"><a class="ln" href="#L224">224</a><span>    (fun l m h =&gt; Fin.ext (Nat.cast_injective h)) hf hg j hj</span></span>
+<span class="line" id="L225"><a class="ln" href="#L225">225</a><span>  obtain ⟨b, rfl⟩ := (Fin.eq_self_or_eq_succAbove j p).resolve_left hp</span></span>
+<span class="line" id="L226"><a class="ln" href="#L226">226</a><span>  obtain ⟨c, rfl⟩ := (Fin.eq_self_or_eq_succAbove j t).resolve_left ht</span></span>
+<span class="line" id="L227"><a class="ln" href="#L227">227</a><span>  <span class="keyword">have</span> bc : b ≠ c := fun eq =&gt; hpt (congrArg j.succAbove eq)</span></span>
+<span class="line" id="L228"><a class="ln" href="#L228">228</a><span>  <span class="keyword">let</span> e : Fin 2 ↪ Fin 5 := ⟨![b,c], <span class="keyword">by</span></span></span>
+<span class="line" id="L229"><a class="ln" href="#L229">229</a><span>    <span class="keyword">intro</span> l m h</span></span>
+<span class="line" id="L230"><a class="ln" href="#L230">230</a><span>    fin_cases l &lt;;&gt; fin_cases m &lt;;&gt; first | rfl | <span class="keyword">exact</span> (bc h).elim | <span class="keyword">exact</span> (bc h.symm).elim⟩</span></span>
+<span class="line" id="L231"><a class="ln" href="#L231">231</a><span>  <span class="keyword">have</span> der (s : Fin 6 → k) (l : Fin 5) :</span></span>
+<span class="line" id="L232"><a class="ln" href="#L232">232</a><span>      φ (pderiv l (δ (diagonalQuadric s))) = ψ (s (j.succAbove l)) * (2 * x (j.succAbove l)) := <span class="keyword">by</span></span></span>
+<span class="line" id="L233"><a class="ln" href="#L233">233</a><span>    change φ (pderiv l (dehomCoeff k j (diagonalQuadric s).val)) = _</span></span>
+<span class="line" id="L234"><a class="ln" href="#L234">234</a><span>    <span class="keyword">rw</span> [pderiv_dehomCoeff, diagonal_derivative]</span></span>
+<span class="line" id="L235"><a class="ln" href="#L235">235</a><span>    change σ (C _ * (2 * X _)) = _</span></span>
+<span class="line" id="L236"><a class="ln" href="#L236">236</a><span>    <span class="keyword">simp</span> only [map_mul, map_ofNat] &lt;;&gt; rfl</span></span>
+<span class="line" id="L237"><a class="ln" href="#L237">237</a><span>  <span class="keyword">have</span> dF (l : Fin 5) : φ (pderiv l (δ F)) = 2 * x (j.succAbove l) := <span class="keyword">by</span></span></span>
+<span class="line" id="L238"><a class="ln" href="#L238">238</a><span>    simpa only [map_one, one_mul] using der (fun _ =&gt; (1 : k)) l</span></span>
+<span class="line" id="L239"><a class="ln" href="#L239">239</a><span>  <span class="keyword">have</span> dG (l : Fin 5) : φ (pderiv l (δ G)) = a (j.succAbove l) * (2 * x (j.succAbove l)) := <span class="keyword">by</span></span></span>
+<span class="line" id="L240"><a class="ln" href="#L240">240</a><span>    simpa only [a, map_natCast] using der (fun i =&gt; (i.val : k)) l</span></span>
+<span class="line" id="L241"><a class="ln" href="#L241">241</a><span>  refine ⟨e, fun zero =&gt; ?_⟩</span></span>
+<span class="line" id="L242"><a class="ln" href="#L242">242</a><span>  change φ (pderiv b (δ F) * pderiv c (δ G) - pderiv b (δ G) * pderiv c (δ F)) = 0 at zero</span></span>
+<span class="line" id="L243"><a class="ln" href="#L243">243</a><span>  <span class="keyword">simp</span> only [map_sub, map_mul, dF, dG] at zero</span></span>
+<span class="line" id="L244"><a class="ln" href="#L244">244</a><span>  <span class="keyword">apply</span> mul_ne_zero (<span class="keyword">by</span> norm_num : (4 : K) ≠ 0) hn</span></span>
+<span class="line" id="L245"><a class="ln" href="#L245">245</a><span>  linear_combination zero</span></span>
+<span class="line" id="L246"><a class="ln" href="#L246">246</a><span></span></span>
+<span class="line" id="L247"><a class="ln" href="#L247">247</a><span>private <span class="keyword">theorem</span> diagonal_chart_smooth (k : Type u) [Field k] [CharZero k] (j : Fin 6) :</span></span>
+<span class="line" id="L248"><a class="ln" href="#L248">248</a><span>    <span class="keyword">let</span> F := diagonalQuadric (fun _ =&gt; (1:k))</span></span>
+<span class="line" id="L249"><a class="ln" href="#L249">249</a><span>    <span class="keyword">let</span> G := diagonalQuadric (fun i =&gt; (i.val:k))</span></span>
+<span class="line" id="L250"><a class="ln" href="#L250">250</a><span>    Algebra.Smooth k (MvPolynomial (Fin 5) k ⧸ Ideal.span</span></span>
+<span class="line" id="L251"><a class="ln" href="#L251">251</a><span>      (Set.range ![dehomCoeff k j F, dehomCoeff k j G])) := <span class="keyword">by</span></span></span>
+<span class="line" id="L252"><a class="ln" href="#L252">252</a><span>  classical</span></span>
+<span class="line" id="L253"><a class="ln" href="#L253">253</a><span>  <span class="keyword">intro</span> F G</span></span>
+<span class="line" id="L254"><a class="ln" href="#L254">254</a><span>  <span class="keyword">let</span> v : Fin 2 → MvPolynomial (Fin 5) k := ![dehomCoeff k j F, dehomCoeff k j G]</span></span>
+<span class="line" id="L255"><a class="ln" href="#L255">255</a><span>  <span class="keyword">let</span> I := Ideal.span (Set.range v)</span></span>
+<span class="line" id="L256"><a class="ln" href="#L256">256</a><span>  <span class="keyword">apply</span> smooth_quotient_of_two_jacobian_minors v</span></span>
+<span class="line" id="L257"><a class="ln" href="#L257">257</a><span>  <span class="keyword">intro</span> q</span></span>
+<span class="line" id="L258"><a class="ln" href="#L258">258</a><span>  <span class="keyword">let</span> K := (MvPolynomial (Fin 5) k ⧸ I) ⧸ q.asIdeal</span></span>
+<span class="line" id="L259"><a class="ln" href="#L259">259</a><span>  <span class="keyword">let</span> φ : MvPolynomial (Fin 5) k →+* K := (Ideal.Quotient.mk q.asIdeal).comp (Ideal.Quotient.mk I)</span></span>
+<span class="line" id="L260"><a class="ln" href="#L260">260</a><span>  letI : CharZero K := charZero_of_injective_ringHom (φ.comp C).injective</span></span>
+<span class="line" id="L261"><a class="ln" href="#L261">261</a><span>  <span class="keyword">have</span> hv (l : Fin 2) : φ (v l) = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L262"><a class="ln" href="#L262">262</a><span>    change Ideal.Quotient.mk q.asIdeal (Ideal.Quotient.mk I (v l)) = 0</span></span>
+<span class="line" id="L263"><a class="ln" href="#L263">263</a><span>    <span class="keyword">rw</span> [Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.subset_span (Set.mem_range_self l)), map_zero]</span></span>
+<span class="line" id="L264"><a class="ln" href="#L264">264</a><span>  <span class="keyword">have</span> minor : φ (v 0) = 0 → φ (v 1) = 0 →</span></span>
+<span class="line" id="L265"><a class="ln" href="#L265">265</a><span>      ∃ e : Fin 2 ↪ Fin 5, φ (pderiv (e 0) (v 0) * pderiv (e 1) (v 1) -</span></span>
+<span class="line" id="L266"><a class="ln" href="#L266">266</a><span>        pderiv (e 0) (v 1) * pderiv (e 1) (v 0)) ≠ 0 :=</span></span>
+<span class="line" id="L267"><a class="ln" href="#L267">267</a><span>    diagonal_chart_minor (k := k) (K := K) (j := j) (φ := φ)</span></span>
+<span class="line" id="L268"><a class="ln" href="#L268">268</a><span>  obtain ⟨e, he⟩ := minor (hv 0) (hv 1)</span></span>
+<span class="line" id="L269"><a class="ln" href="#L269">269</a><span>  <span class="keyword">exact</span> ⟨e, fun h =&gt; he (Ideal.Quotient.eq_zero_iff_mem.mpr h)⟩</span></span>
+<span class="line" id="L270"><a class="ln" href="#L270">270</a><span></span></span>
+<span class="line" id="L271"><a class="ln" href="#L271">271</a><span>/<span class="comment">-- The diagonal pencil with coefficients 0 through 5 gives a smooth, nonempty</span></span></span>
+<span class="line" id="L272"><a class="ln" href="#L272">272</a><span>scheme-theoretic complete intersection over the original field. -/</span></span>
+<span class="line" id="L273"><a class="ln" href="#L273">273</a><span><span class="keyword">theorem</span> smoothTwoQuadricsExistenceStatement_proved : SmoothTwoQuadricsExistenceStatement.{u} := <span class="keyword">by</span></span></span>
+<span class="line" id="L274"><a class="ln" href="#L274">274</a><span>  <span class="keyword">intro</span> k _ _ _</span></span>
+<span class="line" id="L275"><a class="ln" href="#L275">275</a><span>  <span class="keyword">let</span> F := diagonalQuadric (fun _ =&gt; (1:k))</span></span>
+<span class="line" id="L276"><a class="ln" href="#L276">276</a><span>  <span class="keyword">let</span> G := diagonalQuadric (fun i =&gt; (i.val:k))</span></span>
+<span class="line" id="L277"><a class="ln" href="#L277">277</a><span>  <span class="keyword">let</span> reg := diagonalQuadric_example_regular k</span></span>
+<span class="line" id="L278"><a class="ln" href="#L278">278</a><span>  <span class="keyword">let</span> D := quadricIdeal k F ⊔ quadricIdeal k G</span></span>
+<span class="line" id="L279"><a class="ln" href="#L279">279</a><span>  letI : ConnectedSpace D.subscheme := quadrics_supplied_connected D.subschemeι F G reg</span></span>
+<span class="line" id="L280"><a class="ln" href="#L280">280</a><span>    (Scheme.IdealSheafData.ker_subschemeι D)</span></span>
+<span class="line" id="L281"><a class="ln" href="#L281">281</a><span>  <span class="keyword">have</span> pt : Nonempty D.subscheme := ConnectedSpace.toNonempty</span></span>
+<span class="line" id="L282"><a class="ln" href="#L282">282</a><span>  <span class="keyword">exact</span> ⟨F, G, reg, pt, quadrics_smooth_of_chart_quotients F G (diagonal_chart_smooth k)⟩</span></span>
+<span class="line" id="L283"><a class="ln" href="#L283">283</a><span></span></span>
+<span class="line" id="L284"><a class="ln" href="#L284">284</a><span><span class="keyword">end</span> FanoThreefolds</span></span>
+<span class="line" id="L285"><a class="ln" href="#L285">285</a><span></span></span>
+<span class="line" id="L286"><a class="ln" href="#L286">286</a><span><span class="keyword">end</span></span></span></code></pre></main></body></html>
