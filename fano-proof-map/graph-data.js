@@ -3,9 +3,9 @@ window.FANO_GRAPH = {
   "meta": {
     "title": "The rank-one Fano proof map",
     "scope": "A curated mathematical roadmap toward the 17 deformation families of smooth complex Fano threefolds with numerical Picard number one.",
-    "snapshot": "2026-11-30T15:24:45.920235Z · accepted source snapshot",
-    "checkpoint": "9054a77bbce0a541ff4224561111bed26f732d2a",
-    "updatedAt": "2026-11-30T15:24:45.920235Z",
+    "snapshot": "2026-12-02T06:23:30.633631+00:00 · accepted source snapshot",
+    "checkpoint": "b11870b1853f859f699c63cef4df36c2c53df056",
+    "updatedAt": "2026-12-02T06:23:30.633631+00:00",
     "fieldScope": "Final classification over ℂ. Many verified local algebraic theorems hold over algebraically closed fields of characteristic zero at arbitrary Lean universe u; the regular-pair cancellation and chart theorem hold over any field.",
     "versionPins": {
       "Lean": "v4.35.0",
@@ -39,55 +39,56 @@ window.FANO_GRAPH = {
       "The 29 November index-two completion has a successful public library build, 21 independent arbitrary-universe type ascriptions and separate direct Lean replay; all 37 audited theorem axiom lists match and use only the standard three. The public import closure has 199 matching local source hashes. Eleven original dependency pins and the frozen del Pezzo supplement at fc6f8e1 are preserved. This proves model exhaustion, not connectedness or deformation-family classification.",
       "The V₅ parameter-open theorem is integrated under its existing original-field, arbitrary-universe statement. The public library build, named and independently expanded types, normal axiom audit and separate direct Lean replay passed. Four transitive axiom reports match and use only propext, Classical.choice and Quot.sound. All 201 source hashes in the new public import/audit closure match Git. The eleven original pins and frozen del Pezzo supplement are preserved. This gives a nonempty parameter open, not connectedness or a deformation classification.",
       "At the recorded project checkpoint, the public FanoThreefolds import exports the supplied weighted-sextic invariant package, explicit Fermat example and actual nonempty coefficient-space open over the original algebraically closed characteristic-zero field at arbitrary universe. The public build, named and independently expanded type checks, normal axiom audit and separate direct Lean replay passed. Transitive axiom reports match and use only propext, Classical.choice and Quot.sound. All 213 local source hashes in the public import/audit closure match the accepted checkpoint. The eleven original dependency pins and frozen del Pezzo supplement are preserved. At that checkpoint the graph had 129 nodes: 67 verified, 3 partial and 59 open; all 27 Panel B nodes are verified. This completes the recorded index-two model boxes, not connectedness or deformation-family classification.",
-      "At the recorded project checkpoint, the public FanoThreefolds import exports three Panel G packages: the rank-one primitive and conventional exact-index bound, polarized recognition and actual supplied invariants/existence for polynomial projective three-space, and polarized recognition and actual supplied invariants/existence for smooth quadratic hypersurfaces in polynomial projective four-space. All statements retain the original algebraically closed characteristic-zero field and arbitrary Lean universe u. The public build and combined named/expanded audit with separate direct Lean replay record 22 type ascriptions and three matching standard-only axiom reports. Of the 23 accepted source files, 22 are integrated byte-for-byte; the quadric recognition file has only a local tensor-category helper declaration renamed to avoid an import-name collision. Its type, body, local scope, theorem bodies, Targets and Audits are unchanged, and the original isolated campaign is preserved. Exactly five existing nodes are promoted; Conventional-input aggregate interfaces, the index-one branch and deformation-family identification remain separate; no additional deformation-family certificate follows from the three packages.",
-      "The public map links accepted source declarations and a versioned source release. Detailed audit records, internal locations and working records remain private."
+      "At the recorded project checkpoint, the public FanoThreefolds import exports three Panel G packages: the rank-one primitive and conventional exact-index bound, polarized recognition and actual supplied invariants/existence for polynomial projective three-space, and polarized recognition and actual supplied invariants/existence for smooth quadratic hypersurfaces in polynomial projective four-space. All statements retain the original algebraically closed characteristic-zero field and arbitrary Lean universe u. The public build and combined named/expanded audit with separate direct Lean replay record 22 type ascriptions and three matching standard-only axiom reports. Of the 23 accepted source files, 22 are integrated byte-for-byte; the quadric recognition file has only a local tensor-category helper declaration renamed to avoid an import-name collision. Its type, body, local scope, theorem bodies, Targets and Audits are unchanged, and the original isolated campaign is preserved. The individual packages were accepted on 30 November; the conventional-input aggregates were accepted on 2 December. The index-one branch and deformation-family identification remain separate; no additional deformation-family certificate follows from the three packages.",
+      "The public map links accepted source declarations and a versioned source release. Detailed audit records, internal locations and working records remain private.",
+      "On 2 December 2026 the conventional-input rank-one reduction and combined exact-index-three/four polarized model theorem passed the public build and a separate Lean replay, with 11 arbitrary-universe type ascriptions and five matching standard-only axiom lists. The primitive ample generator is an output. These two assembly results do not supply the ten index-one models or deformation-family certificates."
     ],
-    "mainCheckpoint": "30 November 2026 · Panel G integration",
-    "bookPdfPages": 92,
-    "bookPdfSha256": "5b2e5c2e8a11f16a496db02f9c8e632c30a8bdcaa70c72a8ec282cd6a4c221c7"
+    "mainCheckpoint": "2 December 2026 · conventional rank-one and high-index assembly",
+    "bookPdfPages": 93,
+    "bookPdfSha256": "1b0222bcec1ea96f53cd736a9ceeaf67d5bdcf43ce272093be61c646cd066d81"
   },
   "panels": [
     {
       "id": "A",
       "title": "Whole rank-one classification",
-      "bookPage": 75,
+      "bookPage": 76,
       "description": "Overview: every arrow runs from a supporting result toward the result it helps prove. The final goal is exactly 17 deformation families."
     },
     {
       "id": "B",
       "title": "The five index-two models",
-      "bookPage": 76,
+      "bookPage": 77,
       "description": "All 27 index-two boxes are verified: the five intrinsic recognition cases, primitive degree bound, integral Picard reduction, supplied-model invariants in degrees one through five, and the recorded existence results. The weighted-sextic and Grassmannian-section coefficient opens are actual nonempty parameter loci. Connectedness and deformation-family certificates remain separate."
     },
     {
       "id": "C",
       "title": "Degree four: intrinsic recognition",
-      "bookPage": 78,
+      "bookPage": 79,
       "description": "Completed intrinsic degree-four route: remove fixed divisors, use actual regular curves and length-two tests, embed by the complete system, and identify the full two-quadric image ideal."
     },
     {
       "id": "D",
       "title": "Degree four: supplied construction",
-      "bookPage": 79,
+      "bookPage": 80,
       "description": "Completed supplied-model route: actual Cartier cuts, geometry, adjunction, numerical and Picard invariants; an explicit smooth nonempty model exists. The first quadric may be singular. Deformation-family claims remain open."
     },
     {
       "id": "E",
       "title": "The ten index-one genera",
-      "bookPage": 80,
+      "bookPage": 81,
       "description": "All ten model branches, including special genus-three and genus-six members. Dashed high-genus routes are alternatives, not jointly mandatory."
     },
     {
       "id": "F",
       "title": "Existence, exhaustion and deformation classes",
-      "bookPage": 82,
+      "bookPage": 83,
       "description": "Close the gap between model theorems and the theorem that there are exactly seventeen deformation families."
     },
     {
       "id": "G",
       "title": "Shared inputs and high-index cases",
-      "bookPage": 75,
-      "description": "The rank-one primitive and conventional exact-index bound, polarized recognition in indices four and three, and the actual projective-space and smooth-quadric invariant/existence packages are verified. Shared infrastructure and combined conventional-input interfaces remain separate."
+      "bookPage": 71,
+      "description": "Conventional rank-one integral Picard reduction with exact index 1–4, polarized recognition in indices four and three, and the actual projective-space and smooth-quadric invariant/existence packages are verified. General shared infrastructure and deformation-family certificates remain separate."
     },
     {
       "id": "H",
@@ -137,39 +138,37 @@ window.FANO_GRAPH = {
     {
       "id": "rank-reduction",
       "title": "Rank-one → primitive index data",
-      "statement": "Every smooth complex Fano threefold with ρ=1 has Pic(X)=ℤ[H], H primitive ample and −K_X=rH with 1≤r≤4.",
+      "statement": "Every smooth projective integral Fano threefold over an algebraically closed characteristic-zero field with numerical Picard number one has an actual ample integral generator H of Pic(X) and −K_X ≅ H^r, with exact index 1 ≤ r ≤ 4.",
       "hypotheses": [
         "X is a smooth projective integral threefold over an algebraically closed field k of characteristic zero.",
         "Statements are intended at arbitrary Lean universe u unless this node explicitly restricts to ℂ.",
         "The conventional numerical Picard number ρ(X) is one.",
         "X is Fano: its actual anticanonical invertible sheaf ω_X⁻¹ is ample."
       ],
-      "conclusion": "Every smooth complex Fano threefold with ρ=1 has Pic(X)=ℤ[H], H primitive ample and −K_X=rH with 1≤r≤4.",
-      "status": "planned",
-      "origin": "unassigned",
+      "conclusion": "The same output H and r give Pic(X)=ℤ[H], ampleness, an actual anticanonical tensor-power isomorphism and the greatest positive Picard-divisibility exponent, between one and four.",
+      "status": "verified",
+      "origin": "project",
       "panels": [
         "A",
         "G"
       ],
       "family": "shared",
-      "details": "The primitive-generator and bounded-index constituents are separately verified. This aggregate remains open pending an exported and audited conventional-input interface that returns the primitive ample H, its actual anticanonical tensor power and the bound simultaneously. The open aggregate label does not weaken either verified ingredient.",
-      "leanDeclarations": [],
+      "details": "The exported conventional-input theorem constructs the invertible sheaf H and the integer r; neither is an extra hypothesis. Smoothness and dimension three supply invertibility of the actual anticanonical sheaf. The integral-generator theorem and general index bound identify the positive exponent with the greatest positive divisor of the anticanonical Picard class. The original field and arbitrary universe are preserved.",
+      "leanDeclarations": [
+        "FanoThreefolds.PanelG.rankOneReductionStatement_proved"
+      ],
       "evidence": [
         {
-          "label": "Project source and documentation records retained locally.",
-          "kind": "source"
-        },
-        {
-          "label": "Iskovskikh–Prokhorov, Fano Varieties (1999)",
-          "url": "https://link.springer.com/book/9783540614685",
-          "kind": "literature"
+          "label": "Accepted 2 December 2026: public build, independent expanded types and separate direct Lean replay; matching standard-only axiom lists. The linked immutable source gives the exact statement and proof.",
+          "kind": "verification summary"
         }
       ],
-      "caveats": [],
+      "caveats": [
+        "The bound is for numerical Picard number one. This theorem does not assert an arbitrary-Picard-number index bound or classify index-one genera."
+      ],
       "dependencies": [
         "picard-generator",
-        "index-bound",
-        "shared"
+        "index-bound"
       ],
       "alternativeDependencies": []
     },
@@ -184,32 +183,32 @@ window.FANO_GRAPH = {
         "X is Fano: its actual anticanonical invertible sheaf ω_X⁻¹ is ample."
       ],
       "conclusion": "Every rank-one Fano of index four is ℙ³; every one of index three is a smooth quadric Q³. Both constructions have the claimed invariants.",
-      "status": "planned",
-      "origin": "unassigned",
+      "status": "verified",
+      "origin": "project",
       "panels": [
         "A"
       ],
       "family": "shared",
-      "details": "The fixed-root recognition cases and both supplied-model invariant/existence packages are separately verified. This aggregate remains open pending exported and audited conventional exact-index-three/four interfaces, including the passage from that input to its primitive ample root. The open label concerns that combined interface, rather than the individual model theorems.",
-      "leanDeclarations": [],
+      "details": "From conventional smooth Fano and numerical-rank-one inputs, the exact anticanonical divisibility index equal to four or three produces an actual ample integral Picard generator and a polarized isomorphism over the original field. Index four gives polynomial projective three-space. Index three gives the smooth zero scheme of a nonzero homogeneous quadratic form in polynomial projective four-space. The package also includes supplied-model invariants and existence for both models; no primitive generator is assumed as an additional input.",
+      "leanDeclarations": [
+        "FanoThreefolds.PanelG.rankOneHighIndexRecognitionStatement_proved",
+        "FanoThreefolds.PanelG.rankOneHighIndexPackage_proved"
+      ],
       "evidence": [
         {
-          "label": "Project source and documentation records retained locally.",
-          "kind": "source"
-        },
-        {
-          "label": "Iskovskikh–Prokhorov, Fano Varieties (1999)",
-          "url": "https://link.springer.com/book/9783540614685",
-          "kind": "literature"
+          "label": "Accepted 2 December 2026: public build, 11 named/expanded arbitrary-universe type ascriptions and five matching normal/direct transitive axiom lists using only the standard three axioms.",
+          "kind": "verification summary"
         }
       ],
-      "caveats": [],
+      "caveats": [
+        "The generator and polarized model are obtained on the original supplied scheme over its original field. Deformation-family identification remains a separate claim."
+      ],
       "dependencies": [
+        "rank-reduction",
         "p3-recognition",
         "quadric-recognition",
         "p3-construction",
-        "quadric-construction",
-        "shared"
+        "quadric-construction"
       ],
       "alternativeDependencies": []
     },
@@ -975,7 +974,7 @@ window.FANO_GRAPH = {
         }
       ],
       "caveats": [
-        "The primitive H and actual fourth-root isomorphism are inputs. The aggregate conventional exact-index interface is recorded separately as open."
+        "The primitive H and actual fourth-root isomorphism are inputs. The conventional-input interface is now verified in the rank-one reduction and high-index assembly nodes."
       ],
       "dependencies": [
         "index-bound"
@@ -1063,7 +1062,7 @@ window.FANO_GRAPH = {
         }
       ],
       "caveats": [
-        "The primitive H and actual third-root isomorphism are inputs. The aggregate conventional exact-index interface is recorded separately as open."
+        "The primitive H and actual third-root isomorphism are inputs. The conventional-input interface is now verified in the rank-one reduction and high-index assembly nodes."
       ],
       "dependencies": [
         "index-bound"
