@@ -1,0 +1,47 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>vendor/del-pezzo/DelPezzo/BlowupCriterionWeights.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../../../source.css"></head><body><header><a href="../../../../../../../">Birational Geometry in Lean</a><nav><a href="../../../../index.html">Source index</a> <a href="../../../../build.html">Build &amp; verification</a> <a href="../../../../source.tar.gz" download>Source archive</a> <a href="../../../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../../../index.html">Declaration index</a> · <a href="../../../../files/vendor/del-pezzo/DelPezzo/BlowupCriterionWeights.lean">Raw source</a></p><h1>vendor/del-pezzo/DelPezzo/BlowupCriterionWeights.lean</h1><p class="checkpoint">Accepted checkpoint fc6f8e173f0f3f6286ced2a20925c947f4568540</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> Mathlib.Algebra.BigOperators.Finsupp.Basic</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span><span class="keyword">import</span> Mathlib.Algebra.Order.BigOperators.Group.Finset</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span><span class="keyword">import</span> Mathlib.Tactic.Ring</span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span><span class="keyword">import</span> Mathlib.Tactic.NormNum</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span></span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span><span class="keyword">open</span> scoped BigOperators</span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span>universe u v</span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span></span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span><span class="keyword">namespace</span> DelPezzo.BlowupCriterion</span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span></span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span>/<span class="comment">-- Positive multiplicities of a nonempty family preserve the strict</span></span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span>anticanonical degree bound under addition of all its prime components. -/</span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span><span class="keyword">theorem</span> weighted_order_sum_lt {ι : Type u} {α : Type v} (S : Finset α)</span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span>    (a : ι →₀ ℕ) (ha : a ≠ 0) (degree : ι → ℤ) (m : ι → α → ℕ)</span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span>    (h : ∀ C, ∑ p ∈ S, (m C p : ℤ) &lt; 3 * degree C) :</span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span>    (∑ p ∈ S, ((a.sum fun C n =&gt; n * m C p : ℕ) : ℤ)) &lt;</span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span>      3 * a.sum (fun C n =&gt; (n : ℤ) * degree C) := <span class="keyword">by</span></span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span>  classical</span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span>  <span class="keyword">simp</span> only [Finsupp.sum, Nat.cast_sum, Nat.cast_mul]</span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span>  calc</span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span>    ∑ p ∈ S, ∑ C ∈ a.support, (a C : ℤ) * (m C p : ℤ) =</span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span>        ∑ C ∈ a.support, (a C : ℤ) * ∑ p ∈ S, (m C p : ℤ) := <span class="keyword">by</span></span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span>      <span class="keyword">rw</span> [Finset.sum_comm]</span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span>      <span class="keyword">exact</span> Finset.sum_congr rfl fun C _ =&gt; (Finset.mul_sum ..).symm</span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span>    _ &lt; ∑ C ∈ a.support, (a C : ℤ) * (3 * degree C) := <span class="keyword">by</span></span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span>      <span class="keyword">apply</span> Finset.sum_lt_sum_of_nonempty (Finsupp.support_nonempty_iff.mpr ha)</span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span>      <span class="keyword">intro</span> C hC</span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span>      <span class="keyword">have</span> hC&#x27; : 0 &lt; a C := Nat.pos_of_ne_zero (Finsupp.mem_support_iff.mp hC)</span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span>      <span class="keyword">exact</span> mul_lt_mul_of_pos_left (h C) (<span class="keyword">by</span> exact_mod_cast hC&#x27;)</span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span>    _ = 3 * ∑ C ∈ a.support, (a C : ℤ) * degree C := <span class="keyword">by</span></span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span>      <span class="keyword">rw</span> [Finset.mul_sum]</span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span>      <span class="keyword">exact</span> Finset.sum_congr rfl fun C _ =&gt; <span class="keyword">by</span> ring</span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span></span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span><span class="keyword">theorem</span> card_le_sum_orders {α : Type u} {S T : Finset α} (h : T ⊆ S) (m : α → ℕ)</span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span>    (hm : ∀ p ∈ T, 1 ≤ m p) : T.card ≤ ∑ p ∈ S, m p := <span class="keyword">by</span></span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>  calc</span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span>    T.card = ∑ _ ∈ T, 1 := <span class="keyword">by</span> <span class="keyword">simp</span></span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span>    _ ≤ ∑ p ∈ T, m p := Finset.sum_le_sum hm</span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span>    _ ≤ ∑ p ∈ S, m p := Finset.sum_le_sum_of_subset_of_nonneg h fun p _ _ =&gt; Nat.zero_le _</span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span></span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span><span class="keyword">theorem</span> card_lt_sum_orders {α : Type u} {S : Finset α} (m : α → ℕ)</span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span>    (hm : ∀ p ∈ S, 1 ≤ m p) {q : α} (hq : q ∈ S) (hd : 2 ≤ m q) :</span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span>    S.card &lt; ∑ p ∈ S, m p := <span class="keyword">by</span></span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span>  <span class="keyword">have</span> h := Finset.sum_lt_sum hm (show ∃ p ∈ S, 1 &lt; m p from ⟨q, hq, hd⟩)</span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span>  simpa using h</span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span></span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span><span class="keyword">end</span> DelPezzo.BlowupCriterion</span></span></code></pre></main></body></html>
