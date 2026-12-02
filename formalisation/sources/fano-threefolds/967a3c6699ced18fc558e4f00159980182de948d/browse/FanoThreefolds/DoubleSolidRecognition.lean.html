@@ -1,0 +1,209 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FanoThreefolds/DoubleSolidRecognition.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/FanoThreefolds/DoubleSolidRecognition.lean">Raw source</a></p><h1>FanoThreefolds/DoubleSolidRecognition.lean</h1><p class="checkpoint">Accepted checkpoint 967a3c6699ced18fc558e4f00159980182de948d</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> FanoThreefolds.DoubleCoverAlgebraIdentification</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span><span class="keyword">import</span> FanoThreefolds.DoubleCoverAlgebraTrace</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span><span class="keyword">import</span> FanoThreefolds.DoubleCoverAlgebraCore</span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.FiniteLocallyFreeRank.AlgClosedField</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span><span class="keyword">import</span> FanoThreefolds.DoubleSolidGenerationFinite</span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span><span class="keyword">import</span> FanoThreefolds.DoubleSolidConstructionBranch</span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span></span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span>section</span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span></span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite MonoidalCategory</span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span><span class="keyword">open</span> Stacks.AlgebraicGeometry.ProjPolyChart (polyGrading projToSpecCoeff)</span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span><span class="keyword">open</span> Stacks.AlgebraicGeometry.ReflexiveModules</span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span><span class="keyword">open</span> AlgebraicGeometry.ProjectiveSpectrum.Proj (degreeSection)</span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span></span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span>universe u</span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span>attribute [local <span class="keyword">instance</span>] MvPolynomial.gradedAlgebra</span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span><span class="keyword">namespace</span> FanoThreefolds</span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span></span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span>attribute [local <span class="keyword">instance</span>] doubleSolidCyclicLineInvertible doubleSolidTwistInvertible</span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span>@[instance_reducible] private <span class="keyword">noncomputable</span> local <span class="keyword">instance</span> traceRecognitionMonoidal (X : Scheme.{u}) :</span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span>    MonoidalCategory X.Modules :=</span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span>  Stacks.SheafOfModules.sheafTensorMonoidal X.sheaf.obj X.ringCatSheaf.property</span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span></span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span>private <span class="keyword">theorem</span> coordinates_of_split {S X : Scheme.{u}} (π : X ⟶ S)</span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span>    (N : S.Modules) (i : N ⟶ (Scheme.Modules.pushforward π).obj (doubleCoverStructure X))</span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span>    (e : (Scheme.Modules.pushforward π).obj (doubleCoverStructure X) ≅ doubleCoverStructure S ⊞ N)</span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span>    (e₀ : biprod.inl ≫ e.inv = doubleCoverUnitHom π)</span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span>    (e₁ : biprod.inr ≫ e.inv = i) (U : S.Opens) :</span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span>    Function.Bijective (fun p : Γ(S, U) × Γ(N, U) =&gt; π.app U p.1 + doubleCoverSectionFunction π i U p.2) := <span class="keyword">by</span></span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span>  <span class="keyword">let</span> O : S.Modules := doubleCoverStructure S</span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span>  <span class="keyword">let</span> V := op U</span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span>  <span class="keyword">let</span> z : Γ(S, U) × Γ(N, U) ≃ (O ⊞ N).val.obj V := {</span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span>    toFun := fun p =&gt; _root_.SheafOfModules.biprodInl O N V p.1 + _root_.SheafOfModules.biprodInr O N V p.2</span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span>    invFun := fun p =&gt; (_root_.SheafOfModules.biprodFst O N V p, _root_.SheafOfModules.biprodSnd O N V p)</span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span>    left_inv := fun ⟨a, b⟩ =&gt; <span class="keyword">by</span></span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>      <span class="keyword">apply</span> Prod.ext</span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span>      · <span class="keyword">exact</span> (map_add (_root_.SheafOfModules.biprodFst O N V) _ _).trans</span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span>          ((congrArg₂ (· + ·) (_root_.SheafOfModules.biprodFst_inl O N V a)</span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span>            (_root_.SheafOfModules.biprodFst_inr O N V b)).trans (add_zero a))</span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>      · <span class="keyword">exact</span> (map_add (_root_.SheafOfModules.biprodSnd O N V) _ _).trans</span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>          ((congrArg₂ (· + ·) (_root_.SheafOfModules.biprodSnd_inl O N V a)</span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span>            (_root_.SheafOfModules.biprodSnd_inr O N V b)).trans (zero_add b))</span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span>    right_inv := _root_.SheafOfModules.biprodSections_total O N V }</span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span>  <span class="keyword">let</span> ev := _root_.SheafOfModules.evaluation S.ringCatSheaf V</span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span>  <span class="keyword">have</span> ec (p : Γ(S,U) × Γ(N,U)) : (ev.mapIso e.symm).toLinearEquiv (z p) =</span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span>      π.app U p.1 + doubleCoverSectionFunction π i U p.2 := <span class="keyword">by</span></span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span>    change e.inv.val.app V (_root_.SheafOfModules.biprodInl O N V p.1 +</span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span>      _root_.SheafOfModules.biprodInr O N V p.2) = _</span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span>    refine ((e.inv.val.app V).hom.map_add _ _).trans ?_</span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span>    <span class="keyword">exact</span> congrArg₂ (fun a b : X.presheaf.obj (op (π ⁻¹ᵁ U)) =&gt; a + b)</span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span>      (congrArg (fun h : O ⟶ (Scheme.Modules.pushforward π).obj (doubleCoverStructure X) =&gt;</span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span>        h.val.app V p.1) e₀)</span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span>      (congrArg (fun h : N ⟶ (Scheme.Modules.pushforward π).obj (doubleCoverStructure X) =&gt;</span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span>        h.val.app V p.2) e₁)</span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span>  <span class="keyword">exact</span> (funext ec) ▸ (ev.mapIso e.symm).toLinearEquiv.bijective.comp z.bijective</span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span></span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span>/<span class="comment">-- On a reduced source, a genuine odd line summand cannot have identically zero square. -/</span></span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span><span class="keyword">theorem</span> doubleSolid_equation_ne_zero {k : Type u} [Field k] {X : Scheme.{u}} [IsReduced X]</span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span>    (π : X ⟶ DoubleSolidBase k) (F : polyGrading k 3 4)</span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span>    (hA : HasQuarticPushforwardAlgebra π F) : F.val ≠ 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span>  <span class="keyword">intro</span> h0</span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span>  obtain rfl : F = 0 := Subtype.ext h0</span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span>  <span class="keyword">let</span> P := DoubleSolidBase k</span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span>  <span class="keyword">let</span> L := doubleSolidTwist k 4</span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span>  <span class="keyword">let</span> N := doubleSolidTwist k (-2)</span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span>  letI : IsIntegral P := Stacks.AlgebraicGeometry.ProjPolyChart.isIntegral_proj k 3</span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span>  obtain ⟨i, hi, hm⟩ := hA</span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span>  <span class="keyword">let</span> p : P := genericPoint P</span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span>  obtain ⟨V,hpV,_,⟨b⟩⟩ := exists_affineOpen_dualBasisOne_of_isInvertible N p (show p ∈ (⊤ : P.Opens) from trivial)</span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span>  letI : Nonempty (V.1 : P.Opens) := ⟨⟨p,hpV⟩⟩</span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span>  <span class="keyword">let</span> x := dualBasisSection N b</span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span>  <span class="keyword">have</span> hx : x ≠ 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span>    <span class="keyword">intro</span> hx0</span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span>    <span class="keyword">have</span> h := evalAt_dualBasisSection b</span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span>    change evalAt N (dualBasisCoord N b) x = 1 at h</span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span>    <span class="keyword">rw</span> [hx0] at h</span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span>    <span class="keyword">have</span> hz : evalAt N (dualBasisCoord N b) (0 : Γ(N,V.1)) = (0 : Γ(P,V.1)) :=</span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span>      ((dualBasisCoord N b).app (op (Over.mk (𝟙 (V.1 : P.Opens))))).hom.map_zero</span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span>    <span class="keyword">exact</span> (zero_ne_one : (0 : Γ(P,V.1)) ≠ 1) (hz.symm.trans h)</span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span>  <span class="keyword">have</span> qzero : doubleSolidOddProduct (k := k) 0 V.1 x x = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span>    <span class="keyword">have</span> restricted : L.presheaf.map (homOfLE (le_top : V.1 ≤ ⊤)).op</span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span>        (degreeSection (polyGrading k 3) 4 0) = (0 : Γ(L,V.1)) :=</span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span>      (congrArg (L.presheaf.map (homOfLE (le_top : V.1 ≤ ⊤)).op).hom</span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span>        (AlgebraicGeometry.ProjectiveSpectrum.Proj.degreeSection_zero (polyGrading k 3) 4)).trans</span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span>        (L.presheaf.map (homOfLE (le_top : V.1 ≤ ⊤)).op).hom.map_zero</span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span>    <span class="keyword">have</span> ev (z : Γ(dualSheaf L,V.1)) : evalAt L z (L.presheaf.map (homOfLE le_top).op</span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span>        (degreeSection (polyGrading k 3) 4 0)) = (0 : Γ(P,V.1)) :=</span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span>      (congrArg (evalAt L z) restricted).trans (z.app (op (Over.mk (𝟙 (V.1 : P.Opens))))).hom.map_zero</span></span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a><span>    unfold doubleSolidOddProduct doubleSolidQuarticPairing</span></span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a><span>    <span class="keyword">exact</span> ev _</span></span>
+<span class="line" id="L91"><a class="ln" href="#L91">91</a><span>  <span class="keyword">have</span> hs : oddFunction π i V.1 x ^ 2 = 0 := (pow_two _).trans</span></span>
+<span class="line" id="L92"><a class="ln" href="#L92">92</a><span>    ((hm V.1 x x).trans ((congrArg (π.app V.1).hom qzero).trans (π.app V.1).hom.map_zero))</span></span>
+<span class="line" id="L93"><a class="ln" href="#L93">93</a><span>  <span class="keyword">have</span> hz : oddFunction π i V.1 x = 0 := (show IsNilpotent (oddFunction π i V.1 x) from ⟨2,hs⟩).eq_zero</span></span>
+<span class="line" id="L94"><a class="ln" href="#L94">94</a><span>  <span class="keyword">have</span> hodd0 : oddFunction π i V.1 0 = 0 := (i.val.app (op V.1)).hom.map_zero</span></span>
+<span class="line" id="L95"><a class="ln" href="#L95">95</a><span>  <span class="keyword">have</span> hpair : ((0 : Γ(P,V.1)),x) = (0,0) := (hi V.1).1</span></span>
+<span class="line" id="L96"><a class="ln" href="#L96">96</a><span>    (congrArg (fun t : X.presheaf.obj (op (π ⁻¹ᵁ V.1)) =&gt; π.app V.1 0 + t) (hz.trans hodd0.symm))</span></span>
+<span class="line" id="L97"><a class="ln" href="#L97">97</a><span>  <span class="keyword">exact</span> hx (congrArg Prod.snd hpair)</span></span>
+<span class="line" id="L98"><a class="ln" href="#L98">98</a><span></span></span>
+<span class="line" id="L99"><a class="ln" href="#L99">99</a><span>/<span class="comment">-- The normalized trace, Picard group of the *base* projective space, and degree-two sections</span></span></span>
+<span class="line" id="L100"><a class="ln" href="#L100">100</a><span>recover the multiplication and the actual affine double cover over the given projection. -/</span></span>
+<span class="line" id="L101"><a class="ln" href="#L101">101</a><span><span class="keyword">theorem</span> quarticDoubleAlgebra_of_degreeTwoSections {k : Type u} [Field k] [CharZero k]</span></span>
+<span class="line" id="L102"><a class="ln" href="#L102">102</a><span>    {X : Scheme.{u}} [IsIntegral X] (π : X ⟶ DoubleSolidBase k) [IsFinite π]</span></span>
+<span class="line" id="L103"><a class="ln" href="#L103">103</a><span>    [rank : Stacks.Morphisms.IsFiniteLocallyFreeOfRank π 2]</span></span>
+<span class="line" id="L104"><a class="ln" href="#L104">104</a><span>    (count : Module.finrank k (globalSectionsOverField k (π ≫ projToSpecCoeff k 3)</span></span>
+<span class="line" id="L105"><a class="ln" href="#L105">105</a><span>      ((Scheme.Modules.pullback π).obj (doubleSolidTwist k 2))) = 11) :</span></span>
+<span class="line" id="L106"><a class="ln" href="#L106">106</a><span>    ∃ F : polyGrading k 3 4, F.val ≠ 0 ∧ HasQuarticPushforwardAlgebra π F ∧</span></span>
+<span class="line" id="L107"><a class="ln" href="#L107">107</a><span>      ∃ e : X ≅ QuarticDoubleCover F, e.hom ≫ quarticDoubleProjection F = π := <span class="keyword">by</span></span></span>
+<span class="line" id="L108"><a class="ln" href="#L108">108</a><span>  <span class="keyword">let</span> P := DoubleSolidBase k</span></span>
+<span class="line" id="L109"><a class="ln" href="#L109">109</a><span>  <span class="keyword">let</span> p := projToSpecCoeff k 3</span></span>
+<span class="line" id="L110"><a class="ln" href="#L110">110</a><span>  <span class="keyword">let</span> N : P.Modules := doubleSolidTwist k (-2)</span></span>
+<span class="line" id="L111"><a class="ln" href="#L111">111</a><span>  <span class="keyword">let</span> O : P.Modules := doubleCoverStructure P</span></span>
+<span class="line" id="L112"><a class="ln" href="#L112">112</a><span>  letI : IsIntegral P := Stacks.AlgebraicGeometry.ProjPolyChart.isIntegral_proj k 3</span></span>
+<span class="line" id="L113"><a class="ln" href="#L113">113</a><span>  letI : Smooth p := Stacks.AlgebraicGeometry.ProjPolyChart.smooth_projToSpecCoeff k 3</span></span>
+<span class="line" id="L114"><a class="ln" href="#L114">114</a><span>  letI : IsNormal P := isNormal_of_isRegular P (isRegular_of_smooth_over_field p)</span></span>
+<span class="line" id="L115"><a class="ln" href="#L115">115</a><span>  letI : Surjective π := Stacks.Morphisms.surjective_of_isFiniteLocallyFreeOfRank π 2 (<span class="keyword">by</span> decide)</span></span>
+<span class="line" id="L116"><a class="ln" href="#L116">116</a><span>  <span class="keyword">let</span> τ : (Scheme.Modules.pushforward π).obj (doubleCoverStructure X) ⟶ O := doubleCoverTrace p π</span></span>
+<span class="line" id="L117"><a class="ln" href="#L117">117</a><span>  <span class="keyword">have</span> ht := doubleCoverTrace_retracts p π</span></span>
+<span class="line" id="L118"><a class="ln" href="#L118">118</a><span>  obtain ⟨b⟩ := doubleCoverKernel_iso_negTwo π rank τ ht count</span></span>
+<span class="line" id="L119"><a class="ln" href="#L119">119</a><span>  <span class="keyword">let</span> i : N ⟶ _ := b.inv ≫ kernel.ι τ</span></span>
+<span class="line" id="L120"><a class="ln" href="#L120">120</a><span>  <span class="keyword">let</span> e := doubleCoverKernelSplitting π τ ht ≪≫ biprod.mapIso (C := P.Modules) (Iso.refl O) b</span></span>
+<span class="line" id="L121"><a class="ln" href="#L121">121</a><span>  <span class="keyword">have</span> e₀ : biprod.inl ≫ e.inv = doubleCoverUnitHom π := <span class="keyword">by</span></span></span>
+<span class="line" id="L122"><a class="ln" href="#L122">122</a><span>    <span class="keyword">simp</span> [e] &lt;;&gt; <span class="keyword">exact</span> doubleCoverKernelSplitting_even π τ ht</span></span>
+<span class="line" id="L123"><a class="ln" href="#L123">123</a><span>  <span class="keyword">have</span> e₁ : biprod.inr ≫ e.inv = i := <span class="keyword">by</span></span></span>
+<span class="line" id="L124"><a class="ln" href="#L124">124</a><span>    <span class="keyword">simp</span> [i, e, Category.assoc] &lt;;&gt; <span class="keyword">exact</span> doubleCoverKernelSplitting_odd π τ ht</span></span>
+<span class="line" id="L125"><a class="ln" href="#L125">125</a><span>  <span class="keyword">have</span> hτ : i ≫ τ = (0 : N ⟶ O) := <span class="keyword">by</span></span></span>
+<span class="line" id="L126"><a class="ln" href="#L126">126</a><span>    <span class="keyword">exact</span> (Category.assoc b.inv (kernel.ι τ) τ).trans</span></span>
+<span class="line" id="L127"><a class="ln" href="#L127">127</a><span>      ((congrArg (fun f : kernel τ ⟶ O =&gt; b.inv ≫ f) (kernel.condition τ)).trans</span></span>
+<span class="line" id="L128"><a class="ln" href="#L128">128</a><span>        (comp_zero (f := b.inv) (Z := O)))</span></span>
+<span class="line" id="L129"><a class="ln" href="#L129">129</a><span>  obtain ⟨q, hq⟩ := exists_symmetricSquareEvaluation π i</span></span>
+<span class="line" id="L130"><a class="ln" href="#L130">130</a><span>  obtain ⟨F,hF⟩ := doubleSolidQuarticPairing_surjective k (q ≫ τ)</span></span>
+<span class="line" id="L131"><a class="ln" href="#L131">131</a><span>  <span class="keyword">have</span> hA : HasQuarticPushforwardAlgebra π F := <span class="keyword">by</span></span></span>
+<span class="line" id="L132"><a class="ln" href="#L132">132</a><span>    refine ⟨i, coordinates_of_split π N i e e₀ e₁, ?_⟩</span></span>
+<span class="line" id="L133"><a class="ln" href="#L133">133</a><span>    <span class="keyword">intro</span> U x y</span></span>
+<span class="line" id="L134"><a class="ln" href="#L134">134</a><span>    <span class="keyword">have</span> zero (t : Γ(N,U)) : τ.val.app (op U) (oddFunction π i U t) = 0 :=</span></span>
+<span class="line" id="L135"><a class="ln" href="#L135">135</a><span>      congrArg (fun h : N ⟶ O =&gt; (h.val.app (op U) t : Γ(P,U))) hτ</span></span>
+<span class="line" id="L136"><a class="ln" href="#L136">136</a><span>    <span class="keyword">have</span> rel := doubleCoverTrace_kernel_product p π U (oddFunction π i U x) (oddFunction π i U y) (zero x) (zero y)</span></span>
+<span class="line" id="L137"><a class="ln" href="#L137">137</a><span>    <span class="keyword">rw</span> [rel]</span></span>
+<span class="line" id="L138"><a class="ln" href="#L138">138</a><span>    <span class="keyword">apply</span> congrArg (π.app U)</span></span>
+<span class="line" id="L139"><a class="ln" href="#L139">139</a><span>    unfold doubleSolidOddProduct</span></span>
+<span class="line" id="L140"><a class="ln" href="#L140">140</a><span>    <span class="keyword">rw</span> [hF]</span></span>
+<span class="line" id="L141"><a class="ln" href="#L141">141</a><span>    change τ.val.app (op U) (oddFunction π i U x * oddFunction π i U y) = τ.val.app (op U) _</span></span>
+<span class="line" id="L142"><a class="ln" href="#L142">142</a><span>    <span class="keyword">exact</span> congrArg (τ.val.app (op U)) (hq U x y).symm</span></span>
+<span class="line" id="L143"><a class="ln" href="#L143">143</a><span>  <span class="keyword">exact</span> ⟨F, doubleSolid_equation_ne_zero π F hA, hA, quarticCoverIsoOfPushforwardAlgebra π F hA⟩</span></span>
+<span class="line" id="L144"><a class="ln" href="#L144">144</a><span></span></span>
+<span class="line" id="L145"><a class="ln" href="#L145">145</a><span>/<span class="comment">-- The approved intrinsic invariants and a supplied complete degree-two map suffice for the actual</span></span></span>
+<span class="line" id="L146"><a class="ln" href="#L146">146</a><span>quartic equation and cyclic-cover isomorphism, with the original map as <span class="keyword">structure</span> morphism. -/</span></span>
+<span class="line" id="L147"><a class="ln" href="#L147">147</a><span><span class="keyword">theorem</span> quarticDoubleAlgebra_of_completeMap {k : Type u} [Field k] [IsAlgClosed k] [CharZero k]</span></span>
+<span class="line" id="L148"><a class="ln" href="#L148">148</a><span>    {X : Scheme.{u}} (s : X ⟶ Spec (.of k)) [IsProjectiveVariety k s] [Smooth s]</span></span>
+<span class="line" id="L149"><a class="ln" href="#L149">149</a><span>    (hd : topologicalKrullDim X = 3) (H : X.Modules) [Stacks.Ample.IsInvertibleModule X H]</span></span>
+<span class="line" id="L150"><a class="ln" href="#L150">150</a><span>    (ample : Scheme.Modules.IsAmple X H) (square : Nonempty (sheafDual (canonicalBundle s) ≅ H ⊗ H))</span></span>
+<span class="line" id="L151"><a class="ln" href="#L151">151</a><span>    (degree : selfIntersectionNumber k s (𝟙 X) 3 hd.le H = 2)</span></span>
+<span class="line" id="L152"><a class="ln" href="#L152">152</a><span>    (π : X ⟶ DoubleSolidBase k) (map : HasCompleteDoubleSolidMap s H π) :</span></span>
+<span class="line" id="L153"><a class="ln" href="#L153">153</a><span>    ∃ F : polyGrading k 3 4, F.val ≠ 0 ∧ HasQuarticPushforwardAlgebra π F ∧</span></span>
+<span class="line" id="L154"><a class="ln" href="#L154">154</a><span>      ∃ e : X ≅ QuarticDoubleCover F, e.hom ≫ quarticDoubleProjection F = π := <span class="keyword">by</span></span></span>
+<span class="line" id="L155"><a class="ln" href="#L155">155</a><span>  obtain ⟨tri,⟨pol⟩,_,fin,_,rank⟩ := map</span></span>
+<span class="line" id="L156"><a class="ln" href="#L156">156</a><span>  letI : IsFinite π := fin</span></span>
+<span class="line" id="L157"><a class="ln" href="#L157">157</a><span>  letI : Stacks.Morphisms.IsFiniteLocallyFreeOfRank π 2 := rank</span></span>
+<span class="line" id="L158"><a class="ln" href="#L158">158</a><span>  letI : IsIntegral X := (inferInstance : IsVariety k s).toIsIntegral</span></span>
+<span class="line" id="L159"><a class="ln" href="#L159">159</a><span>  <span class="keyword">apply</span> quarticDoubleAlgebra_of_degreeTwoSections</span></span>
+<span class="line" id="L160"><a class="ln" href="#L160">160</a><span>  <span class="keyword">rw</span> [tri]</span></span>
+<span class="line" id="L161"><a class="ln" href="#L161">161</a><span>  <span class="keyword">let</span> A := polyGrading k 3</span></span>
+<span class="line" id="L162"><a class="ln" href="#L162">162</a><span>  <span class="keyword">let</span> P := DoubleSolidBase k</span></span>
+<span class="line" id="L163"><a class="ln" href="#L163">163</a><span>  <span class="keyword">let</span> L := doubleSolidTwist k 1</span></span>
+<span class="line" id="L164"><a class="ln" href="#L164">164</a><span>  letI : Stacks.Ample.IsInvertibleModule X ((Scheme.Modules.pullback π).obj L) := isInvertible_pullbackObj π L</span></span>
+<span class="line" id="L165"><a class="ln" href="#L165">165</a><span>  <span class="keyword">let</span> pol₂ : (Scheme.Modules.pullback π).obj (doubleSolidTwist k 2) ≅ Stacks.Ample.tensorPowModule X H 2 :=</span></span>
+<span class="line" id="L166"><a class="ln" href="#L166">166</a><span>    (Scheme.Modules.pullback π).mapIso (Stacks.AlgebraicGeometry.ProjTwistPowers.tensorPowModuleIsoTwistingSheaf A</span></span>
+<span class="line" id="L167"><a class="ln" href="#L167">167</a><span>      (MvPolynomial.adjoin_homogeneousSubmodule_one_eq_top (Fin 4) k) 2).symm ≪≫</span></span>
+<span class="line" id="L168"><a class="ln" href="#L168">168</a><span>    Stacks.AlgebraicGeometry.HyperplaneTwistSequence.pullbackTensorPowModuleIntIso π L 2 ≪≫</span></span>
+<span class="line" id="L169"><a class="ln" href="#L169">169</a><span>    Stacks.AlgebraicGeometry.HyperplaneTwistSequence.tensorPowModuleIsoOfIsoInt X _ H pol 2</span></span>
+<span class="line" id="L170"><a class="ln" href="#L170">170</a><span>  <span class="keyword">have</span> count := (indexTwoHilbertStatement_proved k X s hd H ample square).2.2.2</span></span>
+<span class="line" id="L171"><a class="ln" href="#L171">171</a><span>  <span class="keyword">rw</span> [degree] at count</span></span>
+<span class="line" id="L172"><a class="ln" href="#L172">172</a><span>  <span class="keyword">have</span> h := finrank_cohomologyOverField_eq_of_iso k s pol₂ 0</span></span>
+<span class="line" id="L173"><a class="ln" href="#L173">173</a><span>  <span class="keyword">rw</span> [← finrank_globalSectionsOverField, ← finrank_globalSectionsOverField] at h</span></span>
+<span class="line" id="L174"><a class="ln" href="#L174">174</a><span>  omega</span></span>
+<span class="line" id="L175"><a class="ln" href="#L175">175</a><span></span></span>
+<span class="line" id="L176"><a class="ln" href="#L176">176</a><span><span class="keyword">end</span> FanoThreefolds</span></span>
+<span class="line" id="L177"><a class="ln" href="#L177">177</a><span></span></span>
+<span class="line" id="L178"><a class="ln" href="#L178">178</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L179"><a class="ln" href="#L179">179</a><span></span></span>
+<span class="line" id="L180"><a class="ln" href="#L180">180</a><span>section</span></span>
+<span class="line" id="L181"><a class="ln" href="#L181">181</a><span></span></span>
+<span class="line" id="L182"><a class="ln" href="#L182">182</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory</span></span>
+<span class="line" id="L183"><a class="ln" href="#L183">183</a><span><span class="keyword">open</span> Stacks.AlgebraicGeometry.ProjPolyChart (projToSpecCoeff)</span></span>
+<span class="line" id="L184"><a class="ln" href="#L184">184</a><span>universe u</span></span>
+<span class="line" id="L185"><a class="ln" href="#L185">185</a><span></span></span>
+<span class="line" id="L186"><a class="ln" href="#L186">186</a><span><span class="keyword">namespace</span> FanoThreefolds</span></span>
+<span class="line" id="L187"><a class="ln" href="#L187">187</a><span></span></span>
+<span class="line" id="L188"><a class="ln" href="#L188">188</a><span>/<span class="comment">-- The complete hyperplane system of an intrinsic degree-two index-two threefold is</span></span></span>
+<span class="line" id="L189"><a class="ln" href="#L189">189</a><span>the double cover of its projective three-space branched along a smooth quartic. -/</span></span>
+<span class="line" id="L190"><a class="ln" href="#L190">190</a><span><span class="keyword">theorem</span> intrinsicQuarticDoubleSolidStatement_proved : IntrinsicQuarticDoubleSolidStatement.{u} := <span class="keyword">by</span></span></span>
+<span class="line" id="L191"><a class="ln" href="#L191">191</a><span>  <span class="keyword">intro</span> k _ _ _ X s _ _ hd H _ ample square cube</span></span>
+<span class="line" id="L192"><a class="ln" href="#L192">192</a><span>  obtain ⟨π, complete⟩ := exists_completeDoubleSolidMap s hd H ample square cube</span></span>
+<span class="line" id="L193"><a class="ln" href="#L193">193</a><span>  obtain ⟨F, nonzero, algebra, e, overBase⟩ :=</span></span>
+<span class="line" id="L194"><a class="ln" href="#L194">194</a><span>    quarticDoubleAlgebra_of_completeMap s hd H ample square cube π complete</span></span>
+<span class="line" id="L195"><a class="ln" href="#L195">195</a><span>  <span class="keyword">have</span> triangle : e.hom ≫ (quarticDoubleProjection F ≫ projToSpecCoeff k 3) = s := <span class="keyword">by</span></span></span>
+<span class="line" id="L196"><a class="ln" href="#L196">196</a><span>    <span class="keyword">rw</span> [← Category.assoc, overBase, complete.1]</span></span>
+<span class="line" id="L197"><a class="ln" href="#L197">197</a><span>  <span class="keyword">have</span> smooth : Smooth (quarticDoubleProjection F ≫ projToSpecCoeff k 3) := <span class="keyword">by</span></span></span>
+<span class="line" id="L198"><a class="ln" href="#L198">198</a><span>    <span class="keyword">have</span> fac : e.inv ≫ s = quarticDoubleProjection F ≫ projToSpecCoeff k 3 := <span class="keyword">by</span></span></span>
+<span class="line" id="L199"><a class="ln" href="#L199">199</a><span>      <span class="keyword">rw</span> [← triangle, Iso.inv_hom_id_assoc]</span></span>
+<span class="line" id="L200"><a class="ln" href="#L200">200</a><span>    <span class="keyword">rw</span> [← fac]</span></span>
+<span class="line" id="L201"><a class="ln" href="#L201">201</a><span>    infer_instance</span></span>
+<span class="line" id="L202"><a class="ln" href="#L202">202</a><span>  <span class="keyword">exact</span> ⟨doubleSolidSectionCount s hd H ample square cube, doubleSolidGlobalGeneration s hd H ample square cube,</span></span>
+<span class="line" id="L203"><a class="ln" href="#L203">203</a><span>    π, complete, F, nonzero, doubleSolid_branch_smooth_of_smooth F nonzero smooth,</span></span>
+<span class="line" id="L204"><a class="ln" href="#L204">204</a><span>    doubleSolid_quartic_branch_agreement F nonzero, algebra, e, overBase⟩</span></span>
+<span class="line" id="L205"><a class="ln" href="#L205">205</a><span></span></span>
+<span class="line" id="L206"><a class="ln" href="#L206">206</a><span><span class="keyword">end</span> FanoThreefolds</span></span>
+<span class="line" id="L207"><a class="ln" href="#L207">207</a><span></span></span>
+<span class="line" id="L208"><a class="ln" href="#L208">208</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L209"><a class="ln" href="#L209">209</a><span></span></span></code></pre></main></body></html>

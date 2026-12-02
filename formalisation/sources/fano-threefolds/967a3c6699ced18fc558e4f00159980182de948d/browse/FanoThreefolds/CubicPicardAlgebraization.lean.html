@@ -1,0 +1,108 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FanoThreefolds/CubicPicardAlgebraization.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/FanoThreefolds/CubicPicardAlgebraization.lean">Raw source</a></p><h1>FanoThreefolds/CubicPicardAlgebraization.lean</h1><p class="checkpoint">Accepted checkpoint 967a3c6699ced18fc558e4f00159980182de948d</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> FanoThreefolds.CubicPicardAmbient</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span><span class="keyword">import</span> FanoThreefolds.CubicPicardAdic</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span><span class="keyword">import</span> FanoThreefolds.CubicTransport</span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.Algebraization.LefschetzSerreConditionAlgebraization</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.PuncturedSpectrumPicard.FormalPicardAlgebraization</span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span></span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory Opposite</span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span><span class="keyword">open</span> Stacks.AlgebraicGeometry.ProjPolyChart (polyGrading projToSpecCoeff)</span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span><span class="keyword">open</span> AlgebraicGeometry.ProjectiveSpectrum.Proj (degreeSection twistingSheaf)</span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span><span class="keyword">open</span> Stacks.Picard (ofScheme schemePullbackClass schemePullbackClass_comp</span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span>  picardRepresentative classOf_picardRepresentative pullbackClass_classOf)</span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span><span class="keyword">open</span> Stacks.PuncturedSpectrumPicard (classModule)</span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span><span class="keyword">open</span> Stacks.Algebraization</span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span></span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span>universe u</span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span>attribute [local <span class="keyword">instance</span>] MvPolynomial.gradedAlgebra</span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span></span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span><span class="keyword">namespace</span> FanoThreefolds</span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span></span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span>set_option maxHeartbeats 1400000 in</span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span>/<span class="comment">-- Algebraization of a tower of invertible modules along an ample Cartier divisor of a</span></span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span>proper factorial S₃ variety. The global invertible sheaf restricts to the prescribed</span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span><span class="keyword">class</span> on the bottom stage. -/</span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span><span class="keyword">theorem</span> exists_ambient_picardClass_of_idealPowerStageModules</span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span>    {k : Type u} [Field k] {P : Scheme.{u}} (p : P ⟶ Spec (.of k)) [IsProperVariety k p]</span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span>    [IsNoetherian P] (D : P.IdealSheafData) [Stacks.Divisors.IsEffectiveCartierDivisor D]</span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span>    (hamp : Scheme.Modules.IsAmple P (Stacks.Divisors.divisorSheaf D))</span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span>    (hS : letI : IsLocallyNoetherian P := LocallyOfFiniteType.isLocallyNoetherian p</span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span>          HasPropertySk P 3) (hd : ((3 : ℕ) : WithBot ℕ∞) ≤ topologicalKrullDim P)</span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span>    (hfactorial : ∀ x : P, UniqueFactorizationMonoid (P.presheaf.stalk x))</span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span>    (c₀ : ofScheme (D ^ (0 + 1)).subscheme) (M : Stacks.Coherent.IdealPowerStageModules D)</span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span>    (hM : ∀ n, Scheme.Modules.IsFiniteLocallyFree (M.obj n))</span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span>    (h₀ : Nonempty (M.obj 0 ≅ classModule c₀)) :</span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span>    ∃ a : ofScheme P, schemePullbackClass (D ^ (0 + 1)).subschemeι a = c₀ := <span class="keyword">by</span></span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span>  classical</span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>  letI : IsLocallyNoetherian P := LocallyOfFiniteType.isLocallyNoetherian p</span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span>  <span class="keyword">have</span> hfree : IsFiniteLocallyFreeAdic D M.adicSystem :=</span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span>    fun n =&gt; ⟨M.obj n, hM n, ⟨eqToIso (M.adicSystem_obj n).symm⟩⟩</span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span>  obtain ⟨G, ⟨e⟩, V, hV, hG⟩ :=</span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>    exists_completion_iso_of_hasPropertySk_three p D hamp M.adicSystem hfree hd hS</span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>  letI : IsLocallyNoetherian V.toScheme := isLocallyNoetherian_of_isOpenImmersion V.ι</span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span>  <span class="keyword">have</span> hrange : Set.range (D ^ (0 + 1)).subschemeι.base ⊆ (V : Set P) := <span class="keyword">by</span></span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span>    change Set.range (D ^ (0 + 1)).subschemeι ⊆ (V : Set P)</span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span>    <span class="keyword">rw</span> [Scheme.IdealSheafData.range_subschemeι, Scheme.IdealSheafData.support_pow_succ]</span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span>    <span class="keyword">exact</span> hV</span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span>  obtain ⟨j, hj, ⟨ej⟩⟩ := M.exists_pullback_iso_of_completion_iso V hrange</span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span>    (restrictCoherentModules V.ι G)</span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span>    ((completionRestrictOpenIso V.ι D G).symm ≪≫ Functor.isoWhiskerRight e _)</span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span>  <span class="keyword">let</span> GV := (restrictCoherentModules V.ι G).obj</span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span>  obtain ⟨W, hW, hinv⟩ :=</span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span>    Stacks.PuncturedSpectrumPicard.exists_opens_isInvertible_of_pullback_iso</span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span>      GV hG j c₀ (ej ≪≫ h₀.some)</span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span>  <span class="keyword">have</span> hjW : Set.range j.base ⊆ Set.range W.ι.base := <span class="keyword">by</span> rwa [Scheme.Opens.range_ι]</span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span>  <span class="keyword">let</span> j&#x27; := IsOpenImmersion.lift W.ι j hjW</span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span>  <span class="keyword">have</span> hj&#x27; : j&#x27; ≫ W.ι = j := IsOpenImmersion.lift_fac _ _ _</span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span>  <span class="keyword">let</span> cW := W.toScheme.picardClass ((Scheme.Modules.pullback W.ι).obj GV) hinv</span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span>  <span class="keyword">have</span> hW0 : schemePullbackClass j&#x27; cW = c₀ := <span class="keyword">by</span></span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span>    refine (pullbackClass_classOf j&#x27;.toLRSHom.toShHom _ hinv).trans ?_</span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span>    <span class="keyword">rw</span> [← classOf_picardRepresentative _ c₀]</span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span>    <span class="keyword">exact</span> (Stacks.SheafOfModules.picardClass_eq_iff _ _ _ _ _ _).mpr</span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span>      ⟨(Scheme.Modules.pullbackComp j&#x27; W.ι).app GV ≪≫</span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span>        (Scheme.Modules.pullbackCongr hj&#x27;).app GV ≪≫ ej ≪≫ h₀.some⟩</span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span>  <span class="keyword">let</span> U := V.ι &#x27;&#x27;ᵁ W</span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span>  <span class="keyword">let</span> eW := V.ι.isoImage W</span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span>  obtain ⟨a, ha⟩ := surjective_open_picard_of_factorial_complement U</span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span>    (fun x _ =&gt; hfactorial x) (schemePullbackClass eW.inv cW)</span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span>  <span class="keyword">have</span> triangle : (j&#x27; ≫ eW.hom) ≫ U.ι = (D ^ (0 + 1)).subschemeι := <span class="keyword">by</span></span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span>    <span class="keyword">rw</span> [Category.assoc, Scheme.Hom.isoImage_hom_ι, ← Category.assoc j&#x27;, hj&#x27;, hj]</span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span>  refine ⟨a, ?_⟩</span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span>  <span class="keyword">rw</span> [← triangle, ← schemePullbackClass_comp, ha, schemePullbackClass_comp,</span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span>    Category.assoc, eW.hom_inv_id, Category.comp_id, hW0]</span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span></span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span>/<span class="comment">-- Every Picard class of the cubic extends to ambient projective four-space along</span></span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span>the supplied closed immersion. -/</span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span><span class="keyword">theorem</span> surjective_pullbackPicardHom_cubic {k : Type u} [Field k] {X : Scheme.{u}}</span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span>    (j : X ⟶ AlgebraicGeometry.Proj (polyGrading k 4)) [IsClosedImmersion j]</span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span>    (F : polyGrading k 4 3) (hF : (F : MvPolynomial (Fin 5) k) ≠ 0)</span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span>    (hJ : j.ker = cubicIdeal k F) : Function.Surjective (Stacks.SheafOfModules.pullbackPicardHom j) := <span class="keyword">by</span></span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span>  <span class="keyword">let</span> P := AlgebraicGeometry.Proj (polyGrading k 4)</span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span>  <span class="keyword">let</span> p := projToSpecCoeff k 4</span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span>  <span class="keyword">let</span> D := cubicIdeal k F</span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span>  letI : IsIntegral P := Stacks.AlgebraicGeometry.ProjPolyChart.isIntegral_proj k 4</span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span>  letI : IsProper p := Stacks.ProjCoherentCohomologyFinite.isProper_projToSpecCoeff k 4</span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span>  letI : IsVariety k p := IsVariety.mk</span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span>  letI : IsProperVariety k p := IsProperVariety.mk</span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span>  letI : IsLocallyNoetherian P := LocallyOfFiniteType.isLocallyNoetherian p</span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span>  letI : CompactSpace P := (quasiCompact_iff_compactSpace p).mp inferInstance</span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span>  letI : IsNoetherian P := ⟨⟩</span></span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a><span>  letI : Stacks.Divisors.IsEffectiveCartierDivisor D := cubicEquation_cartier k F hF</span></span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a><span>  obtain ⟨hS, h4, hfactorial⟩ := projectiveFour_serre_dimension_factorial k</span></span>
+<span class="line" id="L91"><a class="ln" href="#L91">91</a><span>  <span class="keyword">have</span> hd : ((3 : ℕ) : WithBot ℕ∞) ≤ topologicalKrullDim P := <span class="keyword">by</span> <span class="keyword">rw</span> [h4]; norm_num</span></span>
+<span class="line" id="L92"><a class="ln" href="#L92">92</a><span>  <span class="keyword">have</span> hs : Function.Surjective (schemePullbackClass (D ^ (0 + 1)).subschemeι) := <span class="keyword">by</span></span></span>
+<span class="line" id="L93"><a class="ln" href="#L93">93</a><span>    <span class="keyword">intro</span> c</span></span>
+<span class="line" id="L94"><a class="ln" href="#L94">94</a><span>    obtain ⟨M, hM, h₀⟩ := exists_picard_idealPowerStageModules k D inferInstance c</span></span>
+<span class="line" id="L95"><a class="ln" href="#L95">95</a><span>    <span class="keyword">exact</span> exists_ambient_picardClass_of_idealPowerStageModules p D (isAmple_cubic_divisorSheaf k F hF)</span></span>
+<span class="line" id="L96"><a class="ln" href="#L96">96</a><span>      hS hd hfactorial c M hM h₀</span></span>
+<span class="line" id="L97"><a class="ln" href="#L97">97</a><span>  <span class="keyword">have</span> hD : Function.Surjective (schemePullbackClass D.subschemeι) := <span class="keyword">by</span></span></span>
+<span class="line" id="L98"><a class="ln" href="#L98">98</a><span>    <span class="keyword">have</span> hbase : D ^ (0 + 1 : ℕ) = D := pow_one D</span></span>
+<span class="line" id="L99"><a class="ln" href="#L99">99</a><span>    <span class="keyword">exact</span> (congrArg (fun I : P.IdealSheafData =&gt;</span></span>
+<span class="line" id="L100"><a class="ln" href="#L100">100</a><span>      Function.Surjective (schemePullbackClass I.subschemeι)) hbase).mp hs</span></span>
+<span class="line" id="L101"><a class="ln" href="#L101">101</a><span>  obtain ⟨e, he⟩ := exists_equationPresentation j F hJ</span></span>
+<span class="line" id="L102"><a class="ln" href="#L102">102</a><span>  <span class="keyword">intro</span> c</span></span>
+<span class="line" id="L103"><a class="ln" href="#L103">103</a><span>  obtain ⟨a, ha⟩ := hD (schemePullbackClass e.inv c)</span></span>
+<span class="line" id="L104"><a class="ln" href="#L104">104</a><span>  refine ⟨a, ?_⟩</span></span>
+<span class="line" id="L105"><a class="ln" href="#L105">105</a><span>  <span class="keyword">rw</span> [← schemePullbackClass_eq_pullbackPicardHom, ← he, ← schemePullbackClass_comp, ha,</span></span>
+<span class="line" id="L106"><a class="ln" href="#L106">106</a><span>    schemePullbackClass_comp, e.hom_inv_id, Stacks.Picard.schemePullbackClass_id]</span></span>
+<span class="line" id="L107"><a class="ln" href="#L107">107</a><span></span></span>
+<span class="line" id="L108"><a class="ln" href="#L108">108</a><span><span class="keyword">end</span> FanoThreefolds</span></span></code></pre></main></body></html>
