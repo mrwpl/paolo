@@ -45,8 +45,8 @@
       row.textContent=(counts.total!==undefined?counts.total+" curated milestones: ":"")+parts.join(" · ")+".";
       box.append(row);
       const kinds=make("div","formalisation-kind-summary");
-      const countKinds={definitions:"boxes containing checked definitions",conditional:"boxes with conditional results",optional:"optional extensions"};
-      Object.entries(countKinds).forEach(([key,label])=>{const count=counts[key];if(Number(count)>0)kinds.append(badge(key,count+" "+label));});
+      const countKinds={definitions:["box containing a checked definition","boxes containing checked definitions"],conditional:["box with conditional results","boxes with conditional results"],optional:["optional extension","optional extensions"]};
+      Object.entries(countKinds).forEach(([key,labels])=>{const count=Number(counts[key]);if(count>0)kinds.append(badge(key,count+" "+labels[count===1?0:1]));});
       if(kinds.childNodes.length)box.append(kinds);
       box.append(make("p","","Kind tags are subsets of the status counts and may overlap. Verified milestones can include checked definitions. Counts do not measure mathematical effort."));
       const links=make("nav","formalisation-source-nav");links.setAttribute("aria-label","Published project sources");
