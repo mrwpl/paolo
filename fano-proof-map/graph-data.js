@@ -3,9 +3,9 @@ window.FANO_GRAPH = {
   "meta": {
     "title": "The rank-one Fano proof map",
     "scope": "A curated mathematical roadmap toward the 17 deformation families of smooth complex Fano threefolds with numerical Picard number one.",
-    "snapshot": "2026-12-02T06:23:30.633631+00:00 · accepted source snapshot",
-    "checkpoint": "b11870b1853f859f699c63cef4df36c2c53df056",
-    "updatedAt": "2026-12-02T06:23:30.633631+00:00",
+    "snapshot": "2026-12-02T08:38:11.956633+00:00 · accepted source snapshot",
+    "checkpoint": "3c0dd2c7011fa5e86371836615a7f87546caf1da",
+    "updatedAt": "2026-12-02T08:38:11.956633+00:00",
     "fieldScope": "Final classification over ℂ. Many verified local algebraic theorems hold over algebraically closed fields of characteristic zero at arbitrary Lean universe u; the regular-pair cancellation and chart theorem hold over any field.",
     "versionPins": {
       "Lean": "v4.35.0",
@@ -41,47 +41,48 @@ window.FANO_GRAPH = {
       "At the recorded project checkpoint, the public FanoThreefolds import exports the supplied weighted-sextic invariant package, explicit Fermat example and actual nonempty coefficient-space open over the original algebraically closed characteristic-zero field at arbitrary universe. The public build, named and independently expanded type checks, normal axiom audit and separate direct Lean replay passed. Transitive axiom reports match and use only propext, Classical.choice and Quot.sound. All 213 local source hashes in the public import/audit closure match the accepted checkpoint. The eleven original dependency pins and frozen del Pezzo supplement are preserved. At that checkpoint the graph had 129 nodes: 67 verified, 3 partial and 59 open; all 27 Panel B nodes are verified. This completes the recorded index-two model boxes, not connectedness or deformation-family classification.",
       "At the recorded project checkpoint, the public FanoThreefolds import exports three Panel G packages: the rank-one primitive and conventional exact-index bound, polarized recognition and actual supplied invariants/existence for polynomial projective three-space, and polarized recognition and actual supplied invariants/existence for smooth quadratic hypersurfaces in polynomial projective four-space. All statements retain the original algebraically closed characteristic-zero field and arbitrary Lean universe u. The public build and combined named/expanded audit with separate direct Lean replay record 22 type ascriptions and three matching standard-only axiom reports. Of the 23 accepted source files, 22 are integrated byte-for-byte; the quadric recognition file has only a local tensor-category helper declaration renamed to avoid an import-name collision. Its type, body, local scope, theorem bodies, Targets and Audits are unchanged, and the original isolated campaign is preserved. The individual packages were accepted on 30 November; the conventional-input aggregates were accepted on 2 December. The index-one branch and deformation-family identification remain separate; no additional deformation-family certificate follows from the three packages.",
       "The public map links accepted source declarations and a versioned source release. Detailed audit records, internal locations and working records remain private.",
-      "On 2 December 2026 the conventional-input rank-one reduction and combined exact-index-three/four polarized model theorem passed the public build and a separate Lean replay, with 11 arbitrary-universe type ascriptions and five matching standard-only axiom lists. The primitive ample generator is an output. These two assembly results do not supply the ten index-one models or deformation-family certificates."
+      "On 2 December 2026 the conventional-input rank-one reduction and combined exact-index-three/four polarized model theorem passed the public build and a separate Lean replay, with 11 arbitrary-universe type ascriptions and five matching standard-only axiom lists. The primitive ample generator is an output. These two assembly results do not supply the ten index-one models or deformation-family certificates.",
+      "The accepted Panel E handback proves genus numerics, supplied quartic invariants and an explicit example, integral first members, regular cuts and a base-subscheme dimension bound. The finite degree-one-or-two map theorem assumes global generation. General generation, the degree-one immersion, double quadrics, the genus-three coefficient open and genus bounds remain open. The public build and direct replay agree on 43 standard-only axiom inventories, with 16 type ascriptions and 244 local closure hashes."
     ],
-    "mainCheckpoint": "2 December 2026 · conventional rank-one and high-index assembly",
-    "bookPdfPages": 93,
-    "bookPdfSha256": "1b0222bcec1ea96f53cd736a9ceeaf67d5bdcf43ce272093be61c646cd066d81"
+    "mainCheckpoint": "2 December 2026 · accepted Panel E foundations; intrinsic generation remains open",
+    "bookPdfPages": 96,
+    "bookPdfSha256": "33437dae01445af800d6c77218c9bc59ced3899b1e6e620498eeada57364a60a"
   },
   "panels": [
     {
       "id": "A",
       "title": "Whole rank-one classification",
-      "bookPage": 76,
+      "bookPage": 79,
       "description": "Overview: every arrow runs from a supporting result toward the result it helps prove. The final goal is exactly 17 deformation families."
     },
     {
       "id": "B",
       "title": "The five index-two models",
-      "bookPage": 77,
+      "bookPage": 80,
       "description": "All 27 index-two boxes are verified: the five intrinsic recognition cases, primitive degree bound, integral Picard reduction, supplied-model invariants in degrees one through five, and the recorded existence results. The weighted-sextic and Grassmannian-section coefficient opens are actual nonempty parameter loci. Connectedness and deformation-family certificates remain separate."
     },
     {
       "id": "C",
       "title": "Degree four: intrinsic recognition",
-      "bookPage": 79,
+      "bookPage": 82,
       "description": "Completed intrinsic degree-four route: remove fixed divisors, use actual regular curves and length-two tests, embed by the complete system, and identify the full two-quadric image ideal."
     },
     {
       "id": "D",
       "title": "Degree four: supplied construction",
-      "bookPage": 80,
+      "bookPage": 83,
       "description": "Completed supplied-model route: actual Cartier cuts, geometry, adjunction, numerical and Picard invariants; an explicit smooth nonempty model exists. The first quadric may be singular. Deformation-family claims remain open."
     },
     {
       "id": "E",
       "title": "The ten index-one genera",
-      "bookPage": 81,
-      "description": "All ten model branches, including special genus-three and genus-six members. Dashed high-genus routes are alternatives, not jointly mandatory."
+      "bookPage": 84,
+      "description": "Genus numerics are verified. Anticanonical cuts, conditional finite image degree and the supplied quartic branch give partial progress; general generation, genus bounds, all-model recognition and remaining model packages stay open."
     },
     {
       "id": "F",
       "title": "Existence, exhaustion and deformation classes",
-      "bookPage": 83,
+      "bookPage": 86,
       "description": "Close the gap between model theorems and the theorem that there are exactly seventeen deformation families."
     },
     {
@@ -3234,26 +3235,26 @@ window.FANO_GRAPH = {
       "title": "Index-one numerical genus and sections",
       "statement": "For primitive H=−K_X, H³=2g−2 with integral g≥2, and h⁰(H)=g+2 after the required vanishing and Riemann–Roch comparisons.",
       "hypotheses": [
-        "X is a smooth projective integral threefold over an algebraically closed field k of characteristic zero.",
-        "Statements are intended at arbitrary Lean universe u unless this node explicitly restricts to ℂ.",
-        "The conventional numerical Picard number ρ(X) is one.",
-        "Pic(X)=ℤ[H], with H primitive and ample; −K_X = rH.",
-        "r=1.",
-        "X is Fano: its actual anticanonical invertible sheaf ω_X⁻¹ is ample."
+        "X is a smooth projective integral threefold over its original algebraically closed characteristic-zero field, at arbitrary Lean universe u.",
+        "The actual anticanonical invertible sheaf A is ample and the conventional numerical Picard number is one.",
+        "The greatest positive integral Picard divisibility exponent of A is exactly one; a primitive Picard generator is not an extra hypothesis."
       ],
       "conclusion": "For primitive H=−K_X, H³=2g−2 with integral g≥2, and h⁰(H)=g+2 after the required vanishing and Riemann–Roch comparisons.",
-      "status": "planned",
-      "origin": "unassigned",
+      "status": "verified",
+      "origin": "project",
       "panels": [
         "E"
       ],
       "family": "index1",
-      "details": "This is an index-one package; the verified half-anticanonical formula has different hypotheses and cannot simply be substituted.",
-      "leanDeclarations": [],
+      "details": "The actual anticanonical sheaf A itself generates the full integral Picard group. Its section space is finite dimensional, all positive cohomology vanishes, and an integer g ≥ 2 satisfies the pinned actual cube A³ = 2g − 2 and h⁰(A) = g + 2. The generator is derived from conventional rank-one and exact-index-one inputs. This gives no upper genus bound and does not exclude genus eleven.",
+      "leanDeclarations": [
+        "FanoThreefolds.PanelE.genusNumericsStatement_proved",
+        "FanoThreefolds.PanelE.indexOneAnticanonicalGenerator"
+      ],
       "evidence": [
         {
-          "label": "Project source and documentation records retained locally.",
-          "kind": "source"
+          "label": "2 December 2026: public library build, 16 type ascriptions and separate direct Lean replay; 43 matching standard-only axiom reports.",
+          "kind": "verification"
         },
         {
           "label": "Iskovskikh–Prokhorov, Fano Varieties (1999)",
@@ -3261,9 +3262,11 @@ window.FANO_GRAPH = {
           "kind": "literature"
         }
       ],
-      "caveats": [],
+      "caveats": [
+        "The allowed genus list and its exclusions remain open."
+      ],
       "dependencies": [
-        "picard-generator"
+        "rank-reduction"
       ],
       "alternativeDependencies": []
     },
@@ -3310,26 +3313,28 @@ window.FANO_GRAPH = {
       "title": "Anticanonical map and its alternatives",
       "statement": "Prove base-point-freeness and the embedding-versus-cover alternatives of |−K_X| for the rank-one index-one cases, including the hyperelliptic possibilities.",
       "hypotheses": [
-        "X is a smooth projective integral threefold over an algebraically closed field k of characteristic zero.",
-        "Statements are intended at arbitrary Lean universe u unless this node explicitly restricts to ℂ.",
-        "The conventional numerical Picard number ρ(X) is one.",
-        "Pic(X)=ℤ[H], with H primitive and ample; −K_X = rH.",
-        "r=1.",
-        "X is Fano: its actual anticanonical invertible sheaf ω_X⁻¹ is ample."
+        "X is a smooth projective integral threefold over its original algebraically closed characteristic-zero field, at arbitrary Lean universe u.",
+        "The actual anticanonical invertible sheaf A is ample and the conventional numerical Picard number is one.",
+        "The greatest positive integral Picard divisibility exponent of A is exactly one; a primitive Picard generator is not an extra hypothesis."
       ],
       "conclusion": "Prove base-point-freeness and the embedding-versus-cover alternatives of |−K_X| for the rank-one index-one cases, including the hyperelliptic possibilities.",
-      "status": "planned",
-      "origin": "unassigned",
+      "status": "partial",
+      "origin": "project",
       "panels": [
         "E"
       ],
       "family": "index1",
-      "details": "A universal very-ampleness claim would lose the genus-two and special genus-three covering cases.",
-      "leanDeclarations": [],
+      "details": "Verified: every nonzero first member is integral; two independent sections cut an integral surface and a regular curve with surjective section restriction; every closed base subscheme has dimension at most one. Assuming generation at all original stalks, the complete morphism is finite, pulls O(1) back to A and has function-field degree one or two onto its actual integral scheme-theoretic image, which may be singular. General global generation and the degree-one closed immersion remain unproved.",
+      "leanDeclarations": [
+        "FanoThreefolds.PanelE.anticanonicalRegularPairStatement_proved",
+        "FanoThreefolds.PanelE.anticanonicalBaseSubscheme_dimension_le_one",
+        "FanoThreefolds.PanelE.anticanonicalFiniteMapOfGenerationStatement_proved",
+        "FanoThreefolds.PanelE.anticanonicalImageDegreeOfGenerationStatement_proved"
+      ],
       "evidence": [
         {
-          "label": "Project source and documentation records retained locally.",
-          "kind": "source"
+          "label": "2 December 2026: public library build, 16 type ascriptions and separate direct Lean replay; 43 matching standard-only axiom reports.",
+          "kind": "verification"
         },
         {
           "label": "Iskovskikh–Prokhorov, Fano Varieties (1999)",
@@ -3337,11 +3342,18 @@ window.FANO_GRAPH = {
           "kind": "literature"
         }
       ],
-      "caveats": [],
+      "caveats": [
+        "The finite-map and image-degree theorems assume global generation; they do not establish it.",
+        "The regular second cut is not proved smooth or integral.",
+        "Degree one onto a possibly nonnormal image is not a proved closed immersion."
+      ],
       "dependencies": [
         "genus-numerics"
       ],
-      "alternativeDependencies": []
+      "alternativeDependencies": [],
+      "milestoneKinds": [
+        "conditional"
+      ]
     },
     {
       "id": "low-genus-rings",
@@ -3736,18 +3748,21 @@ window.FANO_GRAPH = {
         "Ground field ℂ; an admissible expected-dimensional smooth model in the indicated presentation is supplied."
       ],
       "conclusion": "An admissible smooth model of the following form: a quartic in ℙ⁴ or a double cover of a smooth Q³ branched in |4H_Q| has primitive −K=H, H³=4, Pic=ℤ[H] and ρ=1.",
-      "status": "planned",
-      "origin": "unassigned",
+      "status": "partial",
+      "origin": "project",
       "panels": [
         "E"
       ],
       "family": "index1",
-      "details": "Construction includes actual scheme, polarization, canonical bundle, intersection degree and Picard generator comparisons. The exact admissibility predicate is still to be formalised.",
-      "leanDeclarations": [],
+      "details": "The quartic branch is verified over every original algebraically closed characteristic-zero field at arbitrary universe: any supplied closed immersion into polynomial P⁴ whose entire image ideal is a nonzero quartic equation and whose source is smooth has the actual projective/integral/dimension-three, canonical O(-1), ample anticanonical hyperplane, H³ = A³ = 4, integral Picard generator, numerical rho-one and exact index-one package. Its five anticanonical sections generate every stalk. The double-quadric branch remains open.",
+      "leanDeclarations": [
+        "FanoThreefolds.PanelE.smoothQuarticThreefoldStatement_proved",
+        "FanoThreefolds.PanelE.smoothQuartic_anticanonicalLinearSystem"
+      ],
       "evidence": [
         {
-          "label": "Project source and documentation records retained locally.",
-          "kind": "source"
+          "label": "2 December 2026: public library build, 16 type ascriptions and separate direct Lean replay; 43 matching standard-only axiom reports.",
+          "kind": "verification"
         },
         {
           "label": "De Biase–Fatighenti–Tanturri, Fano 3-folds from homogeneous vector bundles over Grassmannians",
@@ -3761,7 +3776,8 @@ window.FANO_GRAPH = {
         }
       ],
       "caveats": [
-        "Both quartic and double-quadric presentations are required; they are not two different deformation-family labels."
+        "The double-quadric invariant package remains unproved here.",
+        "Supplied-model invariants do not give intrinsic genus-three recognition or a deformation-family certificate."
       ],
       "dependencies": [],
       "alternativeDependencies": []
@@ -3820,19 +3836,22 @@ window.FANO_GRAPH = {
         "Ground field ℂ; the corresponding model and its admissibility conditions."
       ],
       "conclusion": "There is a nonempty parameter locus of admissible smooth genus-3 models with the stated rank-one Fano invariants.",
-      "status": "planned",
-      "origin": "unassigned",
+      "status": "partial",
+      "origin": "project",
       "panels": [
         "E",
         "F"
       ],
       "family": "index1",
-      "details": "Existence is separate from universal recognition and from showing all presentations lie in one deformation class.",
-      "leanDeclarations": [],
+      "details": "The explicit Fermat quartic Σᵢ₌₀⁴ xᵢ⁴ = 0 is nonzero, smooth and nonempty over each original algebraically closed characteristic-zero field at arbitrary universe. The supplied-model theorem gives its full genus-three Fano invariant package. The actual smooth coefficient-open parameter locus has not been constructed here; connectedness, double-quadric comparisons and deformation identification remain separate.",
+      "leanDeclarations": [
+        "FanoThreefolds.PanelE.smoothQuarticThreefoldExistenceStatement_proved",
+        "FanoThreefolds.PanelE.fermatQuarticEquation_smooth"
+      ],
       "evidence": [
         {
-          "label": "Project source and documentation records retained locally.",
-          "kind": "source"
+          "label": "2 December 2026: public library build, 16 type ascriptions and separate direct Lean replay; 43 matching standard-only axiom reports.",
+          "kind": "verification"
         },
         {
           "label": "De Biase–Fatighenti–Tanturri, Fano 3-folds from homogeneous vector bundles over Grassmannians",
@@ -3846,7 +3865,8 @@ window.FANO_GRAPH = {
         }
       ],
       "caveats": [
-        "Both quartic and double-quadric presentations are required; they are not two different deformation-family labels."
+        "An explicit example is not a constructed smooth coefficient-open parameter locus.",
+        "No connectedness or deformation identification is inferred."
       ],
       "dependencies": [
         "g3-construction"
