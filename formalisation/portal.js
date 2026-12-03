@@ -9,7 +9,17 @@
   const link = (url, label, cls="") => url ? `<a${cls ? ` class="${cls}"` : ""} href="${escape(url)}">${escape(label)}</a>` : "";
   const date = (value) => value ? new Intl.DateTimeFormat("en-GB", {day:"numeric",month:"long",year:"numeric",timeZone:"UTC"}).format(new Date(value.slice(0,10)+"T12:00:00Z")) : "Date not recorded";
   const pinList = (pins) => `<ul class="pin-list">${(pins || []).map((p) => `<li>${link(p.sourceUrl || (p.url && p.rev ? p.url.replace(/\/$/,"").replace(/\.git$/,"")+"/tree/"+p.rev : p.url),p.name)}<code>${escape(p.rev)}</code></li>`).join("")}</ul>`;
-  let metadata, selectedNode = null, selectedRelationship = null;
+  let metadata, selectedNode = null, selectedRelationship = null, selectedGroup = null;
+  const groupKey = (r) => JSON.stringify([r.from,r.to,r.type]);
+  function groupRelationships(records) {
+    const groups = new Map();
+    records.forEach((r) => {
+      const key=groupKey(r);
+      if(!groups.has(key))groups.set(key,{key,from:r.from,to:r.to,type:r.type,records:[]});
+      groups.get(key).records.push(r);
+    });
+    return [...groups.values()];
+  }
 
   function renderProjects() {
     $("project-grid").innerHTML = metadata.projects.map((p) => {
@@ -33,28 +43,45 @@
     selectedRelationship = id;
     const r = metadata.relationships.find((x) => x.id === id);
     if (!r) return;
+    selectedGroup = groupKey(r);
     const names = entities();
     $("relationship-detail").innerHTML = `<span class="eyebrow">RELATIONSHIP EVIDENCE</span><h3>${escape(r.title)}</h3><span class="relation-kind ${escape(r.type)}">${escape(types[r.type])}</span><p><strong>${escape(names.get(r.from)?.title || r.from)}</strong><br><span aria-hidden="true">↓</span> supplies <br><strong>${escape(names.get(r.to)?.title || r.to)}</strong></p>${paragraphs(r.summary)}<h4>Method and granularity</h4>${paragraphs(r.method)}<h4>Supplying version</h4><code>${escape(r.supplierVersion || "See evidence")}</code><h4>Consuming version</h4><code>${escape(r.consumerVersion || "See evidence")}</code><h4>Inspectable evidence</h4>${r.evidence?.length ? `<ul>${r.evidence.map((e) => `<li>${link(e.url,e.label)}</li>`).join("")}</ul>` : "<p>No formal declaration dependency is asserted by this relationship.</p>"}`;
+    const count=metadata.relationships.filter((x)=>groupKey(x)===selectedGroup).length;
+    if(count>1)$("relationship-detail").insertAdjacentHTML("afterbegin",`<button class="relationship-button ${escape(r.type)}" type="button" data-group="${escape(selectedGroup)}">Inspect all ${count} records for this arrow</button>`);
     renderGraph();
     if (focus) $("relationship-detail").scrollIntoView({block:"nearest",behavior:"smooth"});
   }
 
+  function selectGroup(key) {
+    const group=groupRelationships(relationships()).find((g)=>g.key===key);
+    if(!group)return;
+    if(group.records.length===1){selectRelationship(group.records[0].id);return;}
+    selectedGroup=key;selectedRelationship=null;
+    const names=entities();
+    $("relationship-detail").innerHTML=`<span class="eyebrow">GROUPED RELATIONSHIP EVIDENCE</span><h3>${escape(types[group.type])}</h3><span class="relation-kind ${escape(group.type)}">${group.records.length} evidence records</span><p><strong>${escape(names.get(group.from)?.title || group.from)}</strong> supplies <strong>${escape(names.get(group.to)?.title || group.to)}</strong>.</p><p>This arrow combines relationships of the same type and direction. Select a record to inspect its statement, versions and verification method.</p>${group.records.map((r)=>`<button class="relationship-button ${escape(r.type)}" type="button" data-relationship="${escape(r.id)}">${escape(r.title)}</button>`).join("")}`;
+    renderGraph();
+  }
+
   function renderGraph() {
     const rs = relationships(), names = entities(), foundations = metadata.foundations || [], projects = metadata.projects;
+    const groups=groupRelationships(rs);
     const positions = new Map();
     const distribute = (items,y) => items.forEach((p,i) => positions.set(p.id,{x:500+(i-(items.length-1)/2)*Math.min(300,760/Math.max(1,items.length-1)),y}));
     distribute(foundations,75); distribute(projects,360);
     const referenced = new Set(rs.flatMap((r) => [r.from,r.to]));
     const byPair = new Map();
-    rs.forEach((r) => { const k=r.from+":"+r.to; if(!byPair.has(k))byPair.set(k,[]);byPair.get(k).push(r); });
+    groups.forEach((r) => { const k=JSON.stringify([r.from,r.to]); if(!byPair.has(k))byPair.set(k,[]);byPair.get(k).push(r); });
     let svg = `<defs>${Object.entries(colors).map(([type,color]) => `<marker id="arrow-${type}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="${color}"/></marker>`).join("")}</defs>`;
-    rs.forEach((r) => {
+    groups.forEach((r) => {
       const from=positions.get(r.from),to=positions.get(r.to); if(!from||!to)return;
-      const sameRow=from.y===to.y, group=byPair.get(r.from+":"+r.to), index=group.indexOf(r)-(group.length-1)/2, bend=index*22;
+      const sameRow=from.y===to.y, pair=byPair.get(JSON.stringify([r.from,r.to])), index=pair.indexOf(r)-(pair.length-1)/2;
+      const bend=index*Math.min(16,48/Math.max(1,pair.length-1));
       let d;
-      if(sameRow){const right=from.x<to.x;const x1=from.x+(right?119:-119),x2=to.x+(right?-119:119);d=`M ${x1} ${from.y+bend} C ${(x1+x2)/2} ${from.y-85+bend*2}, ${(x1+x2)/2} ${to.y-85+bend*2}, ${x2} ${to.y+bend}`;}
+      if(sameRow && Math.abs(from.x-to.x)>340){const y=from.y+37;d=`M ${from.x+bend} ${y} C ${from.x+bend} ${y+78}, ${to.x+bend} ${y+78}, ${to.x+bend} ${y}`;}
+      else if(sameRow){const right=from.x<to.x;const x1=from.x+(right?119:-119),x2=to.x+(right?-119:119);d=`M ${x1} ${from.y+bend} L ${x2} ${to.y+bend}`;}
       else {d=`M ${from.x+bend} ${from.y+37} C ${from.x+bend} ${from.y+155}, ${to.x+bend} ${to.y-155}, ${to.x+bend} ${to.y-37}`;}
-      svg+=`<g class="dependency-edge ${escape(r.type)}${selectedRelationship===r.id?" selected":""}" tabindex="0" role="button" data-relationship="${escape(r.id)}" aria-label="${escape(types[r.type]+": "+r.title+". "+(names.get(r.from)?.title||r.from)+" supplies "+(names.get(r.to)?.title||r.to))}"><title>${escape(r.title)}</title><path class="edge-target" d="${d}"/><path class="edge-visible" d="${d}" stroke="${colors[r.type]}" marker-end="url(#arrow-${r.type})"/></g>`;
+      const label=types[r.type]+": "+(names.get(r.from)?.title||r.from)+" supplies "+(names.get(r.to)?.title||r.to)+". "+r.records.length+" evidence record"+(r.records.length===1?"":"s");
+      svg+=`<g class="dependency-edge ${escape(r.type)}${selectedGroup===r.key?" selected":""}" tabindex="0" role="button" data-group="${escape(r.key)}" aria-label="${escape(label)}"><title>${escape(label)}</title><path class="edge-target" d="${d}"/><path class="edge-visible" d="${d}" stroke="${colors[r.type]}" marker-end="url(#arrow-${r.type})"/></g>`;
     });
     positions.forEach((pos,id) => {
       const e=names.get(id),isProject=projects.some((p)=>p.id===id), muted=rs.length && !referenced.has(id);
@@ -64,18 +91,19 @@
       svg+=`<g class="graph-node${selectedNode===id?" selected":""}" tabindex="0" role="button" data-node="${escape(id)}" aria-label="Filter relationships involving ${escape(e.title)}"${muted?' opacity=".45"':""}><rect x="${pos.x-119}" y="${pos.y-37}" width="238" height="74" rx="7"/>${lines.map((line,i)=>`<text x="${pos.x}" y="${pos.y+(lines.length===1?-2:-12+i*20)}" text-anchor="middle">${escape(line)}</text>`).join("")}${lines.length===1?`<text class="node-subtitle" x="${pos.x}" y="${pos.y+20}" text-anchor="middle">${isProject?"Accepted project snapshot":"Pinned upstream library"}</text>`:""}</g>`;
     });
     $("dependency-graph").innerHTML=svg;
-    $("graph-caption").textContent=rs.length+" inspectable relationship"+(rs.length===1?"":"s")+(selectedNode?" involving "+names.get(selectedNode)?.title:"")+". Select an arrow or an entry below. Each arrow points from supplier to consumer.";
+    $("graph-caption").textContent=groups.length+" arrow"+(groups.length===1?"":"s")+" representing "+rs.length+" evidence record"+(rs.length===1?"":"s")+(selectedNode?" involving "+names.get(selectedNode)?.title:"")+". One arrow per colour between each supplier and consumer. Select an arrow or an entry below to inspect the evidence.";
     $("relationship-list").innerHTML=rs.length?rs.map((r)=>`<button class="relationship-button ${escape(r.type)}" data-relationship="${escape(r.id)}" aria-pressed="${selectedRelationship===r.id}">${escape(r.title)}<small>${escape(types[r.type])} · ${escape(names.get(r.from)?.title||r.from)} → ${escape(names.get(r.to)?.title||r.to)}</small></button>`).join(""):"<p class=\"empty-relationships\">No relationships match this selection. Change the type or show all projects.</p>";
   }
 
   function activate(event) {
-    const target=event.target.closest("[data-relationship], [data-node]"); if(!target)return;
+    const target=event.target.closest("[data-group], [data-relationship], [data-node]"); if(!target)return;
     if(event.type==="keydown" && !["Enter"," "].includes(event.key))return;
     if(event.type==="keydown")event.preventDefault();
-    if(target.dataset.relationship)selectRelationship(target.dataset.relationship);
+    if(target.dataset.group)selectGroup(target.dataset.group);
+    else if(target.dataset.relationship)selectRelationship(target.dataset.relationship);
     else {selectedNode=selectedNode===target.dataset.node?null:target.dataset.node;renderGraph();}
   }
-  [$("dependency-graph"),$("relationship-list")].forEach((e)=>{e.addEventListener("click",activate);e.addEventListener("keydown",activate);});
+  [$("dependency-graph"),$("relationship-list"),$("relationship-detail")].forEach((e)=>{e.addEventListener("click",activate);e.addEventListener("keydown",activate);});
   $("relationship-type").addEventListener("change",renderGraph);
   $("reset-graph").addEventListener("click",()=>{selectedNode=null;$("relationship-type").value="all";renderGraph();});
   fetch("metadata.json",{cache:"no-cache"}).then((response)=>{if(!response.ok)throw new Error("Metadata response "+response.status);return response.json();}).then((data)=>{metadata=data;renderProjects();renderGraph();}).catch((error)=>{$("load-error").hidden=false;$("load-error").textContent="The snapshot metadata could not be loaded. Please reload this page. The three proof maps remain available at their existing URLs.";console.error(error);});
