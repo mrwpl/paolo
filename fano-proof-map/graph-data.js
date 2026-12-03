@@ -3,9 +3,9 @@ window.FANO_GRAPH = {
   "meta": {
     "title": "The rank-one Fano proof map",
     "scope": "A curated mathematical roadmap toward the 17 deformation families of smooth complex Fano threefolds with numerical Picard number one.",
-    "snapshot": "2026-12-03T07:23:24Z · accepted source snapshot",
-    "checkpoint": "c6cfff75940cddce15a490ec3edb96109a2f060a",
-    "updatedAt": "2026-12-03T07:23:24Z",
+    "snapshot": "2026-12-03T13:01:10.518551+00:00 · accepted source snapshot",
+    "checkpoint": "4428a151688ed374850aba1d48f847753b541d5f",
+    "updatedAt": "2026-12-03T13:01:10.518551+00:00",
     "fieldScope": "Final classification over ℂ. Many verified local algebraic theorems hold over algebraically closed fields of characteristic zero at arbitrary Lean universe u; the regular-pair cancellation and chart theorem hold over any field.",
     "versionPins": {
       "Lean": "v4.35.0",
@@ -42,13 +42,13 @@ window.FANO_GRAPH = {
       "At the recorded project checkpoint, the public FanoThreefolds import exports three Panel G packages: the rank-one primitive and conventional exact-index bound, polarized recognition and actual supplied invariants/existence for polynomial projective three-space, and polarized recognition and actual supplied invariants/existence for smooth quadratic hypersurfaces in polynomial projective four-space. All statements retain the original algebraically closed characteristic-zero field and arbitrary Lean universe u. The public build and combined named/expanded audit with separate direct Lean replay record 22 type ascriptions and three matching standard-only axiom reports. Of the 23 accepted source files, 22 are integrated byte-for-byte; the quadric recognition file has only a local tensor-category helper declaration renamed to avoid an import-name collision. Its type, body, local scope, theorem bodies, Targets and Audits are unchanged, and the original isolated campaign is preserved. The individual packages were accepted on 30 November; the conventional-input aggregates were accepted on 2 December. The index-one branch and deformation-family identification remain separate; no additional deformation-family certificate follows from the three packages.",
       "The public map links accepted source declarations and a versioned source release. Detailed audit records, internal locations and working records remain private.",
       "On 2 December 2026 the conventional-input rank-one reduction and combined exact-index-three/four polarized model theorem passed the public build and a separate Lean replay, with 11 arbitrary-universe type ascriptions and five matching standard-only axiom lists. The primitive ample generator is an output. These two assembly results do not supply the ten index-one models or deformation-family certificates.",
-      "The accepted Panel E handback proves genus numerics, supplied quartic invariants and an explicit example, integral first members, regular cuts and a base-subscheme dimension bound. The finite degree-one-or-two map theorem assumes global generation. General generation, the degree-one immersion, double quadrics, the genus-three coefficient open and genus bounds remain open. The public build and direct replay agree on 43 standard-only axiom inventories, with 16 type ascriptions and 244 local closure hashes.",
-      "The final three-card handback verifies both supplied genus-three invariant packages and the nonempty smooth quartic coefficient open, plus unconditional genus-two original-stalk generation and its finite flat rank-two complete map to polynomial P³. General generation, the general degree-one embedding, sextic-branch genus-two recognition, genus bounds and deformation classification remain open. Across three public audits, 247 distinct declarations including 153 theorems have matching standard-only normal/direct axiom lists; all 266 local public/audit closure hashes match the accepted checkpoint.",
-      "The 3 December 2026 main-library cover-algebra integration proves the actual normalized-trace kernel O_P³(-3), the even/odd direct-image module splitting and scalar multiplication of trace-zero sections on every open, including the unconditional intrinsic genus-two application. The canonical public build, named/expanded audit and separate direct replay have eight matching standard-only axiom reports. The full genus-two recognition card remains partial because the sextic equation, smooth branch and cyclic-model isomorphism are separate unproved endpoints."
+      "The earlier 2 December Panel E handback proves genus numerics, supplied quartic invariants and an explicit example, integral first members, regular cuts and a base-subscheme dimension bound. The finite degree-one-or-two map theorem assumes global generation. General generation, the degree-one immersion, double quadrics, the genus-three coefficient open and genus bounds remain open. The public build and direct replay agree on 43 standard-only axiom inventories, with 16 type ascriptions and 244 local closure hashes.",
+      "The earlier 2 December three-card handback verifies both supplied genus-three invariant packages and the nonempty smooth quartic coefficient open, plus unconditional genus-two original-stalk generation and its finite flat rank-two complete map to polynomial P³. General generation, the general degree-one embedding, sextic-branch genus-two recognition, genus bounds and deformation classification remain open. Across three public audits, 247 distinct declarations including 153 theorems have matching standard-only normal/direct axiom lists; all 266 local public/audit closure hashes match the accepted checkpoint.",
+      "The 3 December genus-two delivery verifies nonzero sextic multiplication, smooth branch and original-field polarized recognition; all supplied smooth sextic-double-solid invariants; and a nonempty affine 84-coefficient open with Fermat point and actual branch-fibre comparisons. Public build, six named/expanded type checks and separate direct audit have 98 matching standard-only axiom lists. General generation, other intrinsic model branches and deformation equivalence remain open."
     ],
-    "mainCheckpoint": "3 December 2026 · genus-two cover algebra integrated; full sextic recognition partial",
-    "bookPdfPages": 102,
-    "bookPdfSha256": "25d8bdefb33c8044278127768bf0cbf0f259e3f810cc04518ed67cd3308d4f69"
+    "mainCheckpoint": "3 December 2026 · all three genus-two sextic-double-solid model milestones verified",
+    "bookPdfPages": 104,
+    "bookPdfSha256": "aabc3e97aa235d3ab375e32cf3ed7e95bd1e532bd95412794e6b2fa67cb0a990"
   },
   "panels": [
     {
@@ -79,7 +79,7 @@ window.FANO_GRAPH = {
       "id": "E",
       "title": "The ten index-one genera",
       "bookPage": 89,
-      "description": "Genus numerics, both supplied genus-three models and the quartic parameter locus are verified. Genus-two generation, its finite flat double map and the O_P³(-3) trace-kernel splitting are proved. Full sextic-branch recognition remains partial; general generation, genus bounds and the other intrinsic index-one models remain open."
+      "description": "The full genus-two model package is verified: intrinsic smooth-sextic recognition, supplied-model invariants and a nonempty affine sextic coefficient locus. Genus numerics, both supplied genus-three models and the quartic parameter family are verified. General generation, genus bounds, the other intrinsic index-one model branches and deformation certificates remain open."
     },
     {
       "id": "F",
@@ -3350,7 +3350,7 @@ window.FANO_GRAPH = {
         "General generation at arbitrary genus is still unproved; generation in genus two is now proved from the conventional hypotheses and volume two.",
         "The smooth integral second cut is proved in genus two; it has not been constructed for every arbitrary-genus input.",
         "The genus-three degree-one embedding assumes generation. Outside that case, cubic restriction surjectivity or the needed source/image Euler comparison remains open.",
-        "The genus-two finite flat map does not yet identify its algebra as a sextic-branched double solid."
+        "The genus-two specialization is fully recognized as a smooth sextic double solid in g2-recognition; the full arbitrary-genus map card remains partial."
       ],
       "dependencies": [
         "genus-numerics"
@@ -3635,18 +3635,20 @@ window.FANO_GRAPH = {
         "Ground field ℂ; an admissible expected-dimensional smooth model in the indicated presentation is supplied."
       ],
       "conclusion": "An admissible smooth model of the following form: a double cover of ℙ³ branched along a smooth sextic has primitive −K=H, H³=2, Pic=ℤ[H] and ρ=1.",
-      "status": "planned",
-      "origin": "unassigned",
+      "status": "verified",
+      "origin": "project",
       "panels": [
         "E"
       ],
       "family": "index1",
-      "details": "Construction includes actual scheme, polarization, canonical bundle, intersection degree and Picard generator comparisons. The exact admissibility predicate is still to be formalised.",
-      "leanDeclarations": [],
+      "details": "For every nonzero sextic with smooth actual branch scheme in polynomial P³, the literal O ⊕ O(-3) cyclic cover is finite flat of rank two and is a smooth projective integral threefold. Its canonical bundle is the pulled-back O(-1), its anticanonical line is the ample pulled-back hyperplane H, and H³ = (-K)³ = 2. The integral Picard group is freely generated by H, numerical Picard number is one and the exact integral-Picard index is one. Branch-ideal agreement and actual odd multiplication are proved; the desired invariants are conclusions.",
+      "leanDeclarations": [
+        "FanoThreefolds.PanelE.genusTwoConstructionStatement_proved"
+      ],
       "evidence": [
         {
-          "label": "Project source and documentation records retained locally.",
-          "kind": "source"
+          "kind": "verification",
+          "label": "3 December 2026: public build, six named/separately expanded type ascriptions and 98 matching normal/direct standard-only transitive axiom lists, including 56 theorems."
         },
         {
           "label": "De Biase–Fatighenti–Tanturri, Fano 3-folds from homogeneous vector bundles over Grassmannians",
@@ -3659,7 +3661,10 @@ window.FANO_GRAPH = {
           "kind": "literature"
         }
       ],
-      "caveats": [],
+      "caveats": [
+        "Original algebraically closed characteristic-zero field and arbitrary Lean universe are retained.",
+        "Connectedness and deformation-family identification remain separate open targets."
+      ],
       "dependencies": [],
       "alternativeDependencies": []
     },
@@ -3676,23 +3681,22 @@ window.FANO_GRAPH = {
         "X is Fano: its actual anticanonical invertible sheaf ω_X⁻¹ is ample."
       ],
       "conclusion": "Every smooth complex rank-one index-one Fano of genus 2 is isomorphic as a polarized variety to a double cover of ℙ³ branched along a smooth sextic.",
-      "status": "partial",
+      "status": "verified",
       "origin": "project",
       "panels": [
         "E"
       ],
       "family": "index1",
-      "details": "The intrinsic genus-two complete anticanonical map is finite flat of rank two over the original field. Its actual normalized-trace kernel is now proved isomorphic to O_P³(-3), and the direct image of the structure module splits as O_P³ plus O_P³(-3), with the genuine unit and trace-kernel inclusions. Products of two trace-zero sections lie in the unit summand on every open, including branch points. The intrinsic package uses conventional numerical Picard rank one, exact index one and anticanonical cube two, without an extra generation or Picard-generator premise. A separate theorem handles any supplied finite-flat polarized double map under the stated anticanonical assumptions. The original algebraically closed characteristic-zero field and arbitrary Lean universe are retained. This is a verified supporting package for the full recognition target, which remains partial.",
+      "details": "Every conventional numerical-rank-one, exact-index-one smooth Fano threefold of anticanonical cube two is identified over its original field with the actual sextic cyclic double cover of polynomial P³. The original four-section complete anticanonical system generates every stalk and gives a finite flat rank-two projection. Its genuine odd multiplication is a nonzero homogeneous sextic, with branch-ideal agreement and smooth branch. The model isomorphism commutes with the original projection and preserves the actual anticanonical polarization. No generation or Picard-generator premise is added.",
       "leanDeclarations": [
+        "FanoThreefolds.PanelE.genusTwoRecognitionStatement_proved",
         "FanoThreefolds.PanelE.genusTwoCoverAlgebraStatement_proved",
-        "FanoThreefolds.PanelE.genusTwoCoverAlgebraForMap",
-        "FanoThreefolds.PanelE.genusTwoKernelIsoNegThree",
         "FanoThreefolds.PanelE.genusTwoCompleteMap_of_volume_two"
       ],
       "evidence": [
         {
-          "label": "3 December 2026 canonical public build, four named/expanded package ascriptions and eight matching standard-only normal/direct axiom reports. Four contract/proof sources integrated unchanged.",
-          "kind": "source"
+          "kind": "verification",
+          "label": "3 December 2026: public build, six named/separately expanded type ascriptions and 98 matching normal/direct standard-only transitive axiom lists, including 56 theorems."
         },
         {
           "label": "Iskovskikh–Prokhorov, Fano Varieties (1999)",
@@ -3706,13 +3710,10 @@ window.FANO_GRAPH = {
         }
       ],
       "caveats": [
-        "The actual sextic multiplication section and nonzero branch equation have not yet been identified.",
-        "Smoothness of the sextic branch and the polarized cyclic-cover model isomorphism remain open.",
-        "The proved direct-image module splitting and trace-zero multiplication property do not by themselves complete the full sextic-double-solid recognition statement.",
-        "Supplied sextic-model invariants, a nonempty parameter locus, connectedness and deformation-family identification are separate targets."
+        "Original algebraically closed characteristic-zero field and arbitrary Lean universe are retained.",
+        "Connectedness and deformation-family identification remain separate open targets."
       ],
       "dependencies": [
-        "low-genus-rings",
         "anticanonical-map"
       ],
       "alternativeDependencies": []
@@ -3725,19 +3726,22 @@ window.FANO_GRAPH = {
         "Ground field ℂ; the corresponding model and its admissibility conditions."
       ],
       "conclusion": "There is a nonempty parameter locus of admissible smooth genus-2 models with the stated rank-one Fano invariants.",
-      "status": "planned",
-      "origin": "unassigned",
+      "status": "verified",
+      "origin": "project",
       "panels": [
         "E",
         "F"
       ],
       "family": "index1",
-      "details": "Existence is separate from universal recognition and from showing all presentations lie in one deformation class.",
-      "leanDeclarations": [],
+      "details": "The actual affine coefficient scheme has 84 coordinates for sextics in four variables. A nonempty Zariski-open contains the Fermat equation x0^6 + x1^6 + x2^6 + x3^6. For every extension field in the original universe, coefficient-point membership is equivalent to the equation being nonzero and its actual branch being smooth. Over algebraically closed coefficient fields, the associated literal cyclic cover has the full supplied-model invariant package. Cartesian branch-fibre and restricted-hyperplane comparisons are verified. The affine parameter retains equation scale.",
+      "leanDeclarations": [
+        "FanoThreefolds.PanelE.genusTwoExistenceStatement_proved",
+        "FanoThreefolds.PanelE.genusTwoFermatDoubleSolid"
+      ],
       "evidence": [
         {
-          "label": "Project source and documentation records retained locally.",
-          "kind": "source"
+          "kind": "verification",
+          "label": "3 December 2026: public build, six named/separately expanded type ascriptions and 98 matching normal/direct standard-only transitive axiom lists, including 56 theorems."
         },
         {
           "label": "De Biase–Fatighenti–Tanturri, Fano 3-folds from homogeneous vector bundles over Grassmannians",
@@ -3750,7 +3754,11 @@ window.FANO_GRAPH = {
           "kind": "literature"
         }
       ],
-      "caveats": [],
+      "caveats": [
+        "Original algebraically closed characteristic-zero field and arbitrary Lean universe are retained.",
+        "Connectedness and deformation-family identification remain separate open targets.",
+        "A universal branch scheme and cyclic covers for specialized equations are supplied; no additional universal double-cover family over the entire coefficient base is claimed."
+      ],
       "dependencies": [
         "g2-construction"
       ],
