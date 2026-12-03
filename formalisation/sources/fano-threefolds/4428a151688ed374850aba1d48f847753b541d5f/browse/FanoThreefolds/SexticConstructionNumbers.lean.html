@@ -1,0 +1,317 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FanoThreefolds/SexticConstructionNumbers.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/FanoThreefolds/SexticConstructionNumbers.lean">Raw source</a></p><h1>FanoThreefolds/SexticConstructionNumbers.lean</h1><p class="checkpoint">Accepted checkpoint 4428a151688ed374850aba1d48f847753b541d5f</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> FanoThreefolds.SexticConstructionGeometry</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span><span class="keyword">import</span> FanoThreefolds.QuadricsNumericsPolynomial</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.ProjLargeDegrees.Main</span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.ProjLargeDegreeSections.KernelData</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.Intersection.Projections.UniversalFamilyOverProjectiveSpace</span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span><span class="keyword">import</span> StacksFrontier.RingTheory.HilbertFunction.Numerical</span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.ProjectiveSpace.IdealSheafOfHypersurface</span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.Curves.PlaneCurveGenus</span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span><span class="keyword">import</span> StacksFrontier.RingTheory.MvPolynomial.WeightedGradedPieces</span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span></span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span><span class="keyword">open</span> MvPolynomial Stacks.RingTheory.HomogeneousQuotient</span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span></span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span>universe u</span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelB.DegreeOne.SexticEquation</span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span><span class="keyword">noncomputable</span> section</span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span>attribute [local <span class="keyword">instance</span>] MvPolynomial.weightedGradedAlgebra</span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span></span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span>private <span class="keyword">abbrev</span> Ambient (k : Type u) [Field k] (n : ℕ) := weightedHomogeneousSubmodule k sexticWeights n</span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span>private <span class="keyword">abbrev</span> Exponents (n : ℕ) := {a : Fin 5 →₀ ℕ // Finsupp.weight sexticWeights a = n}</span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span></span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span>private <span class="keyword">instance</span> finiteExponents (n : ℕ) : Finite (Exponents n) :=</span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span>  (Finsupp.finite_of_nat_weight_eq sexticWeights (<span class="keyword">by</span> decide) n).to_subtype</span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span></span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span>private <span class="keyword">theorem</span> ambientRank (k : Type u) [Field k] (n : ℕ) :</span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span>    Module.finrank k (Ambient k n) = Nat.card (Exponents n) := <span class="keyword">by</span></span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span>  letI := Fintype.ofFinite (Exponents n)</span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span>  <span class="keyword">let</span> e : Ambient k n ≃ₗ[k] (Exponents n →₀ k) := weightedHomogeneousSubmoduleEquivFinsupp k sexticWeights n</span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span>  <span class="keyword">rw</span> [e.finrank_eq, Module.finrank_finsupp_self, Nat.card_eq_fintype_card]</span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span></span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span>set_option maxHeartbeats 700000 in</span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span>/<span class="comment">-- Multiplication by the literal equation gives the six-degree shift in the Hilbert function. -/</span></span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span><span class="keyword">theorem</span> quotientRank (k : Type u) [Field k] (F : SexticEquation k) (h : SexticAdmissible F) (n : ℕ) :</span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span>    Module.finrank k (F.grading (n + 6)) + Module.finrank k (Ambient k n) =</span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span>      Module.finrank k (Ambient k (n+6)) := <span class="keyword">by</span></span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span>  <span class="keyword">let</span> S := MvPolynomial (Fin 5) k</span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>  <span class="keyword">let</span> m : Ambient k n →ₗ[k] Ambient k (n+6) :=</span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span>    ((LinearMap.mulRight k F.polynomial).comp (Ambient k n).subtype).codRestrict _</span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span>      (fun p =&gt; SetLike.mul_mem_graded p.2 F.homogeneous)</span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span>  <span class="keyword">let</span> q : Ambient k (n+6) →ₗ[k] F.grading (n+6) :=</span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>    (((F.ideal.toIdeal.restrictScalars k).mkQ).comp (Ambient k (n+6)).subtype).codRestrict _</span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>      (fun p =&gt; quotientGrading_mk_mem _ F.ideal p.2)</span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span>  <span class="keyword">have</span> hF : F.polynomial ≠ 0 := fun e =&gt; h.1 (<span class="keyword">by</span> <span class="keyword">simp</span> [e])</span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span>  <span class="keyword">have</span> inj : Function.Injective m := fun _ _ e =&gt; Subtype.ext (mul_right_cancel₀ hF (congrArg Subtype.val e))</span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span>  <span class="keyword">have</span> onto : Function.Surjective q := <span class="keyword">by</span></span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span>    rintro ⟨a,ha⟩</span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span>    obtain ⟨p,hp,rfl⟩ := (mem_quotientGrading_iff _ F.ideal).1 ha</span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span>    <span class="keyword">exact</span> ⟨⟨p,hp⟩,rfl⟩</span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span>  <span class="keyword">have</span> ker : LinearMap.ker q = LinearMap.range m := <span class="keyword">by</span></span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span>    ext p</span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span>    constructor</span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span>    · <span class="keyword">intro</span> hp</span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span>      <span class="keyword">have</span> hx : (p : S) ∈ Ideal.span {F.polynomial} := Ideal.Quotient.eq_zero_iff_mem.mp</span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span>        (congrArg Subtype.val (LinearMap.mem_ker.mp hp))</span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span>      obtain ⟨a,ha,he⟩ := Stacks.GradedRing.exists_mem_mul_eq_of_mem_span_singleton</span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span>        (weightedHomogeneousSubmodule k sexticWeights) F.homogeneous p.2 hx</span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span>      <span class="keyword">exact</span> ⟨⟨a,ha⟩, Subtype.ext ((mul_comm _ _).trans he.symm)⟩</span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span>    · rintro ⟨a,rfl⟩</span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span>      <span class="keyword">apply</span> LinearMap.mem_ker.mpr</span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span>      <span class="keyword">apply</span> Subtype.ext</span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span>      change Ideal.Quotient.mk F.ideal.toIdeal ((a : S) * F.polynomial) = 0</span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span>      <span class="keyword">exact</span> Ideal.Quotient.eq_zero_iff_mem.mpr</span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span>        (Ideal.mul_mem_left _ _ (Ideal.mem_span_singleton_self F.polynomial))</span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span>  letI : Module.Finite k (Ambient k (n+6)) := Module.Finite.iff_fg.mpr</span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span>    (weightedHomogeneousSubmodule_fg k sexticWeights (<span class="keyword">by</span> decide) (n+6))</span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span>  <span class="keyword">have</span> hr := q.finrank_range_add_finrank_ker</span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span>  rwa [ker, LinearMap.finrank_range_of_inj inj, LinearMap.range_eq_top.mpr onto, finrank_top] at hr</span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span></span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span>private <span class="keyword">abbrev</span> Ordinary (r n : ℕ) := {a : Fin r →₀ ℕ // a.degree = n}</span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span>private <span class="keyword">abbrev</span> Normal (n : ℕ) := {a : Exponents n // ¬ 2 ≤ a.val 4}</span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span></span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span>private <span class="keyword">theorem</span> weightFormula (v : Fin 5 →₀ ℕ) : Finsupp.weight sexticWeights v =</span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span>    v 0 + v 1 + v 2 + 2 * v 3 + 3 * v 4 := <span class="keyword">by</span></span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span>  <span class="keyword">rw</span> [Finsupp.weight_eq_sum]</span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span>  <span class="keyword">simp</span> [Fin.sum_univ_succ, sexticWeights, Nat.mul_comm, Nat.add_assoc]</span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span></span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span>private <span class="keyword">abbrev</span> vec {r : ℕ} (v : Fin r → ℕ) := Finsupp.equivFunOnFinite.symm v</span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span></span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span>private <span class="keyword">def</span> removeTwo (n : ℕ) : {a : Exponents (n+6) // 2 ≤ a.val 4} ≃ Exponents n <span class="keyword">where</span></span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span>  toFun := fun ⟨⟨a,ha⟩,h⟩ =&gt; ⟨vec ![a 0,a 1,a 2,a 3,a 4 - 2], <span class="keyword">by</span></span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span>    <span class="keyword">rw</span> [weightFormula] at ha ⊢</span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span>    change 2 ≤ a 4 at h</span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span>    <span class="keyword">simp</span> [vec]; omega⟩</span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span>  invFun := fun ⟨a,ha⟩ =&gt; ⟨⟨vec ![a 0,a 1,a 2,a 3,a 4 + 2], <span class="keyword">by</span></span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span>    <span class="keyword">rw</span> [weightFormula] at ha ⊢; <span class="keyword">simp</span> [vec]; omega⟩, <span class="keyword">by</span> <span class="keyword">simp</span> [vec]⟩</span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span>  left_inv := <span class="keyword">by</span></span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span>    rintro ⟨⟨a,ha⟩,h⟩</span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span>    change 2 ≤ a 4 at h</span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span>    <span class="keyword">apply</span> Subtype.ext; <span class="keyword">apply</span> Subtype.ext; ext i; fin_cases i &lt;;&gt; <span class="keyword">simp</span> [vec] &lt;;&gt; omega</span></span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a><span>  right_inv := <span class="keyword">by</span> rintro ⟨a,ha⟩; <span class="keyword">apply</span> Subtype.ext; ext i; fin_cases i &lt;;&gt; <span class="keyword">simp</span> [vec]</span></span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a><span></span></span>
+<span class="line" id="L91"><a class="ln" href="#L91">91</a><span>private <span class="keyword">theorem</span> degreeFour (a : Fin 4 →₀ ℕ) : a.degree = a 0 + a 1 + a 2 + a 3 := <span class="keyword">by</span></span></span>
+<span class="line" id="L92"><a class="ln" href="#L92">92</a><span>  <span class="keyword">simp</span> [Finsupp.degree_eq_sum, Fin.sum_univ_succ, add_assoc]</span></span>
+<span class="line" id="L93"><a class="ln" href="#L93">93</a><span>private <span class="keyword">theorem</span> degreeThree (a : Fin 3 →₀ ℕ) : a.degree = a 0 + a 1 + a 2 := <span class="keyword">by</span></span></span>
+<span class="line" id="L94"><a class="ln" href="#L94">94</a><span>  <span class="keyword">simp</span> [Finsupp.degree_eq_sum, Fin.sum_univ_succ, add_assoc]</span></span>
+<span class="line" id="L95"><a class="ln" href="#L95">95</a><span></span></span>
+<span class="line" id="L96"><a class="ln" href="#L96">96</a><span>/<span class="comment">-- The semigroup generated by two and three contains every nonnegative integer except one.</span></span></span>
+<span class="line" id="L97"><a class="ln" href="#L97">97</a><span>Its representative with exponent of the weight-three <span class="keyword">variable</span> below two is unique. -/</span></span>
+<span class="line" id="L98"><a class="ln" href="#L98">98</a><span>private <span class="keyword">def</span> normalEquiv (n : ℕ) : Normal n ≃ {a : Ordinary 4 n // ¬ a.val 3 = 1} <span class="keyword">where</span></span></span>
+<span class="line" id="L99"><a class="ln" href="#L99">99</a><span>  toFun := fun ⟨⟨a,ha⟩,h⟩ =&gt; ⟨⟨vec ![a 0,a 1,a 2,2*a 3+3*a 4], <span class="keyword">by</span></span></span>
+<span class="line" id="L100"><a class="ln" href="#L100">100</a><span>    <span class="keyword">rw</span> [weightFormula] at ha; <span class="keyword">rw</span> [degreeFour]; <span class="keyword">simp</span> [vec]; omega⟩, <span class="keyword">by</span> <span class="keyword">simp</span> [vec]; omega⟩</span></span>
+<span class="line" id="L101"><a class="ln" href="#L101">101</a><span>  invFun := fun ⟨⟨a,ha⟩,h⟩ =&gt; ⟨⟨vec ![a 0,a 1,a 2,(a 3 - 3*(a 3 % 2))/2,a 3 % 2], <span class="keyword">by</span></span></span>
+<span class="line" id="L102"><a class="ln" href="#L102">102</a><span>    change a 3 ≠ 1 at h</span></span>
+<span class="line" id="L103"><a class="ln" href="#L103">103</a><span>    <span class="keyword">rw</span> [degreeFour] at ha; <span class="keyword">rw</span> [weightFormula]; <span class="keyword">simp</span> [vec]; omega⟩, <span class="keyword">by</span> <span class="keyword">simp</span> [vec]; omega⟩</span></span>
+<span class="line" id="L104"><a class="ln" href="#L104">104</a><span>  left_inv := <span class="keyword">by</span></span></span>
+<span class="line" id="L105"><a class="ln" href="#L105">105</a><span>    rintro ⟨⟨a,ha⟩,h⟩; change ¬ 2 ≤ a 4 at h</span></span>
+<span class="line" id="L106"><a class="ln" href="#L106">106</a><span>    <span class="keyword">apply</span> Subtype.ext; <span class="keyword">apply</span> Subtype.ext; ext i; fin_cases i &lt;;&gt; <span class="keyword">simp</span> [vec] &lt;;&gt; omega</span></span>
+<span class="line" id="L107"><a class="ln" href="#L107">107</a><span>  right_inv := <span class="keyword">by</span></span></span>
+<span class="line" id="L108"><a class="ln" href="#L108">108</a><span>    rintro ⟨⟨a,ha⟩,h⟩; change a 3 ≠ 1 at h</span></span>
+<span class="line" id="L109"><a class="ln" href="#L109">109</a><span>    <span class="keyword">apply</span> Subtype.ext; <span class="keyword">apply</span> Subtype.ext; ext i; fin_cases i &lt;;&gt; <span class="keyword">simp</span> [vec] &lt;;&gt; omega</span></span>
+<span class="line" id="L110"><a class="ln" href="#L110">110</a><span></span></span>
+<span class="line" id="L111"><a class="ln" href="#L111">111</a><span>private <span class="keyword">def</span> omitOne (n : ℕ) : {a : Ordinary 4 (n+1) // a.val 3 = 1} ≃ Ordinary 3 n <span class="keyword">where</span></span></span>
+<span class="line" id="L112"><a class="ln" href="#L112">112</a><span>  toFun := fun ⟨⟨a,ha⟩,h⟩ =&gt; ⟨vec ![a 0,a 1,a 2], <span class="keyword">by</span></span></span>
+<span class="line" id="L113"><a class="ln" href="#L113">113</a><span>    change a 3 = 1 at h; <span class="keyword">rw</span> [degreeFour] at ha; <span class="keyword">rw</span> [degreeThree]; <span class="keyword">simp</span> [vec]; omega⟩</span></span>
+<span class="line" id="L114"><a class="ln" href="#L114">114</a><span>  invFun := fun ⟨a,ha⟩ =&gt; ⟨⟨vec ![a 0,a 1,a 2,1], <span class="keyword">by</span></span></span>
+<span class="line" id="L115"><a class="ln" href="#L115">115</a><span>    <span class="keyword">rw</span> [degreeThree] at ha; <span class="keyword">rw</span> [degreeFour]; <span class="keyword">simp</span> [vec]; omega⟩, <span class="keyword">by</span> <span class="keyword">simp</span> [vec]⟩</span></span>
+<span class="line" id="L116"><a class="ln" href="#L116">116</a><span>  left_inv := <span class="keyword">by</span></span></span>
+<span class="line" id="L117"><a class="ln" href="#L117">117</a><span>    rintro ⟨⟨a,ha⟩,h⟩; change a 3 = 1 at h</span></span>
+<span class="line" id="L118"><a class="ln" href="#L118">118</a><span>    <span class="keyword">apply</span> Subtype.ext; <span class="keyword">apply</span> Subtype.ext; ext i; fin_cases i &lt;;&gt; <span class="keyword">simp</span> [vec,h]</span></span>
+<span class="line" id="L119"><a class="ln" href="#L119">119</a><span>  right_inv := <span class="keyword">by</span> rintro ⟨a,ha⟩; <span class="keyword">apply</span> Subtype.ext; ext i; fin_cases i &lt;;&gt; <span class="keyword">simp</span> [vec]</span></span>
+<span class="line" id="L120"><a class="ln" href="#L120">120</a><span></span></span>
+<span class="line" id="L121"><a class="ln" href="#L121">121</a><span>private <span class="keyword">instance</span> finiteOrdinary (r n : ℕ) : Finite (Ordinary r n) :=</span></span>
+<span class="line" id="L122"><a class="ln" href="#L122">122</a><span>  (Finsupp.finite_of_degree_le (σ := Fin r) n).subset (fun _ h =&gt; le_of_eq h) |&gt;.to_subtype</span></span>
+<span class="line" id="L123"><a class="ln" href="#L123">123</a><span></span></span>
+<span class="line" id="L124"><a class="ln" href="#L124">124</a><span><span class="keyword">theorem</span> hilbertFunction (k : Type u) [Field k] (F : SexticEquation k) (h : SexticAdmissible F) (n : ℕ) :</span></span>
+<span class="line" id="L125"><a class="ln" href="#L125">125</a><span>    Module.finrank k (F.grading (n+6)) + (n+7).choose 2 = (n+9).choose 3 := <span class="keyword">by</span></span></span>
+<span class="line" id="L126"><a class="ln" href="#L126">126</a><span>  classical</span></span>
+<span class="line" id="L127"><a class="ln" href="#L127">127</a><span>  <span class="keyword">have</span> hw := Nat.card_congr ((Equiv.sumCompl (fun a : Exponents (n+6) =&gt; 2 ≤ a.val 4)).symm.trans</span></span>
+<span class="line" id="L128"><a class="ln" href="#L128">128</a><span>    ((removeTwo n).sumCongr (normalEquiv (n+6))))</span></span>
+<span class="line" id="L129"><a class="ln" href="#L129">129</a><span>  <span class="keyword">have</span> ho := Nat.card_congr ((Equiv.sumCompl (fun a : Ordinary 4 (n+6) =&gt; a.val 3 = 1)).symm.trans</span></span>
+<span class="line" id="L130"><a class="ln" href="#L130">130</a><span>    ((omitOne (n+5)).sumCongr (Equiv.refl _)))</span></span>
+<span class="line" id="L131"><a class="ln" href="#L131">131</a><span>  <span class="keyword">rw</span> [Nat.card_sum] at hw ho</span></span>
+<span class="line" id="L132"><a class="ln" href="#L132">132</a><span>  <span class="keyword">have</span> hdim := quotientRank k F h n</span></span>
+<span class="line" id="L133"><a class="ln" href="#L133">133</a><span>  <span class="keyword">rw</span> [ambientRank, ambientRank] at hdim</span></span>
+<span class="line" id="L134"><a class="ln" href="#L134">134</a><span>  <span class="keyword">have</span> h4 := MvPolynomial.nat_card_degree_eq (Fin 4) (n+6)</span></span>
+<span class="line" id="L135"><a class="ln" href="#L135">135</a><span>  <span class="keyword">have</span> h3 := MvPolynomial.nat_card_degree_eq (Fin 3) (n+5)</span></span>
+<span class="line" id="L136"><a class="ln" href="#L136">136</a><span>  <span class="keyword">simp</span> only [Fintype.card_fin] at h3 h4</span></span>
+<span class="line" id="L137"><a class="ln" href="#L137">137</a><span>  <span class="keyword">rw</span> [show 4 + (n+6) - 1 = (n+6)+3 <span class="keyword">by</span> omega, Nat.choose_symm_add] at h4</span></span>
+<span class="line" id="L138"><a class="ln" href="#L138">138</a><span>  <span class="keyword">rw</span> [show 3 + (n+5) - 1 = (n+5)+2 <span class="keyword">by</span> omega, Nat.choose_symm_add] at h3</span></span>
+<span class="line" id="L139"><a class="ln" href="#L139">139</a><span>  change Nat.card (Ordinary 4 (n+6)) = (n+9).choose 3 at h4</span></span>
+<span class="line" id="L140"><a class="ln" href="#L140">140</a><span>  change Nat.card (Ordinary 3 (n+5)) = (n+7).choose 2 at h3</span></span>
+<span class="line" id="L141"><a class="ln" href="#L141">141</a><span>  omega</span></span>
+<span class="line" id="L142"><a class="ln" href="#L142">142</a><span></span></span>
+<span class="line" id="L143"><a class="ln" href="#L143">143</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory MonoidalCategory Opposite</span></span>
+<span class="line" id="L144"><a class="ln" href="#L144">144</a><span><span class="keyword">open</span> AlgebraicGeometry.ProjectiveSpectrum.Proj</span></span>
+<span class="line" id="L145"><a class="ln" href="#L145">145</a><span><span class="keyword">open</span> Stacks.AlgebraicGeometry.ProjStalkGlobalSections</span></span>
+<span class="line" id="L146"><a class="ln" href="#L146">146</a><span><span class="keyword">open</span> Stacks.AlgebraicGeometry</span></span>
+<span class="line" id="L147"><a class="ln" href="#L147">147</a><span><span class="keyword">open</span> Stacks.Ample (tensorPowModule)</span></span>
+<span class="line" id="L148"><a class="ln" href="#L148">148</a><span><span class="keyword">open</span> Filter</span></span>
+<span class="line" id="L149"><a class="ln" href="#L149">149</a><span></span></span>
+<span class="line" id="L150"><a class="ln" href="#L150">150</a><span>@[instance_reducible] local <span class="keyword">instance</span> numbersMonoidal (X : Scheme.{u}) : MonoidalCategory X.Modules :=</span></span>
+<span class="line" id="L151"><a class="ln" href="#L151">151</a><span>  Stacks.SheafOfModules.sheafTensorMonoidal X.sheaf.obj X.ringCatSheaf.property</span></span>
+<span class="line" id="L152"><a class="ln" href="#L152">152</a><span></span></span>
+<span class="line" id="L153"><a class="ln" href="#L153">153</a><span><span class="keyword">variable</span> {k : Type u} [Field k]</span></span>
+<span class="line" id="L154"><a class="ln" href="#L154">154</a><span></span></span>
+<span class="line" id="L155"><a class="ln" href="#L155">155</a><span>section GradedSections</span></span>
+<span class="line" id="L156"><a class="ln" href="#L156">156</a><span></span></span>
+<span class="line" id="L157"><a class="ln" href="#L157">157</a><span><span class="keyword">variable</span> {S : Type u} [CommRing S] [Algebra k S] (D : ℕ → Submodule k S) [GradedAlgebra D]</span></span>
+<span class="line" id="L158"><a class="ln" href="#L158">158</a><span></span></span>
+<span class="line" id="L159"><a class="ln" href="#L159">159</a><span>private <span class="keyword">abbrev</span> coeffMap := Proj.toSpecZero D ≫ Spec.map (CommRingCat.ofHom (algebraMap k (D 0)))</span></span>
+<span class="line" id="L160"><a class="ln" href="#L160">160</a><span></span></span>
+<span class="line" id="L161"><a class="ln" href="#L161">161</a><span>private <span class="keyword">theorem</span> scalarSection (c : k) :</span></span>
+<span class="line" id="L162"><a class="ln" href="#L162">162</a><span>    ((Scheme.ΓSpecIso (.of k)).inv ≫ (coeffMap D).appTop) c =</span></span>
+<span class="line" id="L163"><a class="ln" href="#L163">163</a><span>      degreeZeroRingToGlobalSections D (algebraMap k (D 0) c) := <span class="keyword">by</span></span></span>
+<span class="line" id="L164"><a class="ln" href="#L164">164</a><span>  <span class="keyword">let</span> z := algebraMap k (D 0) c</span></span>
+<span class="line" id="L165"><a class="ln" href="#L165">165</a><span>  <span class="keyword">have</span> e : (Scheme.ΓSpecIso (.of k)).inv ≫ (coeffMap D).appTop =</span></span>
+<span class="line" id="L166"><a class="ln" href="#L166">166</a><span>      CommRingCat.ofHom (algebraMap k (D 0)) ≫</span></span>
+<span class="line" id="L167"><a class="ln" href="#L167">167</a><span>      (Scheme.ΓSpecIso (.of (D 0))).inv ≫ (Proj.toSpecZero D).appTop := <span class="keyword">by</span></span></span>
+<span class="line" id="L168"><a class="ln" href="#L168">168</a><span>    <span class="keyword">rw</span> [Scheme.ΓSpecIso_inv_naturality_assoc, coeffMap]</span></span>
+<span class="line" id="L169"><a class="ln" href="#L169">169</a><span>    <span class="keyword">simp</span> only [Scheme.Hom.appTop, Scheme.Hom.comp_app, Scheme.Hom.preimage_top]</span></span>
+<span class="line" id="L170"><a class="ln" href="#L170">170</a><span>  <span class="keyword">rw</span> [e]</span></span>
+<span class="line" id="L171"><a class="ln" href="#L171">171</a><span>  refine Subtype.ext (funext fun ⟨x,hx⟩ =&gt; HomogeneousLocalization.val_injective _ ?_)</span></span>
+<span class="line" id="L172"><a class="ln" href="#L172">172</a><span>  refine (Stacks.AlgebraicGeometry.ProjEulerSequence.toSpecZero_appTop_val D z x).trans ?_</span></span>
+<span class="line" id="L173"><a class="ln" href="#L173">173</a><span>  symm</span></span>
+<span class="line" id="L174"><a class="ln" href="#L174">174</a><span>  change HomogeneousLocalization.val ((degreeZeroRingToGlobalSections D z).val ⟨x,hx⟩) = _</span></span>
+<span class="line" id="L175"><a class="ln" href="#L175">175</a><span>  <span class="keyword">rw</span> [← Proj.stalkIso&#x27;_germ D ⊤ x hx (degreeZeroRingToGlobalSections D z),</span></span>
+<span class="line" id="L176"><a class="ln" href="#L176">176</a><span>    degreeZeroRingToGlobalSections_stalk, ← Localization.mk_one_eq_algebraMap]</span></span>
+<span class="line" id="L177"><a class="ln" href="#L177">177</a><span>  rfl</span></span>
+<span class="line" id="L178"><a class="ln" href="#L178">178</a><span></span></span>
+<span class="line" id="L179"><a class="ln" href="#L179">179</a><span>private <span class="keyword">def</span> sectionLinear (n : ℕ) :</span></span>
+<span class="line" id="L180"><a class="ln" href="#L180">180</a><span>    D n →ₗ[k] globalSectionsOverField k (coeffMap D) (twistingSheaf D n) <span class="keyword">where</span></span></span>
+<span class="line" id="L181"><a class="ln" href="#L181">181</a><span>  toFun := degreeSection D n</span></span>
+<span class="line" id="L182"><a class="ln" href="#L182">182</a><span>  map_add&#x27; := map_add (degreeSectionHom D n)</span></span>
+<span class="line" id="L183"><a class="ln" href="#L183">183</a><span>  map_smul&#x27; c a := <span class="keyword">by</span></span></span>
+<span class="line" id="L184"><a class="ln" href="#L184">184</a><span>    refine (Stacks.AlgebraicGeometry.ProjectiveSpaceSections.degreeSection_smul_of_coe_eq_mul</span></span>
+<span class="line" id="L185"><a class="ln" href="#L185">185</a><span>      D n (algebraMap k (D 0) c) a (c • a) ?_).trans ?_</span></span>
+<span class="line" id="L186"><a class="ln" href="#L186">186</a><span>    · <span class="keyword">rw</span> [SetLike.GradeZero.coe_algebraMap, Submodule.coe_smul, Algebra.smul_def]</span></span>
+<span class="line" id="L187"><a class="ln" href="#L187">187</a><span>    · <span class="keyword">rw</span> [← scalarSection]</span></span>
+<span class="line" id="L188"><a class="ln" href="#L188">188</a><span>      rfl</span></span>
+<span class="line" id="L189"><a class="ln" href="#L189">189</a><span></span></span>
+<span class="line" id="L190"><a class="ln" href="#L190">190</a><span><span class="keyword">end</span> GradedSections</span></span>
+<span class="line" id="L191"><a class="ln" href="#L191">191</a><span></span></span>
+<span class="line" id="L192"><a class="ln" href="#L192">192</a><span><span class="keyword">variable</span> (F : SexticEquation k)</span></span>
+<span class="line" id="L193"><a class="ln" href="#L193">193</a><span></span></span>
+<span class="line" id="L194"><a class="ln" href="#L194">194</a><span>private <span class="keyword">theorem</span> sectionsRankEventually :</span></span>
+<span class="line" id="L195"><a class="ln" href="#L195">195</a><span>    ∀ᶠ n : ℕ in atTop,</span></span>
+<span class="line" id="L196"><a class="ln" href="#L196">196</a><span>      Module.finrank k (globalSectionsOverField k F.toSpec (F.twist n)) = Module.finrank k (F.grading n) := <span class="keyword">by</span></span></span>
+<span class="line" id="L197"><a class="ln" href="#L197">197</a><span>  <span class="keyword">let</span> S := F.coordinateRing</span></span>
+<span class="line" id="L198"><a class="ln" href="#L198">198</a><span>  <span class="keyword">let</span> G := integerGrading (S := S) F.grading</span></span>
+<span class="line" id="L199"><a class="ln" href="#L199">199</a><span>  obtain ⟨a,ha⟩ := Stacks.AlgebraicGeometry.ProjLargeDegrees.exists_bijective_degreeNToGlobalSections_of_isNoetherian</span></span>
+<span class="line" id="L200"><a class="ln" href="#L200">200</a><span>    F.grading G</span></span>
+<span class="line" id="L201"><a class="ln" href="#L201">201</a><span>  refine eventually_atTop.mpr ⟨a.toNat, fun n hn =&gt; ?_⟩</span></span>
+<span class="line" id="L202"><a class="ln" href="#L202">202</a><span>  <span class="keyword">let</span> e : F.grading n ≃ G (n : ℤ) :=</span></span>
+<span class="line" id="L203"><a class="ln" href="#L203">203</a><span>    { toFun := fun x =&gt; ⟨x.val, <span class="keyword">by</span> simpa [G, integerGrading_natCast, ProjectiveSpectrum.Proj.mem_homogeneousSubmodule] using x.2⟩</span></span>
+<span class="line" id="L204"><a class="ln" href="#L204">204</a><span>      invFun := fun x =&gt; ⟨x.val, <span class="keyword">by</span> simpa [G, integerGrading_natCast, ProjectiveSpectrum.Proj.mem_homogeneousSubmodule] using x.2⟩</span></span>
+<span class="line" id="L205"><a class="ln" href="#L205">205</a><span>      left_inv := fun _ =&gt; rfl</span></span>
+<span class="line" id="L206"><a class="ln" href="#L206">206</a><span>      right_inv := fun _ =&gt; rfl }</span></span>
+<span class="line" id="L207"><a class="ln" href="#L207">207</a><span>  <span class="keyword">have</span> bij : Function.Bijective (sectionLinear F.grading n) :=</span></span>
+<span class="line" id="L208"><a class="ln" href="#L208">208</a><span>    (ha (n : ℤ) (<span class="keyword">by</span> omega)).comp e.bijective</span></span>
+<span class="line" id="L209"><a class="ln" href="#L209">209</a><span>  <span class="keyword">exact</span> (LinearEquiv.ofBijective _ bij).finrank_eq.symm</span></span>
+<span class="line" id="L210"><a class="ln" href="#L210">210</a><span></span></span>
+<span class="line" id="L211"><a class="ln" href="#L211">211</a><span><span class="keyword">def</span> twistPowerIso (h : SexticAdmissible F) (n : ℤ) :</span></span>
+<span class="line" id="L212"><a class="ln" href="#L212">212</a><span>    letI := F.invertible_twist h 1</span></span>
+<span class="line" id="L213"><a class="ln" href="#L213">213</a><span>    tensorPowModule F.model (F.twist 1) n ≅ F.twist n := <span class="keyword">by</span></span></span>
+<span class="line" id="L214"><a class="ln" href="#L214">214</a><span>  letI := F.invertible_twist h 1</span></span>
+<span class="line" id="L215"><a class="ln" href="#L215">215</a><span>  letI : (ProjTwistPowers.twistRight F.grading).IsEquivalence :=</span></span>
+<span class="line" id="L216"><a class="ln" href="#L216">216</a><span>    Stacks.RelativeVeryAmple.isEquivalence_tensorRightFunctor_of_isInvertibleModule F.model (F.twist 1)</span></span>
+<span class="line" id="L217"><a class="ln" href="#L217">217</a><span>  <span class="keyword">exact</span> (ProjTwistPowers.nonempty_iso_of_shift (ProjTwistPowers.twistRight F.grading)</span></span>
+<span class="line" id="L218"><a class="ln" href="#L218">218</a><span>    (tensorPowModule F.model (F.twist 1)) F.twist (ProjTwistPowers.twistPowSuccIso F.grading)</span></span>
+<span class="line" id="L219"><a class="ln" href="#L219">219</a><span>    (fun j =&gt; F.twistProduct h j 1) (k := 1) (Stacks.Ample.tensorPowModuleOneIso F.model _) n).some</span></span>
+<span class="line" id="L220"><a class="ln" href="#L220">220</a><span></span></span>
+<span class="line" id="L221"><a class="ln" href="#L221">221</a><span><span class="keyword">theorem</span> hilbertCubic (h : SexticAdmissible F) :</span></span>
+<span class="line" id="L222"><a class="ln" href="#L222">222</a><span>    ∀ᶠ n : ℕ in atTop,</span></span>
+<span class="line" id="L223"><a class="ln" href="#L223">223</a><span>      6 * (Module.finrank k (globalSectionsOverField k F.toSpec (F.twist n)) : ℚ) =</span></span>
+<span class="line" id="L224"><a class="ln" href="#L224">224</a><span>        (n : ℚ)*(n+1)*(n+2) + 6*(n+1) := <span class="keyword">by</span></span></span>
+<span class="line" id="L225"><a class="ln" href="#L225">225</a><span>  filter_upwards [F.sectionsRankEventually, eventually_ge_atTop 6] with n hr hn</span></span>
+<span class="line" id="L226"><a class="ln" href="#L226">226</a><span>  obtain ⟨m,rfl⟩ : ∃ m, n = m + 6 := ⟨n - 6, <span class="keyword">by</span> omega⟩</span></span>
+<span class="line" id="L227"><a class="ln" href="#L227">227</a><span>  <span class="keyword">rw</span> [hr]</span></span>
+<span class="line" id="L228"><a class="ln" href="#L228">228</a><span>  <span class="keyword">have</span> hc := congrArg (fun a : ℕ =&gt; (a : ℚ)) (hilbertFunction k F h m)</span></span>
+<span class="line" id="L229"><a class="ln" href="#L229">229</a><span>  <span class="keyword">have</span> h₂ := congrArg (fun a : ℕ =&gt; (a : ℚ)) (Nat.ascFactorial_eq_factorial_mul_choose (m+5) 2)</span></span>
+<span class="line" id="L230"><a class="ln" href="#L230">230</a><span>  <span class="keyword">have</span> h₃ := congrArg (fun a : ℕ =&gt; (a : ℚ)) (Nat.ascFactorial_eq_factorial_mul_choose (m+6) 3)</span></span>
+<span class="line" id="L231"><a class="ln" href="#L231">231</a><span>  norm_num [Nat.ascFactorial, Nat.factorial, Nat.add_assoc] at h₂ h₃</span></span>
+<span class="line" id="L232"><a class="ln" href="#L232">232</a><span>  push_cast at hc ⊢</span></span>
+<span class="line" id="L233"><a class="ln" href="#L233">233</a><span>  linear_combination 6 * hc + 3 * h₂ - h₃</span></span>
+<span class="line" id="L234"><a class="ln" href="#L234">234</a><span></span></span>
+<span class="line" id="L235"><a class="ln" href="#L235">235</a><span>private <span class="keyword">def</span> sexticHilbertPolynomial : Polynomial ℚ :=</span></span>
+<span class="line" id="L236"><a class="ln" href="#L236">236</a><span>  1 + Polynomial.C (4/3 : ℚ) * Polynomial.X +</span></span>
+<span class="line" id="L237"><a class="ln" href="#L237">237</a><span>    Polynomial.C (1/2 : ℚ) * Polynomial.X ^ 2 +</span></span>
+<span class="line" id="L238"><a class="ln" href="#L238">238</a><span>    Polynomial.C (1/6 : ℚ) * Polynomial.X ^ 3</span></span>
+<span class="line" id="L239"><a class="ln" href="#L239">239</a><span></span></span>
+<span class="line" id="L240"><a class="ln" href="#L240">240</a><span>private <span class="keyword">lemma</span> six_eval (x : ℚ) :</span></span>
+<span class="line" id="L241"><a class="ln" href="#L241">241</a><span>    6 * sexticHilbertPolynomial.eval x = x*(x+1)*(x+2) + 6*(x+1) := <span class="keyword">by</span></span></span>
+<span class="line" id="L242"><a class="ln" href="#L242">242</a><span>  <span class="keyword">simp</span> [sexticHilbertPolynomial]</span></span>
+<span class="line" id="L243"><a class="ln" href="#L243">243</a><span>  ring</span></span>
+<span class="line" id="L244"><a class="ln" href="#L244">244</a><span></span></span>
+<span class="line" id="L245"><a class="ln" href="#L245">245</a><span>private <span class="keyword">theorem</span> degreeEulerOfRanks {X : Scheme.{u}} (s : X ⟶ Spec (.of k)) [IsProper s]</span></span>
+<span class="line" id="L246"><a class="ln" href="#L246">246</a><span>    (hd : topologicalKrullDim X = 3) (H : X.Modules) [Stacks.Ample.IsInvertibleModule X H]</span></span>
+<span class="line" id="L247"><a class="ln" href="#L247">247</a><span>    (ample : Scheme.Modules.IsAmple X H)</span></span>
+<span class="line" id="L248"><a class="ln" href="#L248">248</a><span>    (ranks : ∀ᶠ n : ℕ in atTop, 6 * (Module.finrank k</span></span>
+<span class="line" id="L249"><a class="ln" href="#L249">249</a><span>      (globalSectionsOverField k s (tensorPowModule X H n)) : ℚ) =</span></span>
+<span class="line" id="L250"><a class="ln" href="#L250">250</a><span>      (n : ℚ)*(n+1)*(n+2) + 6*(n+1)) :</span></span>
+<span class="line" id="L251"><a class="ln" href="#L251">251</a><span>    selfIntersectionNumber k s (𝟙 X) 3 hd.le H = 1 ∧</span></span>
+<span class="line" id="L252"><a class="ln" href="#L252">252</a><span>      ∀ n : ℤ, <span class="keyword">let</span> E := tensorPowModule X H n</span></span>
+<span class="line" id="L253"><a class="ln" href="#L253">253</a><span>        letI := AlgebraicGeometry.SheafOfModules.isCoherent_of_isInvertible k s E</span></span>
+<span class="line" id="L254"><a class="ln" href="#L254">254</a><span>        6 * eulerCharacteristic k s E = n*(n+1)*(n+2) + 6*(n+1) := <span class="keyword">by</span></span></span>
+<span class="line" id="L255"><a class="ln" href="#L255">255</a><span>  <span class="keyword">let</span> T (n : ℤ) : X.Modules := Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.2 H n</span></span>
+<span class="line" id="L256"><a class="ln" href="#L256">256</a><span>  <span class="keyword">let</span> P (n : ℤ) : X.Modules := tensorPowModule X H n</span></span>
+<span class="line" id="L257"><a class="ln" href="#L257">257</a><span>  <span class="keyword">let</span> e (n : ℤ) : T n ≅ P n := Stacks.PowerFamilyBridge.tensorPowerModuleIso X H n</span></span>
+<span class="line" id="L258"><a class="ln" href="#L258">258</a><span>  <span class="keyword">let</span> coh (n : ℤ) : (T n).IsCoherent := AlgebraicGeometry.SheafOfModules.isCoherent_of_isInvertible k s _</span></span>
+<span class="line" id="L259"><a class="ln" href="#L259">259</a><span>  <span class="keyword">let</span> χ (n : ℤ) := @eulerCharacteristic k _ X s _ (T n) (coh n)</span></span>
+<span class="line" id="L260"><a class="ln" href="#L260">260</a><span>  obtain ⟨p, -, values, lead⟩ := tensorEulerPolynomialWithDegree s 3 hd H</span></span>
+<span class="line" id="L261"><a class="ln" href="#L261">261</a><span>  <span class="keyword">let</span> O := SheafOfModules.unit X.ringCatSheaf</span></span>
+<span class="line" id="L262"><a class="ln" href="#L262">262</a><span>  <span class="keyword">have</span> hO : O.IsCoherent := Stacks.AlgebraicGeometry.CurveEulerBridge.isCoherent_unit k s</span></span>
+<span class="line" id="L263"><a class="ln" href="#L263">263</a><span>  obtain ⟨N,hN⟩ := Scheme.Modules.hasEventualTwistCohomologyVanishing_of_isAmple H s</span></span>
+<span class="line" id="L264"><a class="ln" href="#L264">264</a><span>    ample O hO</span></span>
+<span class="line" id="L265"><a class="ln" href="#L265">265</a><span>  <span class="keyword">have</span> high : p = sexticHilbertPolynomial := <span class="keyword">by</span></span></span>
+<span class="line" id="L266"><a class="ln" href="#L266">266</a><span>    <span class="keyword">apply</span> Polynomial.eq_of_eventually_eval_natCast_eq</span></span>
+<span class="line" id="L267"><a class="ln" href="#L267">267</a><span>    filter_upwards [ranks, eventually_ge_atTop N] with n hn hNn</span></span>
+<span class="line" id="L268"><a class="ln" href="#L268">268</a><span>    <span class="keyword">have</span> van (q : ℕ) (hq : 0 &lt; q) : CategoryTheory.Limits.IsZero (cohomologyOverField k s (T n) q) := <span class="keyword">by</span></span></span>
+<span class="line" id="L269"><a class="ln" href="#L269">269</a><span>      <span class="keyword">let</span> iso := Stacks.SheafOfModules.Invertible.tensorProductLeftUnitor X.presheaf X.ringCatSheaf.2 (T n)</span></span>
+<span class="line" id="L270"><a class="ln" href="#L270">270</a><span>      <span class="keyword">have</span> hz := (hN n q hNn hq).of_iso</span></span>
+<span class="line" id="L271"><a class="ln" href="#L271">271</a><span>        (((SheafOfModules.evaluation X.ringCatSheaf (op ⊤)).rightDerived q).mapIso iso.symm)</span></span>
+<span class="line" id="L272"><a class="ln" href="#L272">272</a><span>      <span class="keyword">exact</span> (ModuleCat.restrictScalars ((Scheme.ΓSpecIso (.of k)).inv ≫ s.appLE ⊤ ⊤ (<span class="keyword">by</span> <span class="keyword">simp</span>)).hom).map_isZero hz</span></span>
+<span class="line" id="L273"><a class="ln" href="#L273">273</a><span>    <span class="keyword">have</span> chi : χ n = (Module.finrank k (cohomologyOverField k s (T n) 0) : ℤ) :=</span></span>
+<span class="line" id="L274"><a class="ln" href="#L274">274</a><span>      finsum_alternating_finrank_cohomologyOverField_eq_finrank_zero k s _ van</span></span>
+<span class="line" id="L275"><a class="ln" href="#L275">275</a><span>    <span class="keyword">have</span> rank : Module.finrank k (cohomologyOverField k s (T n) 0) =</span></span>
+<span class="line" id="L276"><a class="ln" href="#L276">276</a><span>        Module.finrank k (globalSectionsOverField k s (P n)) :=</span></span>
+<span class="line" id="L277"><a class="ln" href="#L277">277</a><span>      (finrank_cohomologyOverField_eq_of_iso k s (e n) 0).trans (finrank_globalSectionsOverField k s _).symm</span></span>
+<span class="line" id="L278"><a class="ln" href="#L278">278</a><span>    change 6 * (Module.finrank k (globalSectionsOverField k s (P n)) : ℚ) = _ at hn</span></span>
+<span class="line" id="L279"><a class="ln" href="#L279">279</a><span>    <span class="keyword">rw</span> [rank] at chi</span></span>
+<span class="line" id="L280"><a class="ln" href="#L280">280</a><span>    <span class="keyword">have</span> v : p.eval (n : ℚ) = (χ n : ℚ) := <span class="keyword">by</span> simpa only [Int.cast_natCast] using values (n : ℤ)</span></span>
+<span class="line" id="L281"><a class="ln" href="#L281">281</a><span>    <span class="keyword">rw</span> [chi, Int.cast_natCast] at v</span></span>
+<span class="line" id="L282"><a class="ln" href="#L282">282</a><span>    linarith [six_eval n]</span></span>
+<span class="line" id="L283"><a class="ln" href="#L283">283</a><span>  <span class="keyword">rw</span> [high] at lead values</span></span>
+<span class="line" id="L284"><a class="ln" href="#L284">284</a><span>  constructor</span></span>
+<span class="line" id="L285"><a class="ln" href="#L285">285</a><span>  · norm_num [sexticHilbertPolynomial, Polynomial.coeff_X_pow, Polynomial.coeff_one, Nat.factorial] at lead</span></span>
+<span class="line" id="L286"><a class="ln" href="#L286">286</a><span>    <span class="keyword">exact</span> lead</span></span>
+<span class="line" id="L287"><a class="ln" href="#L287">287</a><span>  · <span class="keyword">intro</span> n</span></span>
+<span class="line" id="L288"><a class="ln" href="#L288">288</a><span>    <span class="keyword">let</span> E := tensorPowModule X H n</span></span>
+<span class="line" id="L289"><a class="ln" href="#L289">289</a><span>    letI : E.IsCoherent := AlgebraicGeometry.SheafOfModules.isCoherent_of_isInvertible k s E</span></span>
+<span class="line" id="L290"><a class="ln" href="#L290">290</a><span>    <span class="keyword">have</span> he : χ n = eulerCharacteristic k s E :=</span></span>
+<span class="line" id="L291"><a class="ln" href="#L291">291</a><span>      @eulerCharacteristic_eq_of_iso k _ X s _ (T n) E (coh n) _ (e n)</span></span>
+<span class="line" id="L292"><a class="ln" href="#L292">292</a><span>    <span class="keyword">have</span> v : sexticHilbertPolynomial.eval (n : ℚ) = (χ n : ℚ) := values n</span></span>
+<span class="line" id="L293"><a class="ln" href="#L293">293</a><span>    <span class="keyword">rw</span> [he] at v</span></span>
+<span class="line" id="L294"><a class="ln" href="#L294">294</a><span>    exact_mod_cast (<span class="keyword">by</span> <span class="keyword">rw</span> [← v]; <span class="keyword">exact</span> six_eval n :</span></span>
+<span class="line" id="L295"><a class="ln" href="#L295">295</a><span>      6 * (eulerCharacteristic k s E : ℚ) = (n:ℚ)*(n+1)*(n+2)+6*(n+1))</span></span>
+<span class="line" id="L296"><a class="ln" href="#L296">296</a><span></span></span>
+<span class="line" id="L297"><a class="ln" href="#L297">297</a><span>/<span class="comment">-- The leading term computes the cube of the actual polarization, and the same polynomial</span></span></span>
+<span class="line" id="L298"><a class="ln" href="#L298">298</a><span>computes Euler characteristics for every integral twist. -/</span></span>
+<span class="line" id="L299"><a class="ln" href="#L299">299</a><span><span class="keyword">theorem</span> degree_and_euler (h : SexticAdmissible F) :</span></span>
+<span class="line" id="L300"><a class="ln" href="#L300">300</a><span>    letI := F.isProper_toSpec</span></span>
+<span class="line" id="L301"><a class="ln" href="#L301">301</a><span>    letI := F.invertible_twist h 1</span></span>
+<span class="line" id="L302"><a class="ln" href="#L302">302</a><span>    <span class="keyword">let</span> H := F.twist 1</span></span>
+<span class="line" id="L303"><a class="ln" href="#L303">303</a><span>    selfIntersectionNumber k F.toSpec (𝟙 F.model) 3 (F.model_dimension h).le H = 1 ∧</span></span>
+<span class="line" id="L304"><a class="ln" href="#L304">304</a><span>      ∀ n : ℤ, <span class="keyword">let</span> E := tensorPowModule F.model H n</span></span>
+<span class="line" id="L305"><a class="ln" href="#L305">305</a><span>        letI := AlgebraicGeometry.SheafOfModules.isCoherent_of_isInvertible k F.toSpec E</span></span>
+<span class="line" id="L306"><a class="ln" href="#L306">306</a><span>        6 * eulerCharacteristic k F.toSpec E = n*(n+1)*(n+2) + 6*(n+1) := <span class="keyword">by</span></span></span>
+<span class="line" id="L307"><a class="ln" href="#L307">307</a><span>  letI := F.isProper_toSpec</span></span>
+<span class="line" id="L308"><a class="ln" href="#L308">308</a><span>  letI := F.invertible_twist h 1</span></span>
+<span class="line" id="L309"><a class="ln" href="#L309">309</a><span>  <span class="keyword">apply</span> degreeEulerOfRanks F.toSpec (F.model_dimension h) (F.twist 1) (F.ample_twist_one h)</span></span>
+<span class="line" id="L310"><a class="ln" href="#L310">310</a><span>  filter_upwards [F.hilbertCubic h] with n hn</span></span>
+<span class="line" id="L311"><a class="ln" href="#L311">311</a><span>  <span class="keyword">have</span> eq := (finrank_globalSectionsOverField k F.toSpec _).trans</span></span>
+<span class="line" id="L312"><a class="ln" href="#L312">312</a><span>    ((finrank_cohomologyOverField_eq_of_iso k F.toSpec (F.twistPowerIso h n) 0).trans</span></span>
+<span class="line" id="L313"><a class="ln" href="#L313">313</a><span>      (finrank_globalSectionsOverField k F.toSpec _).symm)</span></span>
+<span class="line" id="L314"><a class="ln" href="#L314">314</a><span>  <span class="keyword">exact</span> (congrArg (fun z : ℕ =&gt; 6 * (z : ℚ)) eq).trans hn</span></span>
+<span class="line" id="L315"><a class="ln" href="#L315">315</a><span></span></span>
+<span class="line" id="L316"><a class="ln" href="#L316">316</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L317"><a class="ln" href="#L317">317</a><span><span class="keyword">end</span> FanoThreefolds.PanelB.DegreeOne.SexticEquation</span></span></code></pre></main></body></html>
