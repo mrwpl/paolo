@@ -1,0 +1,211 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FanoThreefolds/PanelEFiniteCubicRestriction.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/FanoThreefolds/PanelEFiniteCubicRestriction.lean">Raw source</a></p><h1>FanoThreefolds/PanelEFiniteCubicRestriction.lean</h1><p class="checkpoint">Accepted checkpoint af24aa0a2ff58d19f4092c5f8a125338d9daef5d</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> FanoThreefolds.PanelEGenus</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span><span class="keyword">import</span> FanoThreefolds.PanelBSectionHilbertSeries</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.AffineMorphismEuler.Basic</span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.AffineQcohPushforward.Basic</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.FiniteDirectImageCoherent.Basic</span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.Variety.Projective.RegularityGlobalGenerationUnconditional</span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.QuasicoherentBasicOpen.LocalSections</span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span><span class="keyword">import</span> FanoThreefolds.PanelBDegreeFiveCoordinateRing</span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.ProjectionFormulaMap.Consequence</span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.ProjModelStructureMap.ComparisonNatural</span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span></span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span>section</span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span></span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory CategoryTheory.Limits</span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span><span class="keyword">open</span> Stacks.Ample (tensorPowModule)</span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span><span class="keyword">open</span> Stacks.AmpleProjectiveImmersion (projectiveSpaceTwistingSheaf)</span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span><span class="keyword">open</span> Stacks.AlgebraicGeometry.ProjTwistFunctor (projectiveTwistFunctor)</span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span></span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span>universe u</span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span></span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelE</span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span></span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span>/<span class="comment">-- An affine map to projective space is a closed immersion when its direct image of the</span></span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span><span class="keyword">structure</span> sheaf is regular at `m` and its <span class="keyword">structure</span> map is onto on sections of that one twist. -/</span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span><span class="keyword">theorem</span> isClosedImmersion_of_regular_of_singleTwist_surjective</span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span>    {k : Type u} [Field k] {X : Scheme.{u}} (r : ℕ)</span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span>    (j : X ⟶ projectiveSpaceOverRing r (.of k)) [IsAffineHom j] (m : ℤ) :</span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span>    <span class="keyword">let</span> F := (Scheme.Modules.pushforward j).obj (_root_.SheafOfModules.unit X.ringCatSheaf)</span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span>    <span class="keyword">let</span> φ := _root_.SheafOfModules.unitToPushforwardObjUnit j.toRingCatSheafHom</span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span>    ∀ coh : F.IsCoherent, @IsMRegular k _ r F coh m →</span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span>      Function.Surjective (Scheme.Modules.Hom.app ((projectiveTwistFunctor r m).map φ) ⊤) →</span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span>      IsClosedImmersion j := <span class="keyword">by</span></span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span>  <span class="keyword">intro</span> F φ coh reg onto</span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span>  letI : F.IsCoherent := coh</span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span>  <span class="keyword">let</span> T := projectiveTwistFunctor (R := k) r m</span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>  <span class="keyword">have</span> gen := isGeneratedByGlobalSections_projectiveTwist_of_isMRegular_field k r F m reg</span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span>  <span class="keyword">have</span> hmap : Epi (T.map φ) := epi_of_isGeneratedByGlobalSections_of_surjective</span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span>    (T.map φ) gen (surjective_sectionsMap_of_surjective_app_top (T.map φ) onto)</span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span>  <span class="keyword">have</span> hep : Epi φ := epi_of_epi_projectiveTwistFunctor_map r m φ hmap</span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>  letI : F.IsQuasicoherent := isQuasicoherent_of_isCoherent F</span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>  letI : (_root_.SheafOfModules.unit (projectiveSpaceOverRing r (.of k)).ringCatSheaf).IsQuasicoherent :=</span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span>    Stacks.AlgebraicGeometry.AffineQcohPushforward.isQuasicoherent_unit _</span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span>  <span class="keyword">exact</span> isClosedImmersion_iff_isAffineHom.mpr ⟨inferInstance, fun U hU =&gt;</span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span>    @surjective_app_of_epi_of_isAffineOpen (projectiveSpaceOverRing r (.of k))</span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span>      (_root_.SheafOfModules.unit (projectiveSpaceOverRing r (.of k)).ringCatSheaf) F</span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span>      inferInstance inferInstance φ hep U hU⟩</span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span></span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span>/<span class="comment">-- Three-regularity for the actual direct image along any finite polarized anticanonical map.</span></span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span>No immersion, condition on the degree, or hypothesis on its scheme-theoretic image is used. -/</span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span><span class="keyword">theorem</span> anticanonical_finitePushforward_threeRegular {k : Type u} [Field k] [IsAlgClosed k]</span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span>    [CharZero k] {X : Scheme.{u}} (s : X ⟶ Spec (.of k)) [IsProjectiveVariety k s] [Smooth s]</span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span>    (hd : topologicalKrullDim X = 3) (A : X.Modules) [Stacks.Ample.IsInvertibleModule X A]</span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span>    (ample : Scheme.Modules.IsAmple X A) (anti : A ≅ sheafDual (canonicalBundle s))</span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span>    (r : ℕ) (j : X ⟶ projectiveSpaceOverRing r (.of k)) [IsFinite j]</span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span>    (triangle : j ≫ projectiveSpaceToBase k r = s)</span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span>    (polar : (Scheme.Modules.pullback j).obj (projectiveSpaceTwistingSheaf r (Spec (.of k))) ≅ A) :</span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span>    <span class="keyword">let</span> F := (Scheme.Modules.pushforward j).obj (_root_.SheafOfModules.unit X.ringCatSheaf)</span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span>    ∃ coh : F.IsCoherent, @IsMRegular k _ r F coh 3 := <span class="keyword">by</span></span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span>  <span class="keyword">intro</span> F</span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span>  <span class="keyword">let</span> OX := _root_.SheafOfModules.unit X.ringCatSheaf</span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span>  letI : OX.IsCoherent := Stacks.AlgebraicGeometry.CurveEulerBridge.isCoherent_unit k s</span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span>  letI : IsLocallyNoetherian (projectiveSpaceOverRing r (.of k)) :=</span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span>    projectiveSpaceOver_isLocallyNoetherian r (Spec (.of k))</span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span>  letI : F.IsCoherent := Stacks.AlgebraicGeometry.FiniteDirectImageCoherent.isCoherent_pushforward_of_isFinite j OX</span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span>  refine ⟨inferInstance, fun q hq _ =&gt; ?_⟩</span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span>  <span class="keyword">let</span> P := tensorPowModule X A</span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span>  <span class="keyword">let</span> n : ℤ := 3 - (q : ℤ)</span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span>  <span class="keyword">let</span> p := projectiveSpaceToBase k r</span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span>  letI : Stacks.Ample.IsInvertibleModule X (P n) := Stacks.Ample.isInvertibleModule_tensorPowModule X A n</span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span>  letI : (P n).IsCoherent := AlgebraicGeometry.SheafOfModules.isCoherent_of_isInvertible k s (P n)</span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span>  letI : (P n).IsQuasicoherent := isQuasicoherent_of_isCoherent (P n)</span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span>  <span class="keyword">have</span> van : Subsingleton (cohomologyOverField k s (P n) q) := <span class="keyword">by</span></span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span>    by_cases h : q ≤ 3</span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span>    · <span class="keyword">have</span> e : (n.toNat : ℤ) = n := Int.toNat_of_nonneg (<span class="keyword">by</span> dsimp only [n]; omega)</span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span>      simpa only [e] using anticanonicalPowerHigherVanishing s hd A anti ample n.toNat q hq</span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span>    · <span class="keyword">exact</span> ModuleCat.subsingleton_of_isZero (isZero_cohomologyOverField_of_topologicalKrullDim_le&#x27;</span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span>        k s (P n) hd.le (show 3 &lt; q <span class="keyword">by</span> omega))</span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span>  <span class="keyword">have</span> source : Subsingleton (cohomologyOverField k (j ≫ p) (P n) q) := <span class="keyword">by</span></span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span>    change Subsingleton (cohomologyOverField k (j ≫ projectiveSpaceToBase k r) (P n) q)</span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span>    <span class="keyword">rw</span> [triangle]</span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span>    <span class="keyword">exact</span> van</span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span>  <span class="keyword">let</span> cmp := cohomologyOverFieldIso k p (PanelB.polarizedPushforwardTwistIso r j A polar n) q ≪≫</span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span>    (cohomologyOverFieldPushforwardIsoOfIsAffineHom k j p (P n) q).symm</span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span>  <span class="keyword">exact</span> (isZero_cohomologyOverField_iff_isZero_hgroup k p (projectiveTwist r F n) q).1</span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span>    (ModuleCat.isZero_iff_subsingleton.mpr (cmp.toLinearEquiv.toEquiv.subsingleton_congr.mpr source))</span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span></span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span>/<span class="comment">-- For the finite map, only the cubic restriction must be tested. Its source is the actual</span></span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span>twisted ambient <span class="keyword">structure</span> sheaf and its target is the actual twisted pushforward. -/</span></span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a><span><span class="keyword">theorem</span> anticanonical_isClosedImmersion_of_cubicRestriction_surjective {k : Type u} [Field k]</span></span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a><span>    [IsAlgClosed k] [CharZero k] {X : Scheme.{u}} (s : X ⟶ Spec (.of k))</span></span>
+<span class="line" id="L91"><a class="ln" href="#L91">91</a><span>    [IsProjectiveVariety k s] [Smooth s] (hd : topologicalKrullDim X = 3)</span></span>
+<span class="line" id="L92"><a class="ln" href="#L92">92</a><span>    (A : X.Modules) [Stacks.Ample.IsInvertibleModule X A] (ample : Scheme.Modules.IsAmple X A)</span></span>
+<span class="line" id="L93"><a class="ln" href="#L93">93</a><span>    (anti : A ≅ sheafDual (canonicalBundle s)) (r : ℕ)</span></span>
+<span class="line" id="L94"><a class="ln" href="#L94">94</a><span>    (j : X ⟶ projectiveSpaceOverRing r (.of k)) [IsFinite j]</span></span>
+<span class="line" id="L95"><a class="ln" href="#L95">95</a><span>    (triangle : j ≫ projectiveSpaceToBase k r = s)</span></span>
+<span class="line" id="L96"><a class="ln" href="#L96">96</a><span>    (polar : (Scheme.Modules.pullback j).obj (projectiveSpaceTwistingSheaf r (Spec (.of k))) ≅ A)</span></span>
+<span class="line" id="L97"><a class="ln" href="#L97">97</a><span>    (cubics : Function.Surjective (Scheme.Modules.Hom.app ((projectiveTwistFunctor r 3).map</span></span>
+<span class="line" id="L98"><a class="ln" href="#L98">98</a><span>      (_root_.SheafOfModules.unitToPushforwardObjUnit j.toRingCatSheafHom)) ⊤)) : IsClosedImmersion j := <span class="keyword">by</span></span></span>
+<span class="line" id="L99"><a class="ln" href="#L99">99</a><span>  obtain ⟨coh, reg⟩ := anticanonical_finitePushforward_threeRegular s hd A ample anti r j triangle polar</span></span>
+<span class="line" id="L100"><a class="ln" href="#L100">100</a><span>  <span class="keyword">exact</span> isClosedImmersion_of_regular_of_singleTwist_surjective r j 3 coh reg cubics</span></span>
+<span class="line" id="L101"><a class="ln" href="#L101">101</a><span></span></span>
+<span class="line" id="L102"><a class="ln" href="#L102">102</a><span><span class="keyword">end</span> FanoThreefolds.PanelE</span></span>
+<span class="line" id="L103"><a class="ln" href="#L103">103</a><span></span></span>
+<span class="line" id="L104"><a class="ln" href="#L104">104</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L105"><a class="ln" href="#L105">105</a><span></span></span>
+<span class="line" id="L106"><a class="ln" href="#L106">106</a><span>section</span></span>
+<span class="line" id="L107"><a class="ln" href="#L107">107</a><span></span></span>
+<span class="line" id="L108"><a class="ln" href="#L108">108</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite</span></span>
+<span class="line" id="L109"><a class="ln" href="#L109">109</a><span><span class="keyword">open</span> Stacks.AlgebraicGeometry.ProjPolyChart (polyGrading projToSpecCoeff)</span></span>
+<span class="line" id="L110"><a class="ln" href="#L110">110</a><span><span class="keyword">open</span> AlgebraicGeometry.ProjectiveSpectrum.Proj (twistingSheaf degreeSection)</span></span>
+<span class="line" id="L111"><a class="ln" href="#L111">111</a><span><span class="keyword">open</span> Stacks.AlgebraicGeometry.ProjTwistFunctor (projectiveTwistFunctor)</span></span>
+<span class="line" id="L112"><a class="ln" href="#L112">112</a><span><span class="keyword">open</span> Stacks.AlgebraicGeometry.ProjTwistTensorPow (twistOver)</span></span>
+<span class="line" id="L113"><a class="ln" href="#L113">113</a><span><span class="keyword">open</span> Stacks.ProjectionFormula</span></span>
+<span class="line" id="L114"><a class="ln" href="#L114">114</a><span></span></span>
+<span class="line" id="L115"><a class="ln" href="#L115">115</a><span>universe u</span></span>
+<span class="line" id="L116"><a class="ln" href="#L116">116</a><span></span></span>
+<span class="line" id="L117"><a class="ln" href="#L117">117</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelE</span></span>
+<span class="line" id="L118"><a class="ln" href="#L118">118</a><span></span></span>
+<span class="line" id="L119"><a class="ln" href="#L119">119</a><span>set_option backward.isDefEq.respectTransparency false</span></span>
+<span class="line" id="L120"><a class="ln" href="#L120">120</a><span>set_option backward.isDefEq.respectTransparency.types false</span></span>
+<span class="line" id="L121"><a class="ln" href="#L121">121</a><span></span></span>
+<span class="line" id="L122"><a class="ln" href="#L122">122</a><span>/<span class="comment">-- For every ambient twist, surjectivity of the twisted structure map on sections is exactly</span></span></span>
+<span class="line" id="L123"><a class="ln" href="#L123">123</a><span>surjectivity of ordinary pullback of sections. This uses the projection formula at the unit. -/</span></span>
+<span class="line" id="L124"><a class="ln" href="#L124">124</a><span><span class="keyword">theorem</span> projectiveTwistedStructure_surjective_iff_pullback {k : Type u} [Field k]</span></span>
+<span class="line" id="L125"><a class="ln" href="#L125">125</a><span>    {X : Scheme.{u}} (r : ℕ) (j : X ⟶ projectiveSpaceOverRing r (.of k)) (d : ℤ) :</span></span>
+<span class="line" id="L126"><a class="ln" href="#L126">126</a><span>    Function.Surjective (Scheme.Modules.Hom.app ((projectiveTwistFunctor r d).map</span></span>
+<span class="line" id="L127"><a class="ln" href="#L127">127</a><span>      (_root_.SheafOfModules.unitToPushforwardObjUnit j.toRingCatSheafHom)) ⊤) ↔</span></span>
+<span class="line" id="L128"><a class="ln" href="#L128">128</a><span>    Function.Surjective (pullbackSectionTop j (twistOver r (Spec (.of k)) d)) := <span class="keyword">by</span></span></span>
+<span class="line" id="L129"><a class="ln" href="#L129">129</a><span>  <span class="keyword">let</span> Y := projectiveSpaceOverRing r (.of k)</span></span>
+<span class="line" id="L130"><a class="ln" href="#L130">130</a><span>  <span class="keyword">let</span> L : Y.Modules := twistOver r (Spec (.of k)) d</span></span>
+<span class="line" id="L131"><a class="ln" href="#L131">131</a><span>  <span class="keyword">let</span> f := j.toLRSHom.toShHom</span></span>
+<span class="line" id="L132"><a class="ln" href="#L132">132</a><span>  <span class="keyword">let</span> O := _root_.SheafOfModules.unit X.ringCatSheaf</span></span>
+<span class="line" id="L133"><a class="ln" href="#L133">133</a><span>  <span class="keyword">let</span> v := _root_.SheafOfModules.unitToPushforwardObjUnit j.toRingCatSheafHom</span></span>
+<span class="line" id="L134"><a class="ln" href="#L134">134</a><span>  <span class="keyword">let</span> E := _root_.SheafOfModules.evaluation Y.ringCatSheaf (op (⊤ : Y.Opens))</span></span>
+<span class="line" id="L135"><a class="ln" href="#L135">135</a><span>  <span class="keyword">let</span> P : MorphismProperty Y.Modules := (MorphismProperty.epimorphisms _).inverseImage E</span></span>
+<span class="line" id="L136"><a class="ln" href="#L136">136</a><span>  <span class="keyword">let</span> η := (Scheme.Modules.pullbackPushforwardAdjunction j).unit</span></span>
+<span class="line" id="L137"><a class="ln" href="#L137">137</a><span>  <span class="keyword">let</span> T := tensorRightInvertible Y L</span></span>
+<span class="line" id="L138"><a class="ln" href="#L138">138</a><span>  <span class="keyword">let</span> B := T.obj (_root_.SheafOfModules.unit Y.ringCatSheaf)</span></span>
+<span class="line" id="L139"><a class="ln" href="#L139">139</a><span>  <span class="keyword">let</span> e : B ≅ L := unitTensorIso Y.toRingedSpace L</span></span>
+<span class="line" id="L140"><a class="ln" href="#L140">140</a><span>  <span class="keyword">let</span> b := (Scheme.Modules.pushforward j).map (structureComparison f L)</span></span>
+<span class="line" id="L141"><a class="ln" href="#L141">141</a><span>  <span class="keyword">let</span> π := projectionFormulaMap&#x27; f O L</span></span>
+<span class="line" id="L142"><a class="ln" href="#L142">142</a><span>  letI : Stacks.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 L :=</span></span>
+<span class="line" id="L143"><a class="ln" href="#L143">143</a><span>    Stacks.SheafOfModules.IsInvertible.ofAlgebraicGeometry _ _ _</span></span>
+<span class="line" id="L144"><a class="ln" href="#L144">144</a><span>      (Stacks.AlgebraicGeometry.ProjTwistTensorPow.isInvertibleModule_twistOver r (Spec (.of k)) d)</span></span>
+<span class="line" id="L145"><a class="ln" href="#L145">145</a><span>  letI : Stacks.SheafOfModules.IsInvertible Y.toRingedSpace.sheaf.obj</span></span>
+<span class="line" id="L146"><a class="ln" href="#L146">146</a><span>      (Stacks.RingedSpace.structureRingSheaf Y.toRingedSpace).property L :=</span></span>
+<span class="line" id="L147"><a class="ln" href="#L147">147</a><span>    isInvertible_structureRingSheaf L</span></span>
+<span class="line" id="L148"><a class="ln" href="#L148">148</a><span>  letI : IsIso π := isIso_projectionFormulaMap f O L</span></span>
+<span class="line" id="L149"><a class="ln" href="#L149">149</a><span>  letI : IsIso (structureComparison f L) := isIso_structureComparison f L</span></span>
+<span class="line" id="L150"><a class="ln" href="#L150">150</a><span>  letI : IsIso b := (Scheme.Modules.pushforward j).map_isIso _</span></span>
+<span class="line" id="L151"><a class="ln" href="#L151">151</a><span>  <span class="keyword">have</span> triangle : T.map v ≫ π = η.app B ≫ b :=</span></span>
+<span class="line" id="L152"><a class="ln" href="#L152">152</a><span>    tensorUnitToPushforward_comp_projectionFormulaMap&#x27; f L</span></span>
+<span class="line" id="L153"><a class="ln" href="#L153">153</a><span>  <span class="keyword">have</span> changeTwist : T.map v = (projectiveTwistFunctor (R := k) r d).map v := <span class="keyword">by</span></span></span>
+<span class="line" id="L154"><a class="ln" href="#L154">154</a><span>    <span class="keyword">have</span> h := (Functor.tensorRightOfUncurryIso</span></span>
+<span class="line" id="L155"><a class="ln" href="#L155">155</a><span>      (Stacks.SheafOfModules.Tensor.sheafTensor ⟨Y.toRingedSpace.presheaf, Y.toRingedSpace.IsSheaf⟩) L).hom.naturality v</span></span>
+<span class="line" id="L156"><a class="ln" href="#L156">156</a><span>    change T.map v ≫ 𝟙 _ = 𝟙 _ ≫ (projectiveTwistFunctor (R := k) r d).map v at h</span></span>
+<span class="line" id="L157"><a class="ln" href="#L157">157</a><span>    simpa only [Category.comp_id, Category.id_comp] using h</span></span>
+<span class="line" id="L158"><a class="ln" href="#L158">158</a><span>  <span class="keyword">have</span> equiv : P ((projectiveTwistFunctor (R := k) r d).map v) ↔ P (η.app L) := <span class="keyword">by</span></span></span>
+<span class="line" id="L159"><a class="ln" href="#L159">159</a><span>    <span class="keyword">rw</span> [← changeTwist, ← P.cancel_right_of_respectsIso (T.map v) π, triangle,</span></span>
+<span class="line" id="L160"><a class="ln" href="#L160">160</a><span>      P.cancel_right_of_respectsIso (η.app B) b,</span></span>
+<span class="line" id="L161"><a class="ln" href="#L161">161</a><span>      ← P.cancel_right_of_respectsIso (η.app B) ((Scheme.Modules.pullback j ⋙ Scheme.Modules.pushforward j).map e.hom),</span></span>
+<span class="line" id="L162"><a class="ln" href="#L162">162</a><span>      ← η.naturality e.hom]</span></span>
+<span class="line" id="L163"><a class="ln" href="#L163">163</a><span>    <span class="keyword">exact</span> P.cancel_left_of_respectsIso e.hom (η.app L)</span></span>
+<span class="line" id="L164"><a class="ln" href="#L164">164</a><span>  <span class="keyword">exact</span> ((ModuleCat.epi_iff_surjective (E.map _)).symm.trans equiv).trans</span></span>
+<span class="line" id="L165"><a class="ln" href="#L165">165</a><span>    (ModuleCat.epi_iff_surjective (E.map (η.app L)))</span></span>
+<span class="line" id="L166"><a class="ln" href="#L166">166</a><span></span></span>
+<span class="line" id="L167"><a class="ln" href="#L167">167</a><span>/<span class="comment">-- A finite polarized anticanonical map to the polynomial Proj is a closed immersion when</span></span></span>
+<span class="line" id="L168"><a class="ln" href="#L168">168</a><span>the actual homogeneous cubics restrict onto all sections of its third twist. -/</span></span>
+<span class="line" id="L169"><a class="ln" href="#L169">169</a><span><span class="keyword">theorem</span> polynomialAnticanonical_isClosedImmersion_of_cubics {k : Type u} [Field k]</span></span>
+<span class="line" id="L170"><a class="ln" href="#L170">170</a><span>    [IsAlgClosed k] [CharZero k] {X : Scheme.{u}} (s : X ⟶ Spec (.of k))</span></span>
+<span class="line" id="L171"><a class="ln" href="#L171">171</a><span>    [IsProjectiveVariety k s] [Smooth s] (hd : topologicalKrullDim X = 3)</span></span>
+<span class="line" id="L172"><a class="ln" href="#L172">172</a><span>    (A : X.Modules) [Stacks.Ample.IsInvertibleModule X A] (ample : Scheme.Modules.IsAmple X A)</span></span>
+<span class="line" id="L173"><a class="ln" href="#L173">173</a><span>    (anti : A ≅ sheafDual (canonicalBundle s)) (r : ℕ)</span></span>
+<span class="line" id="L174"><a class="ln" href="#L174">174</a><span>    (j : X ⟶ AlgebraicGeometry.Proj (polyGrading k r)) [IsFinite j]</span></span>
+<span class="line" id="L175"><a class="ln" href="#L175">175</a><span>    (triangle : j ≫ projToSpecCoeff k r = s)</span></span>
+<span class="line" id="L176"><a class="ln" href="#L176">176</a><span>    (polar : (Scheme.Modules.pullback j).obj (twistingSheaf (polyGrading k r) 1) ≅ A)</span></span>
+<span class="line" id="L177"><a class="ln" href="#L177">177</a><span>    (cubics : Function.Surjective (fun F : polyGrading k r 3 =&gt;</span></span>
+<span class="line" id="L178"><a class="ln" href="#L178">178</a><span>      pullbackSectionTop j (twistingSheaf (polyGrading k r) 3) (degreeSection (polyGrading k r) 3 F))) :</span></span>
+<span class="line" id="L179"><a class="ln" href="#L179">179</a><span>    IsClosedImmersion j := <span class="keyword">by</span></span></span>
+<span class="line" id="L180"><a class="ln" href="#L180">180</a><span>  <span class="keyword">let</span> m := Stacks.ProjectiveCohomology.projModelIso k r</span></span>
+<span class="line" id="L181"><a class="ln" href="#L181">181</a><span>  <span class="keyword">let</span> g := j ≫ m.hom</span></span>
+<span class="line" id="L182"><a class="ln" href="#L182">182</a><span>  <span class="keyword">let</span> Q := twistOver r (Spec (.of k))</span></span>
+<span class="line" id="L183"><a class="ln" href="#L183">183</a><span>  <span class="keyword">let</span> cmp (d : ℤ) : (Scheme.Modules.pullback m.hom).obj (Q d) ≅ twistingSheaf (polyGrading k r) d :=</span></span>
+<span class="line" id="L184"><a class="ln" href="#L184">184</a><span>    Stacks.ProjectiveCohomology.pullbackProjModelIsoHomTwistOverIso k r d</span></span>
+<span class="line" id="L185"><a class="ln" href="#L185">185</a><span>  <span class="keyword">have</span> tri : g ≫ projectiveSpaceToBase k r = s := <span class="keyword">by</span></span></span>
+<span class="line" id="L186"><a class="ln" href="#L186">186</a><span>    <span class="keyword">have</span> hm : m.hom ≫ projectiveSpaceToBase k r = projToSpecCoeff k r :=</span></span>
+<span class="line" id="L187"><a class="ln" href="#L187">187</a><span>      (Stacks.ProjectiveCohomology.projModelIso_hom_structureMorphism k r).trans</span></span>
+<span class="line" id="L188"><a class="ln" href="#L188">188</a><span>        (Stacks.ProjectiveCohomology.projToSpecCoeff_eq_projModelToSpec k r).symm</span></span>
+<span class="line" id="L189"><a class="ln" href="#L189">189</a><span>    <span class="keyword">exact</span> (Category.assoc _ _ _).trans ((congrArg (j ≫ ·) hm).trans triangle)</span></span>
+<span class="line" id="L190"><a class="ln" href="#L190">190</a><span>  <span class="keyword">let</span> pol := (Scheme.Modules.pullbackComp j m.hom).symm.app (Q 1) ≪≫</span></span>
+<span class="line" id="L191"><a class="ln" href="#L191">191</a><span>    (Scheme.Modules.pullback j).mapIso (cmp 1) ≪≫ polar</span></span>
+<span class="line" id="L192"><a class="ln" href="#L192">192</a><span>  <span class="keyword">have</span> atCubics : Function.Surjective (pullbackSectionTop j (twistingSheaf (polyGrading k r) 3)) :=</span></span>
+<span class="line" id="L193"><a class="ln" href="#L193">193</a><span>    fun y =&gt; <span class="keyword">by</span> obtain ⟨F,hF⟩ := cubics y; <span class="keyword">exact</span> ⟨_,hF⟩</span></span>
+<span class="line" id="L194"><a class="ln" href="#L194">194</a><span>  <span class="keyword">have</span> atModel := PanelB.degreeFiveRestrictionSurjectiveOfIso j (cmp 3).symm atCubics</span></span>
+<span class="line" id="L195"><a class="ln" href="#L195">195</a><span>  <span class="keyword">let</span> u := (Scheme.Modules.pullbackPushforwardAdjunction m.hom).unit.app (Q 3)</span></span>
+<span class="line" id="L196"><a class="ln" href="#L196">196</a><span>  letI : IsIso u := Stacks.AlgebraicGeometry.RelativeProjChain.isIso_pullbackPushforwardAdjunction_unit_app m.hom (Q 3)</span></span>
+<span class="line" id="L197"><a class="ln" href="#L197">197</a><span>  <span class="keyword">have</span> alongIso : Function.Surjective (pullbackSectionTop m.hom (Q 3)) :=</span></span>
+<span class="line" id="L198"><a class="ln" href="#L198">198</a><span>    fun y =&gt; ⟨(asIso u).inv.app ⊤ y, Scheme.Modules.app_inv_app (asIso u).symm ⊤ y⟩</span></span>
+<span class="line" id="L199"><a class="ln" href="#L199">199</a><span>  <span class="keyword">have</span> res : Function.Surjective (pullbackSectionTop g (Q 3)) := <span class="keyword">by</span></span></span>
+<span class="line" id="L200"><a class="ln" href="#L200">200</a><span>    <span class="keyword">let</span> e := (Scheme.Modules.pullbackComp j m.hom).app (Q 3)</span></span>
+<span class="line" id="L201"><a class="ln" href="#L201">201</a><span>    <span class="keyword">intro</span> y</span></span>
+<span class="line" id="L202"><a class="ln" href="#L202">202</a><span>    obtain ⟨a,ha⟩ := (atModel.comp alongIso) (e.inv.app ⊤ y)</span></span>
+<span class="line" id="L203"><a class="ln" href="#L203">203</a><span>    <span class="keyword">exact</span> ⟨a, Scheme.Modules.inv_app_injective e (op ⊤) ((pullbackSectionTop_comp j m.hom (Q 3) a).trans ha)⟩</span></span>
+<span class="line" id="L204"><a class="ln" href="#L204">204</a><span>  letI : IsFinite g := inferInstanceAs (IsFinite (j ≫ m.hom))</span></span>
+<span class="line" id="L205"><a class="ln" href="#L205">205</a><span>  <span class="keyword">have</span> cl : IsClosedImmersion g := anticanonical_isClosedImmersion_of_cubicRestriction_surjective</span></span>
+<span class="line" id="L206"><a class="ln" href="#L206">206</a><span>    s hd A ample anti r g tri pol ((projectiveTwistedStructure_surjective_iff_pullback r g 3).2 res)</span></span>
+<span class="line" id="L207"><a class="ln" href="#L207">207</a><span>  <span class="keyword">exact</span> (MorphismProperty.cancel_right_of_respectsIso (P := @IsClosedImmersion) j m.hom).1 cl</span></span>
+<span class="line" id="L208"><a class="ln" href="#L208">208</a><span></span></span>
+<span class="line" id="L209"><a class="ln" href="#L209">209</a><span><span class="keyword">end</span> FanoThreefolds.PanelE</span></span>
+<span class="line" id="L210"><a class="ln" href="#L210">210</a><span></span></span>
+<span class="line" id="L211"><a class="ln" href="#L211">211</a><span><span class="keyword">end</span></span></span></code></pre></main></body></html>
