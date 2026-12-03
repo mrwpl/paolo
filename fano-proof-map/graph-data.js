@@ -48,7 +48,7 @@ window.FANO_GRAPH = {
     ],
     "mainCheckpoint": "3 December 2026 · all three genus-two sextic-double-solid model milestones verified",
     "bookPdfPages": 104,
-    "bookPdfSha256": "aabc3e97aa235d3ab375e32cf3ed7e95bd1e532bd95412794e6b2fa67cb0a990"
+    "bookPdfSha256": "5ec56e4d37e1781c971080d63baf43f5e3fcb772d0bf7d3a357d22abde48a9f6"
   },
   "panels": [
     {
