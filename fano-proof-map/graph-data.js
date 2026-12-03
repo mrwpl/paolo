@@ -3,9 +3,9 @@ window.FANO_GRAPH = {
   "meta": {
     "title": "The rank-one Fano proof map",
     "scope": "A curated mathematical roadmap toward the 17 deformation families of smooth complex Fano threefolds with numerical Picard number one.",
-    "snapshot": "2026-12-03T13:01:10.518551+00:00 · accepted source snapshot",
-    "checkpoint": "4428a151688ed374850aba1d48f847753b541d5f",
-    "updatedAt": "2026-12-03T13:01:10.518551+00:00",
+    "snapshot": "2026-12-03T17:42:31.591697+00:00 · accepted source snapshot",
+    "checkpoint": "af24aa0a2ff58d19f4092c5f8a125338d9daef5d",
+    "updatedAt": "2026-12-03T17:42:31.591697+00:00",
     "fieldScope": "Final classification over ℂ. Many verified local algebraic theorems hold over algebraically closed fields of characteristic zero at arbitrary Lean universe u; the regular-pair cancellation and chart theorem hold over any field.",
     "versionPins": {
       "Lean": "v4.35.0",
@@ -44,9 +44,10 @@ window.FANO_GRAPH = {
       "On 2 December 2026 the conventional-input rank-one reduction and combined exact-index-three/four polarized model theorem passed the public build and a separate Lean replay, with 11 arbitrary-universe type ascriptions and five matching standard-only axiom lists. The primitive ample generator is an output. These two assembly results do not supply the ten index-one models or deformation-family certificates.",
       "The earlier 2 December Panel E handback proves genus numerics, supplied quartic invariants and an explicit example, integral first members, regular cuts and a base-subscheme dimension bound. The finite degree-one-or-two map theorem assumes global generation. General generation, the degree-one immersion, double quadrics, the genus-three coefficient open and genus bounds remain open. The public build and direct replay agree on 43 standard-only axiom inventories, with 16 type ascriptions and 244 local closure hashes.",
       "The earlier 2 December three-card handback verifies both supplied genus-three invariant packages and the nonempty smooth quartic coefficient open, plus unconditional genus-two original-stalk generation and its finite flat rank-two complete map to polynomial P³. General generation, the general degree-one embedding, sextic-branch genus-two recognition, genus bounds and deformation classification remain open. Across three public audits, 247 distinct declarations including 153 theorems have matching standard-only normal/direct axiom lists; all 266 local public/audit closure hashes match the accepted checkpoint.",
-      "The 3 December genus-two delivery verifies nonzero sextic multiplication, smooth branch and original-field polarized recognition; all supplied smooth sextic-double-solid invariants; and a nonempty affine 84-coefficient open with Fermat point and actual branch-fibre comparisons. Public build, six named/expanded type checks and separate direct audit have 98 matching standard-only axiom lists. General generation, other intrinsic model branches and deformation equivalence remain open."
+      "The 3 December genus-two delivery verifies nonzero sextic multiplication, smooth branch and original-field polarized recognition; all supplied smooth sextic-double-solid invariants; and a nonempty affine 84-coefficient open with Fermat point and actual branch-fibre comparisons. Public build, six named/expanded type checks and separate direct audit have 98 matching standard-only axiom lists. General generation, other intrinsic model branches and deformation equivalence remain open.",
+      "The completed linear/adjunction and canonical-curve/direction public suites have 137 matching standard-only normal/direct axiom reports, including 96 theorems. This release uses fully replayed source af24aa0. Later selected-normal Panel E results are not included because their final public audit did not finish. General anticanonical generation is still open; the full map card stays partial."
     ],
-    "mainCheckpoint": "3 December 2026 · all three genus-two sextic-double-solid model milestones verified",
+    "mainCheckpoint": "Two further Panel G interfaces verified; general anticanonical map remains partial",
     "bookPdfPages": 104,
     "bookPdfSha256": "5ec56e4d37e1781c971080d63baf43f5e3fcb772d0bf7d3a357d22abde48a9f6"
   },
@@ -91,7 +92,7 @@ window.FANO_GRAPH = {
       "id": "G",
       "title": "Shared inputs and high-index cases",
       "bookPage": 72,
-      "description": "Conventional rank-one integral Picard reduction with exact index 1–4, polarized recognition in indices four and three, and the actual projective-space and smooth-quadric invariant/existence packages are verified. General shared infrastructure and deformation-family certificates remain separate."
+      "description": "Rank-one and high-index packages, linear kernel/finite-avoidance interfaces and regular-cut adjunction/intersection interfaces are verified under their exact hypotheses. Broader reusable packages and remaining model-specific applications retain their separate status."
     },
     {
       "id": "H",
@@ -639,21 +640,27 @@ window.FANO_GRAPH = {
         "Finite-dimensional vector spaces; an infinite coefficient field for finite avoidance."
       ],
       "conclusion": "Dimension bounds produce sections in kernels; over an infinite field finitely many proper linear subspaces can be avoided.",
-      "status": "partial",
-      "origin": "mathlib",
+      "status": "verified",
+      "origin": "mixed",
       "panels": [
         "G"
       ],
       "family": "shared",
-      "details": "Existing Mathlib inputs occur in verified project arguments. This box is an interface summary, not one independently audited declaration; each future use needs its own exact application.",
-      "leanDeclarations": [],
+      "details": "The public audited package proves rank–nullity and common-kernel dimension bounds for finite families of restrictions. A strict dimension inequality gives a nonzero common solution. Over an infinite field it can avoid any finite collection of subspaces whose intersections with that kernel are proper, including an empty forbidden family. The relative result applies inside a specified positive-dimensional subspace. Exact pinned Mathlib inputs are credited; future geometric applications must prove the required dimension inequalities and properness.",
+      "leanDeclarations": [
+        "FanoThreefolds.PanelG.linearAvoidanceStatement_proved",
+        "FanoThreefolds.PanelG.linearKernelVector_avoiding_of_rankTests"
+      ],
       "evidence": [
         {
-          "label": "Project source and documentation records retained locally.",
-          "kind": "source"
+          "kind": "verification",
+          "label": "3 December 2026: public named/expanded checks and matching normal/separate-direct standard-only axiom reports for all 65 declarations in the linear/adjunction suite, including 41 theorems."
         }
       ],
-      "caveats": [],
+      "caveats": [
+        "Finite avoidance requires an infinite coefficient field.",
+        "This reusable linear package does not itself prove future geometric restriction surjectivity or regularity."
+      ],
       "dependencies": [],
       "alternativeDependencies": []
     },
@@ -665,25 +672,27 @@ window.FANO_GRAPH = {
         "Appropriate smooth ambient and regular immersion/Cartier hypotheses, with coherent duality and dimension assumptions."
       ],
       "conclusion": "Translate actual Cartier or regular-sequence cuts into canonical-sheaf and numerical-intersection formulas on the supplied scheme.",
-      "status": "partial",
+      "status": "verified",
       "origin": "mixed",
       "panels": [
         "G"
       ],
       "family": "shared",
-      "details": "Actual hypersurface adjunction for cubics and the two-quadric conormal-determinant application are verified. Other complete-intersection, weighted and homogeneous models still require their own comparison theorems.",
-      "leanDeclarations": [],
+      "details": "The audited interface gives the smooth-immersion conormal determinant formula, conormal identification for an actual regular Cartier section, and mixed-intersection restriction across that section. For a supplied smooth expected-dimensional projective complete intersection cut out by a positive-degree homogeneous regular sequence, it proves the actual relative canonical twist sum(d_i) − N − 1 and top hyperplane intersection product(d_i). Intermediate hypersurfaces may be singular. The threefold specialization compares actual third differential forms and the hyperplane cube, preserving the supplied immersion and kernel ideal.",
+      "leanDeclarations": [
+        "FanoThreefolds.PanelG.RegularCut.regularCutInterface_proved",
+        "FanoThreefolds.PanelG.RegularCut.completeIntersectionThreefold"
+      ],
       "evidence": [
         {
-          "label": "Project source and documentation records retained locally.",
-          "kind": "source"
-        },
-        {
-          "label": "Project verification records retained locally.",
-          "kind": "audit"
+          "kind": "verification",
+          "label": "3 December 2026: public named/expanded checks and matching normal/separate-direct standard-only axiom reports for all 65 declarations in the linear/adjunction suite, including 41 theorems."
         }
       ],
-      "caveats": [],
+      "caveats": [
+        "The conormal, smoothness, regular-sequence and intersection hypotheses remain explicit.",
+        "No supplied weighted/homogeneous-model invariant package or new model recognition/existence theorem follows without its additional application arguments."
+      ],
       "dependencies": [],
       "alternativeDependencies": []
     },
@@ -3326,16 +3335,22 @@ window.FANO_GRAPH = {
         "E"
       ],
       "family": "index1",
-      "details": "In arbitrary genus, integral first members, regular cuts and a base-subscheme dimension bound are verified, and an integral regular second cut suffices for original-stalk generation. In genus two (A³ = 2), the original anticanonical system now generates every stalk and its four-section complete map is finite flat of rank two onto polynomial P³, without an extra generation or cut assumption. The proof constructs a smooth integral curve from two original sections. In genus three, given generation, the degree-one branch is an actual quartic embedding. Given generation at arbitrary genus, the complete map is finite of function-field degree one or two onto its actual image. General generation and the general degree-one closed immersion beyond genus three remain open.",
+      "details": "In arbitrary genus, integral first members, regular cuts and a base-subscheme dimension bound are verified, and an integral regular second cut suffices for original-stalk generation. In genus two (A³ = 2), the original anticanonical system now generates every stalk and its four-section complete map is finite flat of rank two onto polynomial P³, without an extra generation or cut assumption. The proof constructs a smooth integral curve from two original sections. In genus three, given generation, the degree-one branch is an actual quartic embedding. Given generation at arbitrary genus, the complete map is finite of function-field degree one or two onto its actual image. General generation and the general degree-one closed immersion beyond genus three remain open. The later fully audited supporting package proves a canonical-section restriction criterion via extension of ideal maps on arbitrary regular section curves, including reducible/nonreduced cuts; length-two separation under the stated integral canonical-curve and degree-one hypotheses; and finite-chart direction-dimension comparisons. These support the general map problem but do not discharge unconditional generation.",
       "leanDeclarations": [
         "FanoThreefolds.PanelE.anticanonicalGlobalGeneration_of_volume_two",
         "FanoThreefolds.PanelE.genusTwoCompleteMap_of_volume_two",
         "FanoThreefolds.PanelE.anticanonical_exists_smoothIntegralPair_of_volume_two",
         "FanoThreefolds.PanelE.genusThree_degreeOne_isClosedImmersion",
         "FanoThreefolds.PanelE.polynomialAnticanonical_isClosedImmersion_of_cubics",
-        "FanoThreefolds.PanelE.anticanonicalImageDegreeOfGenerationStatement_proved"
+        "FanoThreefolds.PanelE.anticanonicalImageDegreeOfGenerationStatement_proved",
+        "FanoThreefolds.PanelE.canonicalRestriction_iff_idealMapsExtend",
+        "FanoThreefolds.PanelE.birationalCanonicalCurve_separates"
       ],
       "evidence": [
+        {
+          "kind": "verification",
+          "label": "3 December 2026, source af24aa0: canonical-curve and finite-chart supporting suite has 72 matching normal/direct standard-only axiom reports, including 55 theorems."
+        },
         {
           "label": "2 December 2026: public builds, independently expanded types and separate direct replay; 247 distinct matching standard-only transitive axiom inventories across three audits.",
           "kind": "verification"
@@ -3350,7 +3365,8 @@ window.FANO_GRAPH = {
         "General generation at arbitrary genus is still unproved; generation in genus two is now proved from the conventional hypotheses and volume two.",
         "The smooth integral second cut is proved in genus two; it has not been constructed for every arbitrary-genus input.",
         "The genus-three degree-one embedding assumes generation. Outside that case, cubic restriction surjectivity or the needed source/image Euler comparison remains open.",
-        "The genus-two specialization is fully recognized as a smooth sextic double solid in g2-recognition; the full arbitrary-genus map card remains partial."
+        "The genus-two specialization is fully recognized as a smooth sextic double solid in g2-recognition; the full arbitrary-genus map card remains partial.",
+        "A later complete embedding-or-degree-two-cover theorem conditional on generation passed a selected build; its final 95-declaration public normal/direct audit did not finish. Those late sources are outside this vetted release. The full map card remains partial."
       ],
       "dependencies": [
         "genus-numerics"
