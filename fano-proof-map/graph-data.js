@@ -3,9 +3,9 @@ window.FANO_GRAPH = {
   "meta": {
     "title": "The rank-one Fano proof map",
     "scope": "A curated mathematical roadmap toward the 17 deformation families of smooth complex Fano threefolds with numerical Picard number one.",
-    "snapshot": "2026-12-04T07:29:10.392204+00:00 · accepted source snapshot",
-    "checkpoint": "5b1f4d10aeb7d66285ef8a980c5f4f3cdba1004f",
-    "updatedAt": "2026-12-04T07:29:10.392204+00:00",
+    "snapshot": "2026-12-04T14:36:54.227239+00:00 · accepted source snapshot",
+    "checkpoint": "d387f84ca1f57e4f7cdef37c60cf61bf506064f3",
+    "updatedAt": "2026-12-04T14:36:54.227239+00:00",
     "fieldScope": "Final classification over ℂ. Many verified local algebraic theorems hold over algebraically closed fields of characteristic zero at arbitrary Lean universe u; the regular-pair cancellation and chart theorem hold over any field.",
     "versionPins": {
       "Lean": "v4.35.0",
@@ -45,7 +45,7 @@ window.FANO_GRAPH = {
       "The earlier 2 December Panel E handback proves genus numerics, supplied quartic invariants and an explicit example, integral first members, regular cuts and a base-subscheme dimension bound. The finite degree-one-or-two map theorem assumes global generation. General generation, the degree-one immersion, double quadrics, the genus-three coefficient open and genus bounds remain open. The public build and direct replay agree on 43 standard-only axiom inventories, with 16 type ascriptions and 244 local closure hashes.",
       "The earlier 2 December three-card handback verifies both supplied genus-three invariant packages and the nonempty smooth quartic coefficient open, plus unconditional genus-two original-stalk generation and its finite flat rank-two complete map to polynomial P³. General generation, the general degree-one embedding, sextic-branch genus-two recognition, genus bounds and deformation classification remain open. Across three public audits, 247 distinct declarations including 153 theorems have matching standard-only normal/direct axiom lists; all 266 local public/audit closure hashes match the accepted checkpoint.",
       "The 3 December genus-two delivery verifies nonzero sextic multiplication, smooth branch and original-field polarized recognition; all supplied smooth sextic-double-solid invariants; and a nonempty affine 84-coefficient open with Fermat point and actual branch-fibre comparisons. Public build, six named/expanded type checks and separate direct audit have 98 matching standard-only axiom lists. General generation, other intrinsic model branches and deformation equivalence remain open.",
-      "Four completed public audit suites cover 228 distinct declarations, including 181 theorems, with matching standard-only normal/direct axiom inventories at their recorded dates. The 4 December residual integration adds eight supporting theorems. General anticanonical generation and the full map card remain partial."
+      "Seven completed public audit suites cover 313 distinct declarations, including 265 theorems, at their recorded dates. The latest 85-declaration group verifies two genus-four endpoints and anticanonical supporting reductions. General anticanonical generation and the full map card remain partial; genus-four recognition is open."
     ],
     "mainCheckpoint": "Two further Panel G interfaces verified; general anticanonical map remains partial",
     "bookPdfPages": 104,
@@ -3335,7 +3335,7 @@ window.FANO_GRAPH = {
         "E"
       ],
       "family": "index1",
-      "details": "In arbitrary genus, integral first members, regular cuts and a base-subscheme dimension bound are verified. An integral regular second cut suffices for original-stalk generation. In genus two (A³ = 2), the original anticanonical system generates every stalk and its complete map is finite flat of rank two onto polynomial P³, without an extra generation or cut assumption. At arbitrary genus, assuming actual stalkwise generation on the supplied original threefold, the complete anticanonical map is now proved to be a closed immersion or a finite dominant surjective degree-two cover of its actual scheme-theoretic image, with its original field and polarization. No normality assumption on that image is added. Further audited support includes restriction obstructions on arbitrary regular curves, length-two separation, marked-projection dimension comparisons, original base-point first-jet bounds and exclusion of connected pencil powers on nonzero original anticanonical members. General stalkwise generation remains open. Residual-surface adjunction, nonnegative curve intersections and strict square growth are now publicly audited. If the complete residual system on an integral anticanonical member has an integral member, the fixed Cartier part is empty and the actual anticanonical sheaf generates every stalk on the original threefold. An original-field residual Bertini theorem supplies an integral residual member when the system generates off closed points and its image there is two-dimensional. These are conditional supporting results; the general existence and pencil-descent steps remain open.",
+      "details": "In genus two, the original anticanonical sheaf generates every stalk and its complete map is finite flat of rank two onto polynomial projective three-space. In arbitrary genus, assuming actual stalkwise generation, the complete map is proved to be a closed immersion or a finite dominant surjective degree-two cover of its actual scheme-theoretic image, without an image-normality premise. The residual surface adjunction, intersection and Bertini support is audited. The new pencil-descent argument proves that one regular original anticanonical member suffices for generation at every stalk on the original threefold. Further audited first-jet and finite-base arguments show that failure of generation forces either a fixed integral curve or a closed point where every original section vanishes on the square of its reduced point ideal. Constructing the required regular member or excluding both obstruction alternatives remains open. The full unconditional map theorem is not proved.",
       "leanDeclarations": [
         "FanoThreefolds.PanelE.anticanonicalGlobalGeneration_of_volume_two",
         "FanoThreefolds.PanelE.genusTwoCompleteMap_of_volume_two",
@@ -3357,9 +3357,18 @@ window.FANO_GRAPH = {
         "FanoThreefolds.PanelE.residual_square_lt_of_effective_difference",
         "FanoThreefolds.PanelE.anticanonicalMember_square_and_irregularity",
         "FanoThreefolds.PanelE.anticanonicalGeneration_of_integralResidualMember",
-        "FanoThreefolds.PanelE.exists_integralResidualMember_of_surfaceImage"
+        "FanoThreefolds.PanelE.exists_integralResidualMember_of_surfaceImage",
+        "FanoThreefolds.PanelE.anticanonicalGeneration_of_oneRegularFirstMember",
+        "FanoThreefolds.PanelE.anticanonicalFailure_fixedCurve_or_allSecondOrder",
+        "FanoThreefolds.PanelE.exists_regularMember_of_finiteBase_and_pointwiseJets",
+        "FanoThreefolds.PanelE.cartierMember_regular_iff_firstJets",
+        "FanoThreefolds.PanelE.residualPencil_extends_original_morphism"
       ],
       "evidence": [
+        {
+          "kind": "verification",
+          "label": "4 December 2026: generation from one regular original member passed the public build, four expanded checks and 32 matching normal/direct inventories at 5297669. The fixed-curve or doubled-point obstruction passed two expanded checks and five matching inventories at 2a0d443. Only the standard three axioms occur; general generation remains open."
+        },
         {
           "kind": "verification",
           "label": "4 December 2026, source 5b1f4d1: eight residual-support theorems exported through the public root; ten full/expanded type checks and matching normal/direct axiom inventories using only the standard three axioms."
@@ -3383,11 +3392,10 @@ window.FANO_GRAPH = {
         }
       ],
       "caveats": [
-        "General generation at arbitrary genus is still unproved; generation in genus two is now proved from the conventional hypotheses and volume two.",
-        "The smooth integral second cut is proved in genus two; it has not been constructed for every arbitrary-genus input.",
-        "The genus-two specialization is fully recognized as a smooth sextic double solid in g2-recognition; the full arbitrary-genus map card remains partial.",
-        "The arbitrary-genus embedding-or-degree-two-cover theorem assumes actual stalkwise generation. It does not establish that missing premise; the full card remains partial.",
-        "The residual generation theorem assumes an integral residual member; the residual Bertini theorem assumes open generation and two-dimensional image. A suitable first anticanonical surface or treatment of its singularities, and descent/exclusion of the one-dimensional residual pencil, remain open."
+        "The arbitrary-genus embedding-or-degree-two-cover theorem assumes actual stalkwise generation; that premise is still open.",
+        "The regular-first-member criterion requires the zero scheme itself to be regular. A section defining an effective Cartier divisor does not by itself establish this.",
+        "The fixed integral curve and the all-second-order base-point alternatives are reductions of failed generation; they have not been excluded.",
+        "Genus-two generation is fully verified. These additional arbitrary-genus supporting results do not complete the full anticanonical-map card."
       ],
       "dependencies": [
         "genus-numerics"
@@ -3941,18 +3949,28 @@ window.FANO_GRAPH = {
       "title": "g=4: Complete intersection (2,3) invariants",
       "statement": "An admissible smooth model of the following form: a smooth complete intersection of a quadric and a cubic in ℙ⁵ has primitive −K=H, H³=6, Pic=ℤ[H] and ρ=1.",
       "hypotheses": [
-        "Ground field ℂ; an admissible expected-dimensional smooth model in the indicated presentation is supplied."
+        "Original algebraically closed characteristic-zero field, at arbitrary Lean universe u.",
+        "A closed immersion into polynomial projective five-space whose actual ideal is the sum of the supplied quadratic and cubic equation ideals.",
+        "The two homogeneous forms form a regular sequence and the complete intersection is smooth. The containing quadric may be singular."
       ],
       "conclusion": "An admissible smooth model of the following form: a smooth complete intersection of a quadric and a cubic in ℙ⁵ has primitive −K=H, H³=6, Pic=ℤ[H] and ρ=1.",
-      "status": "planned",
-      "origin": "unassigned",
+      "status": "verified",
+      "origin": "project",
       "panels": [
         "E"
       ],
       "family": "index1",
-      "details": "Construction includes actual scheme, polarization, canonical bundle, intersection degree and Picard generator comparisons. The exact admissibility predicate is still to be formalised.",
-      "leanDeclarations": [],
+      "details": "For the actual supplied smooth (2,3) complete intersection in polynomial projective five-space, the proof constructs its projective integral threefold geometry and compares its third relative differential forms with O(-1). Its anticanonical sheaf is the actual restricted hyperplane line H, which is ample, has H³ = (−K)³ = 6 and h⁰(H) = 6, and receives every section by restriction of ambient linear forms. H generates the integral Picard group; the numerical Picard number and exact integral index are one, and its conventional genus is four. Smoothness of the containing quadric is not assumed. This is supplied-model verification; recognition of every intrinsic genus-four Fano is a separate open card.",
+      "leanDeclarations": [
+        "FanoThreefolds.PanelE.GenusFour.modelStatement_proved",
+        "FanoThreefolds.PanelE.GenusFour.ModelStatement",
+        "FanoThreefolds.PanelE.GenusFour.ExpandedModelStatement"
+      ],
       "evidence": [
+        {
+          "kind": "verification",
+          "label": "4 December 2026: public-root build, named and independently expanded arbitrary-universe model types and separate direct Lean replay passed at 8e1c62c; the shared genus-four suite has 48 matching standard-only transitive axiom inventories."
+        },
         {
           "label": "Project source and documentation records retained locally.",
           "kind": "source"
@@ -3971,7 +3989,9 @@ window.FANO_GRAPH = {
       "caveats": [
         "The ambient quadric is allowed to be singular."
       ],
-      "dependencies": [],
+      "dependencies": [
+        "adjunction-interface"
+      ],
       "alternativeDependencies": []
     },
     {
@@ -4024,19 +4044,29 @@ window.FANO_GRAPH = {
       "title": "g=4: nonempty smooth model locus",
       "statement": "There is a nonempty parameter locus of admissible smooth genus-4 models with the stated rank-one Fano invariants.",
       "hypotheses": [
-        "Ground field ℂ; the corresponding model and its admissibility conditions."
+        "Original algebraically closed characteristic-zero field, at arbitrary Lean universe u.",
+        "Ordered pairs of quadratic and cubic forms in six variables; the parameter space has 21 + 56 = 77 affine coefficients."
       ],
       "conclusion": "There is a nonempty parameter locus of admissible smooth genus-4 models with the stated rank-one Fano invariants.",
-      "status": "planned",
-      "origin": "unassigned",
+      "status": "verified",
+      "origin": "project",
       "panels": [
         "E",
         "F"
       ],
       "family": "index1",
-      "details": "Existence is separate from universal recognition and from showing all presentations lie in one deformation class.",
-      "leanDeclarations": [],
+      "details": "The actual coefficient space of ordered quadratic and cubic equations contains a nonempty open on which the universal complete intersection is a proper smooth family of relative dimension three. An explicit point is supplied by the sum of all six coordinate squares and the sum of the last five coordinate cubes. Polynomial coefficient specialization identifies the actual fibres and their hyperplane polarizations after field extension. Every point in the stated open gives a regular pair and a smooth nonempty threefold; over algebraically closed extension fields it has the full verified genus-four invariant package. Different pairs may present the same embedded variety. This proves a nonempty model locus, not universal recognition, a moduli-space description or deformation equivalence.",
+      "leanDeclarations": [
+        "FanoThreefolds.PanelE.GenusFour.Family.locusStatement_proved",
+        "FanoThreefolds.PanelE.GenusFour.Family.LocusStatement",
+        "FanoThreefolds.PanelE.GenusFour.Family.fiberComparison_proved",
+        "FanoThreefolds.PanelE.GenusFour.example_smooth"
+      ],
       "evidence": [
+        {
+          "kind": "verification",
+          "label": "4 December 2026: the nonempty affine 77-coefficient open, explicit point, genuine proper smooth relative family and polarized field-extension fibres passed public named/expanded checks and matching normal/direct standard-only audits at 8e1c62c."
+        },
         {
           "label": "Project source and documentation records retained locally.",
           "kind": "source"
@@ -4053,7 +4083,8 @@ window.FANO_GRAPH = {
         }
       ],
       "caveats": [
-        "The ambient quadric is allowed to be singular."
+        "The ambient quadric is allowed to be singular.",
+        "The published open is a nonempty locus of admissible models. It is not asserted to be the entire smooth parameter locus or a moduli space, and no deformation-family connectedness is concluded."
       ],
       "dependencies": [
         "g4-construction"
