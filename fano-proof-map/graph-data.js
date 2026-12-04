@@ -80,7 +80,7 @@ window.FANO_GRAPH = {
       "id": "E",
       "title": "The ten index-one genera",
       "bookPage": 89,
-      "description": "The full genus-two model package is verified: intrinsic smooth-sextic recognition, supplied-model invariants and a nonempty affine sextic coefficient locus. Genus numerics, both supplied genus-three models and the quartic parameter family are verified. General generation, genus bounds, the other intrinsic index-one model branches and deformation certificates remain open."
+      "description": "The full genus-two model package is verified. Supplied genus-three models and the quartic family, together with genus-four (2,3) complete-intersection invariants and a nonempty smooth coefficient locus, are verified. General anticanonical generation, genus bounds, universal genus-four recognition, the other intrinsic model branches and deformation certificates remain open."
     },
     {
       "id": "F",
