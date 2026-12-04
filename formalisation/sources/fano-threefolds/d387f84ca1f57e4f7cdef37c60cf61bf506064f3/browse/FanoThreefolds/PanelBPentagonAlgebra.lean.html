@@ -1,0 +1,260 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FanoThreefolds/PanelBPentagonAlgebra.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/FanoThreefolds/PanelBPentagonAlgebra.lean">Raw source</a></p><h1>FanoThreefolds/PanelBPentagonAlgebra.lean</h1><p class="checkpoint">Accepted checkpoint d387f84ca1f57e4f7cdef37c60cf61bf506064f3</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> Mathlib.RingTheory.Idempotents</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span><span class="keyword">import</span> Mathlib.LinearAlgebra.Finsupp.LinearCombination</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span><span class="keyword">import</span> Mathlib.Algebra.Algebra.Pi</span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span><span class="keyword">import</span> Mathlib.Tactic.LinearCombination</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span><span class="keyword">import</span> Mathlib.Tactic.FinCases</span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span><span class="keyword">import</span> Mathlib.Tactic.Ring</span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span><span class="keyword">import</span> Mathlib.Algebra.MvPolynomial.Eval</span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span><span class="keyword">import</span> Mathlib.RingTheory.Ideal.Quotient.Operations</span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span><span class="keyword">import</span> Mathlib.Tactic.FieldSimp</span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span><span class="keyword">import</span> Mathlib.Tactic.NormNum</span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span></span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span>section</span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span><span class="keyword">open</span> scoped BigOperators</span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span></span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelB.Pentagon</span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span></span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span>/<span class="comment">-- A finite partition of unity by nonzero orthogonal components generates a</span></span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span>split algebra over the original field. The scalar factors are recovered <span class="keyword">by</span></span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span>multiplication with each component. -/</span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span><span class="keyword">noncomputable</span> <span class="keyword">def</span> splitOfOrthogonalGenerators {k A ι : Type*}</span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span>    [Field k] [CommRing A] [Algebra k A] [Fintype ι]</span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span>    (e : ι → A) (orth : Pairwise (fun i j =&gt; e i * e j = 0))</span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span>    (total : ∑ i,e i = 1) (nonzero : ∀ i,e i ≠ 0)</span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span>    (gen : Algebra.adjoin k (Set.range e) = ⊤) : (ι → k) ≃ₐ[k] A := <span class="keyword">by</span></span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span>  classical</span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span>  <span class="keyword">have</span> idem (i : ι) : e i * e i = e i := <span class="keyword">by</span></span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span>    calc</span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span>      e i * e i = ∑ j,e j * e i := <span class="keyword">by</span></span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span>        symm</span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span>        <span class="keyword">exact</span> Finset.sum_eq_single i (fun j _ hj =&gt; orth hj) (fun h =&gt; (h (Finset.mem_univ i)).elim)</span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span>      _ = _ := <span class="keyword">by</span> <span class="keyword">rw</span> [← Finset.sum_mul,total,one_mul]</span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span>  <span class="keyword">let</span> T := Fintype.linearCombination k e</span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span>  <span class="keyword">have</span> component (v : ι → k) (i : ι) : T v * e i = v i • e i := <span class="keyword">by</span></span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span>    <span class="keyword">rw</span> [show T v = ∑ j,v j • e j from rfl, Finset.sum_mul]</span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span>    <span class="keyword">rw</span> [Finset.sum_eq_single i (fun j _ hj =&gt; <span class="keyword">by</span> <span class="keyword">simp</span> [smul_mul_assoc,orth hj])</span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>      (fun h =&gt; (h (Finset.mem_univ i)).elim),smul_mul_assoc,idem]</span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span>  <span class="keyword">let</span> phi : (ι → k) →ₐ[k] A := AlgHom.ofLinearMap T (<span class="keyword">by</span></span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span>    change ∑ i,(1 : k) • e i = 1</span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span>    simpa using total) (<span class="keyword">by</span></span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>      <span class="keyword">intro</span> v w</span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>      change (∑ i,(v i * w i) • e i) = T v * ∑ i,w i • e i</span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span>      <span class="keyword">rw</span> [Finset.mul_sum]</span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span>      <span class="keyword">apply</span> Finset.sum_congr rfl</span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span>      <span class="keyword">intro</span> i _</span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span>      <span class="keyword">rw</span> [mul_smul_comm,component,smul_smul,mul_comm (v i)])</span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span>  <span class="keyword">have</span> basisValue (i : ι) : phi (Pi.single i 1) = e i := <span class="keyword">by</span></span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span>    change T (Pi.single i 1) = e i</span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span>    <span class="keyword">rw</span> [show T = Fintype.linearCombination k e from rfl, Fintype.linearCombination_apply_single,one_smul]</span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span>  <span class="keyword">apply</span> AlgEquiv.ofBijective phi</span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span>  constructor</span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span>  · <span class="keyword">intro</span> v w same</span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span>    funext i</span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span>    <span class="keyword">have</span> c := congrArg (fun a : A =&gt; a * e i) same</span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span>    change T v * e i = T w * e i at c</span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span>    <span class="keyword">rw</span> [component,component] at c</span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span>    <span class="keyword">exact</span> (smul_left_injective k (nonzero i)) c</span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span>  · <span class="keyword">intro</span> a</span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span>    <span class="keyword">have</span> cover : (⊤ : Subalgebra k A) ≤ phi.range := <span class="keyword">by</span></span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span>      <span class="keyword">rw</span> [← gen]</span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span>      <span class="keyword">apply</span> Algebra.adjoin_le</span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span>      rintro _ ⟨i,rfl⟩</span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span>      <span class="keyword">exact</span> ⟨Pi.single i 1,basisValue i⟩</span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span>    <span class="keyword">exact</span> cover (show a ∈ (⊤ : Subalgebra k A) from trivial)</span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span></span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span><span class="keyword">end</span> FanoThreefolds.PanelB.Pentagon</span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span></span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span>section</span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span><span class="keyword">open</span> scoped BigOperators</span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelB.Pentagon</span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span></span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span>/<span class="comment">-- The five degree-two edge functions on the hyperplane slice. -/</span></span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span><span class="keyword">def</span> edge {A : Type*} [Mul A] (x : Fin 5 → A) : Fin 5 → A :=</span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span>  ![x 0 * x 1, x 1 * x 2, x 2 * x 3, x 3 * x 4, x 4 * x 0]</span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span></span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span>/<span class="comment">-- Normalize the seventh projection coordinate to one. The five equations below</span></span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span>recover every affine edge coordinate from the adjacent quadratic monomials. -/</span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span><span class="keyword">theorem</span> coordinates_from_edges {A : Type*} [CommRing A]</span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span>    (x : Fin 5 → A) (nonadjacent : ∀ i : Fin 5,x i * x (i+2) = 0)</span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span>    (sum : x 0 + x 1 + x 2 + x 3 + x 4 = 0)</span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span>    (weight : x 1 + 2*x 2 + 3*x 3 + 4*x 4 = 1) :</span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span>    x 0 = 4*edge x 4+edge x 0 ∧ x 1 = -edge x 0+edge x 1 ∧</span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span>    x 2 = -edge x 1+edge x 2 ∧ x 3 = -edge x 2+edge x 3 ∧ x 4 = -edge x 3-4*edge x 4 := <span class="keyword">by</span></span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span>  <span class="keyword">have</span> z0 : x 0*x 2 = 0 := nonadjacent 0</span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span>  <span class="keyword">have</span> z1 : x 1*x 3 = 0 := nonadjacent 1</span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span>  <span class="keyword">have</span> z2 : x 2*x 4 = 0 := nonadjacent 2</span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span>  <span class="keyword">have</span> z3 : x 3*x 0 = 0 := nonadjacent 3</span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span>  <span class="keyword">have</span> z4 : x 4*x 1 = 0 := nonadjacent 4</span></span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a><span>  dsimp [edge]</span></span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a><span>  refine ⟨?_,?_,?_,?_,?_⟩</span></span>
+<span class="line" id="L91"><a class="ln" href="#L91">91</a><span>  · linear_combination -(x 0)*weight + 2*z0 + 3*z3</span></span>
+<span class="line" id="L92"><a class="ln" href="#L92">92</a><span>  · linear_combination -(x 1)*weight + x 1*sum + 2*z1 + 3*z4</span></span>
+<span class="line" id="L93"><a class="ln" href="#L93">93</a><span>  · linear_combination -(x 2)*weight + 2*x 2*sum - 2*z0 + 2*z2</span></span>
+<span class="line" id="L94"><a class="ln" href="#L94">94</a><span>  · linear_combination -(x 3)*weight + 3*x 3*sum - 3*z3 - 2*z1</span></span>
+<span class="line" id="L95"><a class="ln" href="#L95">95</a><span>  · linear_combination -(x 4)*weight + 4*x 4*sum - 3*z4 - 2*z2</span></span>
+<span class="line" id="L96"><a class="ln" href="#L96">96</a><span></span></span>
+<span class="line" id="L97"><a class="ln" href="#L97">97</a><span><span class="keyword">def</span> piece {A : Type*} [CommRing A] (x : Fin 5 → A) (i : Fin 5) : A :=</span></span>
+<span class="line" id="L98"><a class="ln" href="#L98">98</a><span>  if i = 4 then -16 * edge x i else -edge x i</span></span>
+<span class="line" id="L99"><a class="ln" href="#L99">99</a><span></span></span>
+<span class="line" id="L100"><a class="ln" href="#L100">100</a><span><span class="keyword">theorem</span> pieces_sum_one {A : Type*} [CommRing A]</span></span>
+<span class="line" id="L101"><a class="ln" href="#L101">101</a><span>    (x : Fin 5 → A) (nonadjacent : ∀ i : Fin 5,x i * x (i+2) = 0)</span></span>
+<span class="line" id="L102"><a class="ln" href="#L102">102</a><span>    (sum : x 0 + x 1 + x 2 + x 3 + x 4 = 0)</span></span>
+<span class="line" id="L103"><a class="ln" href="#L103">103</a><span>    (weight : x 1 + 2*x 2 + 3*x 3 + 4*x 4 = 1) :</span></span>
+<span class="line" id="L104"><a class="ln" href="#L104">104</a><span>    ∑ i,piece x i = 1 := <span class="keyword">by</span></span></span>
+<span class="line" id="L105"><a class="ln" href="#L105">105</a><span>  obtain ⟨_,e1,e2,e3,e4⟩ := coordinates_from_edges x nonadjacent sum weight</span></span>
+<span class="line" id="L106"><a class="ln" href="#L106">106</a><span>  <span class="keyword">simp</span> [Fin.sum_univ_succ,piece]</span></span>
+<span class="line" id="L107"><a class="ln" href="#L107">107</a><span>  linear_combination weight - e1 - 2*e2 - 3*e3 - 4*e4</span></span>
+<span class="line" id="L108"><a class="ln" href="#L108">108</a><span></span></span>
+<span class="line" id="L109"><a class="ln" href="#L109">109</a><span>/<span class="comment">-- Distinct adjacent products have a forbidden pair among their four factors. -/</span></span></span>
+<span class="line" id="L110"><a class="ln" href="#L110">110</a><span><span class="keyword">theorem</span> edges_orthogonal {A : Type*} [CommRing A] (x : Fin 5 → A)</span></span>
+<span class="line" id="L111"><a class="ln" href="#L111">111</a><span>    (nonadjacent : ∀ i : Fin 5,x i * x (i+2) = 0) :</span></span>
+<span class="line" id="L112"><a class="ln" href="#L112">112</a><span>    Pairwise (fun i j =&gt; edge x i * edge x j = 0) := <span class="keyword">by</span></span></span>
+<span class="line" id="L113"><a class="ln" href="#L113">113</a><span>  <span class="keyword">let</span> y := fun i : Fin 5 =&gt; x (i+1)</span></span>
+<span class="line" id="L114"><a class="ln" href="#L114">114</a><span>  <span class="keyword">have</span> expression (i) : edge x i = x i*y i := <span class="keyword">by</span> fin_cases i &lt;;&gt; rfl</span></span>
+<span class="line" id="L115"><a class="ln" href="#L115">115</a><span>  <span class="keyword">have</span> adj : ∀ i j : Fin 5,i ≠ j → (i+2=j ∨ j+2=i) ∨</span></span>
+<span class="line" id="L116"><a class="ln" href="#L116">116</a><span>      (i+2=j+1 ∨ j+1+2=i) ∨ (i+1+2=j ∨ j+2=i+1) ∨</span></span>
+<span class="line" id="L117"><a class="ln" href="#L117">117</a><span>      (i+1+2=j+1 ∨ j+1+2=i+1) := <span class="keyword">by</span> decide</span></span>
+<span class="line" id="L118"><a class="ln" href="#L118">118</a><span>  <span class="keyword">have</span> hit {a b : Fin 5} (h : a+2=b ∨ b+2=a) : x a*x b=0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L119"><a class="ln" href="#L119">119</a><span>    rcases h with rfl | rfl</span></span>
+<span class="line" id="L120"><a class="ln" href="#L120">120</a><span>    · <span class="keyword">exact</span> nonadjacent _</span></span>
+<span class="line" id="L121"><a class="ln" href="#L121">121</a><span>    · <span class="keyword">rw</span> [mul_comm]; <span class="keyword">exact</span> nonadjacent _</span></span>
+<span class="line" id="L122"><a class="ln" href="#L122">122</a><span>  <span class="keyword">intro</span> i j hij</span></span>
+<span class="line" id="L123"><a class="ln" href="#L123">123</a><span>  <span class="keyword">rw</span> [expression,expression]</span></span>
+<span class="line" id="L124"><a class="ln" href="#L124">124</a><span>  rcases adj i j hij with h | h | h | h</span></span>
+<span class="line" id="L125"><a class="ln" href="#L125">125</a><span>  · linear_combination y i * y j * hit h</span></span>
+<span class="line" id="L126"><a class="ln" href="#L126">126</a><span>  · change x i * y i * (x j * x (j+1)) = 0</span></span>
+<span class="line" id="L127"><a class="ln" href="#L127">127</a><span>    linear_combination y i * x j * hit h</span></span>
+<span class="line" id="L128"><a class="ln" href="#L128">128</a><span>  · change x i * x (i+1) * (x j * y j) = 0</span></span>
+<span class="line" id="L129"><a class="ln" href="#L129">129</a><span>    linear_combination x i * y j * hit h</span></span>
+<span class="line" id="L130"><a class="ln" href="#L130">130</a><span>  · change x i * x (i+1) * (x j * x (j+1)) = 0</span></span>
+<span class="line" id="L131"><a class="ln" href="#L131">131</a><span>    linear_combination x i * x j * hit h</span></span>
+<span class="line" id="L132"><a class="ln" href="#L132">132</a><span></span></span>
+<span class="line" id="L133"><a class="ln" href="#L133">133</a><span><span class="keyword">theorem</span> pieces_orthogonal {A : Type*} [CommRing A] (x : Fin 5 → A)</span></span>
+<span class="line" id="L134"><a class="ln" href="#L134">134</a><span>    (nonadjacent : ∀ i : Fin 5,x i * x (i+2) = 0) :</span></span>
+<span class="line" id="L135"><a class="ln" href="#L135">135</a><span>    Pairwise (fun i j =&gt; piece x i * piece x j = 0) := <span class="keyword">by</span></span></span>
+<span class="line" id="L136"><a class="ln" href="#L136">136</a><span>  <span class="keyword">intro</span> i j hij</span></span>
+<span class="line" id="L137"><a class="ln" href="#L137">137</a><span>  <span class="keyword">have</span> z := edges_orthogonal x nonadjacent hij</span></span>
+<span class="line" id="L138"><a class="ln" href="#L138">138</a><span>  change edge x i * edge x j = 0 at z</span></span>
+<span class="line" id="L139"><a class="ln" href="#L139">139</a><span>  unfold piece</span></span>
+<span class="line" id="L140"><a class="ln" href="#L140">140</a><span>  split &lt;;&gt; split &lt;;&gt; first</span></span>
+<span class="line" id="L141"><a class="ln" href="#L141">141</a><span>    | linear_combination 256*z</span></span>
+<span class="line" id="L142"><a class="ln" href="#L142">142</a><span>    | linear_combination 16*z</span></span>
+<span class="line" id="L143"><a class="ln" href="#L143">143</a><span>    | linear_combination z</span></span>
+<span class="line" id="L144"><a class="ln" href="#L144">144</a><span></span></span>
+<span class="line" id="L145"><a class="ln" href="#L145">145</a><span><span class="keyword">end</span> FanoThreefolds.PanelB.Pentagon</span></span>
+<span class="line" id="L146"><a class="ln" href="#L146">146</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L147"><a class="ln" href="#L147">147</a><span></span></span>
+<span class="line" id="L148"><a class="ln" href="#L148">148</a><span>section</span></span>
+<span class="line" id="L149"><a class="ln" href="#L149">149</a><span><span class="keyword">open</span> MvPolynomial</span></span>
+<span class="line" id="L150"><a class="ln" href="#L150">150</a><span><span class="keyword">open</span> scoped BigOperators</span></span>
+<span class="line" id="L151"><a class="ln" href="#L151">151</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelB.Pentagon</span></span>
+<span class="line" id="L152"><a class="ln" href="#L152">152</a><span><span class="keyword">noncomputable</span> section</span></span>
+<span class="line" id="L153"><a class="ln" href="#L153">153</a><span><span class="keyword">variable</span> (k : Type*) [Field k] [CharZero k]</span></span>
+<span class="line" id="L154"><a class="ln" href="#L154">154</a><span></span></span>
+<span class="line" id="L155"><a class="ln" href="#L155">155</a><span>/<span class="comment">-- Five Plücker equations followed by the two normalizing linear equations. -/</span></span></span>
+<span class="line" id="L156"><a class="ln" href="#L156">156</a><span><span class="keyword">def</span> sliceEquation : Fin 7 → MvPolynomial (Fin 5) k :=</span></span>
+<span class="line" id="L157"><a class="ln" href="#L157">157</a><span>  ![X 0*X 2,X 1*X 3,X 2*X 4,X 3*X 0,X 4*X 1,</span></span>
+<span class="line" id="L158"><a class="ln" href="#L158">158</a><span>    X 0+X 1+X 2+X 3+X 4, X 1+2*X 2+3*X 3+4*X 4-1]</span></span>
+<span class="line" id="L159"><a class="ln" href="#L159">159</a><span></span></span>
+<span class="line" id="L160"><a class="ln" href="#L160">160</a><span><span class="keyword">abbrev</span> sliceIdeal := Ideal.span (Set.range (sliceEquation k))</span></span>
+<span class="line" id="L161"><a class="ln" href="#L161">161</a><span><span class="keyword">abbrev</span> SliceAlgebra := MvPolynomial (Fin 5) k ⧸ sliceIdeal k</span></span>
+<span class="line" id="L162"><a class="ln" href="#L162">162</a><span><span class="keyword">def</span> residue (i : Fin 5) : SliceAlgebra k := Ideal.Quotient.mk (sliceIdeal k) (X i)</span></span>
+<span class="line" id="L163"><a class="ln" href="#L163">163</a><span></span></span>
+<span class="line" id="L164"><a class="ln" href="#L164">164</a><span><span class="keyword">def</span> vertex : Fin 5 → Fin 5 → k :=</span></span>
+<span class="line" id="L165"><a class="ln" href="#L165">165</a><span>  ![![-1,1,0,0,0],![0,-1,1,0,0],![0,0,-1,1,0],![0,0,0,-1,1],![-1/4,0,0,0,1/4]]</span></span>
+<span class="line" id="L166"><a class="ln" href="#L166">166</a><span></span></span>
+<span class="line" id="L167"><a class="ln" href="#L167">167</a><span><span class="keyword">theorem</span> equation_at_vertex (i : Fin 5) (j : Fin 7) :</span></span>
+<span class="line" id="L168"><a class="ln" href="#L168">168</a><span>    aeval (vertex k i) (sliceEquation k j) = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L169"><a class="ln" href="#L169">169</a><span>  fin_cases i &lt;;&gt; fin_cases j &lt;;&gt; norm_num [vertex,sliceEquation]</span></span>
+<span class="line" id="L170"><a class="ln" href="#L170">170</a><span></span></span>
+<span class="line" id="L171"><a class="ln" href="#L171">171</a><span><span class="keyword">def</span> vertexEvaluation (i : Fin 5) : SliceAlgebra k →ₐ[k] k :=</span></span>
+<span class="line" id="L172"><a class="ln" href="#L172">172</a><span>  Ideal.Quotient.liftₐ (sliceIdeal k) (aeval (vertex k i)) (<span class="keyword">by</span></span></span>
+<span class="line" id="L173"><a class="ln" href="#L173">173</a><span>    <span class="keyword">have</span> le : sliceIdeal k ≤ RingHom.ker (aeval (vertex k i) : MvPolynomial (Fin 5) k →ₐ[k] k).toRingHom := <span class="keyword">by</span></span></span>
+<span class="line" id="L174"><a class="ln" href="#L174">174</a><span>      <span class="keyword">apply</span> Ideal.span_le.mpr</span></span>
+<span class="line" id="L175"><a class="ln" href="#L175">175</a><span>      rintro _ ⟨j,rfl⟩</span></span>
+<span class="line" id="L176"><a class="ln" href="#L176">176</a><span>      <span class="keyword">exact</span> equation_at_vertex k i j</span></span>
+<span class="line" id="L177"><a class="ln" href="#L177">177</a><span>    <span class="keyword">exact</span> fun _ hf =&gt; le hf)</span></span>
+<span class="line" id="L178"><a class="ln" href="#L178">178</a><span></span></span>
+<span class="line" id="L179"><a class="ln" href="#L179">179</a><span>private <span class="keyword">theorem</span> vanishes (j : Fin 7) : Ideal.Quotient.mk (sliceIdeal k) (sliceEquation k j) = 0 :=</span></span>
+<span class="line" id="L180"><a class="ln" href="#L180">180</a><span>  Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.subset_span (Set.mem_range_self j))</span></span>
+<span class="line" id="L181"><a class="ln" href="#L181">181</a><span></span></span>
+<span class="line" id="L182"><a class="ln" href="#L182">182</a><span><span class="keyword">theorem</span> residue_nonadjacent (i : Fin 5) : residue k i * residue k (i+2) = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L183"><a class="ln" href="#L183">183</a><span>  fin_cases i</span></span>
+<span class="line" id="L184"><a class="ln" href="#L184">184</a><span>  all_goals first</span></span>
+<span class="line" id="L185"><a class="ln" href="#L185">185</a><span>    | simpa [residue,sliceEquation] using vanishes k 0</span></span>
+<span class="line" id="L186"><a class="ln" href="#L186">186</a><span>    | simpa [residue,sliceEquation] using vanishes k 1</span></span>
+<span class="line" id="L187"><a class="ln" href="#L187">187</a><span>    | simpa [residue,sliceEquation] using vanishes k 2</span></span>
+<span class="line" id="L188"><a class="ln" href="#L188">188</a><span>    | simpa [residue,sliceEquation] using vanishes k 3</span></span>
+<span class="line" id="L189"><a class="ln" href="#L189">189</a><span>    | simpa [residue,sliceEquation] using vanishes k 4</span></span>
+<span class="line" id="L190"><a class="ln" href="#L190">190</a><span></span></span>
+<span class="line" id="L191"><a class="ln" href="#L191">191</a><span><span class="keyword">theorem</span> residue_total : residue k 0 + residue k 1 + residue k 2 + residue k 3 + residue k 4 = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L192"><a class="ln" href="#L192">192</a><span>  simpa [sliceEquation,residue] using vanishes k 5</span></span>
+<span class="line" id="L193"><a class="ln" href="#L193">193</a><span></span></span>
+<span class="line" id="L194"><a class="ln" href="#L194">194</a><span><span class="keyword">theorem</span> residue_weight : residue k 1 + 2*residue k 2 + 3*residue k 3 + 4*residue k 4 = 1 := <span class="keyword">by</span></span></span>
+<span class="line" id="L195"><a class="ln" href="#L195">195</a><span>  <span class="keyword">apply</span> sub_eq_zero.mp</span></span>
+<span class="line" id="L196"><a class="ln" href="#L196">196</a><span>  simpa [sliceEquation,residue,map_ofNat] using vanishes k 6</span></span>
+<span class="line" id="L197"><a class="ln" href="#L197">197</a><span></span></span>
+<span class="line" id="L198"><a class="ln" href="#L198">198</a><span>private <span class="keyword">theorem</span> piece_nonzero (i : Fin 5) : piece (residue k) i ≠ 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L199"><a class="ln" href="#L199">199</a><span>  <span class="keyword">have</span> e : vertexEvaluation k i (piece (residue k) i) = 1 := <span class="keyword">by</span></span></span>
+<span class="line" id="L200"><a class="ln" href="#L200">200</a><span>    fin_cases i &lt;;&gt; norm_num [vertexEvaluation,piece,edge,residue,vertex,map_ofNat]</span></span>
+<span class="line" id="L201"><a class="ln" href="#L201">201</a><span>  <span class="keyword">intro</span> h</span></span>
+<span class="line" id="L202"><a class="ln" href="#L202">202</a><span>  <span class="keyword">rw</span> [h,map_zero] at e</span></span>
+<span class="line" id="L203"><a class="ln" href="#L203">203</a><span>  <span class="keyword">exact</span> zero_ne_one e</span></span>
+<span class="line" id="L204"><a class="ln" href="#L204">204</a><span></span></span>
+<span class="line" id="L205"><a class="ln" href="#L205">205</a><span><span class="keyword">theorem</span> residue_generate : Algebra.adjoin k (Set.range (residue k)) = ⊤ := <span class="keyword">by</span></span></span>
+<span class="line" id="L206"><a class="ln" href="#L206">206</a><span>  <span class="keyword">let</span> q := Ideal.Quotient.mkₐ k (sliceIdeal k)</span></span>
+<span class="line" id="L207"><a class="ln" href="#L207">207</a><span>  change Algebra.adjoin k (Set.range (q ∘ (X : Fin 5 → MvPolynomial (Fin 5) k))) = ⊤</span></span>
+<span class="line" id="L208"><a class="ln" href="#L208">208</a><span>  <span class="keyword">rw</span> [Set.range_comp,Algebra.adjoin_image,MvPolynomial.adjoin_range_X,Algebra.map_top]</span></span>
+<span class="line" id="L209"><a class="ln" href="#L209">209</a><span>  <span class="keyword">apply</span> top_unique</span></span>
+<span class="line" id="L210"><a class="ln" href="#L210">210</a><span>  <span class="keyword">intro</span> y _</span></span>
+<span class="line" id="L211"><a class="ln" href="#L211">211</a><span>  <span class="keyword">exact</span> Ideal.Quotient.mk_surjective y</span></span>
+<span class="line" id="L212"><a class="ln" href="#L212">212</a><span></span></span>
+<span class="line" id="L213"><a class="ln" href="#L213">213</a><span>private <span class="keyword">theorem</span> pieces_generate : Algebra.adjoin k (Set.range (piece (residue k))) = ⊤ := <span class="keyword">by</span></span></span>
+<span class="line" id="L214"><a class="ln" href="#L214">214</a><span>  <span class="keyword">let</span> x := residue k</span></span>
+<span class="line" id="L215"><a class="ln" href="#L215">215</a><span>  <span class="keyword">let</span> B := Algebra.adjoin k (Set.range (piece x))</span></span>
+<span class="line" id="L216"><a class="ln" href="#L216">216</a><span>  <span class="keyword">have</span> p (i : Fin 5) : piece x i ∈ B := Algebra.subset_adjoin (Set.mem_range_self i)</span></span>
+<span class="line" id="L217"><a class="ln" href="#L217">217</a><span>  <span class="keyword">have</span> adj (i : Fin 5) : edge x i ∈ B := <span class="keyword">by</span></span></span>
+<span class="line" id="L218"><a class="ln" href="#L218">218</a><span>    by_cases hi : i = 4</span></span>
+<span class="line" id="L219"><a class="ln" href="#L219">219</a><span>    · subst i</span></span>
+<span class="line" id="L220"><a class="ln" href="#L220">220</a><span>      <span class="keyword">have</span> scale : piece x 4 = (-16 : k) • edge x 4 := <span class="keyword">by</span></span></span>
+<span class="line" id="L221"><a class="ln" href="#L221">221</a><span>        calc</span></span>
+<span class="line" id="L222"><a class="ln" href="#L222">222</a><span>          piece x 4 = algebraMap k (SliceAlgebra k) (-16 : k) * edge x 4 := <span class="keyword">by</span> <span class="keyword">simp</span> [piece,map_ofNat]</span></span>
+<span class="line" id="L223"><a class="ln" href="#L223">223</a><span>          _ = (-16 : k) • edge x 4 := (Algebra.smul_def (-16 : k) (edge x 4)).symm</span></span>
+<span class="line" id="L224"><a class="ln" href="#L224">224</a><span>      <span class="keyword">have</span> q := B.smul_mem (p 4) ((-16 : k)⁻¹)</span></span>
+<span class="line" id="L225"><a class="ln" href="#L225">225</a><span>      <span class="keyword">rw</span> [scale,smul_smul,inv_mul_cancel₀ (<span class="keyword">by</span> norm_num : (-16 : k) ≠ 0),one_smul] at q</span></span>
+<span class="line" id="L226"><a class="ln" href="#L226">226</a><span>      <span class="keyword">exact</span> q</span></span>
+<span class="line" id="L227"><a class="ln" href="#L227">227</a><span>    · simpa [piece,hi] using B.neg_mem (p i)</span></span>
+<span class="line" id="L228"><a class="ln" href="#L228">228</a><span>  obtain ⟨e0,e1,e2,e3,e4⟩ := coordinates_from_edges x (residue_nonadjacent k)</span></span>
+<span class="line" id="L229"><a class="ln" href="#L229">229</a><span>    (residue_total k) (residue_weight k)</span></span>
+<span class="line" id="L230"><a class="ln" href="#L230">230</a><span>  <span class="keyword">apply</span> top_unique</span></span>
+<span class="line" id="L231"><a class="ln" href="#L231">231</a><span>  <span class="keyword">rw</span> [← residue_generate k]</span></span>
+<span class="line" id="L232"><a class="ln" href="#L232">232</a><span>  <span class="keyword">apply</span> Algebra.adjoin_le</span></span>
+<span class="line" id="L233"><a class="ln" href="#L233">233</a><span>  rintro _ ⟨i,rfl⟩</span></span>
+<span class="line" id="L234"><a class="ln" href="#L234">234</a><span>  change x i ∈ B</span></span>
+<span class="line" id="L235"><a class="ln" href="#L235">235</a><span>  fin_cases i</span></span>
+<span class="line" id="L236"><a class="ln" href="#L236">236</a><span>  · change x 0 ∈ B</span></span>
+<span class="line" id="L237"><a class="ln" href="#L237">237</a><span>    <span class="keyword">rw</span> [e0]</span></span>
+<span class="line" id="L238"><a class="ln" href="#L238">238</a><span>    <span class="keyword">exact</span> B.add_mem (B.mul_mem (<span class="keyword">by</span> norm_num) (adj 4)) (adj 0)</span></span>
+<span class="line" id="L239"><a class="ln" href="#L239">239</a><span>  · change x 1 ∈ B</span></span>
+<span class="line" id="L240"><a class="ln" href="#L240">240</a><span>    <span class="keyword">rw</span> [e1]</span></span>
+<span class="line" id="L241"><a class="ln" href="#L241">241</a><span>    <span class="keyword">exact</span> B.add_mem (B.neg_mem (adj 0)) (adj 1)</span></span>
+<span class="line" id="L242"><a class="ln" href="#L242">242</a><span>  · change x 2 ∈ B</span></span>
+<span class="line" id="L243"><a class="ln" href="#L243">243</a><span>    <span class="keyword">rw</span> [e2]</span></span>
+<span class="line" id="L244"><a class="ln" href="#L244">244</a><span>    <span class="keyword">exact</span> B.add_mem (B.neg_mem (adj 1)) (adj 2)</span></span>
+<span class="line" id="L245"><a class="ln" href="#L245">245</a><span>  · change x 3 ∈ B</span></span>
+<span class="line" id="L246"><a class="ln" href="#L246">246</a><span>    <span class="keyword">rw</span> [e3]</span></span>
+<span class="line" id="L247"><a class="ln" href="#L247">247</a><span>    <span class="keyword">exact</span> B.add_mem (B.neg_mem (adj 2)) (adj 3)</span></span>
+<span class="line" id="L248"><a class="ln" href="#L248">248</a><span>  · change x 4 ∈ B</span></span>
+<span class="line" id="L249"><a class="ln" href="#L249">249</a><span>    <span class="keyword">rw</span> [e4]</span></span>
+<span class="line" id="L250"><a class="ln" href="#L250">250</a><span>    <span class="keyword">exact</span> B.sub_mem (B.neg_mem (adj 3)) (B.mul_mem (<span class="keyword">by</span> norm_num) (adj 4))</span></span>
+<span class="line" id="L251"><a class="ln" href="#L251">251</a><span></span></span>
+<span class="line" id="L252"><a class="ln" href="#L252">252</a><span>/<span class="comment">-- The normalized pentagon slice has the split coordinate algebra of five</span></span></span>
+<span class="line" id="L253"><a class="ln" href="#L253">253</a><span>ordinary points, retaining nilpotents throughout the calculation. -/</span></span>
+<span class="line" id="L254"><a class="ln" href="#L254">254</a><span><span class="keyword">def</span> splitSlice : SliceAlgebra k ≃ₐ[k] (Fin 5 → k) :=</span></span>
+<span class="line" id="L255"><a class="ln" href="#L255">255</a><span>  (splitOfOrthogonalGenerators (piece (residue k)) (pieces_orthogonal _ (residue_nonadjacent k))</span></span>
+<span class="line" id="L256"><a class="ln" href="#L256">256</a><span>    (pieces_sum_one _ (residue_nonadjacent k) (residue_total k) (residue_weight k))</span></span>
+<span class="line" id="L257"><a class="ln" href="#L257">257</a><span>    (piece_nonzero k) (pieces_generate k)).symm</span></span>
+<span class="line" id="L258"><a class="ln" href="#L258">258</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L259"><a class="ln" href="#L259">259</a><span><span class="keyword">end</span> FanoThreefolds.PanelB.Pentagon</span></span>
+<span class="line" id="L260"><a class="ln" href="#L260">260</a><span><span class="keyword">end</span></span></span></code></pre></main></body></html>
