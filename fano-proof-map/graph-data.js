@@ -3,9 +3,9 @@ window.FANO_GRAPH = {
   "meta": {
     "title": "The rank-one Fano proof map",
     "scope": "A curated mathematical roadmap toward the 17 deformation families of smooth complex Fano threefolds with numerical Picard number one.",
-    "snapshot": "2026-12-04T00:12:52.175741+00:00 · accepted source snapshot",
-    "checkpoint": "e84e8a027b4fb56200dc71aa91cc8f2699c04763",
-    "updatedAt": "2026-12-04T00:12:52.175741+00:00",
+    "snapshot": "2026-12-04T07:29:10.392204+00:00 · accepted source snapshot",
+    "checkpoint": "5b1f4d10aeb7d66285ef8a980c5f4f3cdba1004f",
+    "updatedAt": "2026-12-04T07:29:10.392204+00:00",
     "fieldScope": "Final classification over ℂ. Many verified local algebraic theorems hold over algebraically closed fields of characteristic zero at arbitrary Lean universe u; the regular-pair cancellation and chart theorem hold over any field.",
     "versionPins": {
       "Lean": "v4.35.0",
@@ -45,7 +45,7 @@ window.FANO_GRAPH = {
       "The earlier 2 December Panel E handback proves genus numerics, supplied quartic invariants and an explicit example, integral first members, regular cuts and a base-subscheme dimension bound. The finite degree-one-or-two map theorem assumes global generation. General generation, the degree-one immersion, double quadrics, the genus-three coefficient open and genus bounds remain open. The public build and direct replay agree on 43 standard-only axiom inventories, with 16 type ascriptions and 244 local closure hashes.",
       "The earlier 2 December three-card handback verifies both supplied genus-three invariant packages and the nonempty smooth quartic coefficient open, plus unconditional genus-two original-stalk generation and its finite flat rank-two complete map to polynomial P³. General generation, the general degree-one embedding, sextic-branch genus-two recognition, genus bounds and deformation classification remain open. Across three public audits, 247 distinct declarations including 153 theorems have matching standard-only normal/direct axiom lists; all 266 local public/audit closure hashes match the accepted checkpoint.",
       "The 3 December genus-two delivery verifies nonzero sextic multiplication, smooth branch and original-field polarized recognition; all supplied smooth sextic-double-solid invariants; and a nonempty affine 84-coefficient open with Fermat point and actual branch-fibre comparisons. Public build, six named/expanded type checks and separate direct audit have 98 matching standard-only axiom lists. General generation, other intrinsic model branches and deformation equivalence remain open.",
-      "The three completed public audit suites have 220 distinct matching standard-only normal/direct axiom inventories, including 173 theorems. The 4 December local replay completed the 95-declaration audit and explicit root build. The accepted source includes the conditional complete embedding-or-degree-two-cover theorem. General anticanonical generation remains open; the full map card stays partial."
+      "Four completed public audit suites cover 228 distinct declarations, including 181 theorems, with matching standard-only normal/direct axiom inventories at their recorded dates. The 4 December residual integration adds eight supporting theorems. General anticanonical generation and the full map card remain partial."
     ],
     "mainCheckpoint": "Two further Panel G interfaces verified; general anticanonical map remains partial",
     "bookPdfPages": 104,
@@ -3335,7 +3335,7 @@ window.FANO_GRAPH = {
         "E"
       ],
       "family": "index1",
-      "details": "In arbitrary genus, integral first members, regular cuts and a base-subscheme dimension bound are verified. An integral regular second cut suffices for original-stalk generation. In genus two (A³ = 2), the original anticanonical system generates every stalk and its complete map is finite flat of rank two onto polynomial P³, without an extra generation or cut assumption. At arbitrary genus, assuming actual stalkwise generation on the supplied original threefold, the complete anticanonical map is now proved to be a closed immersion or a finite dominant surjective degree-two cover of its actual scheme-theoretic image, with its original field and polarization. No normality assumption on that image is added. Further audited support includes restriction obstructions on arbitrary regular curves, length-two separation, marked-projection dimension comparisons, original base-point first-jet bounds and exclusion of connected pencil powers on nonzero original anticanonical members. General stalkwise generation remains open.",
+      "details": "In arbitrary genus, integral first members, regular cuts and a base-subscheme dimension bound are verified. An integral regular second cut suffices for original-stalk generation. In genus two (A³ = 2), the original anticanonical system generates every stalk and its complete map is finite flat of rank two onto polynomial P³, without an extra generation or cut assumption. At arbitrary genus, assuming actual stalkwise generation on the supplied original threefold, the complete anticanonical map is now proved to be a closed immersion or a finite dominant surjective degree-two cover of its actual scheme-theoretic image, with its original field and polarization. No normality assumption on that image is added. Further audited support includes restriction obstructions on arbitrary regular curves, length-two separation, marked-projection dimension comparisons, original base-point first-jet bounds and exclusion of connected pencil powers on nonzero original anticanonical members. General stalkwise generation remains open. Residual-surface adjunction, nonnegative curve intersections and strict square growth are now publicly audited. If the complete residual system on an integral anticanonical member has an integral member, the fixed Cartier part is empty and the actual anticanonical sheaf generates every stalk on the original threefold. An original-field residual Bertini theorem supplies an integral residual member when the system generates off closed points and its image there is two-dimensional. These are conditional supporting results; the general existence and pencil-descent steps remain open.",
       "leanDeclarations": [
         "FanoThreefolds.PanelE.anticanonicalGlobalGeneration_of_volume_two",
         "FanoThreefolds.PanelE.genusTwoCompleteMap_of_volume_two",
@@ -3349,9 +3349,21 @@ window.FANO_GRAPH = {
         "FanoThreefolds.PanelE.anticanonicalMap_of_globalGeneration",
         "FanoThreefolds.PanelE.anticanonical_nonvanishing_or_firstJetRank_le_two",
         "FanoThreefolds.PanelE.anticanonicalMember_excludes_pencilPower",
-        "FanoThreefolds.PanelE.anticanonicalGeneration_of_threeDimensional_free_locus"
+        "FanoThreefolds.PanelE.anticanonicalGeneration_of_threeDimensional_free_locus",
+        "FanoThreefolds.PanelE.anticanonicalMember_dualizingComplex",
+        "FanoThreefolds.PanelE.residualMember_dualizingSheaf",
+        "FanoThreefolds.PanelE.residualMember_selfIntersection",
+        "FanoThreefolds.PanelE.integralMember_nonnegative_on_curves",
+        "FanoThreefolds.PanelE.residual_square_lt_of_effective_difference",
+        "FanoThreefolds.PanelE.anticanonicalMember_square_and_irregularity",
+        "FanoThreefolds.PanelE.anticanonicalGeneration_of_integralResidualMember",
+        "FanoThreefolds.PanelE.exists_integralResidualMember_of_surfaceImage"
       ],
       "evidence": [
+        {
+          "kind": "verification",
+          "label": "4 December 2026, source 5b1f4d1: eight residual-support theorems exported through the public root; ten full/expanded type checks and matching normal/direct axiom inventories using only the standard three axioms."
+        },
         {
           "kind": "verification",
           "label": "4 December 2026, source e84e8a0: public-root build, 95 matching normal/direct axiom reports (87 theorems) and exact expanded conditional-map ascription; only the standard three axioms."
@@ -3374,7 +3386,8 @@ window.FANO_GRAPH = {
         "General generation at arbitrary genus is still unproved; generation in genus two is now proved from the conventional hypotheses and volume two.",
         "The smooth integral second cut is proved in genus two; it has not been constructed for every arbitrary-genus input.",
         "The genus-two specialization is fully recognized as a smooth sextic double solid in g2-recognition; the full arbitrary-genus map card remains partial.",
-        "The arbitrary-genus embedding-or-degree-two-cover theorem assumes actual stalkwise generation. It does not establish that missing premise; the full card remains partial."
+        "The arbitrary-genus embedding-or-degree-two-cover theorem assumes actual stalkwise generation. It does not establish that missing premise; the full card remains partial.",
+        "The residual generation theorem assumes an integral residual member; the residual Bertini theorem assumes open generation and two-dimensional image. A suitable first anticanonical surface or treatment of its singularities, and descent/exclusion of the one-dimensional residual pencil, remain open."
       ],
       "dependencies": [
         "genus-numerics"
