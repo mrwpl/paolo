@@ -55,37 +55,37 @@ window.FANO_GRAPH = {
     {
       "id": "A",
       "title": "Whole rank-one classification",
-      "bookPage": 84,
+      "bookPage": 90,
       "description": "Overview: every arrow runs from a supporting result toward the result it helps prove. The final goal is exactly 17 deformation families."
     },
     {
       "id": "B",
       "title": "The five index-two models",
-      "bookPage": 85,
+      "bookPage": 91,
       "description": "All 27 index-two boxes are verified: the five intrinsic recognition cases, primitive degree bound, integral Picard reduction, supplied-model invariants in degrees one through five, and the recorded existence results. The weighted-sextic and Grassmannian-section coefficient opens are actual nonempty parameter loci. Connectedness and deformation-family certificates remain separate."
     },
     {
       "id": "C",
       "title": "Degree four: intrinsic recognition",
-      "bookPage": 87,
+      "bookPage": 93,
       "description": "Completed intrinsic degree-four route: remove fixed divisors, use actual regular curves and length-two tests, embed by the complete system, and identify the full two-quadric image ideal."
     },
     {
       "id": "D",
       "title": "Degree four: supplied construction",
-      "bookPage": 88,
+      "bookPage": 94,
       "description": "Completed supplied-model route: actual Cartier cuts, geometry, adjunction, numerical and Picard invariants; an explicit smooth nonempty model exists. The first quadric may be singular. Deformation-family claims remain open."
     },
     {
       "id": "E",
       "title": "The ten index-one genera",
-      "bookPage": 89,
-      "description": "The full genus-two model package is verified. Supplied genus-three models and the quartic family, together with genus-four (2,3) complete-intersection invariants and a nonempty smooth coefficient locus, are verified. General anticanonical generation, genus bounds, universal genus-four recognition, the other intrinsic model branches and deformation certificates remain open."
+      "bookPage": 95,
+      "description": "The full genus-two model package is verified. Supplied genus-three models and the quartic family, together with genus-four (2,3) complete-intersection invariants and a nonempty smooth coefficient locus, are verified. General anticanonical generation, genus bounds, universal genus-four recognition, the other intrinsic model branches and deformation certificates remain open. The genus-five supplied-model and coefficient-family targets remain open."
     },
     {
       "id": "F",
       "title": "Existence, exhaustion and deformation classes",
-      "bookPage": 91,
+      "bookPage": 97,
       "description": "Close the gap between model theorems and the theorem that there are exactly seventeen deformation families."
     },
     {
