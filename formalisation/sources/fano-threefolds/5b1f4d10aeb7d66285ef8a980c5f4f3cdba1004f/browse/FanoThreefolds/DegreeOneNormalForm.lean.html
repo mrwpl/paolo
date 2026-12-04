@@ -1,0 +1,76 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FanoThreefolds/DegreeOneNormalForm.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/FanoThreefolds/DegreeOneNormalForm.lean">Raw source</a></p><h1>FanoThreefolds/DegreeOneNormalForm.lean</h1><p class="checkpoint">Accepted checkpoint 5b1f4d10aeb7d66285ef8a980c5f4f3cdba1004f</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> Mathlib.RingTheory.MvPolynomial.Homogeneous</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span><span class="keyword">import</span> Mathlib.Tactic.LinearCombination</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span><span class="keyword">import</span> Mathlib.Tactic.NormNum</span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span><span class="keyword">import</span> Mathlib.Tactic.Ring</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span></span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span><span class="keyword">open</span> MvPolynomial</span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span></span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span><span class="keyword">namespace</span> FanoThreefolds.DegreeOnePreparation.WeightedSextic</span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span></span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span><span class="keyword">noncomputable</span> section</span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span></span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span><span class="keyword">variable</span> {k A : Type*} [Field k] [CharZero k] [CommRing A] [Algebra k A]</span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span></span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span>/<span class="comment">-- Complete the square in weight three and translate the weight-two coordinate.</span></span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span>Both new coordinates are explicitly invertible changes over the ternary coefficient</span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span>algebra. The leading cubic coefficient is any nonzero scalar. -/</span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span><span class="keyword">theorem</span> exists_short_equation_coordinates (φ : MvPolynomial (Fin 3) k →ₐ[k] A)</span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span>    (x y : A) (a : k) (ha : a ≠ 0) (l b v c d : MvPolynomial (Fin 3) k)</span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span>    (hl : l.IsHomogeneous 1) (hb : b.IsHomogeneous 2) (hv : v.IsHomogeneous 3)</span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span>    (hc : c.IsHomogeneous 4) (hd : d.IsHomogeneous 6)</span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span>    (h : y ^ 2 = algebraMap k A a * x ^ 3 + φ b * x ^ 2 + φ c * x + φ d +</span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span>        (φ l * x + φ v) * y) :</span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span>    ∃ (p q f g : MvPolynomial (Fin 3) k) (x&#x27; y&#x27; : A),</span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span>      p.IsHomogeneous 2 ∧ q.IsHomogeneous 3 ∧ f.IsHomogeneous 4 ∧ g.IsHomogeneous 6 ∧</span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span>      x&#x27; = algebraMap k A a * x + φ p ∧</span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span>      y&#x27; = algebraMap k A a * (y - (algebraMap k A (1/2 : k) * φ l * x + φ q)) ∧</span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span>      y&#x27; ^ 2 = x&#x27; ^ 3 + φ f * x&#x27; + φ g ∧</span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span>      algebraMap k A a⁻¹ * (x&#x27; - φ p) = x ∧</span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span>      algebraMap k A a⁻¹ * y&#x27; + (algebraMap k A (1/2 : k) * φ l * x + φ q) = y := <span class="keyword">by</span></span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span>  <span class="keyword">let</span> h₂ := (1/2 : k)</span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span>  <span class="keyword">let</span> h₃ := (1/3 : k)</span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span>  <span class="keyword">let</span> B := b + C h₂ ^ 2 * l ^ 2</span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span>  <span class="keyword">let</span> E := c + C h₂ * l * v</span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span>  <span class="keyword">let</span> F := d + C h₂ ^ 2 * v ^ 2</span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span>  <span class="keyword">let</span> p := C h₃ * B</span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>  <span class="keyword">let</span> q := C h₂ * v</span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span>  <span class="keyword">let</span> f := C a * E - C h₃ * B ^ 2</span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span>  <span class="keyword">let</span> g := C a ^ 2 * F - C a * p * E + C (2 : k) * p ^ 3</span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span>  <span class="keyword">let</span> x&#x27; := algebraMap k A a * x + φ p</span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>  <span class="keyword">let</span> y&#x27; := algebraMap k A a * (y - (algebraMap k A h₂ * φ l * x + φ q))</span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>  <span class="keyword">have</span> const (t : k) := isHomogeneous_C (Fin 3) t</span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span>  <span class="keyword">have</span> bH : B.IsHomogeneous 2 := hb.add (((const h₂).pow 2).mul (hl.pow 2))</span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span>  <span class="keyword">have</span> eH : E.IsHomogeneous 4 := hc.add ((((const h₂).mul hl).mul hv))</span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span>  <span class="keyword">have</span> fH : F.IsHomogeneous 6 := hd.add (((const h₂).pow 2).mul (hv.pow 2))</span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span>  <span class="keyword">have</span> pH : p.IsHomogeneous 2 := (const h₃).mul bH</span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span>  refine ⟨p,q,f,g,x&#x27;,y&#x27;,pH,(const h₂).mul hv,</span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span>    ((const a).mul eH).sub ((const h₃).mul (bH.pow 2)),</span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span>    ((((const a).pow 2).mul fH).sub (((const a).mul pH).mul eH)).add ((const 2).mul (pH.pow 3)),</span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span>    rfl,rfl,?_,?_,?_⟩</span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span>  · <span class="keyword">have</span> two : (2 : A) * algebraMap k A h₂ = 1 := <span class="keyword">by</span></span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span>      calc (2 : A) * algebraMap k A h₂ = algebraMap k A ((2 : k) * h₂) := <span class="keyword">by</span> <span class="keyword">rw</span> [map_mul,map_ofNat]</span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span>           _ = 1 := <span class="keyword">by</span> <span class="keyword">rw</span> [show (2 : k) * h₂ = 1 <span class="keyword">by</span> norm_num [h₂], map_one]</span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span>    <span class="keyword">have</span> three : (3 : A) * algebraMap k A h₃ = 1 := <span class="keyword">by</span></span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span>      calc (3 : A) * algebraMap k A h₃ = algebraMap k A ((3 : k) * h₃) := <span class="keyword">by</span> <span class="keyword">rw</span> [map_mul,map_ofNat]</span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span>           _ = 1 := <span class="keyword">by</span> <span class="keyword">rw</span> [show (3 : k) * h₃ = 1 <span class="keyword">by</span> norm_num [h₃], map_one]</span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span>    <span class="keyword">have</span> completeSquare : (y - (algebraMap k A h₂ * φ l * x + φ q)) ^ 2 =</span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span>        algebraMap k A a * x^3 + φ B * x^2 + φ E * x + φ F := <span class="keyword">by</span></span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span>      dsimp only [q,B,E,F]</span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span>      <span class="keyword">simp</span> only [map_add,map_mul,map_pow,MvPolynomial.C_eq_algebraMap,AlgHom.commutes]</span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span>      linear_combination h + (algebraMap k A h₂ * φ l * φ v * x -</span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span>        (φ l * x + φ v) * y) * two</span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span>    dsimp only [y&#x27;,x&#x27;]</span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span>    <span class="keyword">rw</span> [mul_pow,completeSquare]</span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span>    dsimp only [p,f,g]</span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span>    <span class="keyword">simp</span> only [map_add,map_mul,map_pow,map_sub,MvPolynomial.C_eq_algebraMap,AlgHom.commutes,map_ofNat]</span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span>    linear_combination -(algebraMap k A a ^ 2 * φ B * x ^ 2 +</span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span>      algebraMap k A h₃ * algebraMap k A a * φ B ^ 2 * x +</span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span>      algebraMap k A h₃ ^ 2 * φ B ^ 3) * three</span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span>  · change algebraMap k A a⁻¹ * (algebraMap k A a * x + φ p - φ p) = x</span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span>    <span class="keyword">rw</span> [add_sub_cancel_right, ← mul_assoc, ← map_mul, inv_mul_cancel₀ ha, map_one, one_mul]</span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span>  · change algebraMap k A a⁻¹ * (algebraMap k A a * _) + _ = y</span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span>    <span class="keyword">rw</span> [← mul_assoc, ← map_mul, inv_mul_cancel₀ ha, map_one, one_mul, sub_add_cancel]</span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span></span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span></span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span><span class="keyword">end</span> FanoThreefolds.DegreeOnePreparation.WeightedSextic</span></span></code></pre></main></body></html>

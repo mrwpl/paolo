@@ -1,0 +1,374 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FanoThreefolds/PanelELowRankQuadrics.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/FanoThreefolds/PanelELowRankQuadrics.lean">Raw source</a></p><h1>FanoThreefolds/PanelELowRankQuadrics.lean</h1><p class="checkpoint">Accepted checkpoint 5b1f4d10aeb7d66285ef8a980c5f4f3cdba1004f</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> FanoThreefolds.PanelEAnticanonicalSectionCurve</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.SectionProduct.Tensor</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span><span class="keyword">import</span> Mathlib.LinearAlgebra.QuadraticForm.AlgClosed</span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span><span class="keyword">import</span> Mathlib.Tactic</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span><span class="keyword">import</span> Mathlib.RingTheory.MvPolynomial.Homogeneous</span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span></span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span>section</span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span></span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory Opposite</span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span><span class="keyword">open</span> Stacks.NonvanishingOpen (nonvanishingOpen)</span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span></span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span>universe u</span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span></span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelE</span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span></span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span>attribute [local <span class="keyword">instance</span>] recognitionDivisorInvertible</span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span></span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span>/<span class="comment">-- Multiplication of two original global sections in the actual tensor-square sheaf. -/</span></span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span><span class="keyword">noncomputable</span> <span class="keyword">abbrev</span> sectionTensorSquareProduct {X : Scheme.{u}} (H : X.Modules)</span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span>    (a b : Γ(H, ⊤)) : Γ(Scheme.Modules.tensorObj H H, ⊤) :=</span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span>  Stacks.SheafOfModules.tensorSectionsAt X.sheaf.obj X.ringCatSheaf.property (op ⊤) H H a b</span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span></span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span>/<span class="comment">-- Every nonzero original anticanonical linear factor dividing the product of two</span></span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span>    original linear sections, with a linear quotient, is proportional to one factor. -/</span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span><span class="keyword">theorem</span> primitiveAnticanonical_factorExchange {k : Type u} [Field k] [IsAlgClosed k] [CharZero k]</span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span>    {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) [IsProjectiveVariety k f] [Smooth f]</span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span>    (dim : topologicalKrullDim X = 3) (H : X.Modules) [inv : Stacks.Ample.IsInvertibleModule X H]</span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span>    (anti : H ≅ sheafDual (canonicalBundle f)) (ample : Scheme.Modules.IsAmple X H)</span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span>    (gen : Function.Bijective (zmultiplesHom X.picardGroup (X.picardClass H inv)))</span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span>    (a b c d : globalSectionsOverField k f H) (ha : a ≠ 0)</span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span>    (eq : sectionTensorSquareProduct H a b = sectionTensorSquareProduct H c d) :</span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span>    c ∈ Submodule.span k {a} ∨ d ∈ Submodule.span k {a} := <span class="keyword">by</span></span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span>  classical</span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span>  by_contra! outside</span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span>  <span class="keyword">let</span> T : Finset (globalSectionsOverField k f H) := {c, d}</span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>  <span class="keyword">have</span> avoidable (w : globalSectionsOverField k f H) (hw : w ∈ T) :</span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span>      w ∉ Submodule.span k {a} := <span class="keyword">by</span></span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span>    change w ∈ insert c {d} at hw</span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span>    rcases Finset.mem_insert.mp hw with h | h</span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>    · <span class="keyword">rw</span> [h]</span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>      <span class="keyword">exact</span> outside.1</span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span>    · <span class="keyword">rw</span> [Finset.mem_singleton.mp h]</span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span>      <span class="keyword">exact</span> outside.2</span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span>  obtain ⟨x, _, onA, avoids⟩ :=</span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span>    primitiveMember_closedPoint_avoid_sections f dim H anti ample gen a ha T avoidable</span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span>  <span class="keyword">let</span> nv := Stacks.Ample.nonvanishingLocus (Scheme.Modules.tensorObj H H)</span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span>  <span class="keyword">have</span> same : Stacks.Ample.nonvanishingLocus H a ∩ Stacks.Ample.nonvanishingLocus H b =</span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span>      Stacks.Ample.nonvanishingLocus H c ∩ Stacks.Ample.nonvanishingLocus H d :=</span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span>    (Stacks.SectionProduct.nonvanishingLocus_tensorSectionsAt H H a b).symm.trans</span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span>      ((congrArg nv eq).trans (Stacks.SectionProduct.nonvanishingLocus_tensorSectionsAt H H c d))</span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span>  <span class="keyword">have</span> hc : x ∈ Stacks.Ample.nonvanishingLocus H c := avoids c (<span class="keyword">by</span> <span class="keyword">simp</span> [T])</span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span>  <span class="keyword">have</span> hd : x ∈ Stacks.Ample.nonvanishingLocus H d := avoids d (<span class="keyword">by</span> <span class="keyword">simp</span> [T])</span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span>  <span class="keyword">have</span> both : x ∈ Stacks.Ample.nonvanishingLocus H a ∩ Stacks.Ample.nonvanishingLocus H b :=</span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span>    same.symm.subset ⟨hc, hd⟩</span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span>  <span class="keyword">exact</span> (mem_nonvanishingLocus_iff_notMem_supportSet_zeroScheme H a x).mp both.1 onA</span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span></span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span>private <span class="keyword">theorem</span> independent_avoids_other_line {k V ι : Type*} [Field k] [AddCommGroup V]</span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span>    [Module k V] {w : ι → V} (hw : LinearIndependent k w) {i j : ι} (hne : i ≠ j) :</span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span>    w i ∉ Submodule.span k {w j} := <span class="keyword">by</span></span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span>  <span class="keyword">intro</span> h</span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span>  <span class="keyword">apply</span> hw.notMem_span i</span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span>  <span class="keyword">apply</span> Submodule.span_mono (s := {w j}) (t := w &#x27;&#x27; ({i}ᶜ)) _ h</span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span>  <span class="keyword">exact</span> Set.singleton_subset_iff.mpr ⟨j, hne.symm, rfl⟩</span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span></span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span>/<span class="comment">-- Rank-three and rank-four factored quadric equations both fail in any independent</span></span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span>    system of original anticanonical sections. The last two indices may coincide. -/</span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span><span class="keyword">theorem</span> anticanonical_independent_products_ne {k : Type u} [Field k] [IsAlgClosed k] [CharZero k]</span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span>    {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) [IsProjectiveVariety k f] [Smooth f]</span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span>    (dim : topologicalKrullDim X = 3) :</span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span>    <span class="keyword">let</span> H := sheafDual (canonicalBundle f)</span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span>    letI invH : Stacks.Ample.IsInvertibleModule X H := PanelG.threefoldAnticanonicalInvertible f dim</span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span>    <span class="keyword">let</span> cls := (Stacks.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ H).2 invH</span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span>    Scheme.Modules.IsAmple X H → MMP.Mori.picardNumber f = 1 →</span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span>    IsGreatest {r : ℤ | 0 &lt; r ∧ ∃ L : X.picardGroup, X.picardClass H cls = r • L} 1 →</span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span>    ∀ {ι : Type u} (w : ι → globalSectionsOverField k f H), LinearIndependent k w →</span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span>      ∀ i j p q : ι, i ≠ p → i ≠ q →</span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span>        sectionTensorSquareProduct H (w i) (w j) ≠ sectionTensorSquareProduct H (w p) (w q) := <span class="keyword">by</span></span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span>  <span class="keyword">let</span> H := sheafDual (canonicalBundle f)</span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span>  letI invH : Stacks.Ample.IsInvertibleModule X H := PanelG.threefoldAnticanonicalInvertible f dim</span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span>  refine fun ample rho index {ι} w hw i j p q hip hiq eq =&gt; ?_</span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span>  <span class="keyword">have</span> fact := primitiveAnticanonical_factorExchange f dim H (Iso.refl H) ample</span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span>    (indexOneAnticanonicalGenerator f dim ample rho index) _ _ _ _ (hw.ne_zero i) eq</span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span>  <span class="keyword">exact</span> fact.elim (independent_avoids_other_line hw hip.symm) (independent_avoids_other_line hw hiq.symm)</span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span></span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span><span class="keyword">end</span> FanoThreefolds.PanelE</span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span></span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span></span></span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a><span>section</span></span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a><span></span></span>
+<span class="line" id="L91"><a class="ln" href="#L91">91</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelE</span></span>
+<span class="line" id="L92"><a class="ln" href="#L92">92</a><span></span></span>
+<span class="line" id="L93"><a class="ln" href="#L93">93</a><span><span class="keyword">open</span> QuadraticMap</span></span>
+<span class="line" id="L94"><a class="ln" href="#L94">94</a><span></span></span>
+<span class="line" id="L95"><a class="ln" href="#L95">95</a><span>/<span class="comment">-- A nonzero quaternary quadratic form has a hyperplane section whose complement</span></span></span>
+<span class="line" id="L96"><a class="ln" href="#L96">96</a><span>    of two proper linear subspaces consists of points off the quadric. This includes</span></span>
+<span class="line" id="L97"><a class="ln" href="#L97">97</a><span>    the degenerate forms. All three linear tests are over the given field. -/</span></span>
+<span class="line" id="L98"><a class="ln" href="#L98">98</a><span><span class="keyword">theorem</span> fourVariableQuadric_hyperplane_test {k : Type*} [Field k] [IsAlgClosed k] [CharZero k]</span></span>
+<span class="line" id="L99"><a class="ln" href="#L99">99</a><span>    (Q : QuadraticForm k (Fin 4 → k)) (hQ : Q ≠ 0) :</span></span>
+<span class="line" id="L100"><a class="ln" href="#L100">100</a><span>    ∃ a c d : (Fin 4 → k) →ₗ[k] k, a ≠ 0 ∧</span></span>
+<span class="line" id="L101"><a class="ln" href="#L101">101</a><span>      c ∉ Submodule.span k {a} ∧ d ∉ Submodule.span k {a} ∧</span></span>
+<span class="line" id="L102"><a class="ln" href="#L102">102</a><span>      ∀ x, a x = 0 → c x ≠ 0 → d x ≠ 0 → Q x ≠ 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L103"><a class="ln" href="#L103">103</a><span>  classical</span></span>
+<span class="line" id="L104"><a class="ln" href="#L104">104</a><span>  letI : Invertible (2 : k) := invertibleOfNonzero (<span class="keyword">by</span> norm_num)</span></span>
+<span class="line" id="L105"><a class="ln" href="#L105">105</a><span>  <span class="keyword">let</span> diagonal (n : ℕ) := ∃ w : Fin n → k, Q.Equivalent (weightedSumSquares k w)</span></span>
+<span class="line" id="L106"><a class="ln" href="#L106">106</a><span>  <span class="keyword">have</span> four : Module.finrank k (Fin 4 → k) = 4 := Module.finrank_fin_fun k</span></span>
+<span class="line" id="L107"><a class="ln" href="#L107">107</a><span>  obtain ⟨w, ⟨e⟩⟩ : ∃ w : Fin 4 → k, Q.Equivalent (weightedSumSquares k w) := <span class="keyword">by</span></span></span>
+<span class="line" id="L108"><a class="ln" href="#L108">108</a><span>    <span class="keyword">exact</span> (congrArg diagonal four).mp Q.equivalent_weightedSumSquares</span></span>
+<span class="line" id="L109"><a class="ln" href="#L109">109</a><span>  obtain ⟨j,hj⟩ : ∃ j, w j ≠ 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L110"><a class="ln" href="#L110">110</a><span>    by_contra! zero</span></span>
+<span class="line" id="L111"><a class="ln" href="#L111">111</a><span>    <span class="keyword">apply</span> hQ</span></span>
+<span class="line" id="L112"><a class="ln" href="#L112">112</a><span>    ext x</span></span>
+<span class="line" id="L113"><a class="ln" href="#L113">113</a><span>    <span class="keyword">rw</span> [← e.map_app x, weightedSumSquares_apply]</span></span>
+<span class="line" id="L114"><a class="ln" href="#L114">114</a><span>    <span class="keyword">simp</span> [zero]</span></span>
+<span class="line" id="L115"><a class="ln" href="#L115">115</a><span>  <span class="keyword">let</span> perm := Equiv.swap (0 : Fin 4) j</span></span>
+<span class="line" id="L116"><a class="ln" href="#L116">116</a><span>  <span class="keyword">let</span> z (i : Fin 4) : (Fin 4 → k) →ₗ[k] k := (LinearMap.proj (perm i)).comp e.toLinearEquiv.toLinearMap</span></span>
+<span class="line" id="L117"><a class="ln" href="#L117">117</a><span>  <span class="keyword">let</span> bv (i : Fin 4) := e.toLinearEquiv.symm (Pi.single (perm i) (1 : k))</span></span>
+<span class="line" id="L118"><a class="ln" href="#L118">118</a><span>  <span class="keyword">have</span> coord (i m : Fin 4) : z i (bv m) = if i = m then 1 else 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L119"><a class="ln" href="#L119">119</a><span>    change (e.toLinearEquiv (e.toLinearEquiv.symm _)) (perm i) = _</span></span>
+<span class="line" id="L120"><a class="ln" href="#L120">120</a><span>    <span class="keyword">rw</span> [e.toLinearEquiv.apply_symm_apply]</span></span>
+<span class="line" id="L121"><a class="ln" href="#L121">121</a><span>    by_cases hi : i = m</span></span>
+<span class="line" id="L122"><a class="ln" href="#L122">122</a><span>    · subst m</span></span>
+<span class="line" id="L123"><a class="ln" href="#L123">123</a><span>      <span class="keyword">simp</span></span></span>
+<span class="line" id="L124"><a class="ln" href="#L124">124</a><span>    · <span class="keyword">have</span> ne : perm m ≠ perm i := fun h =&gt; hi (perm.injective h.symm)</span></span>
+<span class="line" id="L125"><a class="ln" href="#L125">125</a><span>      <span class="keyword">simp</span> [Pi.single_apply, hi, ne, ne.symm]</span></span>
+<span class="line" id="L126"><a class="ln" href="#L126">126</a><span>  obtain ⟨r₀,h₀⟩ := IsAlgClosed.isSquare (w (perm 0))</span></span>
+<span class="line" id="L127"><a class="ln" href="#L127">127</a><span>  obtain ⟨r₁,h₁⟩ := IsAlgClosed.isSquare (-w (perm 1))</span></span>
+<span class="line" id="L128"><a class="ln" href="#L128">128</a><span>  obtain ⟨r₂,h₂⟩ := IsAlgClosed.isSquare (w (perm 2))</span></span>
+<span class="line" id="L129"><a class="ln" href="#L129">129</a><span>  obtain ⟨r₃,h₃⟩ := IsAlgClosed.isSquare (-w (perm 3))</span></span>
+<span class="line" id="L130"><a class="ln" href="#L130">130</a><span>  <span class="keyword">have</span> rn : r₀ ≠ 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L131"><a class="ln" href="#L131">131</a><span>    <span class="keyword">intro</span> zero</span></span>
+<span class="line" id="L132"><a class="ln" href="#L132">132</a><span>    <span class="keyword">exact</span> hj (<span class="keyword">by</span> simpa [perm, zero] using h₀)</span></span>
+<span class="line" id="L133"><a class="ln" href="#L133">133</a><span>  <span class="keyword">let</span> c := r₀ • z 0 + r₁ • z 1</span></span>
+<span class="line" id="L134"><a class="ln" href="#L134">134</a><span>  <span class="keyword">let</span> d := r₀ • z 0 - r₁ • z 1</span></span>
+<span class="line" id="L135"><a class="ln" href="#L135">135</a><span>  <span class="keyword">let</span> b := r₂ • z 2 + r₃ • z 3</span></span>
+<span class="line" id="L136"><a class="ln" href="#L136">136</a><span>  <span class="keyword">let</span> b&#x27; := r₂ • z 2 - r₃ • z 3</span></span>
+<span class="line" id="L137"><a class="ln" href="#L137">137</a><span>  <span class="keyword">let</span> a := if b = 0 then z 2 else b</span></span>
+<span class="line" id="L138"><a class="ln" href="#L138">138</a><span>  <span class="keyword">have</span> an : a ≠ 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L139"><a class="ln" href="#L139">139</a><span>    dsimp only [a]</span></span>
+<span class="line" id="L140"><a class="ln" href="#L140">140</a><span>    split_ifs with hb</span></span>
+<span class="line" id="L141"><a class="ln" href="#L141">141</a><span>    · <span class="keyword">intro</span> hz</span></span>
+<span class="line" id="L142"><a class="ln" href="#L142">142</a><span>      <span class="keyword">have</span> h := LinearMap.congr_fun hz (bv 2)</span></span>
+<span class="line" id="L143"><a class="ln" href="#L143">143</a><span>      simpa [coord] using h</span></span>
+<span class="line" id="L144"><a class="ln" href="#L144">144</a><span>    · <span class="keyword">exact</span> hb</span></span>
+<span class="line" id="L145"><a class="ln" href="#L145">145</a><span>  <span class="keyword">have</span> av : a (bv 0) = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L146"><a class="ln" href="#L146">146</a><span>    by_cases hb : b = 0 &lt;;&gt; <span class="keyword">simp</span> [a, hb, b, coord]</span></span>
+<span class="line" id="L147"><a class="ln" href="#L147">147</a><span>  <span class="keyword">have</span> proper (l : (Fin 4 → k) →ₗ[k] k) (hl : l (bv 0) = r₀) :</span></span>
+<span class="line" id="L148"><a class="ln" href="#L148">148</a><span>      l ∉ Submodule.span k {a} := <span class="keyword">by</span></span></span>
+<span class="line" id="L149"><a class="ln" href="#L149">149</a><span>    <span class="keyword">intro</span> inside</span></span>
+<span class="line" id="L150"><a class="ln" href="#L150">150</a><span>    obtain ⟨r,hr⟩ := Submodule.mem_span_singleton.mp inside</span></span>
+<span class="line" id="L151"><a class="ln" href="#L151">151</a><span>    <span class="keyword">have</span> v := LinearMap.congr_fun hr (bv 0)</span></span>
+<span class="line" id="L152"><a class="ln" href="#L152">152</a><span>    change r * a (bv 0) = l (bv 0) at v</span></span>
+<span class="line" id="L153"><a class="ln" href="#L153">153</a><span>    <span class="keyword">rw</span> [av, mul_zero, hl] at v</span></span>
+<span class="line" id="L154"><a class="ln" href="#L154">154</a><span>    <span class="keyword">exact</span> rn v.symm</span></span>
+<span class="line" id="L155"><a class="ln" href="#L155">155</a><span>  refine ⟨a, c, d, an, proper c (<span class="keyword">by</span> <span class="keyword">simp</span> [c, coord]), proper d (<span class="keyword">by</span> <span class="keyword">simp</span> [d, coord]), ?_⟩</span></span>
+<span class="line" id="L156"><a class="ln" href="#L156">156</a><span>  <span class="keyword">intro</span> x ax cx dx</span></span>
+<span class="line" id="L157"><a class="ln" href="#L157">157</a><span>  <span class="keyword">have</span> bx : b x = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L158"><a class="ln" href="#L158">158</a><span>    by_cases h : b = 0</span></span>
+<span class="line" id="L159"><a class="ln" href="#L159">159</a><span>    · <span class="keyword">rw</span> [h]; rfl</span></span>
+<span class="line" id="L160"><a class="ln" href="#L160">160</a><span>    · simpa [a, h] using ax</span></span>
+<span class="line" id="L161"><a class="ln" href="#L161">161</a><span>  <span class="keyword">have</span> diag : Q x = ∑ i : Fin 4, w (perm i) * (z i x * z i x) := <span class="keyword">by</span></span></span>
+<span class="line" id="L162"><a class="ln" href="#L162">162</a><span>    <span class="keyword">rw</span> [← e.map_app x, weightedSumSquares_apply]</span></span>
+<span class="line" id="L163"><a class="ln" href="#L163">163</a><span>    <span class="keyword">exact</span> (Equiv.sum_comp perm (fun i =&gt; w i * (e x i * e x i))).symm</span></span>
+<span class="line" id="L164"><a class="ln" href="#L164">164</a><span>  <span class="keyword">have</span> eq : Q x = c x * d x + b x * b&#x27; x := <span class="keyword">by</span></span></span>
+<span class="line" id="L165"><a class="ln" href="#L165">165</a><span>    <span class="keyword">rw</span> [diag, Fin.sum_univ_four]</span></span>
+<span class="line" id="L166"><a class="ln" href="#L166">166</a><span>    change _ = (r₀ * z 0 x + r₁ * z 1 x) * (r₀ * z 0 x - r₁ * z 1 x) +</span></span>
+<span class="line" id="L167"><a class="ln" href="#L167">167</a><span>      (r₂ * z 2 x + r₃ * z 3 x) * (r₂ * z 2 x - r₃ * z 3 x)</span></span>
+<span class="line" id="L168"><a class="ln" href="#L168">168</a><span>    linear_combination (z 0 x)^2 * h₀ - (z 1 x)^2 * h₁ +</span></span>
+<span class="line" id="L169"><a class="ln" href="#L169">169</a><span>      (z 2 x)^2 * h₂ - (z 3 x)^2 * h₃</span></span>
+<span class="line" id="L170"><a class="ln" href="#L170">170</a><span>  <span class="keyword">rw</span> [eq, bx, zero_mul, add_zero]</span></span>
+<span class="line" id="L171"><a class="ln" href="#L171">171</a><span>  <span class="keyword">exact</span> mul_ne_zero cx dx</span></span>
+<span class="line" id="L172"><a class="ln" href="#L172">172</a><span></span></span>
+<span class="line" id="L173"><a class="ln" href="#L173">173</a><span><span class="keyword">end</span> FanoThreefolds.PanelE</span></span>
+<span class="line" id="L174"><a class="ln" href="#L174">174</a><span></span></span>
+<span class="line" id="L175"><a class="ln" href="#L175">175</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L176"><a class="ln" href="#L176">176</a><span></span></span>
+<span class="line" id="L177"><a class="ln" href="#L177">177</a><span>section</span></span>
+<span class="line" id="L178"><a class="ln" href="#L178">178</a><span></span></span>
+<span class="line" id="L179"><a class="ln" href="#L179">179</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory</span></span>
+<span class="line" id="L180"><a class="ln" href="#L180">180</a><span><span class="keyword">open</span> Stacks.NonvanishingOpen (nonvanishingOpen)</span></span>
+<span class="line" id="L181"><a class="ln" href="#L181">181</a><span></span></span>
+<span class="line" id="L182"><a class="ln" href="#L182">182</a><span>universe u</span></span>
+<span class="line" id="L183"><a class="ln" href="#L183">183</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelE</span></span>
+<span class="line" id="L184"><a class="ln" href="#L184">184</a><span></span></span>
+<span class="line" id="L185"><a class="ln" href="#L185">185</a><span>attribute [local <span class="keyword">instance</span>] recognitionDivisorInvertible</span></span>
+<span class="line" id="L186"><a class="ln" href="#L186">186</a><span></span></span>
+<span class="line" id="L187"><a class="ln" href="#L187">187</a><span>private <span class="keyword">def</span> linearFormCoordinates {k : Type u} [Field k] :</span></span>
+<span class="line" id="L188"><a class="ln" href="#L188">188</a><span>    ((Fin 4 → k) →ₗ[k] k) →ₗ[k] (Fin 4 → k) <span class="keyword">where</span></span></span>
+<span class="line" id="L189"><a class="ln" href="#L189">189</a><span>  toFun l i := l (Pi.single i 1)</span></span>
+<span class="line" id="L190"><a class="ln" href="#L190">190</a><span>  map_add&#x27; _ _ := rfl</span></span>
+<span class="line" id="L191"><a class="ln" href="#L191">191</a><span>  map_smul&#x27; _ _ := rfl</span></span>
+<span class="line" id="L192"><a class="ln" href="#L192">192</a><span></span></span>
+<span class="line" id="L193"><a class="ln" href="#L193">193</a><span>private <span class="keyword">theorem</span> linearForm_evaluate {k : Type u} [Field k] (l : (Fin 4 → k) →ₗ[k] k)</span></span>
+<span class="line" id="L194"><a class="ln" href="#L194">194</a><span>    (y : Fin 4 → k) : ∑ i, linearFormCoordinates l i * y i = l y := <span class="keyword">by</span></span></span>
+<span class="line" id="L195"><a class="ln" href="#L195">195</a><span>  classical</span></span>
+<span class="line" id="L196"><a class="ln" href="#L196">196</a><span>  <span class="keyword">have</span> expand : ∑ i, y i • (Pi.single i 1 : Fin 4 → k) = y := <span class="keyword">by</span></span></span>
+<span class="line" id="L197"><a class="ln" href="#L197">197</a><span>    ext j</span></span>
+<span class="line" id="L198"><a class="ln" href="#L198">198</a><span>    <span class="keyword">simp</span> [Finset.sum_apply, Pi.single_apply, smul_eq_mul, mul_ite]</span></span>
+<span class="line" id="L199"><a class="ln" href="#L199">199</a><span>  calc</span></span>
+<span class="line" id="L200"><a class="ln" href="#L200">200</a><span>    _ = l (∑ i, y i • (Pi.single i 1 : Fin 4 → k)) := <span class="keyword">by</span></span></span>
+<span class="line" id="L201"><a class="ln" href="#L201">201</a><span>      <span class="keyword">simp</span> [linearFormCoordinates, map_sum, map_smul, smul_eq_mul, mul_comm]</span></span>
+<span class="line" id="L202"><a class="ln" href="#L202">202</a><span>    _ = l y := congrArg l expand</span></span>
+<span class="line" id="L203"><a class="ln" href="#L203">203</a><span></span></span>
+<span class="line" id="L204"><a class="ln" href="#L204">204</a><span>private <span class="keyword">theorem</span> linearFormCoordinates_injective {k : Type u} [Field k] :</span></span>
+<span class="line" id="L205"><a class="ln" href="#L205">205</a><span>    Function.Injective (linearFormCoordinates (k := k)) := <span class="keyword">by</span></span></span>
+<span class="line" id="L206"><a class="ln" href="#L206">206</a><span>  <span class="keyword">intro</span> l m eq</span></span>
+<span class="line" id="L207"><a class="ln" href="#L207">207</a><span>  <span class="keyword">apply</span> LinearMap.ext</span></span>
+<span class="line" id="L208"><a class="ln" href="#L208">208</a><span>  <span class="keyword">intro</span> y</span></span>
+<span class="line" id="L209"><a class="ln" href="#L209">209</a><span>  <span class="keyword">rw</span> [← linearForm_evaluate l y, ← linearForm_evaluate m y, eq]</span></span>
+<span class="line" id="L210"><a class="ln" href="#L210">210</a><span></span></span>
+<span class="line" id="L211"><a class="ln" href="#L211">211</a><span>/<span class="comment">-- A trivialization of the actual one-dimensional section space on an original-field</span></span></span>
+<span class="line" id="L212"><a class="ln" href="#L212">212</a><span>    point computes its fibre evaluations, up to the ordinary choice of field scalar. -/</span></span>
+<span class="line" id="L213"><a class="ln" href="#L213">213</a><span>private <span class="keyword">theorem</span> evaluationCoordinates_at_kPoint {k : Type u} [Field k] [IsAlgClosed k]</span></span>
+<span class="line" id="L214"><a class="ln" href="#L214">214</a><span>    {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) (H : X.Modules) [Stacks.Ample.IsInvertibleModule X H]</span></span>
+<span class="line" id="L215"><a class="ln" href="#L215">215</a><span>    (p : Spec (.of k) ⟶ X) (tri : p ≫ f = 𝟙 _) :</span></span>
+<span class="line" id="L216"><a class="ln" href="#L216">216</a><span>    ∃ e : globalSectionsOverField k (p ≫ f) ((Scheme.Modules.pullback p).obj H) ≃ₗ[k] k,</span></span>
+<span class="line" id="L217"><a class="ln" href="#L217">217</a><span>      ∀ v : globalSectionsOverField k f H, e (recognitionRestriction f H p v) ≠ 0 ↔</span></span>
+<span class="line" id="L218"><a class="ln" href="#L218">218</a><span>        p (IsLocalRing.closedPoint k) ∈ nonvanishingOpen X H v := <span class="keyword">by</span></span></span>
+<span class="line" id="L219"><a class="ln" href="#L219">219</a><span>  classical</span></span>
+<span class="line" id="L220"><a class="ln" href="#L220">220</a><span>  <span class="keyword">let</span> L := (Scheme.Modules.pullback p).obj H</span></span>
+<span class="line" id="L221"><a class="ln" href="#L221">221</a><span>  letI : Stacks.Ample.IsInvertibleModule (Spec (.of k)) L := isInvertible_pullbackObj p H</span></span>
+<span class="line" id="L222"><a class="ln" href="#L222">222</a><span>  letI : Stacks.SheafOfModules.IsInvertible _ _ L :=</span></span>
+<span class="line" id="L223"><a class="ln" href="#L223">223</a><span>    (Stacks.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ _).2</span></span>
+<span class="line" id="L224"><a class="ln" href="#L224">224</a><span>      (inferInstance : Stacks.Ample.IsInvertibleModule (Spec (.of k)) L)</span></span>
+<span class="line" id="L225"><a class="ln" href="#L225">225</a><span>  obtain ⟨unitIso⟩ := Stacks.SheafOfModules.nonempty_iso_unit_of_discreteTopology (Spec (.of k)) L</span></span>
+<span class="line" id="L226"><a class="ln" href="#L226">226</a><span>  letI : IsProper (p ≫ f) := <span class="keyword">by</span> <span class="keyword">rw</span> [tri]; infer_instance</span></span>
+<span class="line" id="L227"><a class="ln" href="#L227">227</a><span>  <span class="keyword">have</span> one : Module.finrank k (globalSectionsOverField k (p ≫ f) L) = 1 :=</span></span>
+<span class="line" id="L228"><a class="ln" href="#L228">228</a><span>    (finrank_globalSectionsOverField k (p ≫ f) L).trans</span></span>
+<span class="line" id="L229"><a class="ln" href="#L229">229</a><span>      ((finrank_cohomologyOverField_eq_of_iso k (p ≫ f) unitIso 0).trans</span></span>
+<span class="line" id="L230"><a class="ln" href="#L230">230</a><span>        (recognitionConstantRank (p ≫ f)))</span></span>
+<span class="line" id="L231"><a class="ln" href="#L231">231</a><span>  obtain ⟨e₀⟩ := Module.nonempty_linearEquiv_of_finrank_eq_one one</span></span>
+<span class="line" id="L232"><a class="ln" href="#L232">232</a><span>  <span class="keyword">let</span> e := e₀.symm</span></span>
+<span class="line" id="L233"><a class="ln" href="#L233">233</a><span>  <span class="keyword">let</span> z : Spec (.of k) := IsLocalRing.closedPoint k</span></span>
+<span class="line" id="L234"><a class="ln" href="#L234">234</a><span>  <span class="keyword">let</span> r := recognitionRestriction f H p</span></span>
+<span class="line" id="L235"><a class="ln" href="#L235">235</a><span>  refine ⟨e, fun v =&gt; ?_⟩</span></span>
+<span class="line" id="L236"><a class="ln" href="#L236">236</a><span>  <span class="keyword">have</span> triangle : z ∈ Stacks.Ample.nonvanishingLocus L (r v) ↔</span></span>
+<span class="line" id="L237"><a class="ln" href="#L237">237</a><span>      p z ∈ nonvanishingOpen X H v :=</span></span>
+<span class="line" id="L238"><a class="ln" href="#L238">238</a><span>    Stacks.NonvanishingPullback.mem_nonvanishingLocus_pullback_iff p H v z</span></span>
+<span class="line" id="L239"><a class="ln" href="#L239">239</a><span>  constructor</span></span>
+<span class="line" id="L240"><a class="ln" href="#L240">240</a><span>  · <span class="keyword">intro</span> h</span></span>
+<span class="line" id="L241"><a class="ln" href="#L241">241</a><span>    <span class="keyword">have</span> hn : r v ≠ 0 := fun hz =&gt; h ((congrArg e hz).trans e.map_zero)</span></span>
+<span class="line" id="L242"><a class="ln" href="#L242">242</a><span>    <span class="keyword">have</span> loci := nonvanishingLocus_sectionsOfTop_eq (X := Spec (.of k)) L (r v)</span></span>
+<span class="line" id="L243"><a class="ln" href="#L243">243</a><span>    <span class="keyword">have</span> somewhere : (Stacks.Ample.nonvanishingLocus L (r v)).Nonempty :=</span></span>
+<span class="line" id="L244"><a class="ln" href="#L244">244</a><span>      (congrArg (fun U : Set (Spec (.of k)) =&gt; U.Nonempty) loci).mp</span></span>
+<span class="line" id="L245"><a class="ln" href="#L245">245</a><span>        (nonempty_nonvanishingLocus_of_ne_zero (X := Spec (.of k)) L (r v) hn)</span></span>
+<span class="line" id="L246"><a class="ln" href="#L246">246</a><span>    obtain ⟨w, hw⟩ := somewhere</span></span>
+<span class="line" id="L247"><a class="ln" href="#L247">247</a><span>    <span class="keyword">exact</span> triangle.mp ((Subsingleton.elim w z) ▸ hw)</span></span>
+<span class="line" id="L248"><a class="ln" href="#L248">248</a><span>  · <span class="keyword">intro</span> h hz</span></span>
+<span class="line" id="L249"><a class="ln" href="#L249">249</a><span>    <span class="keyword">have</span> hr : r v = 0 := e.injective (hz.trans e.map_zero.symm)</span></span>
+<span class="line" id="L250"><a class="ln" href="#L250">250</a><span>    <span class="keyword">have</span> zero : (show Γ(L, ⊤) from r v) = 0 := hr</span></span>
+<span class="line" id="L251"><a class="ln" href="#L251">251</a><span>    <span class="keyword">have</span> empty : Stacks.Ample.nonvanishingLocus L (r v) = ∅ :=</span></span>
+<span class="line" id="L252"><a class="ln" href="#L252">252</a><span>      (congrArg (Stacks.Ample.nonvanishingLocus L) zero).trans</span></span>
+<span class="line" id="L253"><a class="ln" href="#L253">253</a><span>        (Stacks.Ample.nonvanishingLocus_zero L)</span></span>
+<span class="line" id="L254"><a class="ln" href="#L254">254</a><span>    <span class="keyword">exact</span> empty.subset (triangle.mpr h)</span></span>
+<span class="line" id="L255"><a class="ln" href="#L255">255</a><span></span></span>
+<span class="line" id="L256"><a class="ln" href="#L256">256</a><span>/<span class="comment">-- Every nonzero quaternary quadratic form is nonvanishing at some actual</span></span></span>
+<span class="line" id="L257"><a class="ln" href="#L257">257</a><span>    original-field evaluation of four independent anticanonical sections. -/</span></span>
+<span class="line" id="L258"><a class="ln" href="#L258">258</a><span><span class="keyword">theorem</span> anticanonicalFourSections_avoid_quadric {k : Type u} [Field k] [IsAlgClosed k] [CharZero k]</span></span>
+<span class="line" id="L259"><a class="ln" href="#L259">259</a><span>    {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) [IsProjectiveVariety k f] [Smooth f]</span></span>
+<span class="line" id="L260"><a class="ln" href="#L260">260</a><span>    (dim : topologicalKrullDim X = 3) :</span></span>
+<span class="line" id="L261"><a class="ln" href="#L261">261</a><span>    <span class="keyword">let</span> H := sheafDual (canonicalBundle f)</span></span>
+<span class="line" id="L262"><a class="ln" href="#L262">262</a><span>    letI invH : Stacks.Ample.IsInvertibleModule X H := PanelG.threefoldAnticanonicalInvertible f dim</span></span>
+<span class="line" id="L263"><a class="ln" href="#L263">263</a><span>    <span class="keyword">let</span> cls := (Stacks.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ H).2 invH</span></span>
+<span class="line" id="L264"><a class="ln" href="#L264">264</a><span>    Scheme.Modules.IsAmple X H → MMP.Mori.picardNumber f = 1 →</span></span>
+<span class="line" id="L265"><a class="ln" href="#L265">265</a><span>    IsGreatest {r : ℤ | 0 &lt; r ∧ ∃ L : X.picardGroup, X.picardClass H cls = r • L} 1 →</span></span>
+<span class="line" id="L266"><a class="ln" href="#L266">266</a><span>    ∀ w : Fin 4 → globalSectionsOverField k f H, LinearIndependent k w →</span></span>
+<span class="line" id="L267"><a class="ln" href="#L267">267</a><span>    ∀ Q : QuadraticForm k (Fin 4 → k), Q ≠ 0 → ∃ p : Spec (.of k) ⟶ X, p ≫ f = 𝟙 _ ∧</span></span>
+<span class="line" id="L268"><a class="ln" href="#L268">268</a><span>      ∃ e : globalSectionsOverField k (p ≫ f) ((Scheme.Modules.pullback p).obj H) ≃ₗ[k] k,</span></span>
+<span class="line" id="L269"><a class="ln" href="#L269">269</a><span>        Q (fun i =&gt; e (recognitionRestriction f H p (w i))) ≠ 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L270"><a class="ln" href="#L270">270</a><span>  classical</span></span>
+<span class="line" id="L271"><a class="ln" href="#L271">271</a><span>  <span class="keyword">let</span> H := sheafDual (canonicalBundle f)</span></span>
+<span class="line" id="L272"><a class="ln" href="#L272">272</a><span>  letI invH : Stacks.Ample.IsInvertibleModule X H := PanelG.threefoldAnticanonicalInvertible f dim</span></span>
+<span class="line" id="L273"><a class="ln" href="#L273">273</a><span>  refine fun ample rho index w hw Q hQ =&gt; ?_</span></span>
+<span class="line" id="L274"><a class="ln" href="#L274">274</a><span>  obtain ⟨a,c,d,an,cn,dn,test⟩ := fourVariableQuadric_hyperplane_test Q hQ</span></span>
+<span class="line" id="L275"><a class="ln" href="#L275">275</a><span>  <span class="keyword">let</span> sectionMap := (Fintype.linearCombination k w).comp linearFormCoordinates</span></span>
+<span class="line" id="L276"><a class="ln" href="#L276">276</a><span>  <span class="keyword">have</span> inj : Function.Injective sectionMap :=</span></span>
+<span class="line" id="L277"><a class="ln" href="#L277">277</a><span>    hw.fintypeLinearCombination_injective.comp linearFormCoordinates_injective</span></span>
+<span class="line" id="L278"><a class="ln" href="#L278">278</a><span>  <span class="keyword">have</span> nonzero : sectionMap a ≠ 0 := fun h =&gt; an (inj (h.trans sectionMap.map_zero.symm))</span></span>
+<span class="line" id="L279"><a class="ln" href="#L279">279</a><span>  <span class="keyword">have</span> avoidable (b : (Fin 4 → k) →ₗ[k] k) (outside : b ∉ Submodule.span k {a}) :</span></span>
+<span class="line" id="L280"><a class="ln" href="#L280">280</a><span>      sectionMap b ∉ Submodule.span k {sectionMap a} := <span class="keyword">by</span></span></span>
+<span class="line" id="L281"><a class="ln" href="#L281">281</a><span>    <span class="keyword">intro</span> h</span></span>
+<span class="line" id="L282"><a class="ln" href="#L282">282</a><span>    obtain ⟨r,hr⟩ := Submodule.mem_span_singleton.mp h</span></span>
+<span class="line" id="L283"><a class="ln" href="#L283">283</a><span>    <span class="keyword">exact</span> outside (Submodule.mem_span_singleton.mpr ⟨r, inj ((sectionMap.map_smul r a).trans hr)⟩)</span></span>
+<span class="line" id="L284"><a class="ln" href="#L284">284</a><span>  <span class="keyword">let</span> T : Finset (globalSectionsOverField k f H) := {sectionMap c, sectionMap d}</span></span>
+<span class="line" id="L285"><a class="ln" href="#L285">285</a><span>  <span class="keyword">have</span> avoidance (v : globalSectionsOverField k f H) (hv : v ∈ T) :</span></span>
+<span class="line" id="L286"><a class="ln" href="#L286">286</a><span>      v ∉ Submodule.span k {sectionMap a} := <span class="keyword">by</span></span></span>
+<span class="line" id="L287"><a class="ln" href="#L287">287</a><span>    change v ∈ insert (sectionMap c) {sectionMap d} at hv</span></span>
+<span class="line" id="L288"><a class="ln" href="#L288">288</a><span>    rcases Finset.mem_insert.mp hv with h | h</span></span>
+<span class="line" id="L289"><a class="ln" href="#L289">289</a><span>    · <span class="keyword">rw</span> [h]; <span class="keyword">exact</span> avoidable c cn</span></span>
+<span class="line" id="L290"><a class="ln" href="#L290">290</a><span>    · <span class="keyword">rw</span> [Finset.mem_singleton.mp h]; <span class="keyword">exact</span> avoidable d dn</span></span>
+<span class="line" id="L291"><a class="ln" href="#L291">291</a><span>  obtain ⟨x,hx,onA,away⟩ := primitiveMember_closedPoint_avoid_sections f dim H (Iso.refl H) ample</span></span>
+<span class="line" id="L292"><a class="ln" href="#L292">292</a><span>    (indexOneAnticanonicalGenerator f dim ample rho index) (sectionMap a) nonzero T avoidance</span></span>
+<span class="line" id="L293"><a class="ln" href="#L293">293</a><span>  <span class="keyword">let</span> p := pointOfClosedPoint f x hx</span></span>
+<span class="line" id="L294"><a class="ln" href="#L294">294</a><span>  <span class="keyword">have</span> tri := pointOfClosedPoint_comp f x hx</span></span>
+<span class="line" id="L295"><a class="ln" href="#L295">295</a><span>  obtain ⟨e,ev⟩ := evaluationCoordinates_at_kPoint f H p tri</span></span>
+<span class="line" id="L296"><a class="ln" href="#L296">296</a><span>  <span class="keyword">let</span> t := e.toLinearMap.comp (recognitionRestriction f H p)</span></span>
+<span class="line" id="L297"><a class="ln" href="#L297">297</a><span>  <span class="keyword">let</span> y := fun i =&gt; t (w i)</span></span>
+<span class="line" id="L298"><a class="ln" href="#L298">298</a><span>  <span class="keyword">have</span> form (l : (Fin 4 → k) →ₗ[k] k) : t (sectionMap l) = l y := <span class="keyword">by</span></span></span>
+<span class="line" id="L299"><a class="ln" href="#L299">299</a><span>    change t (∑ i, linearFormCoordinates l i • w i) = _</span></span>
+<span class="line" id="L300"><a class="ln" href="#L300">300</a><span>    <span class="keyword">rw</span> [map_sum]</span></span>
+<span class="line" id="L301"><a class="ln" href="#L301">301</a><span>    <span class="keyword">simp</span> only [map_smul, smul_eq_mul]</span></span>
+<span class="line" id="L302"><a class="ln" href="#L302">302</a><span>    <span class="keyword">exact</span> linearForm_evaluate l y</span></span>
+<span class="line" id="L303"><a class="ln" href="#L303">303</a><span>  <span class="keyword">have</span> evaluates (v : globalSectionsOverField k f H) : t v ≠ 0 ↔ x ∈ nonvanishingOpen X H v := <span class="keyword">by</span></span></span>
+<span class="line" id="L304"><a class="ln" href="#L304">304</a><span>    <span class="keyword">have</span> hp : p (IsLocalRing.closedPoint k) = x := pointOfClosedPoint_apply f x hx _</span></span>
+<span class="line" id="L305"><a class="ln" href="#L305">305</a><span>    <span class="keyword">exact</span> (congrArg (fun z : X =&gt; t v ≠ 0 ↔ z ∈ nonvanishingOpen X H v) hp).mp (ev v)</span></span>
+<span class="line" id="L306"><a class="ln" href="#L306">306</a><span>  <span class="keyword">have</span> ax : a y = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L307"><a class="ln" href="#L307">307</a><span>    <span class="keyword">rw</span> [← form a]</span></span>
+<span class="line" id="L308"><a class="ln" href="#L308">308</a><span>    by_contra nh</span></span>
+<span class="line" id="L309"><a class="ln" href="#L309">309</a><span>    <span class="keyword">exact</span> (mem_nonvanishingLocus_iff_notMem_supportSet_zeroScheme H _ x).mp ((evaluates _).mp nh) onA</span></span>
+<span class="line" id="L310"><a class="ln" href="#L310">310</a><span>  <span class="keyword">have</span> away&#x27; (l : (Fin 4 → k) →ₗ[k] k) (m : sectionMap l ∈ T) : l y ≠ 0 :=</span></span>
+<span class="line" id="L311"><a class="ln" href="#L311">311</a><span>    (form l) ▸ (evaluates _).mpr (away _ m)</span></span>
+<span class="line" id="L312"><a class="ln" href="#L312">312</a><span>  <span class="keyword">exact</span> ⟨p, tri, e, test y ax (away&#x27; c (<span class="keyword">by</span> <span class="keyword">simp</span> [T])) (away&#x27; d (<span class="keyword">by</span> <span class="keyword">simp</span> [T]))⟩</span></span>
+<span class="line" id="L313"><a class="ln" href="#L313">313</a><span></span></span>
+<span class="line" id="L314"><a class="ln" href="#L314">314</a><span><span class="keyword">end</span> FanoThreefolds.PanelE</span></span>
+<span class="line" id="L315"><a class="ln" href="#L315">315</a><span></span></span>
+<span class="line" id="L316"><a class="ln" href="#L316">316</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L317"><a class="ln" href="#L317">317</a><span></span></span>
+<span class="line" id="L318"><a class="ln" href="#L318">318</a><span>section</span></span>
+<span class="line" id="L319"><a class="ln" href="#L319">319</a><span></span></span>
+<span class="line" id="L320"><a class="ln" href="#L320">320</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory</span></span>
+<span class="line" id="L321"><a class="ln" href="#L321">321</a><span><span class="keyword">open</span> scoped Pointwise</span></span>
+<span class="line" id="L322"><a class="ln" href="#L322">322</a><span>universe u</span></span>
+<span class="line" id="L323"><a class="ln" href="#L323">323</a><span></span></span>
+<span class="line" id="L324"><a class="ln" href="#L324">324</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelE</span></span>
+<span class="line" id="L325"><a class="ln" href="#L325">325</a><span></span></span>
+<span class="line" id="L326"><a class="ln" href="#L326">326</a><span>/<span class="comment">-- The evaluations of an actual homogeneous degree-two polynomial are a quadratic</span></span></span>
+<span class="line" id="L327"><a class="ln" href="#L327">327</a><span>    form, including all reducible and singular equations. -/</span></span>
+<span class="line" id="L328"><a class="ln" href="#L328">328</a><span><span class="keyword">theorem</span> quadraticForm_of_homogeneous_equation {k ι : Type*} [Field k]</span></span>
+<span class="line" id="L329"><a class="ln" href="#L329">329</a><span>    (F : MvPolynomial ι k) (hom : F.IsHomogeneous 2) :</span></span>
+<span class="line" id="L330"><a class="ln" href="#L330">330</a><span>    ∃ Q : QuadraticForm k (ι → k), ∀ x, Q x = MvPolynomial.eval x F := <span class="keyword">by</span></span></span>
+<span class="line" id="L331"><a class="ln" href="#L331">331</a><span>  classical</span></span>
+<span class="line" id="L332"><a class="ln" href="#L332">332</a><span>  <span class="keyword">let</span> vars : Set (MvPolynomial ι k) := Set.range MvPolynomial.X</span></span>
+<span class="line" id="L333"><a class="ln" href="#L333">333</a><span>  <span class="keyword">have</span> inSpan : F ∈ Submodule.span k (vars * vars) := <span class="keyword">by</span></span></span>
+<span class="line" id="L334"><a class="ln" href="#L334">334</a><span>    <span class="keyword">have</span> hf : F ∈ MvPolynomial.homogeneousSubmodule ι k 2 := hom</span></span>
+<span class="line" id="L335"><a class="ln" href="#L335">335</a><span>    <span class="keyword">rw</span> [← MvPolynomial.homogeneousSubmodule_one_pow, pow_two,</span></span>
+<span class="line" id="L336"><a class="ln" href="#L336">336</a><span>      MvPolynomial.homogeneousSubmodule_one_eq_span_X, Submodule.span_mul_span] at hf</span></span>
+<span class="line" id="L337"><a class="ln" href="#L337">337</a><span>    <span class="keyword">exact</span> hf</span></span>
+<span class="line" id="L338"><a class="ln" href="#L338">338</a><span>  refine Submodule.span_induction (p := fun G _ =&gt;</span></span>
+<span class="line" id="L339"><a class="ln" href="#L339">339</a><span>    ∃ Q : QuadraticForm k (ι → k), ∀ x, Q x = MvPolynomial.eval x G) ?_ ?_ ?_ ?_ inSpan</span></span>
+<span class="line" id="L340"><a class="ln" href="#L340">340</a><span>  · <span class="keyword">intro</span> G hG</span></span>
+<span class="line" id="L341"><a class="ln" href="#L341">341</a><span>    obtain ⟨_,⟨i,rfl⟩,_,⟨j,rfl⟩,rfl⟩ := Set.mem_mul.mp hG</span></span>
+<span class="line" id="L342"><a class="ln" href="#L342">342</a><span>    <span class="keyword">exact</span> ⟨QuadraticMap.proj i j, fun x =&gt; <span class="keyword">by</span> <span class="keyword">simp</span>⟩</span></span>
+<span class="line" id="L343"><a class="ln" href="#L343">343</a><span>  · <span class="keyword">exact</span> ⟨0, fun x =&gt; <span class="keyword">by</span> <span class="keyword">simp</span>⟩</span></span>
+<span class="line" id="L344"><a class="ln" href="#L344">344</a><span>  · rintro G J _ _ ⟨Q,hQ⟩ ⟨P,hP⟩</span></span>
+<span class="line" id="L345"><a class="ln" href="#L345">345</a><span>    <span class="keyword">exact</span> ⟨Q + P, fun x =&gt; <span class="keyword">by</span> <span class="keyword">simp</span> [hQ x, hP x]⟩</span></span>
+<span class="line" id="L346"><a class="ln" href="#L346">346</a><span>  · rintro c G _ ⟨Q,hQ⟩</span></span>
+<span class="line" id="L347"><a class="ln" href="#L347">347</a><span>    <span class="keyword">exact</span> ⟨c • Q, fun x =&gt; <span class="keyword">by</span> <span class="keyword">simp</span> [hQ x, MvPolynomial.smul_eq_C_mul, smul_eq_mul]⟩</span></span>
+<span class="line" id="L348"><a class="ln" href="#L348">348</a><span></span></span>
+<span class="line" id="L349"><a class="ln" href="#L349">349</a><span>/<span class="comment">-- No nonzero homogeneous degree-two equation in four independent original</span></span></span>
+<span class="line" id="L350"><a class="ln" href="#L350">350</a><span>    anticanonical sections vanishes on every original-field evaluation. -/</span></span>
+<span class="line" id="L351"><a class="ln" href="#L351">351</a><span><span class="keyword">theorem</span> anticanonicalFourSections_avoid_homogeneous_quadric {k : Type u}</span></span>
+<span class="line" id="L352"><a class="ln" href="#L352">352</a><span>    [Field k] [IsAlgClosed k] [CharZero k] {X : Scheme.{u}} (f : X ⟶ Spec (.of k))</span></span>
+<span class="line" id="L353"><a class="ln" href="#L353">353</a><span>    [IsProjectiveVariety k f] [Smooth f] (dim : topologicalKrullDim X = 3) :</span></span>
+<span class="line" id="L354"><a class="ln" href="#L354">354</a><span>    <span class="keyword">let</span> H := sheafDual (canonicalBundle f)</span></span>
+<span class="line" id="L355"><a class="ln" href="#L355">355</a><span>    letI invH : Stacks.Ample.IsInvertibleModule X H := PanelG.threefoldAnticanonicalInvertible f dim</span></span>
+<span class="line" id="L356"><a class="ln" href="#L356">356</a><span>    <span class="keyword">let</span> cls := (Stacks.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ H).2 invH</span></span>
+<span class="line" id="L357"><a class="ln" href="#L357">357</a><span>    Scheme.Modules.IsAmple X H → MMP.Mori.picardNumber f = 1 →</span></span>
+<span class="line" id="L358"><a class="ln" href="#L358">358</a><span>    IsGreatest {r : ℤ | 0 &lt; r ∧ ∃ L : X.picardGroup, X.picardClass H cls = r • L} 1 →</span></span>
+<span class="line" id="L359"><a class="ln" href="#L359">359</a><span>    ∀ w : Fin 4 → globalSectionsOverField k f H, LinearIndependent k w →</span></span>
+<span class="line" id="L360"><a class="ln" href="#L360">360</a><span>    ∀ F : MvPolynomial (Fin 4) k, F.IsHomogeneous 2 → F ≠ 0 →</span></span>
+<span class="line" id="L361"><a class="ln" href="#L361">361</a><span>      ∃ p : Spec (.of k) ⟶ X, p ≫ f = 𝟙 _ ∧</span></span>
+<span class="line" id="L362"><a class="ln" href="#L362">362</a><span>        ∃ e : globalSectionsOverField k (p ≫ f) ((Scheme.Modules.pullback p).obj H) ≃ₗ[k] k,</span></span>
+<span class="line" id="L363"><a class="ln" href="#L363">363</a><span>          MvPolynomial.eval (fun i =&gt; e (recognitionRestriction f H p (w i))) F ≠ 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L364"><a class="ln" href="#L364">364</a><span>  refine fun ample rho index w hw F hom hn =&gt; ?_</span></span>
+<span class="line" id="L365"><a class="ln" href="#L365">365</a><span>  obtain ⟨Q,eval⟩ := quadraticForm_of_homogeneous_equation F hom</span></span>
+<span class="line" id="L366"><a class="ln" href="#L366">366</a><span>  <span class="keyword">have</span> qn : Q ≠ 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L367"><a class="ln" href="#L367">367</a><span>    <span class="keyword">intro</span> hz</span></span>
+<span class="line" id="L368"><a class="ln" href="#L368">368</a><span>    <span class="keyword">exact</span> hn (hom.eq_zero_of_forall_eval_eq_zero fun x =&gt; <span class="keyword">by</span> <span class="keyword">rw</span> [← eval, hz]; rfl)</span></span>
+<span class="line" id="L369"><a class="ln" href="#L369">369</a><span>  obtain ⟨p,tri,e,h⟩ := anticanonicalFourSections_avoid_quadric f dim ample rho index w hw Q qn</span></span>
+<span class="line" id="L370"><a class="ln" href="#L370">370</a><span>  <span class="keyword">exact</span> ⟨p,tri,e,fun z =&gt; h ((eval _).trans z)⟩</span></span>
+<span class="line" id="L371"><a class="ln" href="#L371">371</a><span></span></span>
+<span class="line" id="L372"><a class="ln" href="#L372">372</a><span><span class="keyword">end</span> FanoThreefolds.PanelE</span></span>
+<span class="line" id="L373"><a class="ln" href="#L373">373</a><span></span></span>
+<span class="line" id="L374"><a class="ln" href="#L374">374</a><span><span class="keyword">end</span></span></span></code></pre></main></body></html>

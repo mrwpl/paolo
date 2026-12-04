@@ -1,0 +1,145 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FanoThreefolds/PanelBPrimitiveLinearSystem.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/FanoThreefolds/PanelBPrimitiveLinearSystem.lean">Raw source</a></p><h1>FanoThreefolds/PanelBPrimitiveLinearSystem.lean</h1><p class="checkpoint">Accepted checkpoint 5b1f4d10aeb7d66285ef8a980c5f4f3cdba1004f</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> FanoThreefolds.PanelBDegreeFiveEmbedding</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.Variety.NumericalIntersections.Positivity</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span></span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span>/-! The complete linear system of a primitive index-two polarization of cube at least three. -/</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory MonoidalCategory Opposite TopologicalSpace</span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span><span class="keyword">open</span> Stacks.AlgebraicGeometry.ProjPolyChart (polyGrading projToSpecCoeff)</span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span><span class="keyword">open</span> AlgebraicGeometry.ProjectiveSpectrum.Proj (twistingSheaf)</span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span></span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span>universe u</span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span></span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelB</span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span></span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span>attribute [local <span class="keyword">instance</span>] FanoThreefolds.recognitionDivisorInvertible</span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span>attribute [local <span class="keyword">instance</span>] FanoThreefolds.PanelB.recognitionFixedMonoidal</span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span></span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span>/<span class="comment">-- A positive additive degree forbids a generator from being the sum of two</span></span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span>effective positive multiples. The degree of the generator is arbitrary. -/</span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span>private <span class="keyword">theorem</span> primitive_no_positive_split {P : Type*} [AddCommGroup P]</span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span>    (h : P) (gen : Function.Bijective (zmultiplesHom P h)) (v : P →+ ℤ) {a b : P}</span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span>    (total : a + b = h) (ha : 0 &lt; v a) (hb : 0 &lt; v b) : False := <span class="keyword">by</span></span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span>  obtain ⟨i, hi⟩ := gen.2 a</span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span>  obtain ⟨j, hj⟩ := gen.2 b</span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span>  change i • h = a at hi</span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span>  change j • h = b at hj</span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span>  <span class="keyword">have</span> pos : 0 &lt; v h := <span class="keyword">by</span> <span class="keyword">rw</span> [← total, map_add]; omega</span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span>  <span class="keyword">have</span> mult (t : ℤ) : v (t • h) = t * v h := <span class="keyword">by</span> <span class="keyword">rw</span> [map_zsmul, zsmul_eq_mul, Int.cast_id]</span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span>  <span class="keyword">have</span> pi : 0 &lt; i := pos_of_mul_pos_left (<span class="keyword">by</span> <span class="keyword">rw</span> [← mult, hi]; <span class="keyword">exact</span> ha) pos.le</span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span>  <span class="keyword">have</span> pj : 0 &lt; j := pos_of_mul_pos_left (<span class="keyword">by</span> <span class="keyword">rw</span> [← mult, hj]; <span class="keyword">exact</span> hb) pos.le</span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span>  <span class="keyword">have</span> sum : i + j = (1 : ℤ) := gen.1 (<span class="keyword">by</span></span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span>    change (i + j) • h = (1 : ℤ) • h</span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span>    <span class="keyword">rw</span> [add_zsmul, hi, hj, total, one_zsmul])</span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span>  omega</span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span></span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span><span class="keyword">variable</span> {k : Type u} [Field k] [IsAlgClosed k] [CharZero k] {X : Scheme.{u}}</span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span>  (s : X ⟶ Spec (.of k)) [IsProjectiveVariety k s] [Smooth s]</span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>  (hd : topologicalKrullDim X = 3) (H : X.Modules) [invH : Stacks.Ample.IsInvertibleModule X H]</span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span>  (ample : Scheme.Modules.IsAmple X H) (sq : Nonempty (sheafDual (canonicalBundle s) ≅ H ⊗ H))</span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span>  (gen : Function.Bijective (zmultiplesHom X.picardGroup (X.picardClass H invH)))</span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span></span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>include hd ample sq gen in</span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>private <span class="keyword">theorem</span> primitive_fixedPart_eq_top (B : X.IdealSheafData) [effB : Stacks.Divisors.IsEffectiveCartierDivisor B]</span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span>    (M : X.Modules) [invM : Stacks.Ample.IsInvertibleModule X M]</span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span>    (e : M ⊗ Stacks.Divisors.divisorSheaf B ≅ H) (f : M ⟶ H)</span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span>    (onto : Function.Surjective (f.app ⊤)) : B = ⊤ := <span class="keyword">by</span></span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span>  classical</span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span>  letI : IsIntegral X := (inferInstance : IsVariety k s).toIsIntegral</span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span>  letI : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian s</span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span>  letI : M.IsCoherent := AlgebraicGeometry.SheafOfModules.isCoherent_of_isInvertible k s M</span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span>  letI := recognitionSectionsFinite s M</span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span>  <span class="keyword">let</span> f₀ : globalSectionsOverField k s M →ₗ[k] globalSectionsOverField k s H :=</span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span>    ((ModuleCat.restrictScalars ((Scheme.ΓSpecIso (.of k)).inv ≫ s.appLE ⊤ ⊤ (<span class="keyword">by</span> <span class="keyword">simp</span>)).hom).map</span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span>      ((SheafOfModules.evaluation X.ringCatSheaf (op (⊤ : X.Opens))).map f)).hom</span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span>  <span class="keyword">have</span> rankH := indexTwoSectionCount s hd H ample sq</span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span>  <span class="keyword">have</span> pos := selfIntersectionNumber_pos k s (𝟙 X) 3 hd H ample</span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span>  <span class="keyword">have</span> rankM : 2 ≤ Module.finrank k (globalSectionsOverField k s M) := <span class="keyword">by</span></span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span>    <span class="keyword">have</span> le := LinearMap.finrank_le_finrank_of_surjective (f := f₀) onto</span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span>    omega</span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span>  letI : Nontrivial (globalSectionsOverField k s M) := Module.nontrivial_of_finrank_pos (R := k) (<span class="keyword">by</span> omega)</span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span>  obtain ⟨a, ha⟩ := exists_ne (0 : globalSectionsOverField k s M)</span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span>  <span class="keyword">let</span> A := zeroScheme X M (a : Γ(M, ⊤))</span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span>  <span class="keyword">let</span> t := Stacks.SheafOfModules.sectionsOfTop M (a : Γ(M, ⊤))</span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span>  <span class="keyword">have</span> value : t.eval (op ⊤) = a := Stacks.SheafOfModules.sectionsOfTop_eval_top M _</span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span>  <span class="keyword">have</span> regular := isRegularSection_of_eval_top_ne_zero M t (value.trans_ne ha)</span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span>  letI : Stacks.Divisors.IsEffectiveCartierDivisor A := <span class="keyword">by</span></span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span>    <span class="keyword">have</span> eff := (isEffectiveCartierDivisor_zeroScheme_iff_isRegularSection X M t).2 regular</span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span>    rwa [value] at eff</span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span>  <span class="keyword">let</span> line : M ≅ Stacks.Divisors.divisorSheaf A := invertibleSheafIsoZeroSchemeOfIsRegularSection M t regular ≪≫</span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span>    eqToIso (congrArg (fun z : Γ(M, ⊤) =&gt; Stacks.Divisors.divisorSheaf (zeroScheme X M z)) value)</span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span>  <span class="keyword">let</span> h := X.picardClass H invH</span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span>  <span class="keyword">let</span> m := X.picardClass M invM</span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span>  <span class="keyword">let</span> b := Stacks.Divisors.picardClass B</span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span>  <span class="keyword">let</span> p := picardIntersection k s (𝟙 X) 3 hd.le</span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span>  <span class="keyword">let</span> φ : X.picardGroup →+ ℤ := (p.toLinearMap (fun _ =&gt; h) 0).toAddMonoidHom</span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span>  <span class="keyword">have</span> eval (v : X.picardGroup) : φ v = p ![v,h,h] := <span class="keyword">by</span></span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span>    change p (Function.update (fun _ =&gt; h) 0 v) = _</span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span>    congr 1</span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span>    funext i</span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span>    fin_cases i &lt;;&gt; <span class="keyword">simp</span> [Function.update]</span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span>  <span class="keyword">have</span> split : b + m = h := <span class="keyword">by</span></span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span>    <span class="keyword">rw</span> [add_comm]</span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span>    <span class="keyword">exact</span> (Stacks.SheafOfModules.picardClass_schemeTensor X M (Stacks.Divisors.divisorSheaf B) invM _).symm.trans</span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span>      ((X.picardClass_eq_iff _ _ _ _).2 ⟨e⟩)</span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span>  <span class="keyword">have</span> classA : Stacks.Divisors.picardClass A = m := (X.picardClass_eq_iff _ _ _ _).2 ⟨line.symm⟩</span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span>  <span class="keyword">have</span> pm : 0 &lt; φ m := <span class="keyword">by</span></span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span>    <span class="keyword">rw</span> [eval, ← classA]</span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span>    <span class="keyword">exact</span> fixedDivisor_ampleSquare_positive s hd H ample A (fixedRestrictedZero_nonempty_of_rank s M rankM a ha)</span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span>  by_contra nonempty</span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span>  <span class="keyword">have</span> supp : (B.support : Set X).Nonempty := Set.nonempty_iff_ne_empty.mpr fun hb =&gt;</span></span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a><span>    nonempty ((Scheme.IdealSheafData.support_eq_bot_iff B).mp (SetLike.coe_injective hb))</span></span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a><span>  <span class="keyword">have</span> pb : 0 &lt; φ b := (eval b).symm ▸ fixedDivisor_ampleSquare_positive s hd H ample B supp</span></span>
+<span class="line" id="L91"><a class="ln" href="#L91">91</a><span>  <span class="keyword">exact</span> primitive_no_positive_split h gen φ split pb pm</span></span>
+<span class="line" id="L92"><a class="ln" href="#L92">92</a><span></span></span>
+<span class="line" id="L93"><a class="ln" href="#L93">93</a><span>include hd ample sq gen in</span></span>
+<span class="line" id="L94"><a class="ln" href="#L94">94</a><span>/<span class="comment">-- Some global polarization section restricts nontrivially to each integral surface. -/</span></span></span>
+<span class="line" id="L95"><a class="ln" href="#L95">95</a><span><span class="keyword">theorem</span> primitivePolarization_noFixedDivisor (P : X.IdealSheafData) (prime : IsIntegral P.subscheme)</span></span>
+<span class="line" id="L96"><a class="ln" href="#L96">96</a><span>    (dim : topologicalKrullDim P.subscheme = 2) :</span></span>
+<span class="line" id="L97"><a class="ln" href="#L97">97</a><span>    ∃ t : Γ(H, ⊤), pullbackGlobalSections P.subschemeι H t ≠ 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L98"><a class="ln" href="#L98">98</a><span>  letI : IsIntegral X := (inferInstance : IsVariety k s).toIsIntegral</span></span>
+<span class="line" id="L99"><a class="ln" href="#L99">99</a><span>  letI : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian s</span></span>
+<span class="line" id="L100"><a class="ln" href="#L100">100</a><span>  letI : CompactSpace X := QuasiCompact.compactSpace_of_compactSpace s</span></span>
+<span class="line" id="L101"><a class="ln" href="#L101">101</a><span>  letI : IsNoetherian X := ⟨⟩</span></span>
+<span class="line" id="L102"><a class="ln" href="#L102">102</a><span>  letI : IsIntegral P.subscheme := prime</span></span>
+<span class="line" id="L103"><a class="ln" href="#L103">103</a><span>  <span class="keyword">have</span> rank := indexTwoSectionCount s hd H ample sq</span></span>
+<span class="line" id="L104"><a class="ln" href="#L104">104</a><span>  <span class="keyword">have</span> pos := selfIntersectionNumber_pos k s (𝟙 X) 3 hd H ample</span></span>
+<span class="line" id="L105"><a class="ln" href="#L105">105</a><span>  letI : Nontrivial (globalSectionsOverField k s H) := Module.nontrivial_of_finrank_pos (R := k) (<span class="keyword">by</span> omega)</span></span>
+<span class="line" id="L106"><a class="ln" href="#L106">106</a><span>  obtain ⟨w,hw⟩ := exists_ne (0 : globalSectionsOverField k s H)</span></span>
+<span class="line" id="L107"><a class="ln" href="#L107">107</a><span>  <span class="keyword">let</span> t := Stacks.SheafOfModules.sectionsOfTop H (w : Γ(H, ⊤))</span></span>
+<span class="line" id="L108"><a class="ln" href="#L108">108</a><span>  obtain ⟨B,eff,M,inv,e,bij,product,moves⟩ := exists_fixedResidualSystem (isRegular_of_smooth_over_field s) H t</span></span>
+<span class="line" id="L109"><a class="ln" href="#L109">109</a><span>    ((Stacks.SheafOfModules.sectionsOfTop_eval_top H _).trans_ne hw)</span></span>
+<span class="line" id="L110"><a class="ln" href="#L110">110</a><span>  letI := eff</span></span>
+<span class="line" id="L111"><a class="ln" href="#L111">111</a><span>  letI := inv</span></span>
+<span class="line" id="L112"><a class="ln" href="#L112">112</a><span>  <span class="keyword">let</span> f := fixedResidualMultiply M B ≫ e.hom</span></span>
+<span class="line" id="L113"><a class="ln" href="#L113">113</a><span>  <span class="keyword">have</span> free := fixedResidual_detects_surfaces s hd M moves</span></span>
+<span class="line" id="L114"><a class="ln" href="#L114">114</a><span>  <span class="keyword">have</span> empty := primitive_fixedPart_eq_top s hd H ample sq gen B M e f bij.2</span></span>
+<span class="line" id="L115"><a class="ln" href="#L115">115</a><span>  obtain ⟨a, ha⟩ := free P prime dim</span></span>
+<span class="line" id="L116"><a class="ln" href="#L116">116</a><span>  <span class="keyword">have</span> avoids := fixedPrime_nonvanishing P M a ha</span></span>
+<span class="line" id="L117"><a class="ln" href="#L117">117</a><span>  <span class="keyword">let</span> y := P.subschemeι (genericPoint P.subscheme)</span></span>
+<span class="line" id="L118"><a class="ln" href="#L118">118</a><span>  <span class="keyword">have</span> na : a ≠ 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L119"><a class="ln" href="#L119">119</a><span>    <span class="keyword">intro</span> eq</span></span>
+<span class="line" id="L120"><a class="ln" href="#L120">120</a><span>    <span class="keyword">rw</span> [Stacks.NonvanishingSpelling.mem_nonvanishingOpen_iff, eq, map_zero] at avoids</span></span>
+<span class="line" id="L121"><a class="ln" href="#L121">121</a><span>    <span class="keyword">exact</span> avoids (Submodule.zero_mem _)</span></span>
+<span class="line" id="L122"><a class="ln" href="#L122">122</a><span>  refine ⟨f.app ⊤ a, fixedRestriction_ne_zero_of_generic P H _ ?_⟩</span></span>
+<span class="line" id="L123"><a class="ln" href="#L123">123</a><span>  <span class="keyword">apply</span> (mem_nonvanishingLocus_iff_notMem_supportSet_zeroScheme H _ y).2</span></span>
+<span class="line" id="L124"><a class="ln" href="#L124">124</a><span>  change y ∉ (zeroScheme X H (f.app ⊤ a)).support</span></span>
+<span class="line" id="L125"><a class="ln" href="#L125">125</a><span>  <span class="keyword">rw</span> [product a na, empty, Scheme.IdealSheafData.top_mul]</span></span>
+<span class="line" id="L126"><a class="ln" href="#L126">126</a><span>  <span class="keyword">exact</span> (mem_nonvanishingLocus_iff_notMem_supportSet_zeroScheme M a y).1 avoids</span></span>
+<span class="line" id="L127"><a class="ln" href="#L127">127</a><span></span></span>
+<span class="line" id="L128"><a class="ln" href="#L128">128</a><span>include ample sq gen in</span></span>
+<span class="line" id="L129"><a class="ln" href="#L129">129</a><span>/<span class="comment">-- Over the original field the complete polarization of a primitive index-two</span></span></span>
+<span class="line" id="L130"><a class="ln" href="#L130">130</a><span>threefold of degree d ≥ 3 embeds the source in polynomial projective (d+1)-space. -/</span></span>
+<span class="line" id="L131"><a class="ln" href="#L131">131</a><span><span class="keyword">theorem</span> primitive_completeEmbedding_of_three_le</span></span>
+<span class="line" id="L132"><a class="ln" href="#L132">132</a><span>    (large : 3 ≤ selfIntersectionNumber k s (𝟙 X) 3 hd.le H) :</span></span>
+<span class="line" id="L133"><a class="ln" href="#L133">133</a><span>    <span class="keyword">let</span> n := (selfIntersectionNumber k s (𝟙 X) 3 hd.le H).toNat + 1</span></span>
+<span class="line" id="L134"><a class="ln" href="#L134">134</a><span>    ∃ j : X ⟶ AlgebraicGeometry.Proj (polyGrading k n), IsClosedImmersion j ∧</span></span>
+<span class="line" id="L135"><a class="ln" href="#L135">135</a><span>      j ≫ projToSpecCoeff k n = s ∧</span></span>
+<span class="line" id="L136"><a class="ln" href="#L136">136</a><span>      Nonempty ((Scheme.Modules.pullback j).obj (twistingSheaf (polyGrading k n) 1) ≅ H) ∧</span></span>
+<span class="line" id="L137"><a class="ln" href="#L137">137</a><span>      Function.Bijective (pullbackSectionTop j (twistingSheaf (polyGrading k n) 1)) := <span class="keyword">by</span></span></span>
+<span class="line" id="L138"><a class="ln" href="#L138">138</a><span>  <span class="keyword">let</span> n := (selfIntersectionNumber k s (𝟙 X) 3 hd.le H).toNat + 1</span></span>
+<span class="line" id="L139"><a class="ln" href="#L139">139</a><span>  <span class="keyword">have</span> rank := indexTwoSectionCount s hd H ample sq</span></span>
+<span class="line" id="L140"><a class="ln" href="#L140">140</a><span>  <span class="keyword">have</span> count : Module.finrank k (globalSectionsOverField k s H) = n + 1 := <span class="keyword">by</span> dsimp [n]; omega</span></span>
+<span class="line" id="L141"><a class="ln" href="#L141">141</a><span>  <span class="keyword">have</span> moves := primitivePolarization_noFixedDivisor s hd H ample sq gen</span></span>
+<span class="line" id="L142"><a class="ln" href="#L142">142</a><span>  <span class="keyword">exact</span> completePolynomialEmbedding_of_degreeTwo s H n count</span></span>
+<span class="line" id="L143"><a class="ln" href="#L143">143</a><span>    (indexTwoPolarization_separates_of_noFixed s hd H ample sq large moves)</span></span>
+<span class="line" id="L144"><a class="ln" href="#L144">144</a><span></span></span>
+<span class="line" id="L145"><a class="ln" href="#L145">145</a><span><span class="keyword">end</span> FanoThreefolds.PanelB</span></span></code></pre></main></body></html>

@@ -1,0 +1,244 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FanoThreefolds/PanelBPluckerMap.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/FanoThreefolds/PanelBPluckerMap.lean">Raw source</a></p><h1>FanoThreefolds/PanelBPluckerMap.lean</h1><p class="checkpoint">Accepted checkpoint 5b1f4d10aeb7d66285ef8a980c5f4f3cdba1004f</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> FanoThreefolds.PanelBPluckerFrame</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.RelativeProjChain.PolynomialSurjection</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.Limits.ProjGradedSurjection01N0</span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.ProjectiveSpaceSections.GradedNaturality</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.GrassmannianScheme.Projective</span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span><span class="keyword">import</span> FanoThreefolds.PanelBProposal</span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.ProjectiveSpace.HyperplaneIsProjectiveSpace</span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.ProjModelStructureMap.ComparisonNatural</span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.ProjModelStructureMap.TwistSectionTransport</span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span></span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span>section</span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory MvPolynomial</span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span><span class="keyword">open</span> Stacks.SectionsToProjectiveSpace</span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span><span class="keyword">open</span> Stacks.AlgebraicGeometry.RelativeProjChain (polyGradedHom)</span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span>universe u</span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelB.Plucker</span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span>attribute [local <span class="keyword">instance</span>] MvPolynomial.gradedAlgebra</span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span></span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span><span class="keyword">noncomputable</span> <span class="keyword">abbrev</span> large := Grassmannian.pluckerDim 3 5</span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span><span class="keyword">abbrev</span> Grading (R : Type u) [CommRing R] (n : ℕ) := homogeneousSubmodule (Fin (n + 1)) R</span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span></span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span><span class="keyword">noncomputable</span> <span class="keyword">def</span> signedVariable (R : Type u) [CommRing R] (t : Fin (large + 1)) :</span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span>    MvPolynomial (Fin 10) R :=</span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span>  (nativeCoordEquiv.symm t).elim (fun j =&gt; X j) (fun j =&gt; -X j)</span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span></span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span><span class="keyword">theorem</span> signedVariable_mem (R : Type u) [CommRing R] (t : Fin (large + 1)) :</span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span>    signedVariable R t ∈ Grading R 9 1 := <span class="keyword">by</span></span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span>  unfold signedVariable</span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span>  cases nativeCoordEquiv.symm t with</span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span>  | inl j =&gt; <span class="keyword">exact</span> isHomogeneous_X R j</span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span>  | inr j =&gt; <span class="keyword">exact</span> (isHomogeneous_X R j).neg</span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span></span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span><span class="keyword">noncomputable</span> <span class="keyword">def</span> compression (R : Type u) [CommRing R] : Grading R large →+*ᵍ Grading R 9 :=</span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span>  polyGradedHom (Grading R 9) (fun r =&gt; isHomogeneous_C (Fin 10) r)</span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span>    (signedVariable R) (signedVariable_mem R)</span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span></span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span><span class="keyword">theorem</span> compression_surjective (R : Type u) [CommRing R] : Function.Surjective (compression R) := <span class="keyword">by</span></span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span>  <span class="keyword">let</span> lift : MvPolynomial (Fin 10) R →ₐ[R] MvPolynomial (Fin (large + 1)) R :=</span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span>    aeval (fun j =&gt; X (nativeCoordEquiv (Sum.inl j)))</span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>  <span class="keyword">have</span> retraction : (aeval (signedVariable R)).comp lift = AlgHom.id R (MvPolynomial (Fin 10) R) := <span class="keyword">by</span></span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>    ext i</span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span>    <span class="keyword">simp</span> [lift, signedVariable]</span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span>  <span class="keyword">exact</span> fun p =&gt; ⟨lift p, AlgHom.congr_fun retraction p⟩</span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span></span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span><span class="keyword">noncomputable</span> <span class="keyword">def</span> signedEmbedding (R : Type u) [CommRing R] :</span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span>    AlgebraicGeometry.Proj (Grading R 9) ⟶ AlgebraicGeometry.Proj (Grading R large) :=</span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span>  Proj.map (compression R) (Proj.irrelevant_le_map_of_surjective _ (compression_surjective R))</span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span></span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span><span class="keyword">instance</span> (R : Type u) [CommRing R] : IsClosedImmersion (signedEmbedding R) :=</span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span>  Proj.isClosedImmersion_map_of_surjective&#x27; _ (compression_surjective R)</span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span></span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span><span class="keyword">end</span> FanoThreefolds.PanelB.Plucker</span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span></span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span>section</span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory CategoryTheory.Limits MvPolynomial</span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span><span class="keyword">open</span> Stacks.SectionsToProjectiveSpace</span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span><span class="keyword">open</span> Stacks.AlgebraicGeometry.RelativeProjChain (polyGradedHom)</span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span></span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span>universe u</span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelB.Plucker</span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span>attribute [local <span class="keyword">instance</span>] MvPolynomial.gradedAlgebra</span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span>attribute [local implicit_reducible] AlgebraicGeometry.projectiveSpaceAtUniverse Grassmannian.chartCover</span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span></span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span><span class="keyword">noncomputable</span> <span class="keyword">abbrev</span> Chart (ι : Column) : Scheme.{u} :=</span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span>  Spec (.of (MvPolynomial (Grassmannian.ChartIndex.{u} (k := 3) (n := 5) ι) (ULift.{u} ℤ)))</span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span></span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span><span class="keyword">noncomputable</span> <span class="keyword">def</span> tenSections {T : Scheme.{u}} (ι : Column) (g : T ⟶ Chart ι) :</span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span>    Fin 10 → Γ(T, ⊤) :=</span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span>  fun i =&gt; Grassmannian.pluckerSections (k := 3) (n := 5) ι g (nativeCoordEquiv (Sum.inl i))</span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span></span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span><span class="keyword">theorem</span> tenSections_negative {T : Scheme.{u}} (ι : Column) (g : T ⟶ Chart ι) (i : Fin 10) :</span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span>    Grassmannian.pluckerSections (k := 3) (n := 5) ι g (nativeCoordEquiv (Sum.inr i)) =</span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span>      -tenSections ι g i := <span class="keyword">by</span></span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span>  <span class="keyword">have</span> ep : signedColumnEquiv (Sum.inl i) = plus i := rfl</span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span>  <span class="keyword">have</span> em : signedColumnEquiv (Sum.inr i) = minus i := rfl</span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span>  <span class="keyword">simp</span> only [tenSections, Grassmannian.pluckerSections, nativeCoordEquiv, Equiv.trans_apply,</span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span>    Equiv.symm_apply_apply, ep, em]</span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span>  <span class="keyword">exact</span> minus_minor (Grassmannian.chartMatrix (k := 3) (n := 5) ι (AffineSpace.toSpecMvPolyIntEquiv _ g)) i</span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span></span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span><span class="keyword">theorem</span> span_tenSections {T : Scheme.{u}} (ι : Column) (g : T ⟶ Chart ι) :</span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span>    Ideal.span (Set.range (tenSections ι g)) = ⊤ := <span class="keyword">by</span></span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span>  <span class="keyword">apply</span> top_unique</span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span>  <span class="keyword">rw</span> [← Grassmannian.span_pluckerSections (k := 3) (n := 5) ι g, Ideal.span_le]</span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span>  rintro _ ⟨t, rfl⟩</span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span>  obtain ⟨z, rfl⟩ := nativeCoordEquiv.surjective t</span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span>  cases z with</span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span>  | inl i =&gt; <span class="keyword">exact</span> Ideal.subset_span ⟨i, rfl⟩</span></span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a><span>  | inr i =&gt;</span></span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a><span>    <span class="keyword">rw</span> [tenSections_negative]</span></span>
+<span class="line" id="L91"><a class="ln" href="#L91">91</a><span>    <span class="keyword">exact</span> (Ideal.span (Set.range (tenSections ι g))).neg_mem (Ideal.subset_span ⟨i, rfl⟩)</span></span>
+<span class="line" id="L92"><a class="ln" href="#L92">92</a><span></span></span>
+<span class="line" id="L93"><a class="ln" href="#L93">93</a><span><span class="keyword">theorem</span> signedSections_triangle {T : Scheme.{u}}</span></span>
+<span class="line" id="L94"><a class="ln" href="#L94">94</a><span>    (s : Fin 10 → Γ(T, ⊤)) (t : Fin (large + 1) → Γ(T, ⊤))</span></span>
+<span class="line" id="L95"><a class="ln" href="#L95">95</a><span>    (hs : Ideal.span (Set.range s) = ⊤) (ht : Ideal.span (Set.range t) = ⊤)</span></span>
+<span class="line" id="L96"><a class="ln" href="#L96">96</a><span>    (hplus : ∀ i, t (nativeCoordEquiv (Sum.inl i)) = s i)</span></span>
+<span class="line" id="L97"><a class="ln" href="#L97">97</a><span>    (hminus : ∀ i, t (nativeCoordEquiv (Sum.inr i)) = -s i) :</span></span>
+<span class="line" id="L98"><a class="ln" href="#L98">98</a><span>    toProjectiveSpaceAtUniverse s hs ≫ signedEmbedding (ULift.{u} ℤ) =</span></span>
+<span class="line" id="L99"><a class="ln" href="#L99">99</a><span>      toProjectiveSpaceAtUniverse t ht := <span class="keyword">by</span></span></span>
+<span class="line" id="L100"><a class="ln" href="#L100">100</a><span>  <span class="keyword">let</span> φ := compression (ULift.{u} ℤ)</span></span>
+<span class="line" id="L101"><a class="ln" href="#L101">101</a><span>  <span class="keyword">have</span> ev : (sectionsHom s).comp φ.toRingHom = sectionsHom t := <span class="keyword">by</span></span></span>
+<span class="line" id="L102"><a class="ln" href="#L102">102</a><span>    <span class="keyword">apply</span> MvPolynomial.ringHom_ext</span></span>
+<span class="line" id="L103"><a class="ln" href="#L103">103</a><span>    · <span class="keyword">intro</span> c</span></span>
+<span class="line" id="L104"><a class="ln" href="#L104">104</a><span>      change sectionsHom s (aeval (signedVariable _) (C c)) = sectionsHom t (C c)</span></span>
+<span class="line" id="L105"><a class="ln" href="#L105">105</a><span>      <span class="keyword">simp</span> [sectionsHom]</span></span>
+<span class="line" id="L106"><a class="ln" href="#L106">106</a><span>    · <span class="keyword">intro</span> l</span></span>
+<span class="line" id="L107"><a class="ln" href="#L107">107</a><span>      obtain ⟨z, rfl⟩ := nativeCoordEquiv.surjective l</span></span>
+<span class="line" id="L108"><a class="ln" href="#L108">108</a><span>      change sectionsHom s (aeval (signedVariable _) (X (nativeCoordEquiv z))) =</span></span>
+<span class="line" id="L109"><a class="ln" href="#L109">109</a><span>        sectionsHom t (X (nativeCoordEquiv z))</span></span>
+<span class="line" id="L110"><a class="ln" href="#L110">110</a><span>      cases z with</span></span>
+<span class="line" id="L111"><a class="ln" href="#L111">111</a><span>      | inl i =&gt; <span class="keyword">simp</span> [signedVariable, hplus]</span></span>
+<span class="line" id="L112"><a class="ln" href="#L112">112</a><span>      | inr i =&gt; <span class="keyword">simp</span> [signedVariable, hminus]</span></span>
+<span class="line" id="L113"><a class="ln" href="#L113">113</a><span>  <span class="keyword">have</span> hirr : (HomogeneousIdeal.irrelevant (coordGrading.{u} large)).toIdeal.map</span></span>
+<span class="line" id="L114"><a class="ln" href="#L114">114</a><span>      ((sectionsHom s).comp φ.toRingHom) = ⊤ := <span class="keyword">by</span> <span class="keyword">rw</span> [ev]; <span class="keyword">exact</span> map_irrelevant_eq_top t ht</span></span>
+<span class="line" id="L115"><a class="ln" href="#L115">115</a><span>  <span class="keyword">exact</span> (Proj.fromOfGlobalSections_comp_map φ</span></span>
+<span class="line" id="L116"><a class="ln" href="#L116">116</a><span>    (Proj.irrelevant_le_map_of_surjective _ (compression_surjective _)) (sectionsHom s)</span></span>
+<span class="line" id="L117"><a class="ln" href="#L117">117</a><span>    (map_irrelevant_eq_top s hs) hirr).trans (<span class="keyword">by</span> <span class="keyword">simp</span> only [toProjectiveSpaceAtUniverse, ev])</span></span>
+<span class="line" id="L118"><a class="ln" href="#L118">118</a><span></span></span>
+<span class="line" id="L119"><a class="ln" href="#L119">119</a><span><span class="keyword">noncomputable</span> <span class="keyword">def</span> chartNine (ι : Column) : Chart.{u} ι ⟶ projectiveSpaceAtUniverse.{u} 9 :=</span></span>
+<span class="line" id="L120"><a class="ln" href="#L120">120</a><span>  toProjectiveSpaceAtUniverse (tenSections ι (𝟙 _)) (span_tenSections ι (𝟙 _))</span></span>
+<span class="line" id="L121"><a class="ln" href="#L121">121</a><span></span></span>
+<span class="line" id="L122"><a class="ln" href="#L122">122</a><span><span class="keyword">theorem</span> chartNine_signed (ι : Column) :</span></span>
+<span class="line" id="L123"><a class="ln" href="#L123">123</a><span>    chartNine ι ≫ signedEmbedding (ULift.{u} ℤ) = Grassmannian.chartPluckerMap (k := 3) (n := 5) ι :=</span></span>
+<span class="line" id="L124"><a class="ln" href="#L124">124</a><span>  signedSections_triangle _ _ _ _ (fun _ =&gt; rfl) (tenSections_negative ι (𝟙 _))</span></span>
+<span class="line" id="L125"><a class="ln" href="#L125">125</a><span></span></span>
+<span class="line" id="L126"><a class="ln" href="#L126">126</a><span><span class="keyword">noncomputable</span> <span class="keyword">def</span> nine : Grassmannian.scheme.{u} 3 5 ⟶ projectiveSpaceAtUniverse.{u} 9 :=</span></span>
+<span class="line" id="L127"><a class="ln" href="#L127">127</a><span>  (Grassmannian.chartCover 3 5).glueMorphisms chartNine fun ι κ =&gt; <span class="keyword">by</span></span></span>
+<span class="line" id="L128"><a class="ln" href="#L128">128</a><span>    <span class="keyword">let</span> a := pullback.fst (Grassmannian.chart 3 5 ι) (Grassmannian.chart 3 5 κ)</span></span>
+<span class="line" id="L129"><a class="ln" href="#L129">129</a><span>    <span class="keyword">let</span> b := pullback.snd (Grassmannian.chart 3 5 ι) (Grassmannian.chart 3 5 κ)</span></span>
+<span class="line" id="L130"><a class="ln" href="#L130">130</a><span>    <span class="keyword">let</span> j := signedEmbedding (ULift.{u} ℤ)</span></span>
+<span class="line" id="L131"><a class="ln" href="#L131">131</a><span>    <span class="keyword">apply</span> (cancel_mono j).mp</span></span>
+<span class="line" id="L132"><a class="ln" href="#L132">132</a><span>    change (a ≫ chartNine ι) ≫ j = (b ≫ chartNine κ) ≫ j</span></span>
+<span class="line" id="L133"><a class="ln" href="#L133">133</a><span>    <span class="keyword">exact</span> (Category.assoc a (chartNine ι) j).trans</span></span>
+<span class="line" id="L134"><a class="ln" href="#L134">134</a><span>      ((congrArg (a ≫ ·) (chartNine_signed ι)).trans</span></span>
+<span class="line" id="L135"><a class="ln" href="#L135">135</a><span>        ((Grassmannian.chartPluckerMap_compat (k := 3) (n := 5) a b pullback.condition).trans</span></span>
+<span class="line" id="L136"><a class="ln" href="#L136">136</a><span>          (((congrArg (b ≫ ·) (chartNine_signed κ)).symm).trans (Category.assoc b (chartNine κ) j).symm)))</span></span>
+<span class="line" id="L137"><a class="ln" href="#L137">137</a><span></span></span>
+<span class="line" id="L138"><a class="ln" href="#L138">138</a><span>@[reassoc] <span class="keyword">theorem</span> chart_comp_nine (ι : Column) :</span></span>
+<span class="line" id="L139"><a class="ln" href="#L139">139</a><span>    Grassmannian.chart 3 5 ι ≫ nine.{u} = chartNine ι :=</span></span>
+<span class="line" id="L140"><a class="ln" href="#L140">140</a><span>  (Grassmannian.chartCover 3 5).ι_glueMorphisms _ _ ι</span></span>
+<span class="line" id="L141"><a class="ln" href="#L141">141</a><span></span></span>
+<span class="line" id="L142"><a class="ln" href="#L142">142</a><span><span class="keyword">theorem</span> nine_signed : nine.{u} ≫ signedEmbedding (ULift.{u} ℤ) = Grassmannian.pluckerMap 3 5 := <span class="keyword">by</span></span></span>
+<span class="line" id="L143"><a class="ln" href="#L143">143</a><span>  <span class="keyword">apply</span> (Grassmannian.chartCover 3 5).hom_ext</span></span>
+<span class="line" id="L144"><a class="ln" href="#L144">144</a><span>  change ∀ ι : Column, Grassmannian.chart 3 5 ι ≫ nine ≫ signedEmbedding (ULift.{u} ℤ) =</span></span>
+<span class="line" id="L145"><a class="ln" href="#L145">145</a><span>    Grassmannian.chart 3 5 ι ≫ Grassmannian.pluckerMap 3 5</span></span>
+<span class="line" id="L146"><a class="ln" href="#L146">146</a><span>  <span class="keyword">intro</span> ι</span></span>
+<span class="line" id="L147"><a class="ln" href="#L147">147</a><span>  <span class="keyword">exact</span> (Category.assoc (Grassmannian.chart 3 5 ι) nine (signedEmbedding (ULift.{u} ℤ))).symm.trans</span></span>
+<span class="line" id="L148"><a class="ln" href="#L148">148</a><span>    ((congrArg (· ≫ signedEmbedding (ULift.{u} ℤ)) (chart_comp_nine ι)).trans</span></span>
+<span class="line" id="L149"><a class="ln" href="#L149">149</a><span>      ((chartNine_signed ι).trans (Grassmannian.chart_comp_pluckerMap 3 5 ι).symm))</span></span>
+<span class="line" id="L150"><a class="ln" href="#L150">150</a><span></span></span>
+<span class="line" id="L151"><a class="ln" href="#L151">151</a><span><span class="keyword">instance</span> : IsClosedImmersion nine.{u} := <span class="keyword">by</span></span></span>
+<span class="line" id="L152"><a class="ln" href="#L152">152</a><span>  letI : IsClosedImmersion (signedEmbedding (ULift.{u} ℤ)) :=</span></span>
+<span class="line" id="L153"><a class="ln" href="#L153">153</a><span>    Proj.isClosedImmersion_map_of_surjective&#x27; _ (compression_surjective _)</span></span>
+<span class="line" id="L154"><a class="ln" href="#L154">154</a><span>  haveI : IsClosedImmersion (nine.{u} ≫ signedEmbedding (ULift.{u} ℤ)) := <span class="keyword">by</span></span></span>
+<span class="line" id="L155"><a class="ln" href="#L155">155</a><span>    <span class="keyword">rw</span> [nine_signed]</span></span>
+<span class="line" id="L156"><a class="ln" href="#L156">156</a><span>    <span class="keyword">exact</span> Grassmannian.isClosedImmersion_pluckerMap.{u} 3 5</span></span>
+<span class="line" id="L157"><a class="ln" href="#L157">157</a><span>  <span class="keyword">exact</span> IsClosedImmersion.of_comp_isClosedImmersion nine (signedEmbedding (ULift.{u} ℤ))</span></span>
+<span class="line" id="L158"><a class="ln" href="#L158">158</a><span></span></span>
+<span class="line" id="L159"><a class="ln" href="#L159">159</a><span><span class="keyword">end</span> FanoThreefolds.PanelB.Plucker</span></span>
+<span class="line" id="L160"><a class="ln" href="#L160">160</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L161"><a class="ln" href="#L161">161</a><span></span></span>
+<span class="line" id="L162"><a class="ln" href="#L162">162</a><span>section</span></span>
+<span class="line" id="L163"><a class="ln" href="#L163">163</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory CategoryTheory.Limits</span></span>
+<span class="line" id="L164"><a class="ln" href="#L164">164</a><span><span class="keyword">open</span> Stacks.AlgebraicGeometry.ProjPolyChart (polyGrading projToSpecCoeff)</span></span>
+<span class="line" id="L165"><a class="ln" href="#L165">165</a><span><span class="keyword">open</span> Stacks.AlgebraicGeometry.ProjBaseChange (polynomialComparison)</span></span>
+<span class="line" id="L166"><a class="ln" href="#L166">166</a><span><span class="keyword">open</span> AlgebraicGeometry.ProjectiveSpectrum.Proj (twistingSheaf)</span></span>
+<span class="line" id="L167"><a class="ln" href="#L167">167</a><span></span></span>
+<span class="line" id="L168"><a class="ln" href="#L168">168</a><span>universe u</span></span>
+<span class="line" id="L169"><a class="ln" href="#L169">169</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelB.Plucker</span></span>
+<span class="line" id="L170"><a class="ln" href="#L170">170</a><span>attribute [local <span class="keyword">instance</span>] MvPolynomial.gradedAlgebra</span></span>
+<span class="line" id="L171"><a class="ln" href="#L171">171</a><span>attribute [local implicit_reducible] AlgebraicGeometry.projectiveSpaceAtUniverse</span></span>
+<span class="line" id="L172"><a class="ln" href="#L172">172</a><span></span></span>
+<span class="line" id="L173"><a class="ln" href="#L173">173</a><span><span class="keyword">noncomputable</span> <span class="keyword">def</span> nineOver (S : Scheme.{u}) : Grassmannian.schemeOver 3 5 S ⟶ projectiveSpaceOver 9 S :=</span></span>
+<span class="line" id="L174"><a class="ln" href="#L174">174</a><span>  pullback.map (terminal.from S) (terminal.from (Grassmannian.scheme.{u} 3 5))</span></span>
+<span class="line" id="L175"><a class="ln" href="#L175">175</a><span>    (terminal.from S) (terminal.from (projectiveSpaceAtUniverse.{u} 9))</span></span>
+<span class="line" id="L176"><a class="ln" href="#L176">176</a><span>    (𝟙 S) nine (𝟙 _) (<span class="keyword">by</span> <span class="keyword">simp</span>) (<span class="keyword">by</span> <span class="keyword">simp</span>)</span></span>
+<span class="line" id="L177"><a class="ln" href="#L177">177</a><span></span></span>
+<span class="line" id="L178"><a class="ln" href="#L178">178</a><span><span class="keyword">instance</span> (S : Scheme.{u}) : IsClosedImmersion (nineOver S) := <span class="keyword">by</span></span></span>
+<span class="line" id="L179"><a class="ln" href="#L179">179</a><span>  <span class="keyword">have</span> : MorphismProperty.IsStableUnderComposition @IsClosedImmersion :=</span></span>
+<span class="line" id="L180"><a class="ln" href="#L180">180</a><span>    ⟨fun a c ha hc =&gt; @IsClosedImmersion.comp _ _ _ a c ha hc⟩</span></span>
+<span class="line" id="L181"><a class="ln" href="#L181">181</a><span>  <span class="keyword">exact</span> MorphismProperty.pullbackMap (P := @IsClosedImmersion) inferInstance</span></span>
+<span class="line" id="L182"><a class="ln" href="#L182">182</a><span>    (inferInstanceAs (IsClosedImmersion nine)) (Category.id_comp _).symm (<span class="keyword">by</span> <span class="keyword">simp</span>)</span></span>
+<span class="line" id="L183"><a class="ln" href="#L183">183</a><span></span></span>
+<span class="line" id="L184"><a class="ln" href="#L184">184</a><span><span class="keyword">theorem</span> nineOver_fst (S : Scheme.{u}) :</span></span>
+<span class="line" id="L185"><a class="ln" href="#L185">185</a><span>    nineOver S ≫ (projectiveSpaceOver.over 9 S).hom = (Grassmannian.schemeOver.over 3 5 S).hom :=</span></span>
+<span class="line" id="L186"><a class="ln" href="#L186">186</a><span>  (pullback.lift_fst _ _ _).trans (Category.comp_id _)</span></span>
+<span class="line" id="L187"><a class="ln" href="#L187">187</a><span></span></span>
+<span class="line" id="L188"><a class="ln" href="#L188">188</a><span><span class="keyword">theorem</span> nineOver_snd (S : Scheme.{u}) :</span></span>
+<span class="line" id="L189"><a class="ln" href="#L189">189</a><span>    nineOver S ≫ projectiveSpaceOver.toIntegralAtUniverse 9 S =</span></span>
+<span class="line" id="L190"><a class="ln" href="#L190">190</a><span>      Grassmannian.schemeOver.toIntegral 3 5 S ≫ nine :=</span></span>
+<span class="line" id="L191"><a class="ln" href="#L191">191</a><span>  pullback.lift_snd _ _ _</span></span>
+<span class="line" id="L192"><a class="ln" href="#L192">192</a><span></span></span>
+<span class="line" id="L193"><a class="ln" href="#L193">193</a><span><span class="keyword">noncomputable</span> <span class="keyword">def</span> immersion (k : Type u) [Field k] :</span></span>
+<span class="line" id="L194"><a class="ln" href="#L194">194</a><span>    Grassmannian.schemeOverRing 3 5 (.of k) ⟶ AlgebraicGeometry.Proj (polyGrading k 9) :=</span></span>
+<span class="line" id="L195"><a class="ln" href="#L195">195</a><span>  nineOver (Spec (.of k)) ≫ (polynomialComparison k 9).iso.hom</span></span>
+<span class="line" id="L196"><a class="ln" href="#L196">196</a><span></span></span>
+<span class="line" id="L197"><a class="ln" href="#L197">197</a><span><span class="keyword">instance</span> (k : Type u) [Field k] : IsClosedImmersion (immersion k) :=</span></span>
+<span class="line" id="L198"><a class="ln" href="#L198">198</a><span>  inferInstanceAs (IsClosedImmersion (nineOver _ ≫ (polynomialComparison k 9).iso.hom))</span></span>
+<span class="line" id="L199"><a class="ln" href="#L199">199</a><span></span></span>
+<span class="line" id="L200"><a class="ln" href="#L200">200</a><span><span class="keyword">theorem</span> immersion_over (k : Type u) [Field k] :</span></span>
+<span class="line" id="L201"><a class="ln" href="#L201">201</a><span>    immersion k ≫ projToSpecCoeff k 9 = (Grassmannian.schemeOver.over 3 5 (Spec (.of k))).hom := <span class="keyword">by</span></span></span>
+<span class="line" id="L202"><a class="ln" href="#L202">202</a><span>  <span class="keyword">let</span> S := Spec (.of k)</span></span>
+<span class="line" id="L203"><a class="ln" href="#L203">203</a><span>  <span class="keyword">let</span> m := (polynomialComparison k 9).iso.hom</span></span>
+<span class="line" id="L204"><a class="ln" href="#L204">204</a><span>  <span class="keyword">have</span> proj : m ≫ projToSpecCoeff k 9 = (projectiveSpaceOver.over 9 S).hom :=</span></span>
+<span class="line" id="L205"><a class="ln" href="#L205">205</a><span>    (polynomialComparison k 9).toBase</span></span>
+<span class="line" id="L206"><a class="ln" href="#L206">206</a><span>  <span class="keyword">exact</span> (Category.assoc (nineOver S) m (projToSpecCoeff k 9)).trans</span></span>
+<span class="line" id="L207"><a class="ln" href="#L207">207</a><span>    ((congrArg (nineOver S ≫ ·) proj).trans (nineOver_fst S))</span></span>
+<span class="line" id="L208"><a class="ln" href="#L208">208</a><span></span></span>
+<span class="line" id="L209"><a class="ln" href="#L209">209</a><span><span class="keyword">theorem</span> signed_twist (n : ℤ) :</span></span>
+<span class="line" id="L210"><a class="ln" href="#L210">210</a><span>    Nonempty ((Scheme.Modules.pullback (signedEmbedding (ULift.{u} ℤ))).obj</span></span>
+<span class="line" id="L211"><a class="ln" href="#L211">211</a><span>      (projectiveSpaceAtUniverseTwistingSheaf large n) ≅ projectiveSpaceAtUniverseTwistingSheaf 9 n) :=</span></span>
+<span class="line" id="L212"><a class="ln" href="#L212">212</a><span>  Stacks.ProjectiveSpace.nonempty_pullbackTwist_projMap _ _ (compression _)</span></span>
+<span class="line" id="L213"><a class="ln" href="#L213">213</a><span>    (Proj.irrelevant_le_map_of_surjective _ (compression_surjective _)) (compression_surjective _)</span></span>
+<span class="line" id="L214"><a class="ln" href="#L214">214</a><span>    (MvPolynomial.adjoin_homogeneousSubmodule_one_eq_top (Fin (large + 1)) (ULift.{u} ℤ)) n</span></span>
+<span class="line" id="L215"><a class="ln" href="#L215">215</a><span></span></span>
+<span class="line" id="L216"><a class="ln" href="#L216">216</a><span><span class="keyword">noncomputable</span> <span class="keyword">def</span> immersionPolarization (k : Type u) [Field k] :</span></span>
+<span class="line" id="L217"><a class="ln" href="#L217">217</a><span>    grassmannianPluckerLine k ≅ (Scheme.Modules.pullback (immersion k)).obj</span></span>
+<span class="line" id="L218"><a class="ln" href="#L218">218</a><span>      (twistingSheaf (polyGrading k 9) 1) := <span class="keyword">by</span></span></span>
+<span class="line" id="L219"><a class="ln" href="#L219">219</a><span>  <span class="keyword">let</span> S := Spec (.of k)</span></span>
+<span class="line" id="L220"><a class="ln" href="#L220">220</a><span>  <span class="keyword">let</span> γ := nineOver S</span></span>
+<span class="line" id="L221"><a class="ln" href="#L221">221</a><span>  <span class="keyword">let</span> π := projectiveSpaceOver.toIntegralAtUniverse 9 S</span></span>
+<span class="line" id="L222"><a class="ln" href="#L222">222</a><span>  <span class="keyword">let</span> s := Grassmannian.schemeOver.toIntegral 3 5 S</span></span>
+<span class="line" id="L223"><a class="ln" href="#L223">223</a><span>  <span class="keyword">let</span> m := (polynomialComparison k 9).iso</span></span>
+<span class="line" id="L224"><a class="ln" href="#L224">224</a><span>  <span class="keyword">let</span> W := projectiveSpaceAtUniverseTwistingSheaf large (1 : ℤ)</span></span>
+<span class="line" id="L225"><a class="ln" href="#L225">225</a><span>  <span class="keyword">let</span> L := projectiveSpaceAtUniverseTwistingSheaf 9 (1 : ℤ)</span></span>
+<span class="line" id="L226"><a class="ln" href="#L226">226</a><span>  <span class="keyword">have</span> native : s ≫ Grassmannian.pluckerMap 3 5 = (γ ≫ π) ≫ signedEmbedding (ULift.{u} ℤ) := <span class="keyword">by</span></span></span>
+<span class="line" id="L227"><a class="ln" href="#L227">227</a><span>    <span class="keyword">exact</span> (congrArg (s ≫ ·) nine_signed.{u}.symm).trans</span></span>
+<span class="line" id="L228"><a class="ln" href="#L228">228</a><span>      ((Category.assoc s nine (signedEmbedding (ULift.{u} ℤ))).symm.trans</span></span>
+<span class="line" id="L229"><a class="ln" href="#L229">229</a><span>        (congrArg (· ≫ signedEmbedding (ULift.{u} ℤ)) (nineOver_snd S).symm))</span></span>
+<span class="line" id="L230"><a class="ln" href="#L230">230</a><span>  <span class="keyword">have</span> comp : immersion k ≫ m.inv = γ := <span class="keyword">by</span> <span class="keyword">simp</span> [immersion, m, γ, S]</span></span>
+<span class="line" id="L231"><a class="ln" href="#L231">231</a><span>  <span class="keyword">let</span> cmp : (Scheme.Modules.pullback m.inv).obj ((Scheme.Modules.pullback π).obj L) ≅</span></span>
+<span class="line" id="L232"><a class="ln" href="#L232">232</a><span>      twistingSheaf (polyGrading k 9) 1 :=</span></span>
+<span class="line" id="L233"><a class="ln" href="#L233">233</a><span>    (Scheme.Modules.pullbackCongr (Stacks.ProjectiveCohomology.polynomialComparison_iso_inv k 9)).app _ ≪≫</span></span>
+<span class="line" id="L234"><a class="ln" href="#L234">234</a><span>      Stacks.ProjectiveCohomology.pullbackProjModelIsoHomTwistOverIso k 9 1</span></span>
+<span class="line" id="L235"><a class="ln" href="#L235">235</a><span>  <span class="keyword">exact</span> (Scheme.Modules.pullbackCongr native).app W ≪≫</span></span>
+<span class="line" id="L236"><a class="ln" href="#L236">236</a><span>    ((Scheme.Modules.pullbackComp (γ ≫ π) (signedEmbedding (ULift.{u} ℤ))).app W).symm ≪≫</span></span>
+<span class="line" id="L237"><a class="ln" href="#L237">237</a><span>    (Scheme.Modules.pullback (γ ≫ π)).mapIso (signed_twist.{u} 1).some ≪≫</span></span>
+<span class="line" id="L238"><a class="ln" href="#L238">238</a><span>    ((Scheme.Modules.pullbackComp γ π).app L).symm ≪≫</span></span>
+<span class="line" id="L239"><a class="ln" href="#L239">239</a><span>    (Scheme.Modules.pullbackCongr comp.symm).app _ ≪≫</span></span>
+<span class="line" id="L240"><a class="ln" href="#L240">240</a><span>    ((Scheme.Modules.pullbackComp (immersion k) m.inv).app _).symm ≪≫</span></span>
+<span class="line" id="L241"><a class="ln" href="#L241">241</a><span>    (Scheme.Modules.pullback (immersion k)).mapIso cmp</span></span>
+<span class="line" id="L242"><a class="ln" href="#L242">242</a><span></span></span>
+<span class="line" id="L243"><a class="ln" href="#L243">243</a><span><span class="keyword">end</span> FanoThreefolds.PanelB.Plucker</span></span>
+<span class="line" id="L244"><a class="ln" href="#L244">244</a><span><span class="keyword">end</span></span></span></code></pre></main></body></html>

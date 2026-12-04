@@ -1,0 +1,66 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FanoThreefolds/PanelBPentagonChart.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/FanoThreefolds/PanelBPentagonChart.lean">Raw source</a></p><h1>FanoThreefolds/PanelBPentagonChart.lean</h1><p class="checkpoint">Accepted checkpoint 5b1f4d10aeb7d66285ef8a980c5f4f3cdba1004f</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> Mathlib.RingTheory.Polynomial.Quotient</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span><span class="keyword">import</span> Mathlib.RingTheory.Ideal.Quotient.Operations</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span><span class="keyword">import</span> Mathlib.Algebra.Algebra.Prod</span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span><span class="keyword">import</span> Mathlib.Tactic.FinCases</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span><span class="keyword">import</span> Mathlib.Tactic.LinearCombination</span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span><span class="keyword">import</span> Mathlib.Tactic.NormNum</span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span><span class="keyword">import</span> Mathlib.Tactic.Ring</span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span></span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span><span class="keyword">open</span> Polynomial</span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span><span class="keyword">open</span> scoped Polynomial</span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelB.Pentagon</span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span></span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span>/<span class="comment">-- On the five cycle coordinates, a normalized Plücker pivot leaves two adjacent</span></span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span>variables. The hyperplane sum of all coordinates cuts their product at zero. This</span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span>description works on points with values in any commutative ring. -/</span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span><span class="keyword">theorem</span> chart_equations {R : Type*} [CommRing R] (x : Fin 5 → R) (i : Fin 5)</span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span>    (pivot : x i = 1) :</span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span>    ((∀ j : Fin 5, x j * x (j+2) = 0) ∧ ∑ j, x j = 0) ↔</span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span>      (x (i+2) = 0 ∧ x (i+3) = 0 ∧ x (i+4) = -1-x (i+1) ∧</span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span>       x (i+1) * (x (i+1)+1) = 0) := <span class="keyword">by</span></span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span>  constructor</span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span>  · rintro ⟨disjoint,total⟩</span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span>    <span class="keyword">have</span> b2 : x (i+2) = 0 := <span class="keyword">by</span> simpa [pivot] using disjoint i</span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span>    <span class="keyword">have</span> eq5 : i+3+2 = i := <span class="keyword">by</span> fin_cases i &lt;;&gt; decide</span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span>    <span class="keyword">have</span> b3 : x (i+3) = 0 := <span class="keyword">by</span> simpa [eq5,pivot] using disjoint (i+3)</span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span>    <span class="keyword">have</span> rot (i : Fin 5) : x i + x (i+1) + x (i+2) + x (i+3) + x (i+4) = ∑ j, x j := <span class="keyword">by</span></span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span>      fin_cases i &lt;;&gt; <span class="keyword">simp</span> [Fin.sum_univ_succ] &lt;;&gt; ring</span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span>    <span class="keyword">have</span> sum := (rot i).trans total</span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span>    <span class="keyword">rw</span> [pivot,b2,b3] at sum</span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span>    <span class="keyword">have</span> b4 : x (i+4) = -1-x (i+1) := <span class="keyword">by</span> linear_combination sum</span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span>    <span class="keyword">have</span> eq6 : i+4+2 = i+1 := <span class="keyword">by</span> fin_cases i &lt;;&gt; decide</span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span>    <span class="keyword">have</span> prod := disjoint (i+4)</span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span>    <span class="keyword">rw</span> [eq6,b4] at prod</span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span>    <span class="keyword">exact</span> ⟨b2,b3,b4,<span class="keyword">by</span> linear_combination -prod⟩</span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span>  · rintro ⟨b2,b3,b4,prod⟩</span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>    constructor</span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span>    · <span class="keyword">intro</span> j</span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span>      fin_cases i &lt;;&gt; fin_cases j &lt;;&gt;</span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span>        norm_num [Fin.reduceFinMk,Fin.reduceAdd] at pivot b2 b3 b4 prod ⊢ &lt;;&gt;</span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>        simp_all &lt;;&gt; linear_combination -prod</span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>    · fin_cases i &lt;;&gt; norm_num [Fin.reduceFinMk,Fin.reduceAdd] at pivot b2 b3 b4 ⊢ &lt;;&gt;</span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span>        <span class="keyword">simp</span> [Fin.sum_univ_succ,pivot,b2,b3,b4] &lt;;&gt; ring</span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span></span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span>/<span class="comment">-- The residual affine polynomial has two distinct ordinary roots over the</span></span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span>original coefficient ring; its splitting is an isomorphism of algebras. -/</span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span><span class="keyword">noncomputable</span> <span class="keyword">def</span> splitChartAlgebra (R : Type*) [CommRing R] :</span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span>    (R[X] ⧸ Ideal.span ({X * (X+1)} : Set R[X])) ≃ₐ[R] R × R := <span class="keyword">by</span></span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span>  <span class="keyword">let</span> I : Ideal R[X] := Ideal.span {X - C (0 : R)}</span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span>  <span class="keyword">let</span> J : Ideal R[X] := Ideal.span {X - C (-1 : R)}</span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span>  <span class="keyword">have</span> cop : IsCoprime I J := <span class="keyword">by</span></span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span>    <span class="keyword">apply</span> (Ideal.isCoprime_span_singleton_iff _ _).2</span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span>    <span class="keyword">exact</span> ⟨-1,1,<span class="keyword">by</span> <span class="keyword">simp</span> [add_assoc]⟩</span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span>  <span class="keyword">have</span> eq : Ideal.span ({X * (X+1)} : Set R[X]) = I ⊓ J := <span class="keyword">by</span></span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span>    calc</span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span>      _ = I * J := <span class="keyword">by</span></span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span>        dsimp only [I,J]</span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span>        <span class="keyword">rw</span> [Ideal.span_singleton_mul_span_singleton]</span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span>        <span class="keyword">simp</span></span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span>      _ = _ := Ideal.mul_eq_inf_of_isCoprime cop</span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span>  <span class="keyword">let</span> crt := Ideal.quotientInfEquivQuotientProd I J cop</span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span>  <span class="keyword">let</span> crtAlg : (R[X] ⧸ I ⊓ J) ≃ₐ[R] ((R[X] ⧸ I) × (R[X] ⧸ J)) :=</span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span>    { crt with commutes&#x27; := fun _ =&gt; Prod.ext rfl rfl }</span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span>  <span class="keyword">exact</span> (Ideal.quotientEquivAlgOfEq R eq).trans (crtAlg.trans</span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span>    ((quotientSpanXSubCAlgEquiv (0 : R)).prodCongr (quotientSpanXSubCAlgEquiv (-1 : R))))</span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span></span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span><span class="keyword">end</span> FanoThreefolds.PanelB.Pentagon</span></span></code></pre></main></body></html>
