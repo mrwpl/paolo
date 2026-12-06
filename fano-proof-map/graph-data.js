@@ -3,9 +3,9 @@ window.FANO_GRAPH = {
   "meta": {
     "title": "The rank-one Fano proof map",
     "scope": "A curated mathematical roadmap toward the 17 deformation families of smooth complex Fano threefolds with numerical Picard number one.",
-    "snapshot": "2026-12-05T19:57:49.439006+00:00 · accepted source snapshot",
-    "checkpoint": "78f26c0d4c13017fb4c33d8e43f1a41142f9c04a",
-    "updatedAt": "2026-12-05T19:57:49.439006+00:00",
+    "snapshot": "2026-12-06T02:52:13.889656+00:00 · accepted source snapshot",
+    "checkpoint": "df9946e03b8515d621627afb0ba9c177b9bf0b79",
+    "updatedAt": "2026-12-06T02:52:13.889656+00:00",
     "fieldScope": "Final classification over ℂ. Many verified local algebraic theorems hold over algebraically closed fields of characteristic zero at arbitrary Lean universe u; the regular-pair cancellation and chart theorem hold over any field.",
     "versionPins": {
       "Lean": "v4.35.0",
@@ -42,10 +42,10 @@ window.FANO_GRAPH = {
       "At the recorded project checkpoint, the public FanoThreefolds import exports three Panel G packages: the rank-one primitive and conventional exact-index bound, polarized recognition and actual supplied invariants/existence for polynomial projective three-space, and polarized recognition and actual supplied invariants/existence for smooth quadratic hypersurfaces in polynomial projective four-space. All statements retain the original algebraically closed characteristic-zero field and arbitrary Lean universe u. The public build and combined named/expanded audit with separate direct Lean replay record 22 type ascriptions and three matching standard-only axiom reports. Of the 23 accepted source files, 22 are integrated byte-for-byte; the quadric recognition file has only a local tensor-category helper declaration renamed to avoid an import-name collision. Its type, body, local scope, theorem bodies, Targets and Audits are unchanged, and the original isolated campaign is preserved. The individual packages were accepted on 30 November; the conventional-input aggregates were accepted on 2 December. The index-one branch and deformation-family identification remain separate; no additional deformation-family certificate follows from the three packages.",
       "The public map links accepted source declarations and a versioned source release. Detailed audit records, internal locations and working records remain private.",
       "On 2 December 2026 the conventional-input rank-one reduction and combined exact-index-three/four polarized model theorem passed the public build and a separate Lean replay, with 11 arbitrary-universe type ascriptions and five matching standard-only axiom lists. The primitive ample generator is an output. These two assembly results do not supply the ten index-one models or deformation-family certificates.",
-      "The earlier 2 December Panel E handback proves genus numerics, supplied quartic invariants and an explicit example, integral first members, regular cuts and a base-subscheme dimension bound. The finite degree-one-or-two map theorem assumes global generation. General generation, the degree-one immersion, double quadrics, the genus-three coefficient open and genus bounds remain open. The public build and direct replay agree on 43 standard-only axiom inventories, with 16 type ascriptions and 244 local closure hashes.",
-      "The earlier 2 December three-card handback verifies both supplied genus-three invariant packages and the nonempty smooth quartic coefficient open, plus unconditional genus-two original-stalk generation and its finite flat rank-two complete map to polynomial P³. General generation, the general degree-one embedding, sextic-branch genus-two recognition, genus bounds and deformation classification remain open. Across three public audits, 247 distinct declarations including 153 theorems have matching standard-only normal/direct axiom lists; all 266 local public/audit closure hashes match the accepted checkpoint.",
-      "The 3 December genus-two delivery verifies nonzero sextic multiplication, smooth branch and original-field polarized recognition; all supplied smooth sextic-double-solid invariants; and a nonempty affine 84-coefficient open with Fermat point and actual branch-fibre comparisons. Public build, six named/expanded type checks and separate direct audit have 98 matching standard-only axiom lists. General generation, other intrinsic model branches and deformation equivalence remain open.",
-      "Retained public audit inventories cover 617 distinct declarations, including 503 theorems, at their recorded dates. Nine additional suites on 5 December check 304 distinct declarations, including both genus-five endpoints and conditional anticanonical support. General generation, universal genus-four/five recognition and deformation classification remain open."
+      "The earlier 2 December Panel E handback proves genus numerics, supplied quartic invariants and an explicit example, integral first members, regular cuts and a base-subscheme dimension bound. The finite degree-one-or-two map theorem assumes global generation. General generation, the degree-one immersion, double quadrics, the genus-three coefficient open and genus bounds remain open. The public build and direct replay agree on 43 standard-only axiom inventories, with 16 type ascriptions and 244 local closure hashes. This is historical evidence; the unconditional anticanonical theorem and intervening model results are recorded in the current snapshot.",
+      "The earlier 2 December three-card handback verifies both supplied genus-three invariant packages and the nonempty smooth quartic coefficient open, plus unconditional genus-two original-stalk generation and its finite flat rank-two complete map to polynomial P³. General generation, the general degree-one embedding, sextic-branch genus-two recognition, genus bounds and deformation classification remain open. Across three public audits, 247 distinct declarations including 153 theorems have matching standard-only normal/direct axiom lists; all 266 local public/audit closure hashes match the accepted checkpoint. This is historical evidence; the unconditional anticanonical theorem and intervening model results are recorded in the current snapshot.",
+      "The 3 December genus-two delivery verifies nonzero sextic multiplication, smooth branch and original-field polarized recognition; all supplied smooth sextic-double-solid invariants; and a nonempty affine 84-coefficient open with Fermat point and actual branch-fibre comparisons. Public build, six named/expanded type checks and separate direct audit have 98 matching standard-only axiom lists. General generation, other intrinsic model branches and deformation equivalence remain open. This is historical evidence; the unconditional anticanonical theorem and intervening model results are recorded in the current snapshot.",
+      "The unconditional anticanonical theorem is verified at df9946e. Five new paired suites check 185 distinct declarations and 22 expanded examples; retained dated inventories cover 775 declarations. Uniform fourfold H1 vanishing is not claimed; genus bounds, remaining intrinsic recognition and deformation classification remain open."
     ],
     "mainCheckpoint": "Genus-five supplied models and coefficient family verified; general anticanonical map remains partial",
     "bookPdfPages": 104,
@@ -55,37 +55,37 @@ window.FANO_GRAPH = {
     {
       "id": "A",
       "title": "Whole rank-one classification",
-      "bookPage": 93,
+      "bookPage": 99,
       "description": "Overview: every arrow runs from a supporting result toward the result it helps prove. The final goal is exactly 17 deformation families."
     },
     {
       "id": "B",
       "title": "The five index-two models",
-      "bookPage": 94,
+      "bookPage": 100,
       "description": "All 27 index-two boxes are verified: the five intrinsic recognition cases, primitive degree bound, integral Picard reduction, supplied-model invariants in degrees one through five, and the recorded existence results. The weighted-sextic and Grassmannian-section coefficient opens are actual nonempty parameter loci. Connectedness and deformation-family certificates remain separate."
     },
     {
       "id": "C",
       "title": "Degree four: intrinsic recognition",
-      "bookPage": 96,
+      "bookPage": 102,
       "description": "Completed intrinsic degree-four route: remove fixed divisors, use actual regular curves and length-two tests, embed by the complete system, and identify the full two-quadric image ideal."
     },
     {
       "id": "D",
       "title": "Degree four: supplied construction",
-      "bookPage": 97,
+      "bookPage": 103,
       "description": "Completed supplied-model route: actual Cartier cuts, geometry, adjunction, numerical and Picard invariants; an explicit smooth nonempty model exists. The first quadric may be singular. Deformation-family claims remain open."
     },
     {
       "id": "E",
       "title": "The ten index-one genera",
-      "bookPage": 98,
-      "description": "The full genus-two model package, supplied genus-three models and quartic family, and supplied genus-four and genus-five complete intersections with nonempty smooth coefficient families are verified. General anticanonical generation, genus bounds, the remaining universal recognition branches and deformation certificates remain open. Audited anticanonical support includes the doubled degree-one curve obstruction and marked-model/log-canonical comparisons."
+      "bookPage": 104,
+      "description": "Unconditional anticanonical generation and the complete embedding-or-degree-two-map alternative are verified over the original field. The full genus-two package, supplied genus-three models and quartic family, and supplied genus-four/five complete intersections with nonempty smooth families are verified. Genus bounds, remaining intrinsic recognition and deformation certificates remain open."
     },
     {
       "id": "F",
       "title": "Existence, exhaustion and deformation classes",
-      "bookPage": 100,
+      "bookPage": 106,
       "description": "Close the gap between model theorems and the theorem that there are exactly seventeen deformation families."
     },
     {
@@ -3322,93 +3322,41 @@ window.FANO_GRAPH = {
     {
       "id": "anticanonical-map",
       "title": "Anticanonical map and its alternatives",
-      "statement": "Prove base-point-freeness and the embedding-versus-cover alternatives of |−K_X| for the rank-one index-one cases, including the hyperelliptic possibilities.",
+      "statement": "The actual complete anticanonical system is globally generated. Its finite morphism is a closed immersion or a finite dominant surjective function-field degree-two map onto its scheme-theoretic image, over the original field.",
       "hypotheses": [
         "X is a smooth projective integral threefold over its original algebraically closed characteristic-zero field, at arbitrary Lean universe u.",
         "The actual anticanonical invertible sheaf A is ample and the conventional numerical Picard number is one.",
         "The greatest positive integral Picard divisibility exponent of A is exactly one; a primitive Picard generator is not an extra hypothesis."
       ],
-      "conclusion": "Prove base-point-freeness and the embedding-versus-cover alternatives of |−K_X| for the rank-one index-one cases, including the hyperelliptic possibilities.",
-      "status": "partial",
+      "conclusion": "The actual complete anticanonical system is globally generated. Its finite morphism is a closed immersion or a finite dominant surjective function-field degree-two map onto its scheme-theoretic image, over the original field.",
+      "status": "verified",
       "origin": "project",
       "panels": [
         "E"
       ],
       "family": "index1",
-      "details": "In genus two, the original anticanonical sheaf generates every stalk and its complete map is finite flat of rank two onto polynomial projective three-space. In arbitrary genus, assuming actual stalkwise generation, the complete map is proved to be a closed immersion or a finite dominant surjective degree-two cover of its actual scheme-theoretic image, without an image-normality premise. The residual surface adjunction, intersection and Bertini support is audited. The new pencil-descent argument proves that one regular original anticanonical member suffices for generation at every stalk on the original threefold. Further audited first-jet and finite-base arguments show that failure of generation forces either a fixed integral curve or a closed point where every original section vanishes on the square of its reduced point ideal. Constructing the required regular member or excluding both obstruction alternatives remains open. The full unconditional map theorem is not proved. On 5 December, public audits also proved that generation failure gives a closed base stalk needing more than two generators. The non-two-generated locus is finite or contains an integral anticanonical-degree-one curve along which every section vanishes to second order, including singular curve points. Further audited support compares the marked equation models, original section ideals, resolved two-member systems and log-canonical threshold/doubled-centre witnesses. These are reductions and constructions under their exact stated hypotheses. The minimal-centre vanishing contradiction and its complete-section/base-ideal comparison over the original field remain unverified.",
+      "details": "For every smooth projective integral Fano threefold over its original algebraically closed characteristic-zero field, at arbitrary Lean universe, numerical Picard number one and exact integral index one imply generation of the actual anticanonical sheaf at every stalk. The complete finite map has hyperplane pullback isomorphic to that sheaf, bijective pullback on complete linear sections, and is either a closed immersion or finite dominant surjective of function-field degree two onto its integral scheme-theoretic image. No extra regular-member, generation or image-normality premise is imposed. Failure is transported using the complete base ideal, all marked stalk powers and an actual anticanonical hyperplane-power isomorphism. The contradiction uses a uniquely chosen smooth exceptional component of the product with P1, a threshold bound at most 3/2, first-multiple positivity, Kawamata–Viehweg vanishing and a sectionful numerically equivalent replacement from its Stein curve. The separate general minimal-centre fourfold H1 lemma is not needed and remains unverified.",
       "leanDeclarations": [
-        "FanoThreefolds.PanelE.anticanonicalGlobalGeneration_of_volume_two",
-        "FanoThreefolds.PanelE.genusTwoCompleteMap_of_volume_two",
-        "FanoThreefolds.PanelE.anticanonical_exists_smoothIntegralPair_of_volume_two",
-        "FanoThreefolds.PanelE.genusThree_degreeOne_isClosedImmersion",
-        "FanoThreefolds.PanelE.polynomialAnticanonical_isClosedImmersion_of_cubics",
-        "FanoThreefolds.PanelE.anticanonicalImageDegreeOfGenerationStatement_proved",
-        "FanoThreefolds.PanelE.canonicalRestriction_iff_idealMapsExtend",
-        "FanoThreefolds.PanelE.birationalCanonicalCurve_separates",
-        "FanoThreefolds.PanelE.anticanonicalMap_of_generatesStalks",
-        "FanoThreefolds.PanelE.anticanonicalMap_of_globalGeneration",
-        "FanoThreefolds.PanelE.anticanonical_nonvanishing_or_firstJetRank_le_two",
-        "FanoThreefolds.PanelE.anticanonicalMember_excludes_pencilPower",
-        "FanoThreefolds.PanelE.anticanonicalGeneration_of_threeDimensional_free_locus",
-        "FanoThreefolds.PanelE.anticanonicalMember_dualizingComplex",
-        "FanoThreefolds.PanelE.residualMember_dualizingSheaf",
-        "FanoThreefolds.PanelE.residualMember_selfIntersection",
-        "FanoThreefolds.PanelE.integralMember_nonnegative_on_curves",
-        "FanoThreefolds.PanelE.residual_square_lt_of_effective_difference",
-        "FanoThreefolds.PanelE.anticanonicalMember_square_and_irregularity",
-        "FanoThreefolds.PanelE.anticanonicalGeneration_of_integralResidualMember",
-        "FanoThreefolds.PanelE.exists_integralResidualMember_of_surfaceImage",
-        "FanoThreefolds.PanelE.anticanonicalGeneration_of_oneRegularFirstMember",
-        "FanoThreefolds.PanelE.anticanonicalFailure_fixedCurve_or_allSecondOrder",
-        "FanoThreefolds.PanelE.exists_regularMember_of_finiteBase_and_pointwiseJets",
-        "FanoThreefolds.PanelE.cartierMember_regular_iff_firstJets",
-        "FanoThreefolds.PanelE.residualPencil_extends_original_morphism",
-        "FanoThreefolds.PanelE.anticanonicalFailure_hasClosedNonTwoGeneratedStalk",
-        "FanoThreefolds.PanelE.anticanonical_badStalks_finite_or_doubled_degreeOneCurve",
-        "FanoThreefolds.PanelE.anticanonicalDegree_of_doubledFixedCurve",
-        "FanoThreefolds.PanelE.completeBase_double_along_curve_of_bad_generic",
-        "FanoThreefolds.PanelE.anticanonicalFailure_polarized_marked_witness",
-        "FanoThreefolds.PanelE.resolved_system_lc_average",
-        "FanoThreefolds.PanelE.threshold_lc_average_le_three_halves_schemeZero",
-        "FanoThreefolds.PanelE.complete_system_double_center_schemeZero"
+        "FanoThreefolds.PanelE.generalAnticanonicalStatement_proved",
+        "FanoThreefolds.PanelE.anticanonicalGlobalGenerationStatement_proved",
+        "FanoThreefolds.PanelE.anticanonicalMapStatement_proved",
+        "FanoThreefolds.PanelE.anticanonicalFailure_has_complex_doubled_stalk",
+        "FanoThreefolds.PanelE.singleTie_exists_on_actual_product",
+        "FanoThreefolds.PanelE.singleTie_component_vanishing",
+        "FanoThreefolds.PanelE.steinCurve_exists_sectionful_numerical_replacement",
+        "FanoThreefolds.PanelE.singleTie_stein_curve_contradiction",
+        "FanoThreefolds.PanelE.anticanonical_no_doubled_point_by_singleTie"
       ],
       "evidence": [
         {
           "kind": "verification",
-          "label": "5 December 2026: public normal and separate direct audits check the closed-stalk/doubled-curve reductions and marked-model/log-canonical support at their recorded checkpoints through 78f26c0. The last doubled-centre suite has four expanded checks and twelve matching standard-only inventories. General generation remains open."
-        },
-        {
-          "kind": "verification",
-          "label": "4 December 2026: generation from one regular original member passed the public build, four expanded checks and 32 matching normal/direct inventories at 5297669. The fixed-curve or doubled-point obstruction passed two expanded checks and five matching inventories at 2a0d443. Only the standard three axioms occur; general generation remains open."
-        },
-        {
-          "kind": "verification",
-          "label": "4 December 2026, source 5b1f4d1: eight residual-support theorems exported through the public root; ten full/expanded type checks and matching normal/direct axiom inventories using only the standard three axioms."
-        },
-        {
-          "kind": "verification",
-          "label": "4 December 2026, source e84e8a0: public-root build, 95 matching normal/direct axiom reports (87 theorems) and exact expanded conditional-map ascription; only the standard three axioms."
-        },
-        {
-          "kind": "verification",
-          "label": "3 December 2026, source af24aa0: canonical-curve and finite-chart supporting suite has 72 matching normal/direct standard-only axiom reports, including 55 theorems."
-        },
-        {
-          "label": "2 December 2026: public builds, independently expanded types and separate direct replay; 247 distinct matching standard-only transitive axiom inventories across three audits.",
-          "kind": "verification"
-        },
-        {
-          "label": "Iskovskikh–Prokhorov, Fano Varieties (1999)",
-          "url": "https://link.springer.com/book/9783540614685",
-          "kind": "literature"
+          "label": "6 December 2026, accepted source df9946e: unconditional original-field theorem passed the public build, twelve expanded examples and separate direct replay; seventy matching standard-three-axiom inventories. Polarization and marked-field suites have fifty-six and twenty-nine inventories."
         }
       ],
       "caveats": [
-        "The arbitrary-genus embedding-or-degree-two-cover theorem assumes actual stalkwise generation; that premise is still open.",
-        "The regular-first-member criterion requires the zero scheme itself to be regular. A section defining an effective Cartier divisor does not by itself establish this.",
-        "The fixed integral curve and the all-second-order base-point alternatives are reductions of failed generation; they have not been excluded.",
-        "Genus-two generation is fully verified. These additional arbitrary-genus supporting results do not complete the full anticanonical-map card.",
-        "The minimal-centre restriction/vanishing argument and the original-field complete-system transport are still pending verification. Existing log-canonical support is not the unconditional map theorem."
+        "Degree two is function-field degree onto the actual scheme-theoretic image; flatness over a general singular image is not asserted.",
+        "This theorem does not supply genus bounds, identify every possible image, or prove the seventeen-family deformation classification.",
+        "The proof uses vanishing on one smooth exceptional component. No uniform fourfold minimal-centre H1 theorem or independently implemented proof-kernel check is claimed."
       ],
       "dependencies": [
         "genus-numerics"
