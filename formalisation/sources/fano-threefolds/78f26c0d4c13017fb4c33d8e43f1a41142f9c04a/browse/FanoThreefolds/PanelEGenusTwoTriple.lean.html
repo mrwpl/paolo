@@ -1,0 +1,120 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FanoThreefolds/PanelEGenusTwoTriple.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/FanoThreefolds/PanelEGenusTwoTriple.lean">Raw source</a></p><h1>FanoThreefolds/PanelEGenusTwoTriple.lean</h1><p class="checkpoint">Accepted checkpoint 78f26c0d4c13017fb4c33d8e43f1a41142f9c04a</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> FanoThreefolds.PanelEGenusTwoRegularTriple</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.Chow.ZeroCyclesBertiniChainDefs</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.Divisors.SplitClosedImmersionIdeal</span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span><span class="keyword">import</span> Mathlib.Order.SupIndep</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span></span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span>section</span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span></span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory Opposite Stacks.Chow.BertiniChain</span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span>universe u</span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelE</span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span></span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span>attribute [local <span class="keyword">instance</span>] recognitionDivisorInvertible</span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span>set_option backward.isDefEq.respectTransparency false</span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span>set_option backward.isDefEq.respectTransparency.types false</span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span></span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span>/<span class="comment">-- Kernel composition on abstract closed immersions. All three schemes and all</span></span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span>three ideals are parameters, so this calculation does not reduce a zero-scheme. -/</span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span>private <span class="keyword">theorem</span> kernel_three_original_equations {X S C T : Scheme.{u}}</span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span>    (i : S ⟶ X) [IsClosedImmersion i] (j : C ⟶ S) [IsClosedImmersion j] (g : T ⟶ C)</span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span>    (I J K : X.IdealSheafData) (hi : i.ker = I) (hj : j.ker = J.comap i)</span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span>    (hg : g.ker = K.comap (j ≫ i)) :</span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span>    (g ≫ j ≫ i).ker = (I ⊔ J) ⊔ K := <span class="keyword">by</span></span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span>  <span class="keyword">have</span> ji : (j ≫ i).ker = J ⊔ I := <span class="keyword">by</span></span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span>    <span class="keyword">rw</span> [Scheme.Hom.ker_comp,hj,Stacks.IdealSheaf.map_comap_of_isClosedImmersion,hi]</span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span>  <span class="keyword">rw</span> [Scheme.Hom.ker_comp,hg,Stacks.IdealSheaf.map_comap_of_isClosedImmersion,ji]</span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span>  ac_rfl</span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span></span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span>/<span class="comment">-- Apply the kernel identity to three actual subscheme inclusions while their ideals</span></span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span>are still abstract parameters. This keeps inference away from their presentations <span class="keyword">by</span> sections. -/</span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span>private <span class="keyword">theorem</span> kernel_three_subschemes {X : Scheme.{u}} (D J K F : X.IdealSheafData)</span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span>    (C : D.subscheme.IdealSheafData) (T : C.subscheme.IdealSheafData)</span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span>    (eC : C = J.comap D.subschemeι)</span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span>    (eT : T = K.comap (C.subschemeι ≫ D.subschemeι))</span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span>    (summed : (D ⊔ J) ⊔ K = F) :</span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span>    (T.subschemeι ≫ C.subschemeι ≫ D.subschemeι).ker = F := <span class="keyword">by</span></span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>  <span class="keyword">let</span> i : D.subscheme ⟶ X := D.subschemeι</span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span>  <span class="keyword">let</span> j : C.subscheme ⟶ D.subscheme := C.subschemeι</span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span>  <span class="keyword">let</span> g : T.subscheme ⟶ C.subscheme := T.subschemeι</span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span>  <span class="keyword">have</span> closedI : IsClosedImmersion i := inferInstanceAs (IsClosedImmersion D.subschemeι)</span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>  <span class="keyword">have</span> closedJ : IsClosedImmersion j := inferInstanceAs (IsClosedImmersion C.subschemeι)</span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>  <span class="keyword">have</span> hi : i.ker = D := D.ker_subschemeι</span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span>  <span class="keyword">have</span> hj0 : j.ker = C := C.ker_subschemeι</span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span>  <span class="keyword">have</span> hg0 : g.ker = T := T.ker_subschemeι</span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span>  <span class="keyword">have</span> hj : j.ker = J.comap i := @Eq.trans D.subscheme.IdealSheafData j.ker C (J.comap i) hj0 eC</span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span>  <span class="keyword">have</span> hg : g.ker = K.comap (j ≫ i) :=</span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span>    @Eq.trans C.subscheme.IdealSheafData g.ker T (K.comap (j ≫ i)) hg0 eT</span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span>  <span class="keyword">have</span> kernel := @kernel_three_original_equations X D.subscheme C.subscheme T.subscheme</span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span>    i closedI j closedJ g D J K hi hj hg</span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span>  <span class="keyword">exact</span> @Eq.trans X.IdealSheafData (g ≫ j ≫ i).ker ((D ⊔ J) ⊔ K) F kernel summed</span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span></span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span>private <span class="keyword">theorem</span> original_three_sup {X : Scheme.{u}} (A : X.Modules)</span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span>    [Stacks.Ample.IsInvertibleModule X A] (t b v : Γ(A,⊤)) :</span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span>    (zeroScheme X A t ⊔ zeroScheme X A b) ⊔ zeroScheme X A v = familyCut A ![t,b,v] := <span class="keyword">by</span></span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span>  <span class="keyword">rw</span> [familyCut,iSup_fin_three] &lt;;&gt; rfl</span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span></span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span>/<span class="comment">-- Package the finite scheme and its structure map while all three ideals are parameters.</span></span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span>Their particular presentations as zero schemes do not occur in this argument. -/</span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span>private <span class="keyword">theorem</span> lengthTwo_from_idealFlag {k : Type u} [Field k] {X : Scheme.{u}}</span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span>    (s : X ⟶ Spec (.of k)) (A : X.Modules) [Stacks.Ample.IsInvertibleModule X A]</span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span>    (sections : Fin 3 → Γ(A,⊤)) (D J K : X.IdealSheafData)</span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span>    (C : D.subscheme.IdealSheafData) (T : C.subscheme.IdealSheafData)</span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span>    (p : T.subscheme ⟶ Spec (.of k)) (eC : C = J.comap D.subschemeι)</span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span>    (eT : T = K.comap (C.subschemeι ≫ D.subschemeι))</span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span>    (sum : (D ⊔ J) ⊔ K = familyCut A sections)</span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span>    (overField : (T.subschemeι ≫ C.subschemeι ≫ D.subschemeι) ≫ s = p)</span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span>    (finite : IsFinite p) (rank : Module.finrank k</span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span>      (cohomologyOverField k p (SheafOfModules.unit T.subscheme.ringCatSheaf) 0) = 2) :</span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span>    ∃ (v : Fin 3 → Γ(A,⊤)) (Y : Scheme.{u}) (r : Y ⟶ X), IsClosedImmersion r ∧</span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span>      r.ker = familyCut A v ∧ IsFinite (r ≫ s) ∧</span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span>      Module.finrank k (cohomologyOverField k (r ≫ s) (SheafOfModules.unit Y.ringCatSheaf) 0) = 2 := <span class="keyword">by</span></span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span>  subst p</span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span>  <span class="keyword">have</span> kernel := @kernel_three_subschemes X D J K (familyCut A sections) C T eC eT sum</span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span>  refine ⟨sections, T.subscheme, T.subschemeι ≫ C.subschemeι ≫ D.subschemeι, ?_⟩</span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span>  <span class="keyword">exact</span> ⟨inferInstance, kernel, finite, rank⟩</span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span></span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span>set_option maxHeartbeats 650000 in</span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span>/<span class="comment">-- The complete anticanonical system of a genus-two prime Fano threefold has an actual</span></span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span>three-section subsystem whose common scheme-theoretic zero set has length two. -/</span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span><span class="keyword">theorem</span> anticanonical_exists_familyCut_lengthTwo {k : Type u} [Field k] [IsAlgClosed k] [CharZero k]</span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span>    {X : Scheme.{u}} (s : X ⟶ Spec (.of k)) [IsProjectiveVariety k s] [Smooth s]</span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span>    (dim : topologicalKrullDim X = 3) :</span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span>    <span class="keyword">let</span> A := sheafDual (canonicalBundle s)</span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span>    letI invA : Stacks.Ample.IsInvertibleModule X A := PanelG.threefoldAnticanonicalInvertible s dim</span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span>    <span class="keyword">let</span> a := (Stacks.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ A).2 invA</span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span>    Scheme.Modules.IsAmple X A → MMP.Mori.picardNumber s = 1 →</span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span>    IsGreatest {r : ℤ | 0 &lt; r ∧ ∃ B : X.picardGroup, X.picardClass A a = r • B} 1 →</span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span>    selfIntersectionNumber k s (𝟙 X) 3 dim.le A = 2 →</span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span>    ∃ (sections : Fin 3 → Γ(A,⊤)) (T : Scheme.{u}) (r : T ⟶ X), IsClosedImmersion r ∧</span></span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a><span>      r.ker = familyCut A sections ∧ IsFinite (r ≫ s) ∧</span></span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a><span>      Module.finrank k (cohomologyOverField k (r ≫ s) (SheafOfModules.unit T.ringCatSheaf) 0) = 2 := <span class="keyword">by</span></span></span>
+<span class="line" id="L91"><a class="ln" href="#L91">91</a><span>  <span class="keyword">let</span> A := sheafDual (canonicalBundle s)</span></span>
+<span class="line" id="L92"><a class="ln" href="#L92">92</a><span>  letI invA : Stacks.Ample.IsInvertibleModule X A := PanelG.threefoldAnticanonicalInvertible s dim</span></span>
+<span class="line" id="L93"><a class="ln" href="#L93">93</a><span>  refine fun ample rho index volume =&gt; ?_</span></span>
+<span class="line" id="L94"><a class="ln" href="#L94">94</a><span>  obtain ⟨t,b,v,_,tower⟩ :=</span></span>
+<span class="line" id="L95"><a class="ln" href="#L95">95</a><span>    @anticanonical_exists_lengthTwo_triple k _ _ _ X s _ _ dim ample rho index volume</span></span>
+<span class="line" id="L96"><a class="ln" href="#L96">96</a><span>  <span class="comment">-- Reuse each local definition from the checked producer without descending into its value.</span></span></span>
+<span class="line" id="L97"><a class="ln" href="#L97">97</a><span>  extract_lets -descend -merge D i G z C j L y T p at tower</span></span>
+<span class="line" id="L98"><a class="ln" href="#L98">98</a><span>  obtain ⟨_,_,finite,rank⟩ := tower</span></span>
+<span class="line" id="L99"><a class="ln" href="#L99">99</a><span>  letI invG : Stacks.Ample.IsInvertibleModule D.subscheme G := isInvertible_pullbackObj i A</span></span>
+<span class="line" id="L100"><a class="ln" href="#L100">100</a><span>  letI invL : Stacks.Ample.IsInvertibleModule C.subscheme L := isInvertible_pullbackObj j G</span></span>
+<span class="line" id="L101"><a class="ln" href="#L101">101</a><span>  <span class="keyword">let</span> f := t.eval (op ⊤)</span></span>
+<span class="line" id="L102"><a class="ln" href="#L102">102</a><span>  <span class="keyword">let</span> J : X.IdealSheafData := zeroScheme X A b</span></span>
+<span class="line" id="L103"><a class="ln" href="#L103">103</a><span>  <span class="keyword">let</span> K : X.IdealSheafData := zeroScheme X A v</span></span>
+<span class="line" id="L104"><a class="ln" href="#L104">104</a><span>  <span class="keyword">let</span> sections : Fin 3 → Γ(A,⊤) := ![f,b,v]</span></span>
+<span class="line" id="L105"><a class="ln" href="#L105">105</a><span>  <span class="keyword">have</span> eC : C = J.comap D.subschemeι :=</span></span>
+<span class="line" id="L106"><a class="ln" href="#L106">106</a><span>    (congrArg (zeroScheme D.subscheme G) (Stacks.SheafOfModules.sectionsOfTop_eval_top G _)).trans</span></span>
+<span class="line" id="L107"><a class="ln" href="#L107">107</a><span>      (Stacks.Divisors.zeroScheme_pullback i A b)</span></span>
+<span class="line" id="L108"><a class="ln" href="#L108">108</a><span>  <span class="keyword">have</span> eT : T = K.comap (C.subschemeι ≫ D.subschemeι) :=</span></span>
+<span class="line" id="L109"><a class="ln" href="#L109">109</a><span>    (congrArg (zeroScheme C.subscheme L) (Stacks.SheafOfModules.sectionsOfTop_eval_top L _)).trans</span></span>
+<span class="line" id="L110"><a class="ln" href="#L110">110</a><span>      ((Stacks.Divisors.zeroScheme_pullback j G _).trans</span></span>
+<span class="line" id="L111"><a class="ln" href="#L111">111</a><span>        ((congrArg (fun I =&gt; I.comap j) (Stacks.Divisors.zeroScheme_pullback i A v)).trans</span></span>
+<span class="line" id="L112"><a class="ln" href="#L112">112</a><span>          (K.comap_comp j i).symm))</span></span>
+<span class="line" id="L113"><a class="ln" href="#L113">113</a><span>  <span class="keyword">have</span> sum : (D ⊔ J) ⊔ K = familyCut A sections := @original_three_sup X A invA f b v</span></span>
+<span class="line" id="L114"><a class="ln" href="#L114">114</a><span>  <span class="keyword">have</span> overField : (T.subschemeι ≫ C.subschemeι ≫ D.subschemeι) ≫ s = p := <span class="keyword">by</span></span></span>
+<span class="line" id="L115"><a class="ln" href="#L115">115</a><span>    <span class="keyword">simp</span> only [p, j, i, Category.assoc]</span></span>
+<span class="line" id="L116"><a class="ln" href="#L116">116</a><span>  <span class="keyword">exact</span> @lengthTwo_from_idealFlag k _ X s A invA sections D J K C T p eC eT sum overField finite rank</span></span>
+<span class="line" id="L117"><a class="ln" href="#L117">117</a><span></span></span>
+<span class="line" id="L118"><a class="ln" href="#L118">118</a><span><span class="keyword">end</span> FanoThreefolds.PanelE</span></span>
+<span class="line" id="L119"><a class="ln" href="#L119">119</a><span></span></span>
+<span class="line" id="L120"><a class="ln" href="#L120">120</a><span><span class="keyword">end</span></span></span></code></pre></main></body></html>

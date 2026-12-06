@@ -1,0 +1,431 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FanoThreefolds/PanelERamificationPicard.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/FanoThreefolds/PanelERamificationPicard.lean">Raw source</a></p><h1>FanoThreefolds/PanelERamificationPicard.lean</h1><p class="checkpoint">Accepted checkpoint 78f26c0d4c13017fb4c33d8e43f1a41142f9c04a</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> FanoThreefolds.CubicPicardAmbient</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span><span class="keyword">import</span> FanoThreefolds.CubicPicardLefschetz</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span><span class="keyword">import</span> Mathlib.CategoryTheory.Abelian.DiagramLemmas.KernelCokernelComp</span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.Scheme.QuasiCoherent.ClosedUnionExactSequence</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span><span class="keyword">import</span> FanoThreefolds.PanelBRestartBoundCombined</span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span><span class="keyword">import</span> FanoThreefolds.PanelBSectionHilbertSeries</span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.Divisors.DivisorPicardClass</span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span><span class="keyword">import</span> FanoThreefolds.QuarticAuxiliaryPicard</span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.SerreAffinenessCriterion.LongExactSequence</span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.ProperAmpleCohomology.Basic</span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.QuasicoherentBasicOpen.Basic</span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.Variety.SeparatingPointsTangentVectors.Basic</span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span></span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span>section</span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span></span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite</span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span><span class="keyword">open</span> Stacks.Cohomology.Generators (unitsSheaf)</span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span><span class="keyword">open</span> Stacks.Cohomology.LerayLowDegree (abelianCohomology abelianEdgeMap)</span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span><span class="keyword">open</span> Stacks.Cohomology.ModuleComparison</span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span><span class="keyword">open</span> Stacks.Picard.FirstCohomology (h1UnitsAddEquivPicard h1UnitsAddEquivPicard_naturality)</span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span><span class="keyword">open</span> Stacks.PuncturedSpectrumPicard (cohomologyRightDerivedExtIso unitsPushforwardMap_eq_unitsRestriction)</span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span><span class="keyword">open</span> Stacks.Thickenings</span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span><span class="keyword">open</span> Stacks.SheafOfModules (pullbackPicardHom)</span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span></span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span>universe u</span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelE.RamificationPicard</span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span></span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span>attribute [local implicit_reducible] TopCat.Sheaf structureSheafRing SheafOfModules.toSheaf</span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span>attribute [local <span class="keyword">instance</span>] Stacks.Thickenings.hasExtAbelianSheaf</span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span></span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span>private <span class="keyword">theorem</span> injective_conjugate {A B C D : Type*} (f : A → B) (g : C → D)</span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span>    (a : A ≃ C) (b : B ≃ D) (w : ∀ x, g (a x) = b (f x)) (inj : Function.Injective f) :</span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span>    Function.Injective g := <span class="keyword">by</span></span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span>  <span class="keyword">intro</span> x y h</span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span>  obtain ⟨x, rfl⟩ := a.surjective x</span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>  obtain ⟨y, rfl⟩ := a.surjective y</span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span>  <span class="keyword">exact</span> congrArg a (inj (b.injective ((w x).symm.trans (h.trans (w y)))))</span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span></span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span>/<span class="comment">-- Vanishing of the first additive cohomology of a square-zero ideal makes</span></span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>the actual pullback of invertible sheaves injective on their Picard group. -/</span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span><span class="keyword">theorem</span> injective_pullbackPicard_of_firstOrder_idealH1 {Z Y : Scheme.{u}} (i : Z ⟶ Y)</span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span>    (hi : IsFirstOrderThickening i)</span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span>    (kernelH1 : IsZero (Hgroup Y.ringCatSheaf ⊤ 1 (idealModuleSheaf i))) :</span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span>    Function.Injective (pullbackPicardHom i) := <span class="keyword">by</span></span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span>  <span class="keyword">have</span> unitsInj : Function.Injective (unitsToSubCohomology i 1) := <span class="keyword">by</span></span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span>    <span class="keyword">apply</span> (injective_iff_map_eq_zero _).2</span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span>    <span class="keyword">intro</span> x hx</span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span>    obtain ⟨y, rfl⟩ := (exact_idealToUnitsCohomology i hi 1 x).1 hx</span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span>    <span class="keyword">have</span> hy : y = 0 :=</span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span>      eq_zero_sheafH_of_isZero_schemeHgroupTop Y 1 (idealModuleSheaf i) kernelH1 y</span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span>    <span class="keyword">exact</span> (congrArg (idealToUnitsCohomology i hi 1) hy).trans (idealToUnitsCohomology i hi 1).map_zero</span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span>  <span class="keyword">have</span> derivedInj : Function.Injective ((abelianCohomology.{u,u} Y ⊤ 1).map</span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span>      (unitsRestrictionSheafHom i)) := <span class="keyword">by</span></span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span>    refine injective_conjugate (unitsToSubCohomology i 1) _</span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span>      ((cohomologyRightDerivedExtIso Y).app</span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span>        (unitsSheaf Y.toLocallyRingedSpace.toRingedSpace)).symm.addCommGroupIsoToAddEquiv.toEquiv</span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span>      ((cohomologyRightDerivedExtIso Y).app</span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span>        (pushforwardUnitsSheaf i)).symm.addCommGroupIsoToAddEquiv.toEquiv ?_ unitsInj</span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span>    <span class="keyword">intro</span> x</span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span>    <span class="keyword">exact</span> (ConcreteCategory.congr_hom</span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span>      ((cohomologyRightDerivedExtIso Y).inv.naturality (unitsRestrictionSheafHom i)) x).symm</span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span>  <span class="keyword">have</span> edge := bijective_abelianEdgeMap_of_isClosedEmbedding i.base hi.1.isClosedEmbedding</span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span>    (unitsSheaf Z.toLocallyRingedSpace.toRingedSpace)</span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span>  <span class="keyword">let</span> e := AddEquiv.ofBijective ((abelianEdgeMap.{u,u} i.base 1).app</span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span>    (unitsSheaf Z.toLocallyRingedSpace.toRingedSpace)).hom edge</span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span>  <span class="keyword">have</span> actual : Function.Injective (Stacks.Picard.schemePullbackClass i) := <span class="keyword">by</span></span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span>    refine injective_conjugate ((abelianCohomology.{u,u} Y ⊤ 1).map</span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span>      (unitsRestrictionSheafHom i)) _ (h1UnitsAddEquivPicard Y).toEquiv</span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span>      ((e.trans (h1UnitsAddEquivPicard Z)).toEquiv) ?_ derivedInj</span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span>    <span class="keyword">intro</span> c</span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span>    <span class="keyword">rw</span> [← unitsPushforwardMap_eq_unitsRestriction]</span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span>    <span class="keyword">exact</span> (h1UnitsAddEquivPicard_naturality i c).symm</span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span>  <span class="keyword">intro</span> a b h</span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span>  <span class="keyword">exact</span> actual ((schemePullbackClass_eq_pullbackPicardHom i a).trans</span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span>    (h.trans (schemePullbackClass_eq_pullbackPicardHom i b).symm))</span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span></span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span>/<span class="comment">-- Applying one derived cohomology functor to the three kernels of a</span></span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span>composition of quotient maps computes the needed ideal on a nested subscheme. -/</span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span>private <span class="keyword">theorem</span> isZero_kernel_of_two_quotients {X : Scheme.{u}} {A B C : X.Modules}</span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span>    (f : A ⟶ B) (g : B ⟶ C) [Epi f]</span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span>    (h₁ : IsZero (Hgroup X.ringCatSheaf ⊤ 1 (kernel (f ≫ g))))</span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span>    (h₂ : IsZero (Hgroup X.ringCatSheaf ⊤ 2 (kernel f))) :</span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span>    IsZero (Hgroup X.ringCatSheaf ⊤ 1 (kernel g)) := <span class="keyword">by</span></span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span>  <span class="keyword">let</span> E := kernelCokernelCompSequence_exact f g</span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span>  <span class="keyword">let</span> S : ShortComplex X.Modules := (kernelCokernelCompSequence f g).sc E.toIsComplex 0</span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span>  <span class="keyword">have</span> hSE : S.ShortExact := <span class="keyword">by</span></span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span>    refine { <span class="keyword">exact</span> := E.<span class="keyword">exact</span> 0 (<span class="keyword">by</span> decide), mono_f := ?_, epi_g := ?_ }</span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span>    · change Mono ((kernelCokernelCompSequence f g).map&#x27; 0 1)</span></span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a><span>      infer_instance</span></span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a><span>    · <span class="keyword">apply</span> (E.<span class="keyword">exact</span> 1 (<span class="keyword">by</span> decide)).epi_f</span></span>
+<span class="line" id="L91"><a class="ln" href="#L91">91</a><span>      <span class="keyword">exact</span> (isZero_cokernel_of_epi f).eq_of_tgt _ _</span></span>
+<span class="line" id="L92"><a class="ln" href="#L92">92</a><span>  <span class="keyword">let</span> Q := Stacks.Cohomology.sectionsFunctor X ⊤</span></span>
+<span class="line" id="L93"><a class="ln" href="#L93">93</a><span>  <span class="keyword">have</span> hz := Stacks.Cohomology.RightDerivedDelta.isZero_rightDerived_X₃ hSE Q 1</span></span>
+<span class="line" id="L94"><a class="ln" href="#L94">94</a><span>    ((isZero_rightDerived_evaluation_iff_isZero_hgroup X.ringCatSheaf ⊤ 1 _).mpr h₁)</span></span>
+<span class="line" id="L95"><a class="ln" href="#L95">95</a><span>    ((isZero_rightDerived_evaluation_iff_isZero_hgroup X.ringCatSheaf ⊤ 2 _).mpr h₂)</span></span>
+<span class="line" id="L96"><a class="ln" href="#L96">96</a><span>  <span class="keyword">exact</span> (isZero_rightDerived_evaluation_iff_isZero_hgroup X.ringCatSheaf ⊤ 1 _).mp hz</span></span>
+<span class="line" id="L97"><a class="ln" href="#L97">97</a><span></span></span>
+<span class="line" id="L98"><a class="ln" href="#L98">98</a><span>private <span class="keyword">theorem</span> nonempty_iso_kernel_postcomp {C : Type*} [Category C] [Abelian C]</span></span>
+<span class="line" id="L99"><a class="ln" href="#L99">99</a><span>    {A B T P : C} (f : A ⟶ B) (tail : B ⟶ T) (mono : Mono tail)</span></span>
+<span class="line" id="L100"><a class="ln" href="#L100">100</a><span>    (before : Nonempty (P ≅ kernel f)) : Nonempty (P ≅ kernel (f ≫ tail)) := <span class="keyword">by</span></span></span>
+<span class="line" id="L101"><a class="ln" href="#L101">101</a><span>  letI : Mono tail := mono</span></span>
+<span class="line" id="L102"><a class="ln" href="#L102">102</a><span>  obtain ⟨e⟩ := before</span></span>
+<span class="line" id="L103"><a class="ln" href="#L103">103</a><span>  <span class="keyword">exact</span> ⟨e ≪≫ (kernelCompMono f tail).symm⟩</span></span>
+<span class="line" id="L104"><a class="ln" href="#L104">104</a><span></span></span>
+<span class="line" id="L105"><a class="ln" href="#L105">105</a><span>set_option maxHeartbeats 850000 in</span></span>
+<span class="line" id="L106"><a class="ln" href="#L106">106</a><span>private <span class="keyword">theorem</span> nestedQuotientKernelH1 {X : Scheme.{u}} {I J : X.IdealSheafData}</span></span>
+<span class="line" id="L107"><a class="ln" href="#L107">107</a><span>    (h : I ≤ J)</span></span>
+<span class="line" id="L108"><a class="ln" href="#L108">108</a><span>    (oldH1 : IsZero (Hgroup X.ringCatSheaf ⊤ 1 (idealModuleSheaf J.subschemeι)))</span></span>
+<span class="line" id="L109"><a class="ln" href="#L109">109</a><span>    (newH2 : IsZero (Hgroup X.ringCatSheaf ⊤ 2 (idealModuleSheaf I.subschemeι))) :</span></span>
+<span class="line" id="L110"><a class="ln" href="#L110">110</a><span>    IsZero (Hgroup X.ringCatSheaf ⊤ 1</span></span>
+<span class="line" id="L111"><a class="ln" href="#L111">111</a><span>      (kernel (Scheme.IdealSheafData.closedSubschemeRestriction h) : X.Modules)) := <span class="keyword">by</span></span></span>
+<span class="line" id="L112"><a class="ln" href="#L112">112</a><span>  <span class="keyword">let</span> f := Scheme.IdealSheafData.ambientToClosedSubscheme I</span></span>
+<span class="line" id="L113"><a class="ln" href="#L113">113</a><span>  <span class="keyword">let</span> g := Scheme.IdealSheafData.closedSubschemeRestriction h</span></span>
+<span class="line" id="L114"><a class="ln" href="#L114">114</a><span>  <span class="keyword">let</span> q := Scheme.IdealSheafData.ambientToClosedSubscheme J</span></span>
+<span class="line" id="L115"><a class="ln" href="#L115">115</a><span>  <span class="keyword">have</span> hfg : f ≫ g = q := Scheme.IdealSheafData.ambientToClosedSubscheme_comp_closedSubschemeRestriction h</span></span>
+<span class="line" id="L116"><a class="ln" href="#L116">116</a><span>  letI : Epi f := (Stacks.Cohomology.AmpleH1.shortExact_idealSheaf I.subschemeι).epi_g</span></span>
+<span class="line" id="L117"><a class="ln" href="#L117">117</a><span>  <span class="keyword">have</span> ker1 : IsZero (Hgroup X.ringCatSheaf ⊤ 1 (kernel (f ≫ g))) := <span class="keyword">by</span></span></span>
+<span class="line" id="L118"><a class="ln" href="#L118">118</a><span>    <span class="keyword">let</span> e : (kernel (f ≫ g) : X.Modules) ≅ kernel q :=</span></span>
+<span class="line" id="L119"><a class="ln" href="#L119">119</a><span>      eqToIso (congrArg (fun t : Scheme.IdealSheafData.ambientStructureSheaf X ⟶</span></span>
+<span class="line" id="L120"><a class="ln" href="#L120">120</a><span>        Scheme.IdealSheafData.closedSubschemeStructureSheaf J =&gt; (kernel t : X.Modules)) hfg)</span></span>
+<span class="line" id="L121"><a class="ln" href="#L121">121</a><span>    <span class="keyword">exact</span> oldH1.of_iso ((Hfunctor X.ringCatSheaf ⊤ 1).mapIso e)</span></span>
+<span class="line" id="L122"><a class="ln" href="#L122">122</a><span>  <span class="keyword">exact</span> isZero_kernel_of_two_quotients f g ker1 newH2</span></span>
+<span class="line" id="L123"><a class="ln" href="#L123">123</a><span></span></span>
+<span class="line" id="L124"><a class="ln" href="#L124">124</a><span>private <span class="keyword">theorem</span> moduleIdeal_eq_kernel {Y Z : Scheme.{u}} (z : Z ⟶ Y) :</span></span>
+<span class="line" id="L125"><a class="ln" href="#L125">125</a><span>    (idealModuleSheaf z : Y.Modules) = kernel (Scheme.IdealSheafData.ambientToPushforward z) := rfl</span></span>
+<span class="line" id="L126"><a class="ln" href="#L126">126</a><span></span></span>
+<span class="line" id="L127"><a class="ln" href="#L127">127</a><span>private <span class="keyword">theorem</span> pushforwardIdeal_iso_kernel {X Y Z : Scheme.{u}} (z : Z ⟶ Y) (i : Y ⟶ X) :</span></span>
+<span class="line" id="L128"><a class="ln" href="#L128">128</a><span>    Nonempty ((Scheme.Modules.pushforward i).obj (idealModuleSheaf z) ≅</span></span>
+<span class="line" id="L129"><a class="ln" href="#L129">129</a><span>      (kernel ((Scheme.Modules.pushforward i).map</span></span>
+<span class="line" id="L130"><a class="ln" href="#L130">130</a><span>        (Scheme.IdealSheafData.ambientToPushforward z)) : X.Modules)) := <span class="keyword">by</span></span></span>
+<span class="line" id="L131"><a class="ln" href="#L131">131</a><span>  <span class="keyword">let</span> F := Scheme.Modules.pushforward i</span></span>
+<span class="line" id="L132"><a class="ln" href="#L132">132</a><span>  <span class="keyword">exact</span> ⟨F.mapIso (eqToIso (moduleIdeal_eq_kernel z)) ≪≫</span></span>
+<span class="line" id="L133"><a class="ln" href="#L133">133</a><span>    PreservesKernel.iso F (Scheme.IdealSheafData.ambientToPushforward z)⟩</span></span>
+<span class="line" id="L134"><a class="ln" href="#L134">134</a><span></span></span>
+<span class="line" id="L135"><a class="ln" href="#L135">135</a><span>set_option maxHeartbeats 850000 in</span></span>
+<span class="line" id="L136"><a class="ln" href="#L136">136</a><span>private <span class="keyword">theorem</span> nestedIdealPushforwardIsoKernel {X : Scheme.{u}} {I J : X.IdealSheafData}</span></span>
+<span class="line" id="L137"><a class="ln" href="#L137">137</a><span>    (h : I ≤ J) : Nonempty ((Scheme.Modules.pushforward I.subschemeι).obj</span></span>
+<span class="line" id="L138"><a class="ln" href="#L138">138</a><span>      (idealModuleSheaf (Scheme.IdealSheafData.inclusion h)) ≅</span></span>
+<span class="line" id="L139"><a class="ln" href="#L139">139</a><span>      (kernel (Scheme.IdealSheafData.closedSubschemeRestriction h) : X.Modules)) := <span class="keyword">by</span></span></span>
+<span class="line" id="L140"><a class="ln" href="#L140">140</a><span>  unfold Scheme.IdealSheafData.closedSubschemeRestriction</span></span>
+<span class="line" id="L141"><a class="ln" href="#L141">141</a><span>  refine nonempty_iso_kernel_postcomp (C := X.Modules) _ _ ?_ ?_</span></span>
+<span class="line" id="L142"><a class="ln" href="#L142">142</a><span>  · <span class="keyword">apply</span> CategoryTheory.mono_comp&#x27;</span></span>
+<span class="line" id="L143"><a class="ln" href="#L143">143</a><span>    · <span class="keyword">let</span> e := (Scheme.Modules.pushforwardComp (Scheme.IdealSheafData.inclusion h) I.subschemeι).app</span></span>
+<span class="line" id="L144"><a class="ln" href="#L144">144</a><span>          (_root_.SheafOfModules.unit J.subscheme.ringCatSheaf)</span></span>
+<span class="line" id="L145"><a class="ln" href="#L145">145</a><span>      letI : IsIso e.hom := e.isIso_hom</span></span>
+<span class="line" id="L146"><a class="ln" href="#L146">146</a><span>      <span class="keyword">exact</span> IsIso.mono_of_iso e.hom</span></span>
+<span class="line" id="L147"><a class="ln" href="#L147">147</a><span>    · <span class="keyword">exact</span> IsIso.mono_of_iso _</span></span>
+<span class="line" id="L148"><a class="ln" href="#L148">148</a><span>  · <span class="keyword">exact</span> pushforwardIdeal_iso_kernel (Scheme.IdealSheafData.inclusion h) I.subschemeι</span></span>
+<span class="line" id="L149"><a class="ln" href="#L149">149</a><span></span></span>
+<span class="line" id="L150"><a class="ln" href="#L150">150</a><span>/<span class="comment">-- The two ambient ideal sequences imply injectivity for the actual map</span></span></span>
+<span class="line" id="L151"><a class="ln" href="#L151">151</a><span>between nested closed schemes whenever its defining ideal is square-zero. -/</span></span>
+<span class="line" id="L152"><a class="ln" href="#L152">152</a><span><span class="keyword">theorem</span> injective_nested_pullbackPicard {X : Scheme.{u}} {I J : X.IdealSheafData}</span></span>
+<span class="line" id="L153"><a class="ln" href="#L153">153</a><span>    (h : I ≤ J) (squareZero : IsFirstOrderThickening (Scheme.IdealSheafData.inclusion h))</span></span>
+<span class="line" id="L154"><a class="ln" href="#L154">154</a><span>    (oldH1 : IsZero (Hgroup X.ringCatSheaf ⊤ 1 (idealModuleSheaf J.subschemeι)))</span></span>
+<span class="line" id="L155"><a class="ln" href="#L155">155</a><span>    (newH2 : IsZero (Hgroup X.ringCatSheaf ⊤ 2 (idealModuleSheaf I.subschemeι))) :</span></span>
+<span class="line" id="L156"><a class="ln" href="#L156">156</a><span>    Function.Injective (pullbackPicardHom (Scheme.IdealSheafData.inclusion h)) := <span class="keyword">by</span></span></span>
+<span class="line" id="L157"><a class="ln" href="#L157">157</a><span>  <span class="keyword">let</span> z := Scheme.IdealSheafData.inclusion h</span></span>
+<span class="line" id="L158"><a class="ln" href="#L158">158</a><span>  obtain ⟨e⟩ := nestedIdealPushforwardIsoKernel h</span></span>
+<span class="line" id="L159"><a class="ln" href="#L159">159</a><span>  <span class="keyword">apply</span> injective_pullbackPicard_of_firstOrder_idealH1 z squareZero</span></span>
+<span class="line" id="L160"><a class="ln" href="#L160">160</a><span>  <span class="keyword">apply</span> (Stacks.Cohomology.ClosedImmersion.isZero_hgroup_iff_pushforward I.subschemeι _ 1).mpr</span></span>
+<span class="line" id="L161"><a class="ln" href="#L161">161</a><span>  <span class="keyword">exact</span> (nestedQuotientKernelH1 h oldH1 newH2).of_iso ((Hfunctor X.ringCatSheaf ⊤ 1).mapIso e)</span></span>
+<span class="line" id="L162"><a class="ln" href="#L162">162</a><span></span></span>
+<span class="line" id="L163"><a class="ln" href="#L163">163</a><span><span class="keyword">end</span> FanoThreefolds.PanelE.RamificationPicard</span></span>
+<span class="line" id="L164"><a class="ln" href="#L164">164</a><span></span></span>
+<span class="line" id="L165"><a class="ln" href="#L165">165</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L166"><a class="ln" href="#L166">166</a><span></span></span>
+<span class="line" id="L167"><a class="ln" href="#L167">167</a><span>section</span></span>
+<span class="line" id="L168"><a class="ln" href="#L168">168</a><span></span></span>
+<span class="line" id="L169"><a class="ln" href="#L169">169</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory CategoryTheory.Limits</span></span>
+<span class="line" id="L170"><a class="ln" href="#L170">170</a><span><span class="keyword">open</span> Stacks.Ample (tensorPowModule)</span></span>
+<span class="line" id="L171"><a class="ln" href="#L171">171</a><span><span class="keyword">open</span> Stacks.SheafOfModules (pullbackPicardHom)</span></span>
+<span class="line" id="L172"><a class="ln" href="#L172">172</a><span><span class="keyword">open</span> Stacks.Thickenings (idealModuleSheaf)</span></span>
+<span class="line" id="L173"><a class="ln" href="#L173">173</a><span><span class="keyword">open</span> Stacks.Cohomology.ModuleComparison</span></span>
+<span class="line" id="L174"><a class="ln" href="#L174">174</a><span><span class="keyword">open</span> Stacks.Divisors (invertibleSheaf IsEffectiveCartierDivisor)</span></span>
+<span class="line" id="L175"><a class="ln" href="#L175">175</a><span>universe u</span></span>
+<span class="line" id="L176"><a class="ln" href="#L176">176</a><span></span></span>
+<span class="line" id="L177"><a class="ln" href="#L177">177</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelE.RamificationPicard</span></span>
+<span class="line" id="L178"><a class="ln" href="#L178">178</a><span><span class="keyword">noncomputable</span> section</span></span>
+<span class="line" id="L179"><a class="ln" href="#L179">179</a><span></span></span>
+<span class="line" id="L180"><a class="ln" href="#L180">180</a><span><span class="keyword">variable</span> {k : Type u} [Field k] [IsAlgClosed k] [CharZero k] {X : Scheme.{u}}</span></span>
+<span class="line" id="L181"><a class="ln" href="#L181">181</a><span>  (s : X ⟶ Spec (.of k)) [IsProjectiveVariety k s] [Smooth s]</span></span>
+<span class="line" id="L182"><a class="ln" href="#L182">182</a><span>  (hd : topologicalKrullDim X = 3) (R : X.IdealSheafData) [IsEffectiveCartierDivisor R]</span></span>
+<span class="line" id="L183"><a class="ln" href="#L183">183</a><span>  (ample : Scheme.Modules.IsAmple X (invertibleSheaf R))</span></span>
+<span class="line" id="L184"><a class="ln" href="#L184">184</a><span></span></span>
+<span class="line" id="L185"><a class="ln" href="#L185">185</a><span>/<span class="comment">-- The defining ideal of nR is the genuine negative n-th tensor power of O(R). -/</span></span></span>
+<span class="line" id="L186"><a class="ln" href="#L186">186</a><span><span class="keyword">theorem</span> idealPower_iso_antiTwist {X : Scheme.{u}} (C : X.IdealSheafData)</span></span>
+<span class="line" id="L187"><a class="ln" href="#L187">187</a><span>    [IsEffectiveCartierDivisor C] (n : ℕ) :</span></span>
+<span class="line" id="L188"><a class="ln" href="#L188">188</a><span>    letI : Stacks.Ample.IsInvertibleModule X (invertibleSheaf C) :=</span></span>
+<span class="line" id="L189"><a class="ln" href="#L189">189</a><span>      (Stacks.Divisors.isInvertible_invertibleSheaf_picard C).toAlgebraicGeometry</span></span>
+<span class="line" id="L190"><a class="ln" href="#L190">190</a><span>    Nonempty (idealModuleSheaf (C ^ n).subschemeι ≅</span></span>
+<span class="line" id="L191"><a class="ln" href="#L191">191</a><span>      tensorPowModule X (invertibleSheaf C) (-(n : ℤ))) := <span class="keyword">by</span></span></span>
+<span class="line" id="L192"><a class="ln" href="#L192">192</a><span>  <span class="keyword">let</span> A : X.Modules := invertibleSheaf C</span></span>
+<span class="line" id="L193"><a class="ln" href="#L193">193</a><span>  letI : IsEffectiveCartierDivisor (C ^ n) := Stacks.Divisors.isEffectiveCartierDivisor_pow ‹_› n</span></span>
+<span class="line" id="L194"><a class="ln" href="#L194">194</a><span>  letI : Stacks.Ample.IsInvertibleModule X A :=</span></span>
+<span class="line" id="L195"><a class="ln" href="#L195">195</a><span>    (Stacks.Divisors.isInvertible_invertibleSheaf_picard C).toAlgebraicGeometry</span></span>
+<span class="line" id="L196"><a class="ln" href="#L196">196</a><span>  <span class="keyword">let</span> P : X.Modules := tensorPowModule X A (-(n : ℤ))</span></span>
+<span class="line" id="L197"><a class="ln" href="#L197">197</a><span>  <span class="keyword">have</span> pI : Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatIsSheaf P :=</span></span>
+<span class="line" id="L198"><a class="ln" href="#L198">198</a><span>    (Stacks.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ _).2</span></span>
+<span class="line" id="L199"><a class="ln" href="#L199">199</a><span>      (Stacks.Ample.isInvertibleModule_tensorPowModule X A (-(n : ℤ)))</span></span>
+<span class="line" id="L200"><a class="ln" href="#L200">200</a><span>  <span class="keyword">apply</span> (X.picardClass_eq_iff (idealModuleSheaf (C ^ n).subschemeι) P</span></span>
+<span class="line" id="L201"><a class="ln" href="#L201">201</a><span>    (Stacks.Divisors.isInvertible_negativeTwist_picard (C ^ n)) pI).1</span></span>
+<span class="line" id="L202"><a class="ln" href="#L202">202</a><span>  calc</span></span>
+<span class="line" id="L203"><a class="ln" href="#L203">203</a><span>    Stacks.Divisors.negativeTwistPicardClass (C ^ n) = -Stacks.Divisors.picardClass (C ^ n) :=</span></span>
+<span class="line" id="L204"><a class="ln" href="#L204">204</a><span>      Stacks.Divisors.negativeTwistPicardClass_eq_neg _</span></span>
+<span class="line" id="L205"><a class="ln" href="#L205">205</a><span>    _ = -((n : ℤ) • Stacks.Divisors.picardClass C) :=</span></span>
+<span class="line" id="L206"><a class="ln" href="#L206">206</a><span>      congrArg Neg.neg (Stacks.Divisors.picardClass_pow C n)</span></span>
+<span class="line" id="L207"><a class="ln" href="#L207">207</a><span>    _ = (-(n : ℤ)) • Stacks.Divisors.picardClass C := (neg_zsmul _ _).symm</span></span>
+<span class="line" id="L208"><a class="ln" href="#L208">208</a><span>    _ = X.picardClass P pI := (PanelB.DegreeBound.amplePower_picardClass A (-(n : ℤ))).symm</span></span>
+<span class="line" id="L209"><a class="ln" href="#L209">209</a><span></span></span>
+<span class="line" id="L210"><a class="ln" href="#L210">210</a><span>include s hd ample in</span></span>
+<span class="line" id="L211"><a class="ln" href="#L211">211</a><span>/<span class="comment">-- Kodaira vanishing on the ambient smooth threefold applies to the actual</span></span></span>
+<span class="line" id="L212"><a class="ln" href="#L212">212</a><span>ideal sheaf of every positive multiple of its ample divisor. -/</span></span>
+<span class="line" id="L213"><a class="ln" href="#L213">213</a><span><span class="keyword">theorem</span> idealPower_lowCohomology (n : ℕ) (pos : 0 &lt; n) (q : ℕ) (hq : q &lt; 3) :</span></span>
+<span class="line" id="L214"><a class="ln" href="#L214">214</a><span>    IsZero (Hgroup X.ringCatSheaf ⊤ q (idealModuleSheaf (R ^ n).subschemeι)) := <span class="keyword">by</span></span></span>
+<span class="line" id="L215"><a class="ln" href="#L215">215</a><span>  <span class="keyword">let</span> A : X.Modules := invertibleSheaf R</span></span>
+<span class="line" id="L216"><a class="ln" href="#L216">216</a><span>  letI : Stacks.Ample.IsInvertibleModule X A :=</span></span>
+<span class="line" id="L217"><a class="ln" href="#L217">217</a><span>    (Stacks.Divisors.isInvertible_invertibleSheaf_picard R).toAlgebraicGeometry</span></span>
+<span class="line" id="L218"><a class="ln" href="#L218">218</a><span>  obtain ⟨e⟩ := idealPower_iso_antiTwist R n</span></span>
+<span class="line" id="L219"><a class="ln" href="#L219">219</a><span>  <span class="keyword">have</span> vanish := PanelB.negativeTwistCohomology s hd A ample (-(n : ℤ)) (<span class="keyword">by</span> omega) q hq</span></span>
+<span class="line" id="L220"><a class="ln" href="#L220">220</a><span>  letI := (cohomologyOverFieldIso k s e q).toLinearEquiv.toEquiv.subsingleton_congr.mpr vanish</span></span>
+<span class="line" id="L221"><a class="ln" href="#L221">221</a><span>  <span class="keyword">exact</span> (isZero_cohomologyOverField_iff_isZero_hgroup k s _ q).1 (ModuleCat.isZero_of_subsingleton _)</span></span>
+<span class="line" id="L222"><a class="ln" href="#L222">222</a><span></span></span>
+<span class="line" id="L223"><a class="ln" href="#L223">223</a><span>include s hd ample in</span></span>
+<span class="line" id="L224"><a class="ln" href="#L224">224</a><span>/<span class="comment">-- Actual pullback from the next infinitesimal neighbourhood to the preceding one. -/</span></span></span>
+<span class="line" id="L225"><a class="ln" href="#L225">225</a><span><span class="keyword">theorem</span> injective_powerStep (n : ℕ) :</span></span>
+<span class="line" id="L226"><a class="ln" href="#L226">226</a><span>    Function.Injective (pullbackPicardHom (Scheme.IdealSheafData.inclusion</span></span>
+<span class="line" id="L227"><a class="ln" href="#L227">227</a><span>      (Stacks.Thickenings.idealSheaf_pow_le_pow_right (I := R) (Nat.le_succ (n + 1))))) := <span class="keyword">by</span></span></span>
+<span class="line" id="L228"><a class="ln" href="#L228">228</a><span>  <span class="keyword">let</span> h : R ^ (n + 2) ≤ R ^ (n + 1) :=</span></span>
+<span class="line" id="L229"><a class="ln" href="#L229">229</a><span>    Stacks.Thickenings.idealSheaf_pow_le_pow_right (Nat.le_succ (n + 1))</span></span>
+<span class="line" id="L230"><a class="ln" href="#L230">230</a><span>  <span class="keyword">apply</span> injective_nested_pullbackPicard h</span></span>
+<span class="line" id="L231"><a class="ln" href="#L231">231</a><span>  · <span class="keyword">apply</span> Stacks.Thickenings.isFirstOrderThickening_inclusion_of_sq_le</span></span>
+<span class="line" id="L232"><a class="ln" href="#L232">232</a><span>    <span class="keyword">rw</span> [← pow_mul]</span></span>
+<span class="line" id="L233"><a class="ln" href="#L233">233</a><span>    <span class="keyword">exact</span> Stacks.Thickenings.idealSheaf_pow_le_pow_right (<span class="keyword">by</span> omega)</span></span>
+<span class="line" id="L234"><a class="ln" href="#L234">234</a><span>  · <span class="keyword">exact</span> idealPower_lowCohomology s hd R ample (n+1) (<span class="keyword">by</span> omega) 1 (<span class="keyword">by</span> decide)</span></span>
+<span class="line" id="L235"><a class="ln" href="#L235">235</a><span>  · <span class="keyword">exact</span> idealPower_lowCohomology s hd R ample (n+2) (<span class="keyword">by</span> omega) 2 (<span class="keyword">by</span> decide)</span></span>
+<span class="line" id="L236"><a class="ln" href="#L236">236</a><span></span></span>
+<span class="line" id="L237"><a class="ln" href="#L237">237</a><span>include s hd ample in</span></span>
+<span class="line" id="L238"><a class="ln" href="#L238">238</a><span>/<span class="comment">-- Pullback from the first thickening 2R to R is injective on integral Picard groups. -/</span></span></span>
+<span class="line" id="L239"><a class="ln" href="#L239">239</a><span><span class="keyword">theorem</span> injective_ramificationFirstThickening (h : R ^ 2 ≤ R) :</span></span>
+<span class="line" id="L240"><a class="ln" href="#L240">240</a><span>    Function.Injective (pullbackPicardHom (Scheme.IdealSheafData.inclusion h)) := <span class="keyword">by</span></span></span>
+<span class="line" id="L241"><a class="ln" href="#L241">241</a><span>  <span class="keyword">apply</span> injective_nested_pullbackPicard h</span></span>
+<span class="line" id="L242"><a class="ln" href="#L242">242</a><span>  · <span class="keyword">exact</span> Stacks.Thickenings.isFirstOrderThickening_inclusion_of_sq_le h le_rfl</span></span>
+<span class="line" id="L243"><a class="ln" href="#L243">243</a><span>  · <span class="keyword">exact</span> (congrArg (fun D : X.IdealSheafData =&gt;</span></span>
+<span class="line" id="L244"><a class="ln" href="#L244">244</a><span>      IsZero (Hgroup X.ringCatSheaf ⊤ 1 (idealModuleSheaf D.subschemeι))) (pow_one R)).mp</span></span>
+<span class="line" id="L245"><a class="ln" href="#L245">245</a><span>      (idealPower_lowCohomology s hd R ample 1 (<span class="keyword">by</span> decide) 1 (<span class="keyword">by</span> decide))</span></span>
+<span class="line" id="L246"><a class="ln" href="#L246">246</a><span>  · <span class="keyword">exact</span> idealPower_lowCohomology s hd R ample 2 (<span class="keyword">by</span> decide) 2 (<span class="keyword">by</span> decide)</span></span>
+<span class="line" id="L247"><a class="ln" href="#L247">247</a><span></span></span>
+<span class="line" id="L248"><a class="ln" href="#L248">248</a><span>include s hd ample in</span></span>
+<span class="line" id="L249"><a class="ln" href="#L249">249</a><span><span class="keyword">theorem</span> powerRestriction_eq_zero (c : X.picardGroup) (h : pullbackPicardHom R.subschemeι c = 0)</span></span>
+<span class="line" id="L250"><a class="ln" href="#L250">250</a><span>    (n : ℕ) : pullbackPicardHom (R ^ (n + 1)).subschemeι c = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L251"><a class="ln" href="#L251">251</a><span>  induction n with</span></span>
+<span class="line" id="L252"><a class="ln" href="#L252">252</a><span>  | zero =&gt;</span></span>
+<span class="line" id="L253"><a class="ln" href="#L253">253</a><span>    <span class="keyword">exact</span> (congrArg (fun D : X.IdealSheafData =&gt; pullbackPicardHom D.subschemeι c = 0)</span></span>
+<span class="line" id="L254"><a class="ln" href="#L254">254</a><span>      (pow_one R)).mpr h</span></span>
+<span class="line" id="L255"><a class="ln" href="#L255">255</a><span>  | succ n ih =&gt;</span></span>
+<span class="line" id="L256"><a class="ln" href="#L256">256</a><span>    <span class="keyword">let</span> le := Stacks.Thickenings.idealSheaf_pow_le_pow_right (I := R) (Nat.le_succ (n+1))</span></span>
+<span class="line" id="L257"><a class="ln" href="#L257">257</a><span>    <span class="keyword">let</span> j := Scheme.IdealSheafData.inclusion le</span></span>
+<span class="line" id="L258"><a class="ln" href="#L258">258</a><span>    <span class="keyword">let</span> incr := (R^(n+2)).subschemeι</span></span>
+<span class="line" id="L259"><a class="ln" href="#L259">259</a><span>    <span class="keyword">have</span> triangle : j ≫ incr = (R^(n+1)).subschemeι := Scheme.IdealSheafData.inclusion_subschemeι le</span></span>
+<span class="line" id="L260"><a class="ln" href="#L260">260</a><span>    <span class="keyword">have</span> step : Function.Injective (pullbackPicardHom j) := injective_powerStep s hd R ample n</span></span>
+<span class="line" id="L261"><a class="ln" href="#L261">261</a><span>    <span class="keyword">exact</span> step (show pullbackPicardHom j (pullbackPicardHom incr c) = pullbackPicardHom j 0 from calc</span></span>
+<span class="line" id="L262"><a class="ln" href="#L262">262</a><span>      _ = pullbackPicardHom (j ≫ incr) c := (Stacks.SheafOfModules.pullbackPicardHom_comp_apply j incr c).symm</span></span>
+<span class="line" id="L263"><a class="ln" href="#L263">263</a><span>      _ = pullbackPicardHom (R^(n+1)).subschemeι c :=</span></span>
+<span class="line" id="L264"><a class="ln" href="#L264">264</a><span>        congrArg (fun t : (R^(n+1)).subscheme ⟶ X =&gt; pullbackPicardHom t c) triangle</span></span>
+<span class="line" id="L265"><a class="ln" href="#L265">265</a><span>      _ = 0 := ih</span></span>
+<span class="line" id="L266"><a class="ln" href="#L266">266</a><span>      _ = pullbackPicardHom j 0 := (pullbackPicardHom j).map_zero.symm)</span></span>
+<span class="line" id="L267"><a class="ln" href="#L267">267</a><span></span></span>
+<span class="line" id="L268"><a class="ln" href="#L268">268</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L269"><a class="ln" href="#L269">269</a><span><span class="keyword">end</span> FanoThreefolds.PanelE.RamificationPicard</span></span>
+<span class="line" id="L270"><a class="ln" href="#L270">270</a><span></span></span>
+<span class="line" id="L271"><a class="ln" href="#L271">271</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L272"><a class="ln" href="#L272">272</a><span></span></span>
+<span class="line" id="L273"><a class="ln" href="#L273">273</a><span>section</span></span>
+<span class="line" id="L274"><a class="ln" href="#L274">274</a><span></span></span>
+<span class="line" id="L275"><a class="ln" href="#L275">275</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite</span></span>
+<span class="line" id="L276"><a class="ln" href="#L276">276</a><span><span class="keyword">open</span> CategoryTheory.MonoidalCategory</span></span>
+<span class="line" id="L277"><a class="ln" href="#L277">277</a><span><span class="keyword">open</span> Stacks.Ample (tensorPowModule tensorPowModuleAddIso tensorPowModuleOneIso tensorPowModuleZeroIso)</span></span>
+<span class="line" id="L278"><a class="ln" href="#L278">278</a><span><span class="keyword">open</span> Stacks.Divisors (invertibleSheaf IsEffectiveCartierDivisor)</span></span>
+<span class="line" id="L279"><a class="ln" href="#L279">279</a><span><span class="keyword">open</span> Stacks.SheafOfModules (pullbackPicardHom schemeTensorPower isInvertible_schemeTensorPower)</span></span>
+<span class="line" id="L280"><a class="ln" href="#L280">280</a><span><span class="keyword">open</span> Stacks.Cohomology.ModuleComparison</span></span>
+<span class="line" id="L281"><a class="ln" href="#L281">281</a><span><span class="keyword">open</span> Stacks.Thickenings (idealModuleSheaf)</span></span>
+<span class="line" id="L282"><a class="ln" href="#L282">282</a><span></span></span>
+<span class="line" id="L283"><a class="ln" href="#L283">283</a><span>universe u</span></span>
+<span class="line" id="L284"><a class="ln" href="#L284">284</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelE.RamificationPicard</span></span>
+<span class="line" id="L285"><a class="ln" href="#L285">285</a><span><span class="keyword">noncomputable</span> section</span></span>
+<span class="line" id="L286"><a class="ln" href="#L286">286</a><span></span></span>
+<span class="line" id="L287"><a class="ln" href="#L287">287</a><span>@[instance_reducible]</span></span>
+<span class="line" id="L288"><a class="ln" href="#L288">288</a><span>private <span class="keyword">noncomputable</span> local <span class="keyword">instance</span> ramificationRestrictionMonoidal (Y : Scheme.{u}) :</span></span>
+<span class="line" id="L289"><a class="ln" href="#L289">289</a><span>    MonoidalCategory Y.Modules :=</span></span>
+<span class="line" id="L290"><a class="ln" href="#L290">290</a><span>  Stacks.SheafOfModules.sheafTensorMonoidal Y.sheaf.obj Y.ringCatSheaf.property</span></span>
+<span class="line" id="L291"><a class="ln" href="#L291">291</a><span></span></span>
+<span class="line" id="L292"><a class="ln" href="#L292">292</a><span><span class="keyword">variable</span> {k : Type u} [Field k] [IsAlgClosed k] [CharZero k] {X : Scheme.{u}}</span></span>
+<span class="line" id="L293"><a class="ln" href="#L293">293</a><span>  (s : X ⟶ Spec (.of k)) [hX : IsProjectiveVariety k s] [Smooth s]</span></span>
+<span class="line" id="L294"><a class="ln" href="#L294">294</a><span>  (hd : topologicalKrullDim X = 3) (R : X.IdealSheafData) [IsEffectiveCartierDivisor R]</span></span>
+<span class="line" id="L295"><a class="ln" href="#L295">295</a><span>  (ample : Scheme.Modules.IsAmple X (invertibleSheaf R))</span></span>
+<span class="line" id="L296"><a class="ln" href="#L296">296</a><span></span></span>
+<span class="line" id="L297"><a class="ln" href="#L297">297</a><span>include s hd in</span></span>
+<span class="line" id="L298"><a class="ln" href="#L298">298</a><span>/<span class="comment">-- Serre duality on the same smooth threefold turns vanishing of a high positive</span></span></span>
+<span class="line" id="L299"><a class="ln" href="#L299">299</a><span>twist of the canonical sheaf into the needed low-cohomology statement. -/</span></span>
+<span class="line" id="L300"><a class="ln" href="#L300">300</a><span>private <span class="keyword">theorem</span> idealTwistH1_of_complementaryH2</span></span>
+<span class="line" id="L301"><a class="ln" href="#L301">301</a><span>    (L S : X.Modules) [Stacks.Ample.IsInvertibleModule X L]</span></span>
+<span class="line" id="L302"><a class="ln" href="#L302">302</a><span>    (e : S ≅ sheafDual L)</span></span>
+<span class="line" id="L303"><a class="ln" href="#L303">303</a><span>    (vanish : IsZero (Hgroup X.ringCatSheaf ⊤ 2 (canonicalBundle s ⊗ L : X.Modules))) :</span></span>
+<span class="line" id="L304"><a class="ln" href="#L304">304</a><span>    IsZero (Hgroup X.ringCatSheaf ⊤ 1 S) := <span class="keyword">by</span></span></span>
+<span class="line" id="L305"><a class="ln" href="#L305">305</a><span>  <span class="keyword">let</span> G : X.Modules := canonicalBundle s ⊗ L</span></span>
+<span class="line" id="L306"><a class="ln" href="#L306">306</a><span>  <span class="keyword">have</span> h2 : Subsingleton (cohomologyOverField k s G 2) :=</span></span>
+<span class="line" id="L307"><a class="ln" href="#L307">307</a><span>    ModuleCat.subsingleton_of_isZero ((isZero_cohomologyOverField_iff_isZero_hgroup k s G 2).2 vanish)</span></span>
+<span class="line" id="L308"><a class="ln" href="#L308">308</a><span>  <span class="keyword">have</span> hd2 := (Stacks.Duality.cohomologyOverFieldLinearEquivDerivedCohomologyOverField k s G 2</span></span>
+<span class="line" id="L309"><a class="ln" href="#L309">309</a><span>    ).toEquiv.subsingleton_congr.mp h2</span></span>
+<span class="line" id="L310"><a class="ln" href="#L310">310</a><span>  <span class="keyword">have</span> h1 := (MMP.Mori.subsingleton_dual_iff_subsingleton_exteriorPower_tensor s</span></span>
+<span class="line" id="L311"><a class="ln" href="#L311">311</a><span>    ((MMP.Mori.isSmoothScheme_iff s).2 inferInstance) 3 hd L (1 : ℤ)).mpr hd2</span></span>
+<span class="line" id="L312"><a class="ln" href="#L312">312</a><span>  letI : Subsingleton (cohomologyOverField k s (sheafDual L) 1) :=</span></span>
+<span class="line" id="L313"><a class="ln" href="#L313">313</a><span>    (Stacks.Duality.cohomologyOverFieldLinearEquivDerivedCohomologyOverField k s (sheafDual L) 1</span></span>
+<span class="line" id="L314"><a class="ln" href="#L314">314</a><span>      ).toEquiv.subsingleton_congr.mpr h1</span></span>
+<span class="line" id="L315"><a class="ln" href="#L315">315</a><span>  letI := (cohomologyOverFieldIso k s e 1).toLinearEquiv.toEquiv.subsingleton</span></span>
+<span class="line" id="L316"><a class="ln" href="#L316">316</a><span>  <span class="keyword">exact</span> (isZero_cohomologyOverField_iff_isZero_hgroup k s S 1).1 (ModuleCat.isZero_of_subsingleton _)</span></span>
+<span class="line" id="L317"><a class="ln" href="#L317">317</a><span></span></span>
+<span class="line" id="L318"><a class="ln" href="#L318">318</a><span>/<span class="comment">-- The two displayed tensor products are actual inverse sheaves. -/</span></span></span>
+<span class="line" id="L319"><a class="ln" href="#L319">319</a><span>private <span class="keyword">def</span> inverseOfProduct {Y : Scheme.{u}} (I H J M : Y.Modules)</span></span>
+<span class="line" id="L320"><a class="ln" href="#L320">320</a><span>    [Stacks.Ample.IsInvertibleModule Y (I ⊗ H)]</span></span>
+<span class="line" id="L321"><a class="ln" href="#L321">321</a><span>    (eH : H ⊗ J ≅ 𝟙_ Y.Modules) (eM : I ⊗ M ≅ 𝟙_ Y.Modules) :</span></span>
+<span class="line" id="L322"><a class="ln" href="#L322">322</a><span>    J ⊗ M ≅ sheafDual (I ⊗ H) := <span class="keyword">by</span></span></span>
+<span class="line" id="L323"><a class="ln" href="#L323">323</a><span>  <span class="keyword">let</span> L : Y.Modules := I ⊗ H</span></span>
+<span class="line" id="L324"><a class="ln" href="#L324">324</a><span>  <span class="keyword">let</span> N : Y.Modules := J ⊗ M</span></span>
+<span class="line" id="L325"><a class="ln" href="#L325">325</a><span>  <span class="keyword">let</span> evaluation : L ⊗ N ≅ 𝟙_ Y.Modules :=</span></span>
+<span class="line" id="L326"><a class="ln" href="#L326">326</a><span>    (α_ I H N) ≪≫ whiskerLeftIso I ((α_ H J M).symm ≪≫ whiskerRightIso eH M ≪≫ (λ_ M)) ≪≫ eM</span></span>
+<span class="line" id="L327"><a class="ln" href="#L327">327</a><span>  <span class="keyword">exact</span> Stacks.SheafOfModules.Invertible.tensorInverseIsoDualSheaf Y.presheaf Y.ringCatSheaf.2</span></span>
+<span class="line" id="L328"><a class="ln" href="#L328">328</a><span>    L N evaluation</span></span>
+<span class="line" id="L329"><a class="ln" href="#L329">329</a><span></span></span>
+<span class="line" id="L330"><a class="ln" href="#L330">330</a><span>/<span class="comment">-- Invertibility for the fixed sheaf tensor used in the Cartier sequence. -/</span></span></span>
+<span class="line" id="L331"><a class="ln" href="#L331">331</a><span>private <span class="keyword">theorem</span> invertible_actualTensor (Y : Scheme.{u}) (S T : Y.Modules)</span></span>
+<span class="line" id="L332"><a class="ln" href="#L332">332</a><span>    [hS : Stacks.Ample.IsInvertibleModule Y S] [hT : Stacks.Ample.IsInvertibleModule Y T] :</span></span>
+<span class="line" id="L333"><a class="ln" href="#L333">333</a><span>    Stacks.Ample.IsInvertibleModule Y (S ⊗ T) :=</span></span>
+<span class="line" id="L334"><a class="ln" href="#L334">334</a><span>  (Stacks.SheafOfModules.isInvertible_schemeTensor Y S T</span></span>
+<span class="line" id="L335"><a class="ln" href="#L335">335</a><span>    ((Stacks.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ S).2 hS)</span></span>
+<span class="line" id="L336"><a class="ln" href="#L336">336</a><span>    ((Stacks.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ T).2 hT)).toAlgebraicGeometry</span></span>
+<span class="line" id="L337"><a class="ln" href="#L337">337</a><span></span></span>
+<span class="line" id="L338"><a class="ln" href="#L338">338</a><span>include s hd ample in</span></span>
+<span class="line" id="L339"><a class="ln" href="#L339">339</a><span>/<span class="comment">-- Some positive thickening has surjective actual restriction of sections of</span></span></span>
+<span class="line" id="L340"><a class="ln" href="#L340">340</a><span>any supplied invertible sheaf. The exponent may depend on that sheaf. -/</span></span>
+<span class="line" id="L341"><a class="ln" href="#L341">341</a><span><span class="keyword">theorem</span> exists_power_surjective_restriction (M : X.Modules)</span></span>
+<span class="line" id="L342"><a class="ln" href="#L342">342</a><span>    [hM : Stacks.Ample.IsInvertibleModule X M] :</span></span>
+<span class="line" id="L343"><a class="ln" href="#L343">343</a><span>    ∃ n : ℕ, Function.Surjective (pullbackSectionTop (R ^ (n+1)).subschemeι M) := <span class="keyword">by</span></span></span>
+<span class="line" id="L344"><a class="ln" href="#L344">344</a><span>  <span class="keyword">let</span> A : X.Modules := invertibleSheaf R</span></span>
+<span class="line" id="L345"><a class="ln" href="#L345">345</a><span>  letI : Stacks.Ample.IsInvertibleModule X A :=</span></span>
+<span class="line" id="L346"><a class="ln" href="#L346">346</a><span>    (Stacks.Divisors.isInvertible_invertibleSheaf_picard R).toAlgebraicGeometry</span></span>
+<span class="line" id="L347"><a class="ln" href="#L347">347</a><span>  <span class="keyword">let</span> I := tensorPowModule X M (-1)</span></span>
+<span class="line" id="L348"><a class="ln" href="#L348">348</a><span>  letI : Stacks.Ample.IsInvertibleModule X I := Stacks.Ample.isInvertibleModule_tensorPowModule X M _</span></span>
+<span class="line" id="L349"><a class="ln" href="#L349">349</a><span>  <span class="keyword">let</span> W : X.Modules := canonicalBundle s</span></span>
+<span class="line" id="L350"><a class="ln" href="#L350">350</a><span>  letI : MMP.Mori.IsVariety k s := hX.toIsVariety</span></span>
+<span class="line" id="L351"><a class="ln" href="#L351">351</a><span>  letI : SmoothOfRelativeDimension 3 s := MMP.Intersection.smoothOfRelativeDimension_of_isVariety s 3 hd</span></span>
+<span class="line" id="L352"><a class="ln" href="#L352">352</a><span>  letI : Stacks.Ample.IsInvertibleModule X W := Stacks.Discriminant.isInvertible_relativeDifferentialForms s 3</span></span>
+<span class="line" id="L353"><a class="ln" href="#L353">353</a><span>  <span class="keyword">let</span> F : X.Modules := W ⊗ I</span></span>
+<span class="line" id="L354"><a class="ln" href="#L354">354</a><span>  letI : Stacks.Ample.IsInvertibleModule X F := invertible_actualTensor X W I</span></span>
+<span class="line" id="L355"><a class="ln" href="#L355">355</a><span>  letI : F.IsCoherent := AlgebraicGeometry.SheafOfModules.isCoherent_of_isInvertible k s F</span></span>
+<span class="line" id="L356"><a class="ln" href="#L356">356</a><span>  obtain ⟨m, hm⟩ :=</span></span>
+<span class="line" id="L357"><a class="ln" href="#L357">357</a><span>    Stacks.AlgebraicGeometry.ProperAmpleCohomology.exists_isZero_Hgroup_tensorPowTwist s F A</span></span>
+<span class="line" id="L358"><a class="ln" href="#L358">358</a><span>      ((Stacks.PowerFamilyBridge.modulesIsAmple_iff_isAmple X A).1 ample)</span></span>
+<span class="line" id="L359"><a class="ln" href="#L359">359</a><span>  <span class="keyword">let</span> z : ℤ := ((m+1 : ℕ) : ℤ)</span></span>
+<span class="line" id="L360"><a class="ln" href="#L360">360</a><span>  <span class="keyword">let</span> P := tensorPowModule X A</span></span>
+<span class="line" id="L361"><a class="ln" href="#L361">361</a><span>  <span class="keyword">let</span> D := R ^ (m+1)</span></span>
+<span class="line" id="L362"><a class="ln" href="#L362">362</a><span>  obtain ⟨eJ⟩ := idealPower_iso_antiTwist R (m+1)</span></span>
+<span class="line" id="L363"><a class="ln" href="#L363">363</a><span>  <span class="keyword">let</span> eH : P z ⊗ P (-z) ≅ 𝟙_ X.Modules := tensorPowModuleAddIso X A z (-z) ≪≫</span></span>
+<span class="line" id="L364"><a class="ln" href="#L364">364</a><span>    eqToIso (congrArg P (add_neg_cancel z)) ≪≫ tensorPowModuleZeroIso X A</span></span>
+<span class="line" id="L365"><a class="ln" href="#L365">365</a><span>  <span class="keyword">let</span> eM : I ⊗ M ≅ 𝟙_ X.Modules := whiskerLeftIso I (tensorPowModuleOneIso X M).symm ≪≫</span></span>
+<span class="line" id="L366"><a class="ln" href="#L366">366</a><span>    tensorPowModuleAddIso X M (-1) 1 ≪≫ tensorPowModuleZeroIso X M</span></span>
+<span class="line" id="L367"><a class="ln" href="#L367">367</a><span>  <span class="keyword">let</span> L : X.Modules := I ⊗ P z</span></span>
+<span class="line" id="L368"><a class="ln" href="#L368">368</a><span>  letI : Stacks.Ample.IsInvertibleModule X (P z) := Stacks.Ample.isInvertibleModule_tensorPowModule X A z</span></span>
+<span class="line" id="L369"><a class="ln" href="#L369">369</a><span>  letI : Stacks.Ample.IsInvertibleModule X L := invertible_actualTensor X I (P z)</span></span>
+<span class="line" id="L370"><a class="ln" href="#L370">370</a><span>  <span class="keyword">let</span> J : X.Modules := idealModuleSheaf D.subschemeι</span></span>
+<span class="line" id="L371"><a class="ln" href="#L371">371</a><span>  <span class="keyword">let</span> eig : J ≅ P (-z) := eJ</span></span>
+<span class="line" id="L372"><a class="ln" href="#L372">372</a><span>  <span class="keyword">let</span> e : J ⊗ M ≅ sheafDual L :=</span></span>
+<span class="line" id="L373"><a class="ln" href="#L373">373</a><span>    whiskerRightIso eig M ≪≫ inverseOfProduct I (P z) (P (-z)) M eH eM</span></span>
+<span class="line" id="L374"><a class="ln" href="#L374">374</a><span>  <span class="keyword">have</span> h2 : IsZero (Hgroup X.ringCatSheaf ⊤ 2 (F ⊗ P z : X.Modules)) := hm (m+1) 2 (<span class="keyword">by</span> omega) (<span class="keyword">by</span> decide)</span></span>
+<span class="line" id="L375"><a class="ln" href="#L375">375</a><span>  <span class="keyword">let</span> reassoc : (W ⊗ L : X.Modules) ≅ (F ⊗ P z : X.Modules) := (α_ W I (P z)).symm</span></span>
+<span class="line" id="L376"><a class="ln" href="#L376">376</a><span>  <span class="keyword">have</span> v2 : IsZero (Hgroup X.ringCatSheaf ⊤ 2 (W ⊗ L : X.Modules)) :=</span></span>
+<span class="line" id="L377"><a class="ln" href="#L377">377</a><span>    h2.of_iso ((Hfunctor X.ringCatSheaf ⊤ 2).mapIso reassoc)</span></span>
+<span class="line" id="L378"><a class="ln" href="#L378">378</a><span>  <span class="keyword">have</span> v1 := idealTwistH1_of_complementaryH2 s hd L _ e v2</span></span>
+<span class="line" id="L379"><a class="ln" href="#L379">379</a><span>  obtain ⟨zseq, exactSeq⟩ := Stacks.Divisors.exists_shortExact_invertibleTwist D M hM</span></span>
+<span class="line" id="L380"><a class="ln" href="#L380">380</a><span>  <span class="keyword">exact</span> ⟨m, Stacks.SerreAffinenessCriterion.surjective_app_of_isZero_hgroup_one X ⊤ exactSeq v1⟩</span></span>
+<span class="line" id="L381"><a class="ln" href="#L381">381</a><span></span></span>
+<span class="line" id="L382"><a class="ln" href="#L382">382</a><span>include s hd ample in</span></span>
+<span class="line" id="L383"><a class="ln" href="#L383">383</a><span>/<span class="comment">-- Restriction from the smooth projective threefold to its nonempty ample</span></span></span>
+<span class="line" id="L384"><a class="ln" href="#L384">384</a><span>effective Cartier divisor is injective on the actual integral Picard group. -/</span></span>
+<span class="line" id="L385"><a class="ln" href="#L385">385</a><span><span class="keyword">theorem</span> injective_ramificationRestriction (hne : Nonempty R.subscheme) :</span></span>
+<span class="line" id="L386"><a class="ln" href="#L386">386</a><span>    Function.Injective (pullbackPicardHom R.subschemeι) := <span class="keyword">by</span></span></span>
+<span class="line" id="L387"><a class="ln" href="#L387">387</a><span>  <span class="keyword">apply</span> (injective_iff_map_eq_zero _).2</span></span>
+<span class="line" id="L388"><a class="ln" href="#L388">388</a><span>  <span class="keyword">intro</span> c hc</span></span>
+<span class="line" id="L389"><a class="ln" href="#L389">389</a><span>  obtain ⟨L, hL, rfl⟩ := Stacks.SheafOfModules.exists_picardClass_eq X.presheaf X.ringCatIsSheaf c</span></span>
+<span class="line" id="L390"><a class="ln" href="#L390">390</a><span>  change pullbackPicardHom R.subschemeι (X.picardClass (L : X.Modules) hL) = 0 at hc</span></span>
+<span class="line" id="L391"><a class="ln" href="#L391">391</a><span>  <span class="keyword">have</span> sections (M : X.Modules) (hM : Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatIsSheaf M)</span></span>
+<span class="line" id="L392"><a class="ln" href="#L392">392</a><span>      (hm : pullbackPicardHom R.subschemeι (X.picardClass M hM) = 0) : Nontrivial Γ(M, ⊤) := <span class="keyword">by</span></span></span>
+<span class="line" id="L393"><a class="ln" href="#L393">393</a><span>    letI := hM.toAlgebraicGeometry</span></span>
+<span class="line" id="L394"><a class="ln" href="#L394">394</a><span>    obtain ⟨n, sur⟩ := exists_power_surjective_restriction s hd R ample M</span></span>
+<span class="line" id="L395"><a class="ln" href="#L395">395</a><span>    <span class="keyword">let</span> D := R ^ (n+1)</span></span>
+<span class="line" id="L396"><a class="ln" href="#L396">396</a><span>    <span class="keyword">let</span> i := D.subschemeι</span></span>
+<span class="line" id="L397"><a class="ln" href="#L397">397</a><span>    <span class="keyword">have</span> hzero : pullbackPicardHom i (X.picardClass M hM) = 0 := powerRestriction_eq_zero s hd R ample _ hm n</span></span>
+<span class="line" id="L398"><a class="ln" href="#L398">398</a><span>    obtain ⟨e⟩ := (D.subscheme.picardClass_eq_zero_iff _ _).1</span></span>
+<span class="line" id="L399"><a class="ln" href="#L399">399</a><span>      ((Stacks.SheafOfModules.pullbackPicardHom_picardClass i M hM).symm.trans hzero)</span></span>
+<span class="line" id="L400"><a class="ln" href="#L400">400</a><span>    <span class="keyword">have</span> le : D ≤ R := <span class="keyword">by</span></span></span>
+<span class="line" id="L401"><a class="ln" href="#L401">401</a><span>      simpa only [pow_one] using Stacks.Thickenings.idealSheaf_pow_le_pow_right (I := R)</span></span>
+<span class="line" id="L402"><a class="ln" href="#L402">402</a><span>        (Nat.succ_le_succ (Nat.zero_le n))</span></span>
+<span class="line" id="L403"><a class="ln" href="#L403">403</a><span>    <span class="keyword">let</span> xi : D.subscheme := (Scheme.IdealSheafData.inclusion le) (Classical.choice hne)</span></span>
+<span class="line" id="L404"><a class="ln" href="#L404">404</a><span>    letI : Nonempty (⊤ : D.subscheme.Opens) := ⟨⟨xi, Set.mem_univ xi⟩⟩</span></span>
+<span class="line" id="L405"><a class="ln" href="#L405">405</a><span>    letI : Nontrivial Γ(D.subscheme, ⊤) := Scheme.component_nontrivial D.subscheme ⊤</span></span>
+<span class="line" id="L406"><a class="ln" href="#L406">406</a><span>    <span class="keyword">let</span> v : Γ((Scheme.Modules.pullback i).obj M, ⊤) ≃ Γ(D.subscheme, ⊤) :=</span></span>
+<span class="line" id="L407"><a class="ln" href="#L407">407</a><span>      (sectionsLinearEquivOfIso e ⊤).toEquiv</span></span>
+<span class="line" id="L408"><a class="ln" href="#L408">408</a><span>    <span class="keyword">have</span> p : Function.Surjective (pullbackSectionTop i M) := sur</span></span>
+<span class="line" id="L409"><a class="ln" href="#L409">409</a><span>    <span class="keyword">exact</span> (v.surjective.comp p).nontrivial</span></span>
+<span class="line" id="L410"><a class="ln" href="#L410">410</a><span>  <span class="keyword">let</span> I := schemeTensorPower X L hL (-1)</span></span>
+<span class="line" id="L411"><a class="ln" href="#L411">411</a><span>  <span class="keyword">have</span> hI := isInvertible_schemeTensorPower X L hL (-1)</span></span>
+<span class="line" id="L412"><a class="ln" href="#L412">412</a><span>  <span class="keyword">have</span> hi : pullbackPicardHom R.subschemeι (X.picardClass I hI) = 0 := calc</span></span>
+<span class="line" id="L413"><a class="ln" href="#L413">413</a><span>    _ = pullbackPicardHom R.subschemeι ((-1 : ℤ) • X.picardClass L hL) :=</span></span>
+<span class="line" id="L414"><a class="ln" href="#L414">414</a><span>      congrArg (pullbackPicardHom _) (Stacks.SheafOfModules.picardClass_schemeTensorPower X L hL (-1))</span></span>
+<span class="line" id="L415"><a class="ln" href="#L415">415</a><span>    _ = (-1 : ℤ) • pullbackPicardHom R.subschemeι (X.picardClass L hL) := map_zsmul _ _ _</span></span>
+<span class="line" id="L416"><a class="ln" href="#L416">416</a><span>    _ = 0 := (congrArg ((-1 : ℤ) • ·) hc).trans (smul_zero _)</span></span>
+<span class="line" id="L417"><a class="ln" href="#L417">417</a><span>  letI := sections L hL hc</span></span>
+<span class="line" id="L418"><a class="ln" href="#L418">418</a><span>  letI := sections I hI hi</span></span>
+<span class="line" id="L419"><a class="ln" href="#L419">419</a><span>  obtain ⟨a, ha⟩ := exists_ne (0 : Γ(L, ⊤))</span></span>
+<span class="line" id="L420"><a class="ln" href="#L420">420</a><span>  obtain ⟨b, hb⟩ := exists_ne (0 : Γ(I, ⊤))</span></span>
+<span class="line" id="L421"><a class="ln" href="#L421">421</a><span>  letI := hL.toAlgebraicGeometry</span></span>
+<span class="line" id="L422"><a class="ln" href="#L422">422</a><span>  letI : IsIntegral X := hX.toIsVariety.toIsIntegral</span></span>
+<span class="line" id="L423"><a class="ln" href="#L423">423</a><span>  <span class="keyword">apply</span> (X.picardClass_eq_zero_iff L hL).2</span></span>
+<span class="line" id="L424"><a class="ln" href="#L424">424</a><span>  <span class="keyword">exact</span> isTrivial_of_eval_top_ne_zero_of_inverse k s L</span></span>
+<span class="line" id="L425"><a class="ln" href="#L425">425</a><span>    (Stacks.PresheafOfModules.sectionOfTop L.val a) ((Stacks.PresheafOfModules.sectionOfTop_val_top L.val a).trans_ne ha)</span></span>
+<span class="line" id="L426"><a class="ln" href="#L426">426</a><span>    (Stacks.PresheafOfModules.sectionOfTop I.val b) ((Stacks.PresheafOfModules.sectionOfTop_val_top I.val b).trans_ne hb)</span></span>
+<span class="line" id="L427"><a class="ln" href="#L427">427</a><span></span></span>
+<span class="line" id="L428"><a class="ln" href="#L428">428</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L429"><a class="ln" href="#L429">429</a><span><span class="keyword">end</span> FanoThreefolds.PanelE.RamificationPicard</span></span>
+<span class="line" id="L430"><a class="ln" href="#L430">430</a><span></span></span>
+<span class="line" id="L431"><a class="ln" href="#L431">431</a><span><span class="keyword">end</span></span></span></code></pre></main></body></html>

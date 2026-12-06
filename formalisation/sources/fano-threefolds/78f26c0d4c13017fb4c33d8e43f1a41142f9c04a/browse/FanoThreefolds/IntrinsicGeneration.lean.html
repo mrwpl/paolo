@@ -1,0 +1,506 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FanoThreefolds/IntrinsicGeneration.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/FanoThreefolds/IntrinsicGeneration.lean">Raw source</a></p><h1>FanoThreefolds/IntrinsicGeneration.lean</h1><p class="checkpoint">Accepted checkpoint 78f26c0d4c13017fb4c33d8e43f1a41142f9c04a</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> FanoThreefolds.GenerationSectionCurves</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.Curves.VanishingResults.VeryAmpleLargeDegree</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.CurveDegreeTensor.Devissage</span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.ProperAmpleCohomology.Basic</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.CurveTensorEulerUnit.Symmetry</span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.Variety.Curve.DivisorDegreeTwist</span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span><span class="keyword">import</span> FanoThreefolds.IntrinsicFixedDivisors</span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span></span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span>section</span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span></span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span></span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory CategoryTheory.Limits</span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span></span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span>universe u</span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span><span class="keyword">namespace</span> FanoThreefolds</span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span></span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span>set_option backward.isDefEq.respectTransparency false</span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span>set_option backward.isDefEq.respectTransparency.types false</span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span></span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span><span class="keyword">variable</span> {k : Type u} [Field k] {C : Scheme.{u}} (f : C ⟶ Spec (.of k)) [IsProper f]</span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span></span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span>/<span class="comment">-- A proper subsheaf of the structure sheaf has no nonzero global section if the only</span></span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span>global functions are scalars. Any nonzero scalar factoring through it would split it. -/</span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span><span class="keyword">theorem</span> fixedCurve_properSubsheaf_noSections</span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span>    (constants : Module.finrank k (cohomologyOverField k f (SheafOfModules.unit C.ringCatSheaf) 0) = 1)</span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span>    {F : C.Modules} (ι : F ⟶ SheafOfModules.unit C.ringCatSheaf) [Mono ι] (proper : ¬ IsIso ι) :</span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span>    Module.finrank k (cohomologyOverField k f F 0) = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span>  letI := Scheme.Modules.linearOverBase f</span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span>  letI : Functor.Linear k (globalSectionsOver f) := globalSectionsOver_linear_linearOverBase f</span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span>  <span class="keyword">let</span> O := Stacks.Ample.unitModule C</span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span>  <span class="keyword">have</span> rank : Module.finrank k (O ⟶ O) = 1 :=</span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span>    (finrank_cohomologyOverField_zero_eq_finrank_hom_unit f O).symm.trans constants</span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span>  <span class="keyword">have</span> one : 𝟙 O ≠ 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span>    <span class="keyword">intro</span> h</span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span>    <span class="keyword">have</span> z := (IsZero.iff_id_eq_zero O).mpr h</span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>    letI : Subsingleton (O ⟶ O) := ⟨z.eq_of_src⟩</span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span>    <span class="keyword">have</span> := Module.finrank_zero_of_subsingleton (R := k) (M := O ⟶ O)</span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span>    omega</span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span>  <span class="keyword">have</span> vanish (g : O ⟶ F) : g = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>    obtain ⟨a,ha⟩ := exists_smul_eq_of_finrank_eq_one rank one (g ≫ ι)</span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>    by_cases hn : a = 0</span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span>    · <span class="keyword">apply</span> (cancel_mono ι).mp</span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span>      simpa [hn] using ha.symm</span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span>    · <span class="keyword">have</span> invScalar : IsIso (a • 𝟙 O) :=</span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span>        ⟨⟨a⁻¹ • 𝟙 O, <span class="keyword">by</span> <span class="keyword">simp</span> [Linear.smul_comp, Linear.comp_smul, smul_smul, hn],</span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span>          <span class="keyword">by</span> <span class="keyword">simp</span> [Linear.smul_comp, Linear.comp_smul, smul_smul, hn]⟩⟩</span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span>      letI : IsIso (g ≫ ι) := ha ▸ invScalar</span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span>      letI : Epi ι := epi_of_epi g ι</span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span>      <span class="keyword">exact</span> (proper (isIso_of_mono_of_epi ι)).elim</span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span>  letI : Subsingleton (O ⟶ F) := ⟨fun g h =&gt; (vanish g).trans (vanish h).symm⟩</span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span>  <span class="keyword">exact</span> (finrank_cohomologyOverField_zero_eq_finrank_hom_unit f F).trans Module.finrank_zero_of_subsingleton</span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span></span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span>/<span class="comment">-- On a curve with scalar constants and trivial dualizing sheaf, every proper nonzero</span></span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span>coherent subsheaf of the <span class="keyword">structure</span> sheaf has negative Euler characteristic. This also</span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span>applies to schemes with nilpotents and to subsheaves supported on fewer components. -/</span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span><span class="keyword">theorem</span> fixedCurve_properSubsheaf_euler_neg (hd : topologicalKrullDim C ≤ 1)</span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span>    (constants : Module.finrank k (cohomologyOverField k f (SheafOfModules.unit C.ringCatSheaf) 0) = 1)</span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span>    (duality : Nonempty (Stacks.Duality.dualizingSheafOverField f ≅ SheafOfModules.unit C.ringCatSheaf))</span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span>    {F : C.Modules} [F.IsCoherent] (ι : F ⟶ SheafOfModules.unit C.ringCatSheaf) [Mono ι]</span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span>    (proper : ¬ IsIso ι) (nonzero : ¬ IsZero F) : eulerCharacteristic k f F &lt; 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span>  letI := Scheme.Modules.linearOverBase f</span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span>  letI : Functor.Linear k (globalSectionsOver f) := globalSectionsOver_linear_linearOverBase f</span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span>  letI := finiteDimensional_cohomologyOverField_of_isProper k f F 1</span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span>  obtain ⟨e⟩ := duality</span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span>  <span class="keyword">have</span> j : ι ≫ e.inv ≠ 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span>    <span class="keyword">intro</span> hz</span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span>    <span class="keyword">have</span> z : ι = 0 := (cancel_mono e.inv).mp (<span class="keyword">by</span> simpa using hz)</span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span>    <span class="keyword">apply</span> nonzero</span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span>    <span class="keyword">apply</span> (IsZero.iff_id_eq_zero F).mpr</span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span>    <span class="keyword">apply</span> (cancel_mono ι).mp</span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span>    simpa using z</span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span>  letI : Nontrivial (F ⟶ Stacks.Duality.dualizingSheafOverField f) := ⟨⟨_, _, j⟩⟩</span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span>  letI : FiniteDimensional k (F ⟶ Stacks.Duality.dualizingSheafOverField f) :=</span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span>    LinearEquiv.finiteDimensional (Stacks.Duality.clauseFiveLinearEquiv f hd F (isQuasicoherent_of_isCoherent F)).symm</span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span>  <span class="keyword">have</span> pos : 0 &lt; Module.finrank k (F ⟶ Stacks.Duality.dualizingSheafOverField f) := Module.finrank_pos</span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span>  <span class="keyword">rw</span> [finrank_hom_dualizingSheafOverField_eq_finrank_cohomologyOverField_one f hd F</span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span>    (isQuasicoherent_of_isCoherent F)] at pos</span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span>  <span class="keyword">rw</span> [eulerCharacteristic_eq_sub_of_isZero k f F (isZero_cohomologyOverField_two_le k f hd F),</span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span>    fixedCurve_properSubsheaf_noSections f constants ι proper]</span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span>  omega</span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span></span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span><span class="keyword">end</span> FanoThreefolds</span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span></span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span></span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span>section</span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span></span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span></span></span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite</span></span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a><span>universe u</span></span>
+<span class="line" id="L91"><a class="ln" href="#L91">91</a><span><span class="keyword">namespace</span> FanoThreefolds</span></span>
+<span class="line" id="L92"><a class="ln" href="#L92">92</a><span></span></span>
+<span class="line" id="L93"><a class="ln" href="#L93">93</a><span>set_option backward.isDefEq.respectTransparency.types false</span></span>
+<span class="line" id="L94"><a class="ln" href="#L94">94</a><span></span></span>
+<span class="line" id="L95"><a class="ln" href="#L95">95</a><span>/<span class="comment">-- Scalar global functions as an actual isomorphism for the curve situation. -/</span></span></span>
+<span class="line" id="L96"><a class="ln" href="#L96">96</a><span><span class="keyword">theorem</span> fixedConstants_iso {k : Type u} [Field k] {C : Scheme.{u}} (f : C ⟶ Spec (.of k))</span></span>
+<span class="line" id="L97"><a class="ln" href="#L97">97</a><span>    [IsProper f] (constants : Module.finrank k (cohomologyOverField k f</span></span>
+<span class="line" id="L98"><a class="ln" href="#L98">98</a><span>      (SheafOfModules.unit C.ringCatSheaf) 0) = 1) :</span></span>
+<span class="line" id="L99"><a class="ln" href="#L99">99</a><span>    IsIso ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop) := <span class="keyword">by</span></span></span>
+<span class="line" id="L100"><a class="ln" href="#L100">100</a><span>  letI : Algebra k Γ(C, ⊤) := ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop).hom.toAlgebra</span></span>
+<span class="line" id="L101"><a class="ln" href="#L101">101</a><span>  <span class="keyword">have</span> rank : Module.finrank k Γ(C, ⊤) = 1 :=</span></span>
+<span class="line" id="L102"><a class="ln" href="#L102">102</a><span>    (finrank_cohomologyOverField_zero_unit_eq_finrank_globalSections k f).symm.trans constants</span></span>
+<span class="line" id="L103"><a class="ln" href="#L103">103</a><span>  letI : Nontrivial Γ(C, ⊤) := Module.nontrivial_of_finrank_pos (R := k) (<span class="keyword">by</span> omega)</span></span>
+<span class="line" id="L104"><a class="ln" href="#L104">104</a><span>  <span class="keyword">apply</span> (ConcreteCategory.isIso_iff_bijective _).mpr</span></span>
+<span class="line" id="L105"><a class="ln" href="#L105">105</a><span>  refine ⟨(algebraMap k Γ(C, ⊤)).injective, fun x =&gt; ?_⟩</span></span>
+<span class="line" id="L106"><a class="ln" href="#L106">106</a><span>  obtain ⟨c, hc⟩ := exists_smul_eq_of_finrank_eq_one rank (one_ne_zero : (1 : Γ(C, ⊤)) ≠ 0) x</span></span>
+<span class="line" id="L107"><a class="ln" href="#L107">107</a><span>  <span class="keyword">exact</span> ⟨c, <span class="keyword">by</span> change algebraMap k Γ(C, ⊤) c = x; simpa only [Algebra.smul_def, mul_one] using hc⟩</span></span>
+<span class="line" id="L108"><a class="ln" href="#L108">108</a><span></span></span>
+<span class="line" id="L109"><a class="ln" href="#L109">109</a><span>/<span class="comment">-- Twisting a closed test ideal by an invertible module preserves coherence</span></span></span>
+<span class="line" id="L110"><a class="ln" href="#L110">110</a><span>on the whole curve, including a nonreduced curve. -/</span></span>
+<span class="line" id="L111"><a class="ln" href="#L111">111</a><span><span class="keyword">theorem</span> fixedTest_idealTwistCoherent (S : CohenMacaulayCurveSituation.{u})</span></span>
+<span class="line" id="L112"><a class="ln" href="#L112">112</a><span>    (L : S.X.Modules) [Stacks.Ample.IsInvertibleModule S.X L] (Z : S.X.IdealSheafData) :</span></span>
+<span class="line" id="L113"><a class="ln" href="#L113">113</a><span>    (S.idealTwist Z L).IsCoherent :=</span></span>
+<span class="line" id="L114"><a class="ln" href="#L114">114</a><span>  @AlgebraicGeometry.SheafOfModules.tensorSheaf_isCoherent S.X.toRingedSpace L</span></span>
+<span class="line" id="L115"><a class="ln" href="#L115">115</a><span>    (S.idealSheafModule Z) (AlgebraicGeometry.SheafOfModules.isCoherent_of_isInvertible S.k S.f L)</span></span>
+<span class="line" id="L116"><a class="ln" href="#L116">116</a><span>    (S.isCoherent_idealSheafModule Z)</span></span>
+<span class="line" id="L117"><a class="ln" href="#L117">117</a><span></span></span>
+<span class="line" id="L118"><a class="ln" href="#L118">118</a><span>/<span class="comment">-- The Hilbert contribution of a finite closed test is its full scheme length,</span></span></span>
+<span class="line" id="L119"><a class="ln" href="#L119">119</a><span>also for nonreduced tests on a nonreduced ambient curve. -/</span></span>
+<span class="line" id="L120"><a class="ln" href="#L120">120</a><span><span class="keyword">theorem</span> fixedTest_twistedIdealEuler (S : CohenMacaulayCurveSituation.{u})</span></span>
+<span class="line" id="L121"><a class="ln" href="#L121">121</a><span>    (L : S.X.Modules) [hL : Stacks.Ample.IsInvertibleModule S.X L]</span></span>
+<span class="line" id="L122"><a class="ln" href="#L122">122</a><span>    (Z : S.X.IdealSheafData) (dZ : topologicalKrullDim Z.subscheme ≤ 0) :</span></span>
+<span class="line" id="L123"><a class="ln" href="#L123">123</a><span>    letI : (S.idealTwist Z L).IsCoherent := fixedTest_idealTwistCoherent S L Z</span></span>
+<span class="line" id="L124"><a class="ln" href="#L124">124</a><span>    eulerCharacteristic S.k S.f (S.idealTwist Z L) =</span></span>
+<span class="line" id="L125"><a class="ln" href="#L125">125</a><span>      invertibleCurveDegree S.k S.f S.dimension_one.le L + 1 - (genus S.f : ℤ) - S.subschemeDegree Z := <span class="keyword">by</span></span></span>
+<span class="line" id="L126"><a class="ln" href="#L126">126</a><span>  <span class="keyword">let</span> i := Z.subschemeι</span></span>
+<span class="line" id="L127"><a class="ln" href="#L127">127</a><span>  <span class="keyword">let</span> T := (Scheme.Modules.pullback i).obj L</span></span>
+<span class="line" id="L128"><a class="ln" href="#L128">128</a><span>  letI : Stacks.Ample.IsInvertibleModule Z.subscheme T := isInvertible_pullbackObj i L</span></span>
+<span class="line" id="L129"><a class="ln" href="#L129">129</a><span>  letI : Stacks.SheafOfModules.IsInvertible Z.subscheme.presheaf Z.subscheme.ringCatSheaf.2 T :=</span></span>
+<span class="line" id="L130"><a class="ln" href="#L130">130</a><span>    (Stacks.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ _).2 inferInstance</span></span>
+<span class="line" id="L131"><a class="ln" href="#L131">131</a><span>  letI : DiscreteTopology (Z.subscheme : Type u) :=</span></span>
+<span class="line" id="L132"><a class="ln" href="#L132">132</a><span>    Stacks.AlgebraicGeometry.ComponentDegrees.discreteTopology_of_isProper_of_topologicalKrullDim_le_zero</span></span>
+<span class="line" id="L133"><a class="ln" href="#L133">133</a><span>      S.k (i ≫ S.f) dZ</span></span>
+<span class="line" id="L134"><a class="ln" href="#L134">134</a><span>  obtain ⟨t⟩ := Stacks.SheafOfModules.nonempty_iso_unit_of_discreteTopology Z.subscheme T</span></span>
+<span class="line" id="L135"><a class="ln" href="#L135">135</a><span>  <span class="keyword">let</span> O := SheafOfModules.unit Z.subscheme.ringCatSheaf</span></span>
+<span class="line" id="L136"><a class="ln" href="#L136">136</a><span>  <span class="keyword">let</span> A := (Scheme.Modules.pushforward i).obj O</span></span>
+<span class="line" id="L137"><a class="ln" href="#L137">137</a><span>  <span class="keyword">let</span> sw := Stacks.SheafOfModules.Invertible.tensorLeftIsoTensorRight S.X.presheaf S.X.ringCatSheaf.2 L</span></span>
+<span class="line" id="L138"><a class="ln" href="#L138">138</a><span>  <span class="keyword">let</span> e : S.subschemeRestriction L Z ≅ A := sw.app A ≪≫</span></span>
+<span class="line" id="L139"><a class="ln" href="#L139">139</a><span>    Stacks.AffineClosedUnion.twistPushforwardIso i L ≪≫ (Scheme.Modules.pushforward i).mapIso t</span></span>
+<span class="line" id="L140"><a class="ln" href="#L140">140</a><span>  letI : L.IsCoherent := AlgebraicGeometry.SheafOfModules.isCoherent_of_isInvertible S.k S.f L</span></span>
+<span class="line" id="L141"><a class="ln" href="#L141">141</a><span>  letI : A.IsCoherent := Stacks.Chow.isCoherent_pushforwardStructureSheaf i</span></span>
+<span class="line" id="L142"><a class="ln" href="#L142">142</a><span>  letI : (S.subschemeRestriction L Z).IsCoherent := Stacks.AlgebraicGeometry.RelativeSerreVanishing.isCoherent_of_iso e.symm (inferInstanceAs A.IsCoherent)</span></span>
+<span class="line" id="L143"><a class="ln" href="#L143">143</a><span>  letI := S.isCoherent_idealSheafModule Z</span></span>
+<span class="line" id="L144"><a class="ln" href="#L144">144</a><span>  letI : (S.idealTwist Z L).IsCoherent := fixedTest_idealTwistCoherent S L Z</span></span>
+<span class="line" id="L145"><a class="ln" href="#L145">145</a><span>  <span class="keyword">have</span> E := S.shortExact_idealTwistι_subschemeRestrictionπ Z L</span></span>
+<span class="line" id="L146"><a class="ln" href="#L146">146</a><span>  <span class="keyword">have</span> χ := @eulerCharacteristic_add_of_shortExact S.k _ S.X S.f _ _ E</span></span>
+<span class="line" id="L147"><a class="ln" href="#L147">147</a><span>    (inferInstanceAs (S.idealTwist Z L).IsCoherent) (inferInstanceAs L.IsCoherent)</span></span>
+<span class="line" id="L148"><a class="ln" href="#L148">148</a><span>    (inferInstanceAs (S.subschemeRestriction L Z).IsCoherent)</span></span>
+<span class="line" id="L149"><a class="ln" href="#L149">149</a><span>  change eulerCharacteristic S.k S.f L = eulerCharacteristic S.k S.f (S.idealTwist Z L) +</span></span>
+<span class="line" id="L150"><a class="ln" href="#L150">150</a><span>    eulerCharacteristic S.k S.f (S.subschemeRestriction L Z) at χ</span></span>
+<span class="line" id="L151"><a class="ln" href="#L151">151</a><span>  <span class="keyword">rw</span> [eulerCharacteristic_eq_of_iso S.k S.f e, S.eulerCharacteristic_pushforward_unit_subscheme Z dZ] at χ</span></span>
+<span class="line" id="L152"><a class="ln" href="#L152">152</a><span>  letI := S.isCoherent_unit_ringedSpace</span></span>
+<span class="line" id="L153"><a class="ln" href="#L153">153</a><span>  <span class="keyword">have</span> deg : invertibleCurveDegree S.k S.f S.dimension_one.le L =</span></span>
+<span class="line" id="L154"><a class="ln" href="#L154">154</a><span>      eulerCharacteristic S.k S.f L - eulerCharacteristic S.k S.f (SheafOfModules.unit S.X.ringCatSheaf) := rfl</span></span>
+<span class="line" id="L155"><a class="ln" href="#L155">155</a><span>  <span class="keyword">rw</span> [eulerCharacteristic_unit_eq_one_sub_genus S.k S.f S.dimension_one.le] at deg</span></span>
+<span class="line" id="L156"><a class="ln" href="#L156">156</a><span>  omega</span></span>
+<span class="line" id="L157"><a class="ln" href="#L157">157</a><span></span></span>
+<span class="line" id="L158"><a class="ln" href="#L158">158</a><span><span class="keyword">end</span> FanoThreefolds</span></span>
+<span class="line" id="L159"><a class="ln" href="#L159">159</a><span></span></span>
+<span class="line" id="L160"><a class="ln" href="#L160">160</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L161"><a class="ln" href="#L161">161</a><span></span></span>
+<span class="line" id="L162"><a class="ln" href="#L162">162</a><span>section</span></span>
+<span class="line" id="L163"><a class="ln" href="#L163">163</a><span></span></span>
+<span class="line" id="L164"><a class="ln" href="#L164">164</a><span></span></span>
+<span class="line" id="L165"><a class="ln" href="#L165">165</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory MonoidalCategory</span></span>
+<span class="line" id="L166"><a class="ln" href="#L166">166</a><span><span class="keyword">open</span> Stacks.Ample (tensorPowModule tensorPowModuleAddIso tensorPowModuleOneIso)</span></span>
+<span class="line" id="L167"><a class="ln" href="#L167">167</a><span></span></span>
+<span class="line" id="L168"><a class="ln" href="#L168">168</a><span>universe u</span></span>
+<span class="line" id="L169"><a class="ln" href="#L169">169</a><span><span class="keyword">namespace</span> FanoThreefolds</span></span>
+<span class="line" id="L170"><a class="ln" href="#L170">170</a><span></span></span>
+<span class="line" id="L171"><a class="ln" href="#L171">171</a><span>set_option backward.isDefEq.respectTransparency false</span></span>
+<span class="line" id="L172"><a class="ln" href="#L172">172</a><span>set_option backward.isDefEq.respectTransparency.types false</span></span>
+<span class="line" id="L173"><a class="ln" href="#L173">173</a><span></span></span>
+<span class="line" id="L174"><a class="ln" href="#L174">174</a><span>@[instance_reducible] <span class="keyword">noncomputable</span> local <span class="keyword">instance</span> fixedTwistingMonoidal (X : Scheme.{u}) : MonoidalCategory X.Modules :=</span></span>
+<span class="line" id="L175"><a class="ln" href="#L175">175</a><span>  Stacks.SheafOfModules.sheafTensorMonoidal X.sheaf.obj X.ringCatSheaf.property</span></span>
+<span class="line" id="L176"><a class="ln" href="#L176">176</a><span></span></span>
+<span class="line" id="L177"><a class="ln" href="#L177">177</a><span><span class="keyword">variable</span> {k : Type u} [Field k] {C : Scheme.{u}} (f : C ⟶ Spec (.of k)) [IsProper f]</span></span>
+<span class="line" id="L178"><a class="ln" href="#L178">178</a><span></span></span>
+<span class="line" id="L179"><a class="ln" href="#L179">179</a><span>/<span class="comment">-- Tensor products of coherent sheaves in the curve&#x27;s actual module category. -/</span></span></span>
+<span class="line" id="L180"><a class="ln" href="#L180">180</a><span><span class="keyword">theorem</span> fixedCurve_tensor_coherent (A B : C.Modules) [A.IsCoherent] [B.IsCoherent] :</span></span>
+<span class="line" id="L181"><a class="ln" href="#L181">181</a><span>    (A ⊗ B).IsCoherent := AlgebraicGeometry.SheafOfModules.tensorSheaf_isCoherent C.toRingedSpace A B</span></span>
+<span class="line" id="L182"><a class="ln" href="#L182">182</a><span></span></span>
+<span class="line" id="L183"><a class="ln" href="#L183">183</a><span>attribute [local <span class="keyword">instance</span>] fixedCurve_tensor_coherent</span></span>
+<span class="line" id="L184"><a class="ln" href="#L184">184</a><span></span></span>
+<span class="line" id="L185"><a class="ln" href="#L185">185</a><span>/<span class="comment">-- If the Euler characteristic of an ample first twist is negative on a proper curve,</span></span></span>
+<span class="line" id="L186"><a class="ln" href="#L186">186</a><span>the Euler characteristic before that twist was strictly smaller. Additivity of first</span></span>
+<span class="line" id="L187"><a class="ln" href="#L187">187</a><span>differences and Serre vanishing work for arbitrary coherent modules. -/</span></span>
+<span class="line" id="L188"><a class="ln" href="#L188">188</a><span><span class="keyword">theorem</span> fixedCurve_euler_lt_of_negative_ampleTwist</span></span>
+<span class="line" id="L189"><a class="ln" href="#L189">189</a><span>    (hd : topologicalKrullDim C ≤ 1) (L : C.Modules) [Stacks.Ample.IsInvertibleModule C L]</span></span>
+<span class="line" id="L190"><a class="ln" href="#L190">190</a><span>    (ample : Scheme.Modules.IsAmple C L) {F : C.Modules} [F.IsCoherent]</span></span>
+<span class="line" id="L191"><a class="ln" href="#L191">191</a><span>    (negative : letI := AlgebraicGeometry.SheafOfModules.isCoherent_of_isInvertible k f L</span></span>
+<span class="line" id="L192"><a class="ln" href="#L192">192</a><span>      eulerCharacteristic k f (L ⊗ F) &lt; 0) :</span></span>
+<span class="line" id="L193"><a class="ln" href="#L193">193</a><span>    letI := AlgebraicGeometry.SheafOfModules.isCoherent_of_isInvertible k f L</span></span>
+<span class="line" id="L194"><a class="ln" href="#L194">194</a><span>    eulerCharacteristic k f F &lt; eulerCharacteristic k f (L ⊗ F) := <span class="keyword">by</span></span></span>
+<span class="line" id="L195"><a class="ln" href="#L195">195</a><span>  letI : L.IsCoherent := AlgebraicGeometry.SheafOfModules.isCoherent_of_isInvertible k f L</span></span>
+<span class="line" id="L196"><a class="ln" href="#L196">196</a><span>  <span class="keyword">let</span> P (n : ℕ) := tensorPowModule C L (n : ℤ)</span></span>
+<span class="line" id="L197"><a class="ln" href="#L197">197</a><span>  letI pinv (n : ℕ) : Stacks.Ample.IsInvertibleModule C (P n) :=</span></span>
+<span class="line" id="L198"><a class="ln" href="#L198">198</a><span>    Stacks.Ample.isInvertibleModule_tensorPowModule C L n</span></span>
+<span class="line" id="L199"><a class="ln" href="#L199">199</a><span>  letI pcoh (n : ℕ) : (P n).IsCoherent :=</span></span>
+<span class="line" id="L200"><a class="ln" href="#L200">200</a><span>    AlgebraicGeometry.SheafOfModules.isCoherent_of_isInvertible k f (P n)</span></span>
+<span class="line" id="L201"><a class="ln" href="#L201">201</a><span>  <span class="keyword">let</span> a (n : ℕ) := eulerCharacteristic k f (P n ⊗ F)</span></span>
+<span class="line" id="L202"><a class="ln" href="#L202">202</a><span>  <span class="keyword">let</span> b := eulerCharacteristic k f (L ⊗ F)</span></span>
+<span class="line" id="L203"><a class="ln" href="#L203">203</a><span>  <span class="keyword">let</span> c := eulerCharacteristic k f F</span></span>
+<span class="line" id="L204"><a class="ln" href="#L204">204</a><span>  change b &lt; 0 at negative</span></span>
+<span class="line" id="L205"><a class="ln" href="#L205">205</a><span>  change c &lt; b</span></span>
+<span class="line" id="L206"><a class="ln" href="#L206">206</a><span>  by_contra! wrong</span></span>
+<span class="line" id="L207"><a class="ln" href="#L207">207</a><span>  <span class="keyword">have</span> base : a 1 = b :=</span></span>
+<span class="line" id="L208"><a class="ln" href="#L208">208</a><span>    eulerCharacteristic_eq_of_iso k f (whiskerRightIso (tensorPowModuleOneIso C L) F)</span></span>
+<span class="line" id="L209"><a class="ln" href="#L209">209</a><span>  <span class="keyword">have</span> step (n : ℕ) : a (n+1) + c = a n + b := <span class="keyword">by</span></span></span>
+<span class="line" id="L210"><a class="ln" href="#L210">210</a><span>    <span class="keyword">let</span> e : P n ⊗ L ≅ P (n+1) :=</span></span>
+<span class="line" id="L211"><a class="ln" href="#L211">211</a><span>      whiskerLeftIso (P n) (tensorPowModuleOneIso C L).symm ≪≫</span></span>
+<span class="line" id="L212"><a class="ln" href="#L212">212</a><span>      tensorPowModuleAddIso C L (n : ℤ) 1 ≪≫ eqToIso (congrArg (tensorPowModule C L) (<span class="keyword">by</span> <span class="keyword">simp</span>))</span></span>
+<span class="line" id="L213"><a class="ln" href="#L213">213</a><span>    <span class="keyword">have</span> he := eulerCharacteristic_eq_of_iso k f (whiskerRightIso e F)</span></span>
+<span class="line" id="L214"><a class="ln" href="#L214">214</a><span>    <span class="keyword">have</span> h := eulerCharacteristic_tensorSheaf_tensorSheaf_add_of_isCoherent k f hd (P n) L 1 1 F</span></span>
+<span class="line" id="L215"><a class="ln" href="#L215">215</a><span>      inferInstance (fixedCurve_tensor_coherent (P n) F) (fixedCurve_tensor_coherent L F)</span></span>
+<span class="line" id="L216"><a class="ln" href="#L216">216</a><span>      (fixedCurve_tensor_coherent (P n ⊗ L) F)</span></span>
+<span class="line" id="L217"><a class="ln" href="#L217">217</a><span>    change eulerCharacteristic k f ((P n ⊗ L) ⊗ F) = a (n+1) at he</span></span>
+<span class="line" id="L218"><a class="ln" href="#L218">218</a><span>    <span class="keyword">simp</span> only [Nat.cast_one, Nat.one_mul, one_mul] at h</span></span>
+<span class="line" id="L219"><a class="ln" href="#L219">219</a><span>    change eulerCharacteristic k f ((P n ⊗ L) ⊗ F) + c = a n + b at h</span></span>
+<span class="line" id="L220"><a class="ln" href="#L220">220</a><span>    <span class="keyword">exact</span> (congrArg (fun x : ℤ =&gt; x + c) he.symm).trans h</span></span>
+<span class="line" id="L221"><a class="ln" href="#L221">221</a><span>  <span class="keyword">have</span> neg (n : ℕ) : a (n+1) &lt; 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L222"><a class="ln" href="#L222">222</a><span>    induction n with</span></span>
+<span class="line" id="L223"><a class="ln" href="#L223">223</a><span>    | zero =&gt; simpa only [Nat.zero_add, base] using negative</span></span>
+<span class="line" id="L224"><a class="ln" href="#L224">224</a><span>    | succ n ih =&gt;</span></span>
+<span class="line" id="L225"><a class="ln" href="#L225">225</a><span>      <span class="keyword">have</span> h := step (n+1)</span></span>
+<span class="line" id="L226"><a class="ln" href="#L226">226</a><span>      omega</span></span>
+<span class="line" id="L227"><a class="ln" href="#L227">227</a><span>  obtain ⟨N,hN⟩ := Stacks.AlgebraicGeometry.ProperAmpleCohomology.exists_isZero_Hgroup_tensorPowTwist f F L</span></span>
+<span class="line" id="L228"><a class="ln" href="#L228">228</a><span>    (Stacks.PowerFamilyBridge.isAmple_of_modulesIsAmple C L ample)</span></span>
+<span class="line" id="L229"><a class="ln" href="#L229">229</a><span>  <span class="keyword">have</span> z : CategoryTheory.Limits.IsZero (cohomologyOverField k f (F ⊗ P (N+1)) 1) :=</span></span>
+<span class="line" id="L230"><a class="ln" href="#L230">230</a><span>    (isZero_cohomologyOverField_iff_isZero_hgroup k f _ 1).2 (hN (N+1) 1 (<span class="keyword">by</span> omega) (<span class="keyword">by</span> decide))</span></span>
+<span class="line" id="L231"><a class="ln" href="#L231">231</a><span>  letI := ModuleCat.subsingleton_of_isZero z</span></span>
+<span class="line" id="L232"><a class="ln" href="#L232">232</a><span>  <span class="keyword">have</span> zdim : Module.finrank k (cohomologyOverField k f (F ⊗ P (N+1)) 1) = 0 :=</span></span>
+<span class="line" id="L233"><a class="ln" href="#L233">233</a><span>    Module.finrank_zero_of_subsingleton</span></span>
+<span class="line" id="L234"><a class="ln" href="#L234">234</a><span>  <span class="keyword">have</span> nonneg : 0 ≤ eulerCharacteristic k f (F ⊗ P (N+1)) := <span class="keyword">by</span></span></span>
+<span class="line" id="L235"><a class="ln" href="#L235">235</a><span>    <span class="keyword">rw</span> [eulerCharacteristic_eq_sub_of_isZero k f _ (isZero_cohomologyOverField_two_le k f hd _), zdim]</span></span>
+<span class="line" id="L236"><a class="ln" href="#L236">236</a><span>    <span class="keyword">simp</span></span></span>
+<span class="line" id="L237"><a class="ln" href="#L237">237</a><span>  <span class="keyword">have</span> eqn : a (N+1) = eulerCharacteristic k f (F ⊗ P (N+1)) :=</span></span>
+<span class="line" id="L238"><a class="ln" href="#L238">238</a><span>    eulerCharacteristic_tensorSheaf_comm k f (P (N+1)) F</span></span>
+<span class="line" id="L239"><a class="ln" href="#L239">239</a><span>  <span class="keyword">exact</span> (not_lt_of_ge nonneg) (eqn ▸ neg N)</span></span>
+<span class="line" id="L240"><a class="ln" href="#L240">240</a><span></span></span>
+<span class="line" id="L241"><a class="ln" href="#L241">241</a><span><span class="keyword">end</span> FanoThreefolds</span></span>
+<span class="line" id="L242"><a class="ln" href="#L242">242</a><span></span></span>
+<span class="line" id="L243"><a class="ln" href="#L243">243</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L244"><a class="ln" href="#L244">244</a><span></span></span>
+<span class="line" id="L245"><a class="ln" href="#L245">245</a><span>section</span></span>
+<span class="line" id="L246"><a class="ln" href="#L246">246</a><span></span></span>
+<span class="line" id="L247"><a class="ln" href="#L247">247</a><span></span></span>
+<span class="line" id="L248"><a class="ln" href="#L248">248</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory CategoryTheory.Limits MonoidalCategory</span></span>
+<span class="line" id="L249"><a class="ln" href="#L249">249</a><span><span class="keyword">open</span> Stacks.Ample (tensorPowModule tensorPowModuleOneIso tensorPowModuleAddIso tensorPowModuleZeroIso)</span></span>
+<span class="line" id="L250"><a class="ln" href="#L250">250</a><span></span></span>
+<span class="line" id="L251"><a class="ln" href="#L251">251</a><span>universe u</span></span>
+<span class="line" id="L252"><a class="ln" href="#L252">252</a><span><span class="keyword">namespace</span> FanoThreefolds</span></span>
+<span class="line" id="L253"><a class="ln" href="#L253">253</a><span></span></span>
+<span class="line" id="L254"><a class="ln" href="#L254">254</a><span>set_option backward.isDefEq.respectTransparency false</span></span>
+<span class="line" id="L255"><a class="ln" href="#L255">255</a><span>set_option backward.isDefEq.respectTransparency.types false</span></span>
+<span class="line" id="L256"><a class="ln" href="#L256">256</a><span>set_option maxHeartbeats 1600000</span></span>
+<span class="line" id="L257"><a class="ln" href="#L257">257</a><span></span></span>
+<span class="line" id="L258"><a class="ln" href="#L258">258</a><span>@[instance_reducible] <span class="keyword">noncomputable</span> local <span class="keyword">instance</span> fixedCurveVanishingMonoidal (X : Scheme.{u}) : MonoidalCategory X.Modules :=</span></span>
+<span class="line" id="L259"><a class="ln" href="#L259">259</a><span>  Stacks.SheafOfModules.sheafTensorMonoidal X.sheaf.obj X.ringCatSheaf.property</span></span>
+<span class="line" id="L260"><a class="ln" href="#L260">260</a><span></span></span>
+<span class="line" id="L261"><a class="ln" href="#L261">261</a><span>attribute [local <span class="keyword">instance</span>] fixedCurve_tensor_coherent</span></span>
+<span class="line" id="L262"><a class="ln" href="#L262">262</a><span></span></span>
+<span class="line" id="L263"><a class="ln" href="#L263">263</a><span><span class="keyword">variable</span> {k : Type u} [Field k] {C : Scheme.{u}} (f : C ⟶ Spec (.of k)) [IsProper f]</span></span>
+<span class="line" id="L264"><a class="ln" href="#L264">264</a><span></span></span>
+<span class="line" id="L265"><a class="ln" href="#L265">265</a><span>/<span class="comment">-- A coherent ideal of colength at most two with positive Euler characteristic after</span></span></span>
+<span class="line" id="L266"><a class="ln" href="#L266">266</a><span>twisting has vanishing first cohomology after the twist. The numerical hypotheses can</span></span>
+<span class="line" id="L267"><a class="ln" href="#L267">267</a><span>be computed <span class="keyword">by</span> the ideal sequence, even on a nonreduced curve. -/</span></span>
+<span class="line" id="L268"><a class="ln" href="#L268">268</a><span><span class="keyword">theorem</span> fixedCurve_idealTwist_H1_zero (hd : topologicalKrullDim C ≤ 1)</span></span>
+<span class="line" id="L269"><a class="ln" href="#L269">269</a><span>    (constants : Module.finrank k (cohomologyOverField k f (SheafOfModules.unit C.ringCatSheaf) 0) = 1)</span></span>
+<span class="line" id="L270"><a class="ln" href="#L270">270</a><span>    (duality : Nonempty (Stacks.Duality.dualizingSheafOverField f ≅ SheafOfModules.unit C.ringCatSheaf))</span></span>
+<span class="line" id="L271"><a class="ln" href="#L271">271</a><span>    (L : C.Modules) [hL : Stacks.Ample.IsInvertibleModule C L] (ample : Scheme.Modules.IsAmple C L)</span></span>
+<span class="line" id="L272"><a class="ln" href="#L272">272</a><span>    (degree : 2 ≤ invertibleCurveDegree k f hd L) (P : C.Modules) [P.IsCoherent]</span></span>
+<span class="line" id="L273"><a class="ln" href="#L273">273</a><span>    (ι : P ⟶ SheafOfModules.unit C.ringCatSheaf) [Mono ι]</span></span>
+<span class="line" id="L274"><a class="ln" href="#L274">274</a><span>    (chiP : -2 ≤ eulerCharacteristic k f P)</span></span>
+<span class="line" id="L275"><a class="ln" href="#L275">275</a><span>    (chiLP : letI := AlgebraicGeometry.SheafOfModules.isCoherent_of_isInvertible k f L</span></span>
+<span class="line" id="L276"><a class="ln" href="#L276">276</a><span>      0 &lt; eulerCharacteristic k f (L ⊗ P)) :</span></span>
+<span class="line" id="L277"><a class="ln" href="#L277">277</a><span>    IsZero (cohomologyOverField k f ((Scheme.Modules.tensorLeft L).obj P) 1) := <span class="keyword">by</span></span></span>
+<span class="line" id="L278"><a class="ln" href="#L278">278</a><span>  classical</span></span>
+<span class="line" id="L279"><a class="ln" href="#L279">279</a><span>  letI := Scheme.Modules.linearOverBase f</span></span>
+<span class="line" id="L280"><a class="ln" href="#L280">280</a><span>  letI : Functor.Linear k (globalSectionsOver f) := globalSectionsOver_linear_linearOverBase f</span></span>
+<span class="line" id="L281"><a class="ln" href="#L281">281</a><span>  letI : IsLocallyNoetherian C := LocallyOfFiniteType.isLocallyNoetherian f</span></span>
+<span class="line" id="L282"><a class="ln" href="#L282">282</a><span>  <span class="keyword">let</span> O : C.Modules := SheafOfModules.unit C.ringCatSheaf</span></span>
+<span class="line" id="L283"><a class="ln" href="#L283">283</a><span>  letI : O.IsCoherent := Stacks.AlgebraicGeometry.CurveEulerBridge.isCoherent_unit k f</span></span>
+<span class="line" id="L284"><a class="ln" href="#L284">284</a><span>  letI : L.IsCoherent := AlgebraicGeometry.SheafOfModules.isCoherent_of_isInvertible k f L</span></span>
+<span class="line" id="L285"><a class="ln" href="#L285">285</a><span>  obtain ⟨w⟩ := duality</span></span>
+<span class="line" id="L286"><a class="ln" href="#L286">286</a><span>  <span class="keyword">have</span> eulerO : eulerCharacteristic k f O = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L287"><a class="ln" href="#L287">287</a><span>    <span class="keyword">have</span> one := finrank_cohomologyOverField_zero_dualizingSheafOverField_eq_finrank_one_unit f hd</span></span>
+<span class="line" id="L288"><a class="ln" href="#L288">288</a><span>    <span class="keyword">have</span> zer := finrank_cohomologyOverField_eq_of_iso k f w 0</span></span>
+<span class="line" id="L289"><a class="ln" href="#L289">289</a><span>    <span class="keyword">have</span> equal : Module.finrank k (cohomologyOverField k f O 0) =</span></span>
+<span class="line" id="L290"><a class="ln" href="#L290">290</a><span>        Module.finrank k (cohomologyOverField k f O 1) := zer.symm.trans one</span></span>
+<span class="line" id="L291"><a class="ln" href="#L291">291</a><span>    <span class="keyword">exact</span> (eulerCharacteristic_eq_sub_of_isZero k f O (isZero_cohomologyOverField_two_le k f hd O)).trans</span></span>
+<span class="line" id="L292"><a class="ln" href="#L292">292</a><span>      (sub_eq_zero.mpr (congrArg (fun n : ℕ =&gt; (n : ℤ)) equal))</span></span>
+<span class="line" id="L293"><a class="ln" href="#L293">293</a><span>  <span class="keyword">have</span> nonpos {F : C.Modules} [F.IsCoherent] (j : F ⟶ O) [Mono j] : eulerCharacteristic k f F ≤ 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L294"><a class="ln" href="#L294">294</a><span>    by_cases iso : IsIso j</span></span>
+<span class="line" id="L295"><a class="ln" href="#L295">295</a><span>    · <span class="keyword">exact</span> (eulerCharacteristic_eq_of_iso k f (asIso j)).trans_le eulerO.le</span></span>
+<span class="line" id="L296"><a class="ln" href="#L296">296</a><span>    · <span class="keyword">have</span> zero := fixedCurve_properSubsheaf_noSections f constants j iso</span></span>
+<span class="line" id="L297"><a class="ln" href="#L297">297</a><span>      <span class="keyword">have</span> le := eulerCharacteristic_le_finrank_cohomologyOverField_zero k f F (isZero_cohomologyOverField_two_le k f hd F)</span></span>
+<span class="line" id="L298"><a class="ln" href="#L298">298</a><span>      omega</span></span>
+<span class="line" id="L299"><a class="ln" href="#L299">299</a><span>  <span class="keyword">let</span> N := tensorPowModule C L (-1)</span></span>
+<span class="line" id="L300"><a class="ln" href="#L300">300</a><span>  letI : Stacks.Ample.IsInvertibleModule C N := Stacks.Ample.isInvertibleModule_tensorPowModule C L (-1)</span></span>
+<span class="line" id="L301"><a class="ln" href="#L301">301</a><span>  letI : N.IsCoherent := AlgebraicGeometry.SheafOfModules.isCoherent_of_isInvertible k f N</span></span>
+<span class="line" id="L302"><a class="ln" href="#L302">302</a><span>  <span class="keyword">let</span> T := Scheme.Modules.tensorLeft L</span></span>
+<span class="line" id="L303"><a class="ln" href="#L303">303</a><span>  <span class="keyword">let</span> hLs := (Stacks.SheafOfModules.isInvertible_iff_algebraicGeometry C.presheaf C.ringCatSheaf.2 L).2 hL</span></span>
+<span class="line" id="L304"><a class="ln" href="#L304">304</a><span>  <span class="keyword">let</span> hNs := (Stacks.SheafOfModules.isInvertible_iff_algebraicGeometry C.presheaf C.ringCatSheaf.2 N).2</span></span>
+<span class="line" id="L305"><a class="ln" href="#L305">305</a><span>    (inferInstanceAs (Stacks.Ample.IsInvertibleModule C N))</span></span>
+<span class="line" id="L306"><a class="ln" href="#L306">306</a><span>  letI : T.IsEquivalence :=</span></span>
+<span class="line" id="L307"><a class="ln" href="#L307">307</a><span>    (Stacks.SheafOfModules.isInvertible_iff_tensorLeftFunctor_isEquivalence _ _ L).mp hLs</span></span>
+<span class="line" id="L308"><a class="ln" href="#L308">308</a><span>  letI (A : C.Modules) [A.IsCoherent] : (T.obj A).IsCoherent := fixedCurve_tensor_coherent L A</span></span>
+<span class="line" id="L309"><a class="ln" href="#L309">309</a><span>  <span class="keyword">let</span> cancel : T.obj N ≅ O := whiskerRightIso (tensorPowModuleOneIso C L).symm N ≪≫</span></span>
+<span class="line" id="L310"><a class="ln" href="#L310">310</a><span>    tensorPowModuleAddIso C L 1 (-1) ≪≫ tensorPowModuleZeroIso C L</span></span>
+<span class="line" id="L311"><a class="ln" href="#L311">311</a><span>  <span class="keyword">have</span> inverseLow : eulerCharacteristic k f N ≤ -2 := <span class="keyword">by</span></span></span>
+<span class="line" id="L312"><a class="ln" href="#L312">312</a><span>    letI : Stacks.Ample.IsInvertibleModule C (L ⊗ N) :=</span></span>
+<span class="line" id="L313"><a class="ln" href="#L313">313</a><span>      (Stacks.SheafOfModules.isInvertible_schemeTensor C L N hLs hNs).toAlgebraicGeometry</span></span>
+<span class="line" id="L314"><a class="ln" href="#L314">314</a><span>    <span class="keyword">have</span> hN := invertibleCurveDegree_eq_eulerCharacteristic_sub k f hd N</span></span>
+<span class="line" id="L315"><a class="ln" href="#L315">315</a><span>    <span class="keyword">have</span> hLN := invertibleCurveDegree_tensorSheaf_eq_add k f hd L N</span></span>
+<span class="line" id="L316"><a class="ln" href="#L316">316</a><span>    <span class="keyword">have</span> hz := eulerCharacteristic_eq_of_iso k f cancel</span></span>
+<span class="line" id="L317"><a class="ln" href="#L317">317</a><span>    <span class="keyword">have</span> ht := invertibleCurveDegree_eq_eulerCharacteristic_sub k f hd (L ⊗ N)</span></span>
+<span class="line" id="L318"><a class="ln" href="#L318">318</a><span>    change eulerCharacteristic k f (L ⊗ N) = eulerCharacteristic k f O at hz</span></span>
+<span class="line" id="L319"><a class="ln" href="#L319">319</a><span>    change invertibleCurveDegree k f hd (L ⊗ N) =</span></span>
+<span class="line" id="L320"><a class="ln" href="#L320">320</a><span>      invertibleCurveDegree k f hd L + invertibleCurveDegree k f hd N at hLN</span></span>
+<span class="line" id="L321"><a class="ln" href="#L321">321</a><span>    omega</span></span>
+<span class="line" id="L322"><a class="ln" href="#L322">322</a><span>  <span class="keyword">have</span> vanish (φ : P ⟶ N) : φ = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L323"><a class="ln" href="#L323">323</a><span>    by_contra hn</span></span>
+<span class="line" id="L324"><a class="ln" href="#L324">324</a><span>    by_cases inj : Mono φ</span></span>
+<span class="line" id="L325"><a class="ln" href="#L325">325</a><span>    · <span class="keyword">let</span> j := T.map φ ≫ cancel.hom</span></span>
+<span class="line" id="L326"><a class="ln" href="#L326">326</a><span>      haveI : Mono j := mono_comp _ _</span></span>
+<span class="line" id="L327"><a class="ln" href="#L327">327</a><span>      <span class="keyword">exact</span> (not_lt_of_ge (nonpos j)) chiLP</span></span>
+<span class="line" id="L328"><a class="ln" href="#L328">328</a><span>    · <span class="keyword">let</span> K := kernel φ</span></span>
+<span class="line" id="L329"><a class="ln" href="#L329">329</a><span>      <span class="keyword">let</span> A := Abelian.coimage φ</span></span>
+<span class="line" id="L330"><a class="ln" href="#L330">330</a><span>      <span class="keyword">let</span> b : A ⟶ N := Abelian.factorThruCoimage φ</span></span>
+<span class="line" id="L331"><a class="ln" href="#L331">331</a><span>      letI : Mono b := inferInstanceAs (Mono (Abelian.factorThruCoimage φ))</span></span>
+<span class="line" id="L332"><a class="ln" href="#L332">332</a><span>      letI : K.IsCoherent := Stacks.AlgebraicGeometry.ProperMapping.isCoherent_kernel_modules inferInstance inferInstance φ</span></span>
+<span class="line" id="L333"><a class="ln" href="#L333">333</a><span>      letI : A.IsCoherent := isCoherent_coimage inferInstance inferInstance φ</span></span>
+<span class="line" id="L334"><a class="ln" href="#L334">334</a><span>      <span class="keyword">let</span> jK : K ⟶ O := kernel.ι φ ≫ ι</span></span>
+<span class="line" id="L335"><a class="ln" href="#L335">335</a><span>      letI : Mono jK := mono_comp _ _</span></span>
+<span class="line" id="L336"><a class="ln" href="#L336">336</a><span>      <span class="keyword">have</span> nzK : ¬ IsZero K := fun z =&gt; inj (Preadditive.mono_of_kernel_zero (z.eq_of_src _ _))</span></span>
+<span class="line" id="L337"><a class="ln" href="#L337">337</a><span>      <span class="keyword">have</span> properK : ¬ IsIso jK := <span class="keyword">by</span></span></span>
+<span class="line" id="L338"><a class="ln" href="#L338">338</a><span>        <span class="keyword">intro</span> invertible</span></span>
+<span class="line" id="L339"><a class="ln" href="#L339">339</a><span>        letI : IsIso (kernel.ι φ ≫ ι) := invertible</span></span>
+<span class="line" id="L340"><a class="ln" href="#L340">340</a><span>        letI : Epi ι := epi_of_epi (kernel.ι φ) ι</span></span>
+<span class="line" id="L341"><a class="ln" href="#L341">341</a><span>        letI : IsIso ι := isIso_of_mono_of_epi ι</span></span>
+<span class="line" id="L342"><a class="ln" href="#L342">342</a><span>        letI : IsIso (kernel.ι φ) := IsIso.of_isIso_comp_right (kernel.ι φ) ι</span></span>
+<span class="line" id="L343"><a class="ln" href="#L343">343</a><span>        <span class="keyword">exact</span> hn ((cancel_epi (kernel.ι φ)).mp (<span class="keyword">by</span> <span class="keyword">simp</span>))</span></span>
+<span class="line" id="L344"><a class="ln" href="#L344">344</a><span>      <span class="keyword">have</span> negK := fixedCurve_properSubsheaf_euler_neg f hd constants ⟨w⟩ jK properK nzK</span></span>
+<span class="line" id="L345"><a class="ln" href="#L345">345</a><span>      <span class="keyword">let</span> seq := ShortComplex.mk (kernel.ι φ) (Abelian.coimage.π φ) (cokernel.condition _)</span></span>
+<span class="line" id="L346"><a class="ln" href="#L346">346</a><span>      <span class="keyword">have</span> sex : seq.ShortExact := ShortComplex.ShortExact.mk&#x27; (ShortComplex.exact_cokernel _) inferInstance inferInstance</span></span>
+<span class="line" id="L347"><a class="ln" href="#L347">347</a><span>      <span class="keyword">have</span> sum := eulerCharacteristic_add_of_shortExact k f sex</span></span>
+<span class="line" id="L348"><a class="ln" href="#L348">348</a><span>      change eulerCharacteristic k f P = eulerCharacteristic k f K + eulerCharacteristic k f A at sum</span></span>
+<span class="line" id="L349"><a class="ln" href="#L349">349</a><span>      <span class="keyword">have</span> lower : -1 ≤ eulerCharacteristic k f A := <span class="keyword">by</span> omega</span></span>
+<span class="line" id="L350"><a class="ln" href="#L350">350</a><span>      <span class="keyword">let</span> j : T.obj A ⟶ O := T.map b ≫ cancel.hom</span></span>
+<span class="line" id="L351"><a class="ln" href="#L351">351</a><span>      letI : Mono j := mono_comp _ _</span></span>
+<span class="line" id="L352"><a class="ln" href="#L352">352</a><span>      by_cases full : IsIso j</span></span>
+<span class="line" id="L353"><a class="ln" href="#L353">353</a><span>      · letI : IsIso (T.map b ≫ cancel.hom) := full</span></span>
+<span class="line" id="L354"><a class="ln" href="#L354">354</a><span>        letI : IsIso (T.map b) := IsIso.of_isIso_comp_right (T.map b) cancel.hom</span></span>
+<span class="line" id="L355"><a class="ln" href="#L355">355</a><span>        letI : IsIso b := isIso_of_reflects_iso b T</span></span>
+<span class="line" id="L356"><a class="ln" href="#L356">356</a><span>        <span class="keyword">have</span> eA := eulerCharacteristic_eq_of_iso k f (asIso b)</span></span>
+<span class="line" id="L357"><a class="ln" href="#L357">357</a><span>        omega</span></span>
+<span class="line" id="L358"><a class="ln" href="#L358">358</a><span>      · <span class="keyword">have</span> nzA : ¬ IsZero A := <span class="keyword">by</span></span></span>
+<span class="line" id="L359"><a class="ln" href="#L359">359</a><span>          <span class="keyword">intro</span> z</span></span>
+<span class="line" id="L360"><a class="ln" href="#L360">360</a><span>          <span class="keyword">apply</span> hn</span></span>
+<span class="line" id="L361"><a class="ln" href="#L361">361</a><span>          <span class="keyword">rw</span> [← Abelian.coimage.fac φ, z.eq_of_src (Abelian.factorThruCoimage φ) 0, comp_zero]</span></span>
+<span class="line" id="L362"><a class="ln" href="#L362">362</a><span>        <span class="keyword">have</span> nzT : ¬ IsZero (T.obj A) := fun z =&gt;</span></span>
+<span class="line" id="L363"><a class="ln" href="#L363">363</a><span>          nzA ((T.asEquivalence.inverse.map_isZero z).of_iso (T.asEquivalence.unitIso.app A))</span></span>
+<span class="line" id="L364"><a class="ln" href="#L364">364</a><span>        <span class="keyword">have</span> negT := fixedCurve_properSubsheaf_euler_neg f hd constants ⟨w⟩ j full nzT</span></span>
+<span class="line" id="L365"><a class="ln" href="#L365">365</a><span>        <span class="keyword">have</span> smaller := fixedCurve_euler_lt_of_negative_ampleTwist f hd L ample (F := A) negT</span></span>
+<span class="line" id="L366"><a class="ln" href="#L366">366</a><span>        change eulerCharacteristic k f (L ⊗ A) &lt; 0 at negT</span></span>
+<span class="line" id="L367"><a class="ln" href="#L367">367</a><span>        omega</span></span>
+<span class="line" id="L368"><a class="ln" href="#L368">368</a><span>  <span class="keyword">have</span> noHom (g : T.obj P ⟶ Stacks.Duality.dualizingSheafOverField f) : g = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L369"><a class="ln" href="#L369">369</a><span>    <span class="keyword">let</span> z := g ≫ w.hom ≫ cancel.inv</span></span>
+<span class="line" id="L370"><a class="ln" href="#L370">370</a><span>    <span class="keyword">have</span> eqn : z = 0 :=</span></span>
+<span class="line" id="L371"><a class="ln" href="#L371">371</a><span>      (T.map_preimage z).symm.trans ((congrArg T.map (vanish (T.preimage z))).trans (T.map_zero P N))</span></span>
+<span class="line" id="L372"><a class="ln" href="#L372">372</a><span>    <span class="keyword">apply</span> (cancel_mono (w.hom ≫ cancel.inv)).mp</span></span>
+<span class="line" id="L373"><a class="ln" href="#L373">373</a><span>    simpa only [zero_comp] using eqn</span></span>
+<span class="line" id="L374"><a class="ln" href="#L374">374</a><span>  letI : Subsingleton (T.obj P ⟶ Stacks.Duality.dualizingSheafOverField f) :=</span></span>
+<span class="line" id="L375"><a class="ln" href="#L375">375</a><span>    ⟨fun a b =&gt; (noHom a).trans (noHom b).symm⟩</span></span>
+<span class="line" id="L376"><a class="ln" href="#L376">376</a><span>  letI := finiteDimensional_cohomologyOverField_of_isProper k f (T.obj P) 1</span></span>
+<span class="line" id="L377"><a class="ln" href="#L377">377</a><span>  <span class="keyword">have</span> zero := (finrank_hom_dualizingSheafOverField_eq_finrank_cohomologyOverField_one f hd</span></span>
+<span class="line" id="L378"><a class="ln" href="#L378">378</a><span>    (T.obj P) (isQuasicoherent_of_isCoherent _)).symm.trans Module.finrank_zero_of_subsingleton</span></span>
+<span class="line" id="L379"><a class="ln" href="#L379">379</a><span>  letI := Module.finrank_zero_iff.mp zero</span></span>
+<span class="line" id="L380"><a class="ln" href="#L380">380</a><span>  <span class="keyword">exact</span> ModuleCat.isZero_of_subsingleton _</span></span>
+<span class="line" id="L381"><a class="ln" href="#L381">381</a><span></span></span>
+<span class="line" id="L382"><a class="ln" href="#L382">382</a><span><span class="keyword">end</span> FanoThreefolds</span></span>
+<span class="line" id="L383"><a class="ln" href="#L383">383</a><span></span></span>
+<span class="line" id="L384"><a class="ln" href="#L384">384</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L385"><a class="ln" href="#L385">385</a><span></span></span>
+<span class="line" id="L386"><a class="ln" href="#L386">386</a><span>section</span></span>
+<span class="line" id="L387"><a class="ln" href="#L387">387</a><span></span></span>
+<span class="line" id="L388"><a class="ln" href="#L388">388</a><span></span></span>
+<span class="line" id="L389"><a class="ln" href="#L389">389</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory CategoryTheory.Limits MonoidalCategory Opposite</span></span>
+<span class="line" id="L390"><a class="ln" href="#L390">390</a><span><span class="keyword">open</span> Stacks.ProjectiveFromSections (GeneratesStalks)</span></span>
+<span class="line" id="L391"><a class="ln" href="#L391">391</a><span>universe u</span></span>
+<span class="line" id="L392"><a class="ln" href="#L392">392</a><span><span class="keyword">namespace</span> FanoThreefolds</span></span>
+<span class="line" id="L393"><a class="ln" href="#L393">393</a><span></span></span>
+<span class="line" id="L394"><a class="ln" href="#L394">394</a><span>set_option backward.isDefEq.respectTransparency false</span></span>
+<span class="line" id="L395"><a class="ln" href="#L395">395</a><span>set_option backward.isDefEq.respectTransparency.types false</span></span>
+<span class="line" id="L396"><a class="ln" href="#L396">396</a><span>set_option maxHeartbeats 1400000</span></span>
+<span class="line" id="L397"><a class="ln" href="#L397">397</a><span></span></span>
+<span class="line" id="L398"><a class="ln" href="#L398">398</a><span>attribute [local <span class="keyword">instance</span>] recognitionDivisorInvertible</span></span>
+<span class="line" id="L399"><a class="ln" href="#L399">399</a><span></span></span>
+<span class="line" id="L400"><a class="ln" href="#L400">400</a><span>@[instance_reducible] <span class="keyword">noncomputable</span> local <span class="keyword">instance</span> fixedGenMonoidal (X : Scheme.{u}) :</span></span>
+<span class="line" id="L401"><a class="ln" href="#L401">401</a><span>    MonoidalCategory X.Modules :=</span></span>
+<span class="line" id="L402"><a class="ln" href="#L402">402</a><span>  Stacks.SheafOfModules.sheafTensorMonoidal X.sheaf.obj X.ringCatSheaf.property</span></span>
+<span class="line" id="L403"><a class="ln" href="#L403">403</a><span></span></span>
+<span class="line" id="L404"><a class="ln" href="#L404">404</a><span>/<span class="comment">-- An ample line bundle of degree three on a proper genus-one curve with</span></span></span>
+<span class="line" id="L405"><a class="ln" href="#L405">405</a><span>scalar constants and trivial dualizing sheaf separates every length-two test,</span></span>
+<span class="line" id="L406"><a class="ln" href="#L406">406</a><span>including when the curve has several components or multiplicities. -/</span></span>
+<span class="line" id="L407"><a class="ln" href="#L407">407</a><span><span class="keyword">theorem</span> fixedCurve_separates {k : Type u} [Field k] {C : Scheme.{u}}</span></span>
+<span class="line" id="L408"><a class="ln" href="#L408">408</a><span>    (f : C ⟶ Spec (.of k)) [IsProper f] (hd : topologicalKrullDim C = 1)</span></span>
+<span class="line" id="L409"><a class="ln" href="#L409">409</a><span>    (constants : Module.finrank k (cohomologyOverField k f (SheafOfModules.unit C.ringCatSheaf) 0) = 1)</span></span>
+<span class="line" id="L410"><a class="ln" href="#L410">410</a><span>    (genusOne : genus f = 1)</span></span>
+<span class="line" id="L411"><a class="ln" href="#L411">411</a><span>    (dual : Nonempty (Stacks.Duality.dualizingSheafOverField f ≅ SheafOfModules.unit C.ringCatSheaf))</span></span>
+<span class="line" id="L412"><a class="ln" href="#L412">412</a><span>    (L : C.Modules) [Stacks.Ample.IsInvertibleModule C L] (ample : Scheme.Modules.IsAmple C L)</span></span>
+<span class="line" id="L413"><a class="ln" href="#L413">413</a><span>    (degree : invertibleCurveDegree k f hd.le L = 3) : SurjectsOnDegreeTwo f L := <span class="keyword">by</span></span></span>
+<span class="line" id="L414"><a class="ln" href="#L414">414</a><span>  classical</span></span>
+<span class="line" id="L415"><a class="ln" href="#L415">415</a><span>  letI := fixedConstants_iso f constants</span></span>
+<span class="line" id="L416"><a class="ln" href="#L416">416</a><span>  <span class="keyword">let</span> S : CohenMacaulayCurveSituation := { k := k, X := C, f := f, dimension_one := hd }</span></span>
+<span class="line" id="L417"><a class="ln" href="#L417">417</a><span>  <span class="keyword">apply</span> S.surjectsOnDegreeTwo_of_forall_isZero_cohomology_idealTwist L</span></span>
+<span class="line" id="L418"><a class="ln" href="#L418">418</a><span>  <span class="keyword">intro</span> Z hz _ len</span></span>
+<span class="line" id="L419"><a class="ln" href="#L419">419</a><span>  <span class="keyword">let</span> I := S.idealSheafModule Z</span></span>
+<span class="line" id="L420"><a class="ln" href="#L420">420</a><span>  letI : I.IsCoherent := S.isCoherent_idealSheafModule Z</span></span>
+<span class="line" id="L421"><a class="ln" href="#L421">421</a><span>  <span class="keyword">let</span> g := Stacks.IdealSheafSequence.divisorIdealMap Z</span></span>
+<span class="line" id="L422"><a class="ln" href="#L422">422</a><span>  <span class="keyword">have</span> mon : Mono g := inferInstanceAs (Mono (kernel.ι (Stacks.IdealSheafSequence.divisorQuotientMap Z)))</span></span>
+<span class="line" id="L423"><a class="ln" href="#L423">423</a><span>  change genus S.f = 1 at genusOne</span></span>
+<span class="line" id="L424"><a class="ln" href="#L424">424</a><span>  <span class="keyword">have</span> hI := S.eulerCharacteristic_idealSheafModule Z hz</span></span>
+<span class="line" id="L425"><a class="ln" href="#L425">425</a><span>  <span class="keyword">have</span> hIL := fixedTest_twistedIdealEuler S L Z hz</span></span>
+<span class="line" id="L426"><a class="ln" href="#L426">426</a><span>  <span class="keyword">have</span> num : invertibleCurveDegree S.k S.f S.dimension_one.le L = 3 := degree</span></span>
+<span class="line" id="L427"><a class="ln" href="#L427">427</a><span>  <span class="keyword">rw</span> [genusOne, len] at hI</span></span>
+<span class="line" id="L428"><a class="ln" href="#L428">428</a><span>  <span class="keyword">rw</span> [genusOne, len, num] at hIL</span></span>
+<span class="line" id="L429"><a class="ln" href="#L429">429</a><span>  <span class="keyword">apply</span> @fixedCurve_idealTwist_H1_zero S.k _ S.X S.f _ S.dimension_one.le constants dual L _ ample</span></span>
+<span class="line" id="L430"><a class="ln" href="#L430">430</a><span>    (<span class="keyword">by</span> omega) I (S.isCoherent_idealSheafModule Z) g mon</span></span>
+<span class="line" id="L431"><a class="ln" href="#L431">431</a><span>  · change -2 ≤ eulerCharacteristic S.k S.f (S.idealSheafModule Z)</span></span>
+<span class="line" id="L432"><a class="ln" href="#L432">432</a><span>    <span class="keyword">rw</span> [hI]; decide</span></span>
+<span class="line" id="L433"><a class="ln" href="#L433">433</a><span>  · change 0 &lt; @eulerCharacteristic S.k _ S.X S.f _ (S.idealTwist Z L)</span></span>
+<span class="line" id="L434"><a class="ln" href="#L434">434</a><span>      (fixedTest_idealTwistCoherent S L Z)</span></span>
+<span class="line" id="L435"><a class="ln" href="#L435">435</a><span>    <span class="keyword">rw</span> [hIL]; decide</span></span>
+<span class="line" id="L436"><a class="ln" href="#L436">436</a><span></span></span>
+<span class="line" id="L437"><a class="ln" href="#L437">437</a><span>private <span class="keyword">theorem</span> fixedCurve_separates_of_regularPairData {k : Type u} [Field k] {C : Scheme.{u}}</span></span>
+<span class="line" id="L438"><a class="ln" href="#L438">438</a><span>    (f : C ⟶ Spec (.of k)) [IsProper f] (L : C.Modules) [Stacks.Ample.IsInvertibleModule C L]</span></span>
+<span class="line" id="L439"><a class="ln" href="#L439">439</a><span>    (ample : Scheme.Modules.IsAmple C L)</span></span>
+<span class="line" id="L440"><a class="ln" href="#L440">440</a><span>    (duality : Nonempty (Stacks.Duality.dualizingSheafOverField f ≅ SheafOfModules.unit C.ringCatSheaf))</span></span>
+<span class="line" id="L441"><a class="ln" href="#L441">441</a><span>    (curve : ∃ d : topologicalKrullDim C = 1,</span></span>
+<span class="line" id="L442"><a class="ln" href="#L442">442</a><span>      Module.finrank k (cohomologyOverField k f (SheafOfModules.unit C.ringCatSheaf) 0) = 1 ∧</span></span>
+<span class="line" id="L443"><a class="ln" href="#L443">443</a><span>      Module.finrank k (cohomologyOverField k f (SheafOfModules.unit C.ringCatSheaf) 1) = 1 ∧</span></span>
+<span class="line" id="L444"><a class="ln" href="#L444">444</a><span>      genus f = 1 ∧ invertibleCurveDegree k f d.le L = 3) : SurjectsOnDegreeTwo f L := <span class="keyword">by</span></span></span>
+<span class="line" id="L445"><a class="ln" href="#L445">445</a><span>  obtain ⟨dimC, constants, _, genusOne, degree⟩ := curve</span></span>
+<span class="line" id="L446"><a class="ln" href="#L446">446</a><span>  <span class="keyword">exact</span> fixedCurve_separates f dimC constants genusOne duality L ample degree</span></span>
+<span class="line" id="L447"><a class="ln" href="#L447">447</a><span></span></span>
+<span class="line" id="L448"><a class="ln" href="#L448">448</a><span>/<span class="comment">-- Every regular pair of fundamental sections has a degree-three polarization</span></span></span>
+<span class="line" id="L449"><a class="ln" href="#L449">449</a><span>separating length two on its entire curve, with surjective restrictions from X. -/</span></span>
+<span class="line" id="L450"><a class="ln" href="#L450">450</a><span><span class="keyword">theorem</span> fixedRegularPair_separates {k : Type u} [Field k] [IsAlgClosed k] [CharZero k]</span></span>
+<span class="line" id="L451"><a class="ln" href="#L451">451</a><span>    {X : Scheme.{u}} (s : X ⟶ Spec (.of k)) [IsProjectiveVariety k s] [Smooth s]</span></span>
+<span class="line" id="L452"><a class="ln" href="#L452">452</a><span>    (hd : topologicalKrullDim X = 3) (H : X.Modules) [Stacks.Ample.IsInvertibleModule X H]</span></span>
+<span class="line" id="L453"><a class="ln" href="#L453">453</a><span>    (ample : Scheme.Modules.IsAmple X H) (sq : Nonempty (sheafDual (canonicalBundle s) ≅ H ⊗ H))</span></span>
+<span class="line" id="L454"><a class="ln" href="#L454">454</a><span>    (cube : selfIntersectionNumber k s (𝟙 X) 3 hd.le H = 3) (t : H.sections) (ht : t.eval (op ⊤) ≠ 0) :</span></span>
+<span class="line" id="L455"><a class="ln" href="#L455">455</a><span>    <span class="keyword">let</span> D := zeroScheme X H (t.eval (op ⊤))</span></span>
+<span class="line" id="L456"><a class="ln" href="#L456">456</a><span>    <span class="keyword">let</span> G := (Scheme.Modules.pullback D.subschemeι).obj H</span></span>
+<span class="line" id="L457"><a class="ln" href="#L457">457</a><span>    letI : Stacks.Ample.IsInvertibleModule D.subscheme G := isInvertible_pullbackObj D.subschemeι H</span></span>
+<span class="line" id="L458"><a class="ln" href="#L458">458</a><span>    ∀ z : G.sections, IsRegularSection D.subscheme.sheaf.obj D.subscheme.ringCatSheaf.2 z →</span></span>
+<span class="line" id="L459"><a class="ln" href="#L459">459</a><span>      <span class="keyword">let</span> C := zeroScheme D.subscheme G (z.eval (op ⊤))</span></span>
+<span class="line" id="L460"><a class="ln" href="#L460">460</a><span>      SurjectsOnDegreeTwo (C.subschemeι ≫ D.subschemeι ≫ s) ((Scheme.Modules.pullback C.subschemeι).obj G) := <span class="keyword">by</span></span></span>
+<span class="line" id="L461"><a class="ln" href="#L461">461</a><span>  <span class="keyword">intro</span> D G z reg</span></span>
+<span class="line" id="L462"><a class="ln" href="#L462">462</a><span>  letI : Stacks.Ample.IsInvertibleModule D.subscheme G := isInvertible_pullbackObj D.subschemeι H</span></span>
+<span class="line" id="L463"><a class="ln" href="#L463">463</a><span>  <span class="keyword">intro</span> C</span></span>
+<span class="line" id="L464"><a class="ln" href="#L464">464</a><span>  <span class="keyword">let</span> q := C.subschemeι ≫ D.subschemeι ≫ s</span></span>
+<span class="line" id="L465"><a class="ln" href="#L465">465</a><span>  <span class="keyword">let</span> L := (Scheme.Modules.pullback C.subschemeι).obj G</span></span>
+<span class="line" id="L466"><a class="ln" href="#L466">466</a><span>  letI : IsProper q := inferInstanceAs (IsProper (C.subschemeι ≫ D.subschemeι ≫ s))</span></span>
+<span class="line" id="L467"><a class="ln" href="#L467">467</a><span>  letI : Stacks.Ample.IsInvertibleModule C.subscheme L := isInvertible_pullbackObj C.subschemeι G</span></span>
+<span class="line" id="L468"><a class="ln" href="#L468">468</a><span>  <span class="keyword">have</span> regt : IsRegularSection X.sheaf.obj X.ringCatSheaf.property t :=</span></span>
+<span class="line" id="L469"><a class="ln" href="#L469">469</a><span>    (recognitionFundamentalMemberRestriction s hd H ample sq cube t ht).1</span></span>
+<span class="line" id="L470"><a class="ln" href="#L470">470</a><span>  <span class="keyword">have</span> ampleG : Scheme.Modules.IsAmple D.subscheme G :=</span></span>
+<span class="line" id="L471"><a class="ln" href="#L471">471</a><span>    Scheme.Modules.isAmple_modulePullback_of_isClosedImmersion D.subschemeι H ample</span></span>
+<span class="line" id="L472"><a class="ln" href="#L472">472</a><span>  <span class="keyword">have</span> ampleL : Scheme.Modules.IsAmple C.subscheme L :=</span></span>
+<span class="line" id="L473"><a class="ln" href="#L473">473</a><span>    Scheme.Modules.isAmple_modulePullback_of_isClosedImmersion C.subschemeι G ampleG</span></span>
+<span class="line" id="L474"><a class="ln" href="#L474">474</a><span>  <span class="keyword">exact</span> fixedCurve_separates_of_regularPairData q L ampleL</span></span>
+<span class="line" id="L475"><a class="ln" href="#L475">475</a><span>    (regularPairDualizingTrivial s hd H sq t regt z reg)</span></span>
+<span class="line" id="L476"><a class="ln" href="#L476">476</a><span>    (recognitionRegularSectionCurve s hd H ample sq cube t regt z reg)</span></span>
+<span class="line" id="L477"><a class="ln" href="#L477">477</a><span></span></span>
+<span class="line" id="L478"><a class="ln" href="#L478">478</a><span>/<span class="comment">-- The actual global sections of the original ample polarization generate every</span></span></span>
+<span class="line" id="L479"><a class="ln" href="#L479">479</a><span>stalk under the intrinsic cubic hypotheses. -/</span></span>
+<span class="line" id="L480"><a class="ln" href="#L480">480</a><span><span class="keyword">theorem</span> intrinsicCubicGlobalGeneration_proved : IntrinsicCubicGlobalGenerationStatement.{u} := <span class="keyword">by</span></span></span>
+<span class="line" id="L481"><a class="ln" href="#L481">481</a><span>  <span class="keyword">intro</span> k _ _ _ X s _ _ hd H _ ample sq cube</span></span>
+<span class="line" id="L482"><a class="ln" href="#L482">482</a><span>  letI : IsIntegral X := (inferInstance : IsVariety k s).toIsIntegral</span></span>
+<span class="line" id="L483"><a class="ln" href="#L483">483</a><span>  <span class="keyword">have</span> rank := recognitionSectionCount s hd H ample sq cube</span></span>
+<span class="line" id="L484"><a class="ln" href="#L484">484</a><span>  letI : Nontrivial (globalSectionsOverField k s H) := Module.nontrivial_of_finrank_pos (R := k) (<span class="keyword">by</span> omega)</span></span>
+<span class="line" id="L485"><a class="ln" href="#L485">485</a><span>  obtain ⟨a,ha⟩ := exists_ne (0 : globalSectionsOverField k s H)</span></span>
+<span class="line" id="L486"><a class="ln" href="#L486">486</a><span>  <span class="keyword">let</span> t := Stacks.SheafOfModules.sectionsOfTop H (a : Γ(H, ⊤))</span></span>
+<span class="line" id="L487"><a class="ln" href="#L487">487</a><span>  <span class="keyword">have</span> ht : t.eval (op ⊤) ≠ 0 := (Stacks.SheafOfModules.sectionsOfTop_eval_top H a).trans_ne ha</span></span>
+<span class="line" id="L488"><a class="ln" href="#L488">488</a><span>  <span class="keyword">let</span> D := zeroScheme X H (t.eval (op ⊤))</span></span>
+<span class="line" id="L489"><a class="ln" href="#L489">489</a><span>  <span class="keyword">let</span> G := (Scheme.Modules.pullback D.subschemeι).obj H</span></span>
+<span class="line" id="L490"><a class="ln" href="#L490">490</a><span>  letI : Stacks.Ample.IsInvertibleModule D.subscheme G := isInvertible_pullbackObj D.subschemeι H</span></span>
+<span class="line" id="L491"><a class="ln" href="#L491">491</a><span>  <span class="keyword">have</span> first := recognitionFundamentalMemberRestriction s hd H ample sq cube t ht</span></span>
+<span class="line" id="L492"><a class="ln" href="#L492">492</a><span>  <span class="keyword">have</span> free := intrinsicCubicNoFixedDivisor_proved k X s hd H ample sq cube</span></span>
+<span class="line" id="L493"><a class="ln" href="#L493">493</a><span>  obtain ⟨b, _, reg⟩ := fixedCartier_regularSection s hd H ⟨a,ha⟩ free D first.2.1</span></span>
+<span class="line" id="L494"><a class="ln" href="#L494">494</a><span>  <span class="keyword">let</span> z := Stacks.SheafOfModules.sectionsOfTop G (pullbackGlobalSections D.subschemeι H b)</span></span>
+<span class="line" id="L495"><a class="ln" href="#L495">495</a><span>  <span class="keyword">let</span> C := zeroScheme D.subscheme G (z.eval (op ⊤))</span></span>
+<span class="line" id="L496"><a class="ln" href="#L496">496</a><span>  <span class="keyword">let</span> L := (Scheme.Modules.pullback C.subschemeι).obj G</span></span>
+<span class="line" id="L497"><a class="ln" href="#L497">497</a><span>  letI : Stacks.Ample.IsInvertibleModule C.subscheme L := isInvertible_pullbackObj C.subschemeι G</span></span>
+<span class="line" id="L498"><a class="ln" href="#L498">498</a><span>  <span class="keyword">have</span> both := recognitionFundamentalIntersectionRestriction s hd H ample sq cube t ht z reg</span></span>
+<span class="line" id="L499"><a class="ln" href="#L499">499</a><span>  <span class="keyword">have</span> sep := fixedRegularPair_separates s hd H ample sq cube t ht z reg</span></span>
+<span class="line" id="L500"><a class="ln" href="#L500">500</a><span>  <span class="keyword">have</span> gen := generatesStalks_id_of_surjectsOnDegreeTwo (C.subschemeι ≫ D.subschemeι ≫ s) L sep</span></span>
+<span class="line" id="L501"><a class="ln" href="#L501">501</a><span>  <span class="keyword">exact</span> recognitionGenerates_of_member H _ first.2.2.1</span></span>
+<span class="line" id="L502"><a class="ln" href="#L502">502</a><span>    (recognitionGenerates_of_member G _ both.2.1.of_comp gen)</span></span>
+<span class="line" id="L503"><a class="ln" href="#L503">503</a><span></span></span>
+<span class="line" id="L504"><a class="ln" href="#L504">504</a><span><span class="keyword">end</span> FanoThreefolds</span></span>
+<span class="line" id="L505"><a class="ln" href="#L505">505</a><span></span></span>
+<span class="line" id="L506"><a class="ln" href="#L506">506</a><span><span class="keyword">end</span></span></span></code></pre></main></body></html>

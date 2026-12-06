@@ -1,0 +1,335 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FanoThreefolds/PanelESectionPairCharts.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/FanoThreefolds/PanelESectionPairCharts.lean">Raw source</a></p><h1>FanoThreefolds/PanelESectionPairCharts.lean</h1><p class="checkpoint">Accepted checkpoint 78f26c0d4c13017fb4c33d8e43f1a41142f9c04a</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> FanoThreefolds.PanelEAnticanonical</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.Chow.ZeroCyclesCutInjective</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.Divisors.ZeroSchemePower</span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.ImmersionEvaluationSurjective.Basic</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.NonvanishingSpelling.Trivialize</span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span><span class="keyword">import</span> FanoThreefolds.PanelESectionJets</span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.ImmersionEvaluationSurjective.JetFinrank</span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.Variety.Smooth.RegularStalk</span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span><span class="keyword">import</span> Mathlib.Algebra.MvPolynomial.Funext</span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span><span class="keyword">import</span> Mathlib.AlgebraicGeometry.Spec</span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span></span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span>section</span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span></span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory TopologicalSpace Opposite</span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span><span class="keyword">open</span> Stacks.ImmersionEvaluationSurjective (baseGerm)</span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span><span class="keyword">open</span> Stacks.Chow.BertiniChain (familyCut)</span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span><span class="keyword">open</span> Stacks.NonvanishingOpen (nonvanishingOpen)</span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span></span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span>universe u</span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelE</span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span></span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span>attribute [local <span class="keyword">instance</span>] recognitionDivisorInvertible</span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span>set_option backward.isDefEq.respectTransparency false</span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span>set_option backward.isDefEq.respectTransparency.types false</span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span></span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span><span class="keyword">variable</span> {k : Type u} [Field k] {X : Scheme.{u}}</span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span></span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span>/<span class="comment">-- The original ground-field constants in global functions and their restriction to a chart. -/</span></span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span><span class="keyword">noncomputable</span> <span class="keyword">def</span> pairGroundTop (s : X ⟶ Spec (.of k)) : k →+* Γ(X,⊤) :=</span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span>  s.appTop.hom.comp (Scheme.ΓSpecIso (.of k)).inv.hom</span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span></span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span><span class="keyword">noncomputable</span> <span class="keyword">def</span> pairGroundOn (s : X ⟶ Spec (.of k)) (U : X.Opens) : k →+* Γ(X,U) :=</span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span>  (X.presheaf.map (homOfLE (le_top : U ≤ ⊤)).op).hom.comp (pairGroundTop s)</span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span></span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span><span class="keyword">theorem</span> germ_pairGroundOn (s : X ⟶ Spec (.of k)) (U : X.Opens)</span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>    (x : X) (hx : x ∈ U) (c : k) :</span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span>    (X.presheaf.germ U x hx).hom (pairGroundOn s U c) = baseGerm s x c := <span class="keyword">by</span></span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span>  change X.presheaf.germ U x hx (X.presheaf.map (homOfLE le_top).op</span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span>    (s.appTop ((Scheme.ΓSpecIso (.of k)).inv c))) = _</span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>  <span class="keyword">rw</span> [TopCat.Presheaf.germ_res_apply]</span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>  rfl</span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span></span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span>/<span class="comment">-- Two sections of the original system over the chosen affine parameter point. -/</span></span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span><span class="keyword">noncomputable</span> <span class="keyword">def</span> originalPairSections (s : X ⟶ Spec (.of k)) (A : X.Modules)</span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span>    (v : Fin 3 → Γ(A,⊤)) (p : Fin 2 → k) : Fin 2 → Γ(A,⊤) :=</span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span>  fun i =&gt; v i.castSucc - pairGroundTop s (p i) • v 2</span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span></span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span><span class="keyword">theorem</span> restrict_originalPair (s : X ⟶ Spec (.of k)) (A : X.Modules)</span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span>    (v : Fin 3 → Γ(A,⊤)) (p : Fin 2 → k) (i : Fin 2) (U : X.Opens) :</span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span>    A.presheaf.map (homOfLE (le_top : U ≤ ⊤)).op (originalPairSections s A v p i) =</span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span>      A.presheaf.map (homOfLE le_top).op (v i.castSucc) -</span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span>        pairGroundOn s U (p i) • A.presheaf.map (homOfLE le_top).op (v 2) := <span class="keyword">by</span></span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span>  unfold originalPairSections</span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span>  <span class="keyword">rw</span> [map_sub, Scheme.Modules.map_smul]</span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span>  rfl</span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span></span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span><span class="keyword">variable</span> (A : X.Modules) [Stacks.Ample.IsInvertibleModule X A]</span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span>  (v : Fin 3 → Γ(A,⊤))</span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span></span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span>/<span class="comment">-- Division by the last section, in the actual ring of an open where it is a generator. -/</span></span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span><span class="keyword">noncomputable</span> <span class="keyword">def</span> pairChartRatio (U : X.Opens) (hU : U ≤ nonvanishingOpen X A (v 2))</span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span>    (i : Fin 2) : Γ(X,U) :=</span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span>  (Stacks.NonvanishingSpelling.existsUnique_smul_eq X A (v 2) hU</span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span>    (A.presheaf.map (homOfLE le_top).op (v i.castSucc))).exists.choose</span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span></span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span><span class="keyword">theorem</span> pairChartRatio_smul (U : X.Opens) (hU : U ≤ nonvanishingOpen X A (v 2))</span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span>    (i : Fin 2) :</span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span>    pairChartRatio A v U hU i • A.presheaf.map (homOfLE (le_top : U ≤ ⊤)).op (v 2) =</span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span>      A.presheaf.map (homOfLE (le_top : U ≤ ⊤)).op (v i.castSucc) :=</span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span>  (Stacks.NonvanishingSpelling.existsUnique_smul_eq X A (v 2) hU</span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span>    (A.presheaf.map (homOfLE le_top).op (v i.castSucc))).exists.choose_spec</span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span></span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span>/<span class="comment">-- On every affine open where the denominator is a generator, the original two section</span></span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span>equations <span class="keyword">have</span> exactly the ideal of the fibre of the two ratio functions. -/</span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span><span class="keyword">theorem</span> originalPair_chartIdeal (s : X ⟶ Spec (.of k)) (p : Fin 2 → k)</span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span>    (U : X.affineOpens) (hU : U.1 ≤ nonvanishingOpen X A (v 2)) :</span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span>    (familyCut A (originalPairSections s A v p)).ideal U =</span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span>      Ideal.span (Set.range fun i =&gt; pairChartRatio A v U.1 hU i - pairGroundOn s U.1 (p i)) := <span class="keyword">by</span></span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span>  <span class="keyword">have</span> equation (i : Fin 2) :</span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span>      (Stacks.Divisors.zeroScheme X A (originalPairSections s A v p i)).ideal U =</span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span>        Ideal.span {pairChartRatio A v U.1 hU i - pairGroundOn s U.1 (p i)} := <span class="keyword">by</span></span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span>    <span class="keyword">apply</span> zeroScheme_ideal_eq_span_singleton_of_bijective_smul X A _ U</span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span>      (A.presheaf.map (homOfLE le_top).op (v 2))</span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span>      (Stacks.NonvanishingSpelling.bijective_smul X A (v 2) hU)</span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span>    <span class="keyword">rw</span> [restrict_originalPair,sub_smul,pairChartRatio_smul]</span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span>  <span class="keyword">rw</span> [familyCut,Scheme.IdealSheafData.ideal_iSup,iSup_apply]</span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span>  simp_rw [equation]</span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span>  <span class="keyword">rw</span> [Submodule.iSup_span,Set.iUnion_singleton_eq_range]</span></span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a><span></span></span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a><span>/<span class="comment">-- Coefficient of an actual section in any affine frame at the original point. -/</span></span></span>
+<span class="line" id="L91"><a class="ln" href="#L91">91</a><span><span class="keyword">noncomputable</span> <span class="keyword">def</span> pairFrameGerm (U : X.affineOpens)</span></span>
+<span class="line" id="L92"><a class="ln" href="#L92">92</a><span>    (e : Γ(A,U.1) ≃ₗ[Γ(X,U.1)] Γ(X,U.1)) (x : X) (hx : x ∈ U.1)</span></span>
+<span class="line" id="L93"><a class="ln" href="#L93">93</a><span>    (t : Γ(A,⊤)) : X.presheaf.stalk x :=</span></span>
+<span class="line" id="L94"><a class="ln" href="#L94">94</a><span>  (X.presheaf.germ U.1 x hx).hom (e (A.presheaf.map (homOfLE le_top).op t))</span></span>
+<span class="line" id="L95"><a class="ln" href="#L95">95</a><span></span></span>
+<span class="line" id="L96"><a class="ln" href="#L96">96</a><span>/<span class="comment">-- In a frame which is regular at a base point, the two actual germs have the same</span></span></span>
+<span class="line" id="L97"><a class="ln" href="#L97">97</a><span>linear parameter change, with the scalar embedded <span class="keyword">by</span> the original <span class="keyword">structure</span> map. -/</span></span>
+<span class="line" id="L98"><a class="ln" href="#L98">98</a><span><span class="keyword">theorem</span> originalPair_frameGerm (s : X ⟶ Spec (.of k)) (p : Fin 2 → k) (i : Fin 2)</span></span>
+<span class="line" id="L99"><a class="ln" href="#L99">99</a><span>    (U : X.affineOpens) (e : Γ(A,U.1) ≃ₗ[Γ(X,U.1)] Γ(X,U.1))</span></span>
+<span class="line" id="L100"><a class="ln" href="#L100">100</a><span>    (x : X) (hx : x ∈ U.1) :</span></span>
+<span class="line" id="L101"><a class="ln" href="#L101">101</a><span>    pairFrameGerm A U e x hx (originalPairSections s A v p i) =</span></span>
+<span class="line" id="L102"><a class="ln" href="#L102">102</a><span>      pairFrameGerm A U e x hx (v i.castSucc) -</span></span>
+<span class="line" id="L103"><a class="ln" href="#L103">103</a><span>        baseGerm s x (p i) * pairFrameGerm A U e x hx (v 2) := <span class="keyword">by</span></span></span>
+<span class="line" id="L104"><a class="ln" href="#L104">104</a><span>  unfold pairFrameGerm</span></span>
+<span class="line" id="L105"><a class="ln" href="#L105">105</a><span>  <span class="keyword">rw</span> [restrict_originalPair]</span></span>
+<span class="line" id="L106"><a class="ln" href="#L106">106</a><span>  <span class="keyword">let</span> a : Γ(A,U.1) := A.presheaf.map (homOfLE (le_top : U.1 ≤ ⊤)).op (v i.castSucc)</span></span>
+<span class="line" id="L107"><a class="ln" href="#L107">107</a><span>  <span class="keyword">let</span> b : Γ(A,U.1) := A.presheaf.map (homOfLE (le_top : U.1 ≤ ⊤)).op (v 2)</span></span>
+<span class="line" id="L108"><a class="ln" href="#L108">108</a><span>  <span class="keyword">let</span> r : Γ(X,U.1) := pairGroundOn s U.1 (p i)</span></span>
+<span class="line" id="L109"><a class="ln" href="#L109">109</a><span>  <span class="keyword">let</span> g := (X.presheaf.germ U.1 x hx).hom</span></span>
+<span class="line" id="L110"><a class="ln" href="#L110">110</a><span>  <span class="keyword">have</span> linear : e (a - r • b) = e a - r * e b :=</span></span>
+<span class="line" id="L111"><a class="ln" href="#L111">111</a><span>    (map_sub e a (r • b)).trans (congrArg (fun z : Γ(X,U.1) =&gt; e a - z)</span></span>
+<span class="line" id="L112"><a class="ln" href="#L112">112</a><span>      ((e.map_smul r b).trans (smul_eq_mul r (e b))))</span></span>
+<span class="line" id="L113"><a class="ln" href="#L113">113</a><span>  <span class="keyword">have</span> scalar : g r = baseGerm s x (p i) := germ_pairGroundOn s U.1 x hx (p i)</span></span>
+<span class="line" id="L114"><a class="ln" href="#L114">114</a><span>  change g (e (a - r • b)) = g (e a) - baseGerm s x (p i) * g (e b)</span></span>
+<span class="line" id="L115"><a class="ln" href="#L115">115</a><span>  <span class="keyword">rw</span> [linear,map_sub,map_mul,scalar]</span></span>
+<span class="line" id="L116"><a class="ln" href="#L116">116</a><span></span></span>
+<span class="line" id="L117"><a class="ln" href="#L117">117</a><span><span class="keyword">end</span> FanoThreefolds.PanelE</span></span>
+<span class="line" id="L118"><a class="ln" href="#L118">118</a><span></span></span>
+<span class="line" id="L119"><a class="ln" href="#L119">119</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L120"><a class="ln" href="#L120">120</a><span></span></span>
+<span class="line" id="L121"><a class="ln" href="#L121">121</a><span>section</span></span>
+<span class="line" id="L122"><a class="ln" href="#L122">122</a><span></span></span>
+<span class="line" id="L123"><a class="ln" href="#L123">123</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory TopologicalSpace</span></span>
+<span class="line" id="L124"><a class="ln" href="#L124">124</a><span><span class="keyword">open</span> Stacks.NonvanishingOpen (nonvanishingOpen)</span></span>
+<span class="line" id="L125"><a class="ln" href="#L125">125</a><span><span class="keyword">open</span> Stacks.Chow.BertiniChain (familyCut)</span></span>
+<span class="line" id="L126"><a class="ln" href="#L126">126</a><span></span></span>
+<span class="line" id="L127"><a class="ln" href="#L127">127</a><span>universe u</span></span>
+<span class="line" id="L128"><a class="ln" href="#L128">128</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelE</span></span>
+<span class="line" id="L129"><a class="ln" href="#L129">129</a><span></span></span>
+<span class="line" id="L130"><a class="ln" href="#L130">130</a><span>set_option backward.isDefEq.respectTransparency false</span></span>
+<span class="line" id="L131"><a class="ln" href="#L131">131</a><span>set_option backward.isDefEq.respectTransparency.types false</span></span>
+<span class="line" id="L132"><a class="ln" href="#L132">132</a><span></span></span>
+<span class="line" id="L133"><a class="ln" href="#L133">133</a><span><span class="keyword">theorem</span> pairGroundOn_over {k : Type u} [Field k] {X : Scheme.{u}}</span></span>
+<span class="line" id="L134"><a class="ln" href="#L134">134</a><span>    (s : X ⟶ Spec (.of k)) (U : X.affineOpens) :</span></span>
+<span class="line" id="L135"><a class="ln" href="#L135">135</a><span>    U.2.fromSpec ≫ s = Spec.map (CommRingCat.ofHom (pairGroundOn s U.1)) := <span class="keyword">by</span></span></span>
+<span class="line" id="L136"><a class="ln" href="#L136">136</a><span>  <span class="keyword">have</span> top : X.toSpecΓ ≫ Spec.map (CommRingCat.ofHom (pairGroundTop s)) = s := <span class="keyword">by</span></span></span>
+<span class="line" id="L137"><a class="ln" href="#L137">137</a><span>    change X.toSpecΓ ≫ Spec.map ((Scheme.ΓSpecIso (.of k)).inv ≫ s.appTop) = s</span></span>
+<span class="line" id="L138"><a class="ln" href="#L138">138</a><span>    <span class="keyword">rw</span> [Spec.map_comp,← Scheme.toSpecΓ_naturality_assoc,toSpecΓ_SpecMap_ΓSpecIso_inv,</span></span>
+<span class="line" id="L139"><a class="ln" href="#L139">139</a><span>      Category.comp_id]</span></span>
+<span class="line" id="L140"><a class="ln" href="#L140">140</a><span>  calc</span></span>
+<span class="line" id="L141"><a class="ln" href="#L141">141</a><span>    U.2.fromSpec ≫ s =</span></span>
+<span class="line" id="L142"><a class="ln" href="#L142">142</a><span>        U.2.fromSpec ≫ X.toSpecΓ ≫ Spec.map (CommRingCat.ofHom (pairGroundTop s)) := <span class="keyword">by</span> <span class="keyword">rw</span> [top]</span></span>
+<span class="line" id="L143"><a class="ln" href="#L143">143</a><span>    _ = _ := <span class="keyword">by</span> <span class="keyword">rw</span> [IsAffineOpen.fromSpec_toSpecΓ_assoc,← Spec.map_comp]; rfl</span></span>
+<span class="line" id="L144"><a class="ln" href="#L144">144</a><span></span></span>
+<span class="line" id="L145"><a class="ln" href="#L145">145</a><span>/<span class="comment">-- The canonical open affine chart of the simultaneous zero scheme, with the original</span></span></span>
+<span class="line" id="L146"><a class="ln" href="#L146">146</a><span><span class="keyword">structure</span> morphism to Spec k, is the Cartesian fibre over `p` of the two actual ratios.</span></span>
+<span class="line" id="L147"><a class="ln" href="#L147">147</a><span>The chart arrow is the one in the standard affine cover of the closed subscheme. -/</span></span>
+<span class="line" id="L148"><a class="ln" href="#L148">148</a><span><span class="keyword">theorem</span> originalPair_chart_isPullback {k : Type u} [Field k] {X : Scheme.{u}}</span></span>
+<span class="line" id="L149"><a class="ln" href="#L149">149</a><span>    (s : X ⟶ Spec (.of k)) (A : X.Modules) [Stacks.Ample.IsInvertibleModule X A]</span></span>
+<span class="line" id="L150"><a class="ln" href="#L150">150</a><span>    (v : Fin 3 → Γ(A,⊤)) (p : Fin 2 → k) (U : X.affineOpens)</span></span>
+<span class="line" id="L151"><a class="ln" href="#L151">151</a><span>    (hU : U.1 ≤ nonvanishingOpen X A (v 2)) :</span></span>
+<span class="line" id="L152"><a class="ln" href="#L152">152</a><span>    letI : Algebra k Γ(X,U.1) := (pairGroundOn s U.1).toAlgebra</span></span>
+<span class="line" id="L153"><a class="ln" href="#L153">153</a><span>    <span class="keyword">let</span> W := familyCut A (originalPairSections s A v p)</span></span>
+<span class="line" id="L154"><a class="ln" href="#L154">154</a><span>    IsPullback (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk (W.ideal U))))</span></span>
+<span class="line" id="L155"><a class="ln" href="#L155">155</a><span>      (W.subschemeCover.f U ≫ W.subschemeι ≫ s)</span></span>
+<span class="line" id="L156"><a class="ln" href="#L156">156</a><span>      (Spec.map (CommRingCat.ofHom (MvPolynomial.aeval (R := k) (pairChartRatio A v U.1 hU)).toRingHom))</span></span>
+<span class="line" id="L157"><a class="ln" href="#L157">157</a><span>      (Spec.map (CommRingCat.ofHom (MvPolynomial.eval p))) := <span class="keyword">by</span></span></span>
+<span class="line" id="L158"><a class="ln" href="#L158">158</a><span>  letI : Algebra k Γ(X,U.1) := (pairGroundOn s U.1).toAlgebra</span></span>
+<span class="line" id="L159"><a class="ln" href="#L159">159</a><span>  <span class="keyword">let</span> W := familyCut A (originalPairSections s A v p)</span></span>
+<span class="line" id="L160"><a class="ln" href="#L160">160</a><span>  <span class="keyword">have</span> overK : W.subschemeCover.f U ≫ W.subschemeι ≫ s =</span></span>
+<span class="line" id="L161"><a class="ln" href="#L161">161</a><span>      Spec.map (CommRingCat.ofHom (algebraMap k (Γ(X,U.1) ⧸ W.ideal U))) := <span class="keyword">by</span></span></span>
+<span class="line" id="L162"><a class="ln" href="#L162">162</a><span>    <span class="keyword">rw</span> [← Category.assoc,W.subschemeCover_map_subschemeι,W.glueDataObjι_ι,</span></span>
+<span class="line" id="L163"><a class="ln" href="#L163">163</a><span>      Category.assoc,pairGroundOn_over,← Spec.map_comp]</span></span>
+<span class="line" id="L164"><a class="ln" href="#L164">164</a><span>    rfl</span></span>
+<span class="line" id="L165"><a class="ln" href="#L165">165</a><span>  change IsPullback _ (W.subschemeCover.f U ≫ W.subschemeι ≫ s) _ _</span></span>
+<span class="line" id="L166"><a class="ln" href="#L166">166</a><span>  <span class="keyword">rw</span> [overK]</span></span>
+<span class="line" id="L167"><a class="ln" href="#L167">167</a><span>  <span class="keyword">have</span> equations : W.ideal U =</span></span>
+<span class="line" id="L168"><a class="ln" href="#L168">168</a><span>      Ideal.span (Set.range fun i =&gt; pairChartRatio A v U.1 hU i - algebraMap k Γ(X,U.1) (p i)) :=</span></span>
+<span class="line" id="L169"><a class="ln" href="#L169">169</a><span>    originalPair_chartIdeal A v s p U hU</span></span>
+<span class="line" id="L170"><a class="ln" href="#L170">170</a><span>  <span class="keyword">let</span> fibre (I : Ideal Γ(X,U.1)) : Prop :=</span></span>
+<span class="line" id="L171"><a class="ln" href="#L171">171</a><span>    IsPullback (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk I)))</span></span>
+<span class="line" id="L172"><a class="ln" href="#L172">172</a><span>      (Spec.map (CommRingCat.ofHom (algebraMap k (Γ(X,U.1) ⧸ I))))</span></span>
+<span class="line" id="L173"><a class="ln" href="#L173">173</a><span>      (Spec.map (CommRingCat.ofHom (MvPolynomial.aeval (R := k) (pairChartRatio A v U.1 hU)).toRingHom))</span></span>
+<span class="line" id="L174"><a class="ln" href="#L174">174</a><span>      (Spec.map (CommRingCat.ofHom (MvPolynomial.eval p)))</span></span>
+<span class="line" id="L175"><a class="ln" href="#L175">175</a><span>  <span class="keyword">exact</span> (congrArg fibre equations).mpr (affinePairCut_isPullback (pairChartRatio A v U.1 hU) p)</span></span>
+<span class="line" id="L176"><a class="ln" href="#L176">176</a><span></span></span>
+<span class="line" id="L177"><a class="ln" href="#L177">177</a><span><span class="keyword">end</span> FanoThreefolds.PanelE</span></span>
+<span class="line" id="L178"><a class="ln" href="#L178">178</a><span></span></span>
+<span class="line" id="L179"><a class="ln" href="#L179">179</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L180"><a class="ln" href="#L180">180</a><span></span></span>
+<span class="line" id="L181"><a class="ln" href="#L181">181</a><span>section</span></span>
+<span class="line" id="L182"><a class="ln" href="#L182">182</a><span></span></span>
+<span class="line" id="L183"><a class="ln" href="#L183">183</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory TopologicalSpace IsLocalRing</span></span>
+<span class="line" id="L184"><a class="ln" href="#L184">184</a><span><span class="keyword">open</span> Stacks.ImmersionEvaluationSurjective (baseGerm)</span></span>
+<span class="line" id="L185"><a class="ln" href="#L185">185</a><span><span class="keyword">open</span> Stacks.Chow.BertiniChain (familyCut)</span></span>
+<span class="line" id="L186"><a class="ln" href="#L186">186</a><span></span></span>
+<span class="line" id="L187"><a class="ln" href="#L187">187</a><span>universe u</span></span>
+<span class="line" id="L188"><a class="ln" href="#L188">188</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelE</span></span>
+<span class="line" id="L189"><a class="ln" href="#L189">189</a><span></span></span>
+<span class="line" id="L190"><a class="ln" href="#L190">190</a><span>set_option backward.isDefEq.respectTransparency false</span></span>
+<span class="line" id="L191"><a class="ln" href="#L191">191</a><span>set_option backward.isDefEq.respectTransparency.types false</span></span>
+<span class="line" id="L192"><a class="ln" href="#L192">192</a><span></span></span>
+<span class="line" id="L193"><a class="ln" href="#L193">193</a><span><span class="keyword">noncomputable</span> <span class="keyword">def</span> pairFrameJet {X : Scheme.{u}} (A : X.Modules)</span></span>
+<span class="line" id="L194"><a class="ln" href="#L194">194</a><span>    (U : X.affineOpens) (e : Γ(A,U.1) ≃ₗ[Γ(X,U.1)] Γ(X,U.1))</span></span>
+<span class="line" id="L195"><a class="ln" href="#L195">195</a><span>    (x : X) (hx : x ∈ U.1) (t : Γ(A,⊤)) :</span></span>
+<span class="line" id="L196"><a class="ln" href="#L196">196</a><span>    X.presheaf.stalk x ⧸ maximalIdeal (X.presheaf.stalk x) ^ 2 :=</span></span>
+<span class="line" id="L197"><a class="ln" href="#L197">197</a><span>  Ideal.Quotient.mk _ (pairFrameGerm A U e x hx t)</span></span>
+<span class="line" id="L198"><a class="ln" href="#L198">198</a><span></span></span>
+<span class="line" id="L199"><a class="ln" href="#L199">199</a><span><span class="keyword">theorem</span> originalPair_frameJet {k : Type u} [Field k] {X : Scheme.{u}}</span></span>
+<span class="line" id="L200"><a class="ln" href="#L200">200</a><span>    (s : X ⟶ Spec (.of k)) (A : X.Modules) [Stacks.Ample.IsInvertibleModule X A]</span></span>
+<span class="line" id="L201"><a class="ln" href="#L201">201</a><span>    (v : Fin 3 → Γ(A,⊤)) (p : Fin 2 → k) (i : Fin 2)</span></span>
+<span class="line" id="L202"><a class="ln" href="#L202">202</a><span>    (U : X.affineOpens) (e : Γ(A,U.1) ≃ₗ[Γ(X,U.1)] Γ(X,U.1)) (x : X) (hx : x ∈ U.1) :</span></span>
+<span class="line" id="L203"><a class="ln" href="#L203">203</a><span>    letI : Algebra k (X.presheaf.stalk x) := (baseGerm s x).toAlgebra</span></span>
+<span class="line" id="L204"><a class="ln" href="#L204">204</a><span>    pairFrameJet A U e x hx (originalPairSections s A v p i) =</span></span>
+<span class="line" id="L205"><a class="ln" href="#L205">205</a><span>      pairFrameJet A U e x hx (v i.castSucc) - p i • pairFrameJet A U e x hx (v 2) := <span class="keyword">by</span></span></span>
+<span class="line" id="L206"><a class="ln" href="#L206">206</a><span>  letI : Algebra k (X.presheaf.stalk x) := (baseGerm s x).toAlgebra</span></span>
+<span class="line" id="L207"><a class="ln" href="#L207">207</a><span>  unfold pairFrameJet</span></span>
+<span class="line" id="L208"><a class="ln" href="#L208">208</a><span>  <span class="keyword">rw</span> [originalPair_frameGerm,map_sub,map_mul,Algebra.smul_def]</span></span>
+<span class="line" id="L209"><a class="ln" href="#L209">209</a><span>  rfl</span></span>
+<span class="line" id="L210"><a class="ln" href="#L210">210</a><span></span></span>
+<span class="line" id="L211"><a class="ln" href="#L211">211</a><span>private <span class="keyword">theorem</span> span_range_two {R : Type*} [CommRing R] (x : Fin 2 → R) :</span></span>
+<span class="line" id="L212"><a class="ln" href="#L212">212</a><span>    Ideal.span (Set.range x) = Ideal.span {x 0} ⊔ Ideal.span {x 1} := <span class="keyword">by</span></span></span>
+<span class="line" id="L213"><a class="ln" href="#L213">213</a><span>  <span class="keyword">apply</span> le_antisymm</span></span>
+<span class="line" id="L214"><a class="ln" href="#L214">214</a><span>  · <span class="keyword">apply</span> Ideal.span_le.mpr</span></span>
+<span class="line" id="L215"><a class="ln" href="#L215">215</a><span>    rintro a ⟨i,rfl⟩</span></span>
+<span class="line" id="L216"><a class="ln" href="#L216">216</a><span>    fin_cases i</span></span>
+<span class="line" id="L217"><a class="ln" href="#L217">217</a><span>    · <span class="keyword">exact</span> (le_sup_left : Ideal.span {x 0} ≤ Ideal.span {x 0} ⊔ Ideal.span {x 1})</span></span>
+<span class="line" id="L218"><a class="ln" href="#L218">218</a><span>        (Ideal.subset_span (Set.mem_singleton (x 0)))</span></span>
+<span class="line" id="L219"><a class="ln" href="#L219">219</a><span>    · <span class="keyword">exact</span> (le_sup_right : Ideal.span {x 1} ≤ Ideal.span {x 0} ⊔ Ideal.span {x 1})</span></span>
+<span class="line" id="L220"><a class="ln" href="#L220">220</a><span>        (Ideal.subset_span (Set.mem_singleton (x 1)))</span></span>
+<span class="line" id="L221"><a class="ln" href="#L221">221</a><span>  · <span class="keyword">apply</span> sup_le</span></span>
+<span class="line" id="L222"><a class="ln" href="#L222">222</a><span>    · <span class="keyword">exact</span> Ideal.span_mono (Set.singleton_subset_iff.mpr ⟨0,rfl⟩)</span></span>
+<span class="line" id="L223"><a class="ln" href="#L223">223</a><span>    · <span class="keyword">exact</span> Ideal.span_mono (Set.singleton_subset_iff.mpr ⟨1,rfl⟩)</span></span>
+<span class="line" id="L224"><a class="ln" href="#L224">224</a><span></span></span>
+<span class="line" id="L225"><a class="ln" href="#L225">225</a><span>/<span class="comment">-- On the actual closed two-section cut, independence of the two original-field</span></span></span>
+<span class="line" id="L226"><a class="ln" href="#L226">226</a><span>first jets in an affine frame makes the actual local ring regular. -/</span></span>
+<span class="line" id="L227"><a class="ln" href="#L227">227</a><span><span class="keyword">theorem</span> originalPair_regularAt_of_independentJets {k : Type u} [Field k] [IsAlgClosed k]</span></span>
+<span class="line" id="L228"><a class="ln" href="#L228">228</a><span>    {X Y : Scheme.{u}} (s : X ⟶ Spec (.of k)) [Smooth s] (A : X.Modules)</span></span>
+<span class="line" id="L229"><a class="ln" href="#L229">229</a><span>    [Stacks.Ample.IsInvertibleModule X A] (v : Fin 3 → Γ(A,⊤)) (p : Fin 2 → k)</span></span>
+<span class="line" id="L230"><a class="ln" href="#L230">230</a><span>    (j : Y ⟶ X) [IsClosedImmersion j] (equations : j.ker = familyCut A (originalPairSections s A v p))</span></span>
+<span class="line" id="L231"><a class="ln" href="#L231">231</a><span>    (y : Y) (closed : IsClosed ({j y} : Set X)) (U : X.affineOpens) (hy : j y ∈ U.1)</span></span>
+<span class="line" id="L232"><a class="ln" href="#L232">232</a><span>    (e : Γ(A,U.1) ≃ₗ[Γ(X,U.1)] Γ(X,U.1)) :</span></span>
+<span class="line" id="L233"><a class="ln" href="#L233">233</a><span>    <span class="keyword">let</span> x := j y</span></span>
+<span class="line" id="L234"><a class="ln" href="#L234">234</a><span>    letI : Algebra k (X.presheaf.stalk x) := (baseGerm s x).toAlgebra</span></span>
+<span class="line" id="L235"><a class="ln" href="#L235">235</a><span>    <span class="keyword">let</span> l := fun i =&gt; pairFrameJet A U e x hy (v i)</span></span>
+<span class="line" id="L236"><a class="ln" href="#L236">236</a><span>    l 0 - p 0 • l 2 ≠ 0 → l 1 - p 1 • l 2 ∉ k ∙ (l 0 - p 0 • l 2) →</span></span>
+<span class="line" id="L237"><a class="ln" href="#L237">237</a><span>      IsRegularLocalRing (Y.presheaf.stalk y) := <span class="keyword">by</span></span></span>
+<span class="line" id="L238"><a class="ln" href="#L238">238</a><span>  <span class="keyword">let</span> R := X.presheaf.stalk (j y)</span></span>
+<span class="line" id="L239"><a class="ln" href="#L239">239</a><span>  letI : Algebra k R := (baseGerm s (j y)).toAlgebra</span></span>
+<span class="line" id="L240"><a class="ln" href="#L240">240</a><span>  letI : IsRegularLocalRing R := isRegularLocalRing_stalk_of_smooth_over_field s (j y)</span></span>
+<span class="line" id="L241"><a class="ln" href="#L241">241</a><span>  <span class="keyword">let</span> w := originalPairSections s A v p</span></span>
+<span class="line" id="L242"><a class="ln" href="#L242">242</a><span>  <span class="keyword">let</span> f := fun i : Fin 2 =&gt; pairFrameGerm A U e (j y) hy (w i)</span></span>
+<span class="line" id="L243"><a class="ln" href="#L243">243</a><span>  <span class="keyword">let</span> φ := (j.stalkMap y).hom</span></span>
+<span class="line" id="L244"><a class="ln" href="#L244">244</a><span>  <span class="keyword">have</span> hk : RingHom.ker φ = Ideal.span (Set.range f) := <span class="keyword">by</span></span></span>
+<span class="line" id="L245"><a class="ln" href="#L245">245</a><span>    <span class="keyword">rw</span> [← AlgebraicGeometry.IdealSheafData.stalk_ker_of_isClosedImmersion j y,equations]</span></span>
+<span class="line" id="L246"><a class="ln" href="#L246">246</a><span>    <span class="keyword">exact</span> Stacks.Chow.BertiniChain.stalk_familyCut_eq_span A w (j y) U hy e</span></span>
+<span class="line" id="L247"><a class="ln" href="#L247">247</a><span>  <span class="keyword">have</span> hm (i : Fin 2) : f i ∈ maximalIdeal R := <span class="keyword">by</span></span></span>
+<span class="line" id="L248"><a class="ln" href="#L248">248</a><span>    <span class="keyword">apply</span> IsLocalRing.le_maximalIdeal (RingHom.ker_ne_top φ)</span></span>
+<span class="line" id="L249"><a class="ln" href="#L249">249</a><span>    <span class="keyword">rw</span> [hk]</span></span>
+<span class="line" id="L250"><a class="ln" href="#L250">250</a><span>    <span class="keyword">exact</span> Ideal.subset_span ⟨i,rfl⟩</span></span>
+<span class="line" id="L251"><a class="ln" href="#L251">251</a><span>  <span class="keyword">have</span> rational (r : R) : ∃ c : k, r - algebraMap k R c ∈ maximalIdeal R := <span class="keyword">by</span></span></span>
+<span class="line" id="L252"><a class="ln" href="#L252">252</a><span>    <span class="keyword">have</span> onto : Function.Surjective (algebraMap k (ResidueField R)) :=</span></span>
+<span class="line" id="L253"><a class="ln" href="#L253">253</a><span>      (bijective_algebraMap_residueField_of_isClosed s (j y) closed).2</span></span>
+<span class="line" id="L254"><a class="ln" href="#L254">254</a><span>    obtain ⟨c,hc⟩ := onto (residue R r)</span></span>
+<span class="line" id="L255"><a class="ln" href="#L255">255</a><span>    refine ⟨c,Ideal.Quotient.eq_zero_iff_mem.mp ?_⟩</span></span>
+<span class="line" id="L256"><a class="ln" href="#L256">256</a><span>    change algebraMap R (ResidueField R) (r - algebraMap k R c) = 0</span></span>
+<span class="line" id="L257"><a class="ln" href="#L257">257</a><span>    <span class="keyword">rw</span> [map_sub, ← IsScalarTower.algebraMap_apply k R (ResidueField R), hc,</span></span>
+<span class="line" id="L258"><a class="ln" href="#L258">258</a><span>      IsLocalRing.ResidueField.algebraMap_eq R, sub_self]</span></span>
+<span class="line" id="L259"><a class="ln" href="#L259">259</a><span>  refine fun first second =&gt; regularLocal_of_pairJets rational φ (j.stalkMap_surjective y)</span></span>
+<span class="line" id="L260"><a class="ln" href="#L260">260</a><span>    (f 0) (f 1) (hm 0) (hm 1) (hk.trans (span_range_two f)) ?_ ?_</span></span>
+<span class="line" id="L261"><a class="ln" href="#L261">261</a><span>  · change pairFrameJet A U e (j y) hy (w 0) ≠ 0</span></span>
+<span class="line" id="L262"><a class="ln" href="#L262">262</a><span>    <span class="keyword">rw</span> [originalPair_frameJet]</span></span>
+<span class="line" id="L263"><a class="ln" href="#L263">263</a><span>    <span class="keyword">exact</span> first</span></span>
+<span class="line" id="L264"><a class="ln" href="#L264">264</a><span>  · change pairFrameJet A U e (j y) hy (w 1) ∉ k ∙ pairFrameJet A U e (j y) hy (w 0)</span></span>
+<span class="line" id="L265"><a class="ln" href="#L265">265</a><span>    <span class="keyword">rw</span> [originalPair_frameJet,originalPair_frameJet]</span></span>
+<span class="line" id="L266"><a class="ln" href="#L266">266</a><span>    <span class="keyword">exact</span> second</span></span>
+<span class="line" id="L267"><a class="ln" href="#L267">267</a><span></span></span>
+<span class="line" id="L268"><a class="ln" href="#L268">268</a><span><span class="keyword">end</span> FanoThreefolds.PanelE</span></span>
+<span class="line" id="L269"><a class="ln" href="#L269">269</a><span></span></span>
+<span class="line" id="L270"><a class="ln" href="#L270">270</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L271"><a class="ln" href="#L271">271</a><span></span></span>
+<span class="line" id="L272"><a class="ln" href="#L272">272</a><span>section</span></span>
+<span class="line" id="L273"><a class="ln" href="#L273">273</a><span></span></span>
+<span class="line" id="L274"><a class="ln" href="#L274">274</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory Submodule</span></span>
+<span class="line" id="L275"><a class="ln" href="#L275">275</a><span>universe u v w</span></span>
+<span class="line" id="L276"><a class="ln" href="#L276">276</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelE</span></span>
+<span class="line" id="L277"><a class="ln" href="#L277">277</a><span></span></span>
+<span class="line" id="L278"><a class="ln" href="#L278">278</a><span>private <span class="keyword">noncomputable</span> <span class="keyword">def</span> pairBivariate {k : Type*} [Field k] :</span></span>
+<span class="line" id="L279"><a class="ln" href="#L279">279</a><span>    MvPolynomial (Fin 2) k →ₐ[k] Polynomial (Polynomial k) :=</span></span>
+<span class="line" id="L280"><a class="ln" href="#L280">280</a><span>  MvPolynomial.aeval ![Polynomial.C Polynomial.X,Polynomial.X]</span></span>
+<span class="line" id="L281"><a class="ln" href="#L281">281</a><span></span></span>
+<span class="line" id="L282"><a class="ln" href="#L282">282</a><span>private <span class="keyword">theorem</span> pairBivariate_eval {k : Type*} [Field k] (a b : k)</span></span>
+<span class="line" id="L283"><a class="ln" href="#L283">283</a><span>    (P : MvPolynomial (Fin 2) k) :</span></span>
+<span class="line" id="L284"><a class="ln" href="#L284">284</a><span>    ((pairBivariate P).map (Polynomial.evalRingHom a)).eval b = MvPolynomial.eval ![a,b] P := <span class="keyword">by</span></span></span>
+<span class="line" id="L285"><a class="ln" href="#L285">285</a><span>  <span class="keyword">let</span> φ := (Polynomial.evalRingHom b).comp</span></span>
+<span class="line" id="L286"><a class="ln" href="#L286">286</a><span>    ((Polynomial.mapRingHom (Polynomial.evalRingHom a)).comp (pairBivariate (k := k)).toRingHom)</span></span>
+<span class="line" id="L287"><a class="ln" href="#L287">287</a><span>  <span class="keyword">have</span> equal : φ = MvPolynomial.eval ![a,b] := <span class="keyword">by</span></span></span>
+<span class="line" id="L288"><a class="ln" href="#L288">288</a><span>    <span class="keyword">apply</span> MvPolynomial.ringHom_ext</span></span>
+<span class="line" id="L289"><a class="ln" href="#L289">289</a><span>    · <span class="keyword">intro</span> c</span></span>
+<span class="line" id="L290"><a class="ln" href="#L290">290</a><span>      change ((pairBivariate (MvPolynomial.C c)).map (Polynomial.evalRingHom a)).eval b = _</span></span>
+<span class="line" id="L291"><a class="ln" href="#L291">291</a><span>      <span class="keyword">rw</span> [pairBivariate,MvPolynomial.aeval_C,MvPolynomial.eval_C]</span></span>
+<span class="line" id="L292"><a class="ln" href="#L292">292</a><span>      change ((Polynomial.C (Polynomial.C c)).map (Polynomial.evalRingHom a)).eval b = c</span></span>
+<span class="line" id="L293"><a class="ln" href="#L293">293</a><span>      <span class="keyword">simp</span></span></span>
+<span class="line" id="L294"><a class="ln" href="#L294">294</a><span>    · <span class="keyword">intro</span> i</span></span>
+<span class="line" id="L295"><a class="ln" href="#L295">295</a><span>      change ((pairBivariate (MvPolynomial.X i)).map (Polynomial.evalRingHom a)).eval b = _</span></span>
+<span class="line" id="L296"><a class="ln" href="#L296">296</a><span>      <span class="keyword">rw</span> [pairBivariate,MvPolynomial.aeval_X,MvPolynomial.eval_X]</span></span>
+<span class="line" id="L297"><a class="ln" href="#L297">297</a><span>      fin_cases i &lt;;&gt; <span class="keyword">simp</span></span></span>
+<span class="line" id="L298"><a class="ln" href="#L298">298</a><span>  <span class="keyword">exact</span> DFunLike.congr_fun equal P</span></span>
+<span class="line" id="L299"><a class="ln" href="#L299">299</a><span></span></span>
+<span class="line" id="L300"><a class="ln" href="#L300">300</a><span>/<span class="comment">-- Simultaneous first-jet avoidance is possible inside an actual nonempty scheme open</span></span></span>
+<span class="line" id="L301"><a class="ln" href="#L301">301</a><span>of the affine parameter plane, with a point defined over the original infinite field. -/</span></span>
+<span class="line" id="L302"><a class="ln" href="#L302">302</a><span><span class="keyword">theorem</span> exists_pairParameters_in_open {k : Type u} [Field k] [Infinite k]</span></span>
+<span class="line" id="L303"><a class="ln" href="#L303">303</a><span>    {Z : Type v} [Finite Z] (V : Z → Type w) [∀ z, AddCommGroup (V z)] [∀ z, Module k (V z)]</span></span>
+<span class="line" id="L304"><a class="ln" href="#L304">304</a><span>    (l : ∀ z, Fin 3 → V z) (rank : ∀ z, 2 ≤ Module.finrank k (span k (Set.range (l z))))</span></span>
+<span class="line" id="L305"><a class="ln" href="#L305">305</a><span>    (U : (Spec (.of (MvPolynomial (Fin 2) k))).Opens) (hu : U.1.Nonempty) :</span></span>
+<span class="line" id="L306"><a class="ln" href="#L306">306</a><span>    ∃ p : Fin 2 → k, Set.range (Spec.map (CommRingCat.ofHom (MvPolynomial.eval p))) ⊆ U.1 ∧</span></span>
+<span class="line" id="L307"><a class="ln" href="#L307">307</a><span>      ∀ z, l z 0 - p 0 • l z 2 ≠ 0 ∧</span></span>
+<span class="line" id="L308"><a class="ln" href="#L308">308</a><span>        l z 1 - p 1 • l z 2 ∉ k ∙ (l z 0 - p 0 • l z 2) := <span class="keyword">by</span></span></span>
+<span class="line" id="L309"><a class="ln" href="#L309">309</a><span>  classical</span></span>
+<span class="line" id="L310"><a class="ln" href="#L310">310</a><span>  obtain ⟨x,hx⟩ := hu</span></span>
+<span class="line" id="L311"><a class="ln" href="#L311">311</a><span>  obtain ⟨_,⟨P,rfl⟩,hxP,hPU⟩ := PrimeSpectrum.isTopologicalBasis_basic_opens.exists_subset_of_mem_open hx U.2</span></span>
+<span class="line" id="L312"><a class="ln" href="#L312">312</a><span>  <span class="keyword">have</span> hP : P ≠ 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L313"><a class="ln" href="#L313">313</a><span>    <span class="keyword">intro</span> h</span></span>
+<span class="line" id="L314"><a class="ln" href="#L314">314</a><span>    <span class="keyword">exact</span> (PrimeSpectrum.mem_basicOpen P x).mp hxP (h ▸ x.asIdeal.zero_mem)</span></span>
+<span class="line" id="L315"><a class="ln" href="#L315">315</a><span>  <span class="keyword">have</span> hbiv : pairBivariate P ≠ 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L316"><a class="ln" href="#L316">316</a><span>    <span class="keyword">intro</span> e</span></span>
+<span class="line" id="L317"><a class="ln" href="#L317">317</a><span>    <span class="keyword">apply</span> hP</span></span>
+<span class="line" id="L318"><a class="ln" href="#L318">318</a><span>    <span class="keyword">apply</span> MvPolynomial.funext</span></span>
+<span class="line" id="L319"><a class="ln" href="#L319">319</a><span>    <span class="keyword">intro</span> w</span></span>
+<span class="line" id="L320"><a class="ln" href="#L320">320</a><span>    <span class="keyword">have</span> hw : ![w 0,w 1] = w := <span class="keyword">by</span> funext i; fin_cases i &lt;;&gt; rfl</span></span>
+<span class="line" id="L321"><a class="ln" href="#L321">321</a><span>    <span class="keyword">rw</span> [← hw,← pairBivariate_eval,e]</span></span>
+<span class="line" id="L322"><a class="ln" href="#L322">322</a><span>    <span class="keyword">simp</span></span></span>
+<span class="line" id="L323"><a class="ln" href="#L323">323</a><span>  obtain ⟨a,b,eval,hjets⟩ := exists_pairParameters_independentJets V l rank (pairBivariate P) hbiv</span></span>
+<span class="line" id="L324"><a class="ln" href="#L324">324</a><span>  refine ⟨![a,b],?_,hjets⟩</span></span>
+<span class="line" id="L325"><a class="ln" href="#L325">325</a><span>  rintro _ ⟨t,rfl⟩</span></span>
+<span class="line" id="L326"><a class="ln" href="#L326">326</a><span>  <span class="keyword">apply</span> hPU</span></span>
+<span class="line" id="L327"><a class="ln" href="#L327">327</a><span>  <span class="keyword">apply</span> (PrimeSpectrum.mem_basicOpen P _).mpr</span></span>
+<span class="line" id="L328"><a class="ln" href="#L328">328</a><span>  change MvPolynomial.eval ![a,b] P ∉ t.asIdeal</span></span>
+<span class="line" id="L329"><a class="ln" href="#L329">329</a><span>  <span class="keyword">have</span> ht : t = (⊥ : PrimeSpectrum k) := Subsingleton.elim _ _</span></span>
+<span class="line" id="L330"><a class="ln" href="#L330">330</a><span>  <span class="keyword">rw</span> [ht,PrimeSpectrum.asIdeal_bot,Submodule.mem_bot,← pairBivariate_eval]</span></span>
+<span class="line" id="L331"><a class="ln" href="#L331">331</a><span>  <span class="keyword">exact</span> eval</span></span>
+<span class="line" id="L332"><a class="ln" href="#L332">332</a><span></span></span>
+<span class="line" id="L333"><a class="ln" href="#L333">333</a><span><span class="keyword">end</span> FanoThreefolds.PanelE</span></span>
+<span class="line" id="L334"><a class="ln" href="#L334">334</a><span></span></span>
+<span class="line" id="L335"><a class="ln" href="#L335">335</a><span><span class="keyword">end</span></span></span></code></pre></main></body></html>
