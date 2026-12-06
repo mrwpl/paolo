@@ -91,13 +91,13 @@ window.FANO_GRAPH = {
     {
       "id": "G",
       "title": "Shared inputs and high-index cases",
-      "bookPage": 72,
+      "bookPage": 71,
       "description": "Rank-one and high-index packages, linear kernel/finite-avoidance interfaces and regular-cut adjunction/intersection interfaces are verified under their exact hypotheses. Broader reusable packages and remaining model-specific applications retain their separate status."
     },
     {
       "id": "H",
       "title": "The completed cubic proof",
-      "bookPage": 60,
+      "bookPage": 59,
       "description": "Recognition and supplied-model invariants, with the main mathematical proof ingredients. Reduced Bertini pairs are proved after generation, avoiding a circular argument."
     }
   ],
