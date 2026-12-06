@@ -1,0 +1,3 @@
+import FanoThreefolds.PanelEResidualSmallAmpleAscent
+import FanoThreefolds.PanelEResidualSmallAmplePrimitives
+import FanoThreefolds.PanelEResidualSmallAmpleModel

@@ -1,0 +1,386 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FanoThreefolds/PanelEGenusTwoSexticRecognition.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/FanoThreefolds/PanelEGenusTwoSexticRecognition.lean">Raw source</a></p><h1>FanoThreefolds/PanelEGenusTwoSexticRecognition.lean</h1><p class="checkpoint">Accepted checkpoint df9946e03b8515d621627afb0ba9c177b9bf0b79</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> FanoThreefolds.PanelEGenusTwoSexticModel</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span><span class="keyword">import</span> FanoThreefolds.PanelEGenusTwoSexticTarget</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span><span class="keyword">import</span> FanoThreefolds.DoubleCoverAlgebraIdentification</span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span><span class="keyword">import</span> FanoThreefolds.DoubleSolidConstructionBranch</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span><span class="keyword">import</span> FanoThreefolds.PanelEGenusTwoCoverAlgebraProof</span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span></span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span>section</span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span></span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory TopologicalSpace</span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span><span class="keyword">open</span> Stacks.AlgebraicGeometry.ProjPolyChart (projToSpecCoeff polyGrading)</span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span></span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span>universe u</span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span>attribute [local <span class="keyword">instance</span>] MvPolynomial.gradedAlgebra</span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelE</span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span></span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span>attribute [local <span class="keyword">instance</span>] sexticLineInvertible</span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span></span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span>private <span class="keyword">theorem</span> quadraticChart_composite {Y P S : Scheme.{u}}</span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span>    (i : Y ⟶ P) (p : P ⟶ S) (U : P.Opens) :</span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span>    (i.app U).hom.comp (p.appLE ⊤ U (<span class="keyword">by</span> <span class="keyword">simp</span>)).hom =</span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span>      ((i ≫ p).appLE ⊤ (i ⁻¹ᵁ U) (<span class="keyword">by</span> <span class="keyword">simp</span>)).hom := <span class="keyword">by</span></span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span>  <span class="keyword">let</span> c := p.appLE ⊤ U (<span class="keyword">by</span> <span class="keyword">simp</span>)</span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span>  <span class="keyword">apply</span> congrArg (fun m : Γ(S,⊤) ⟶ Γ(Y,i ⁻¹ᵁ U) =&gt; m.hom)</span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span>  <span class="keyword">exact</span> (congrArg (fun g =&gt; c ≫ g) (i.app_eq_appLE (U := U))).trans</span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span>    (Scheme.Hom.appLE_comp_appLE i p ⊤ U (i ⁻¹ᵁ U) (<span class="keyword">by</span> <span class="keyword">simp</span>) le_rfl)</span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span></span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span>/<span class="comment">-- Killing the odd root in each quadratic chart preserves formal smoothness over the field. -/</span></span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span><span class="keyword">theorem</span> quadraticBranch_smooth_of_coverSmooth {k : Type u} [Field k]</span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span>    (N : (DoubleSolidBase k).Modules)</span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span>    [AlgebraicGeometry.SheafOfModules.IsInvertible (DoubleSolidBase k).sheaf.obj</span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span>      (DoubleSolidBase k).ringCatSheaf.property N]</span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span>    (σ : (MMP.Mori.cyclicCoverSituation N).symmetricAlgebra.piece (2 : ℤ) ⟶</span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span>      doubleCoverStructure (DoubleSolidBase k))</span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span>    (D : (DoubleSolidBase k).IdealSheafData) (eqD : MMP.Mori.zeroSchemeIdeal N 2 σ = D)</span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span>    (hs : Smooth (MMP.Mori.cyclicCoverToBase N 2 σ ≫ projToSpecCoeff k 3)) :</span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>    Smooth (D.subschemeι ≫ projToSpecCoeff k 3) := <span class="keyword">by</span></span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span>  <span class="keyword">let</span> i := D.subschemeι</span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span>  <span class="keyword">let</span> π := MMP.Mori.cyclicCoverToBase N 2 σ</span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span>  <span class="keyword">let</span> p := projToSpecCoeff k 3</span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>  letI : Smooth (π ≫ p) := hs</span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>  letI : IsAffineHom π := MMP.Mori.isAffineHom_cyclicCoverToBase N 2 σ</span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span>  letI : Smooth p := Stacks.AlgebraicGeometry.ProjPolyChart.smooth_projToSpecCoeff k 3</span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span>  letI : LocallyOfFinitePresentation (i ≫ p) :=</span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span>    LocallyOfFinitePresentation.iff_locallyOfFiniteType.mpr inferInstance</span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span>  <span class="keyword">have</span> locally (z : D.subscheme) : ∃ V : D.subscheme.affineOpens, z ∈ V.1 ∧</span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span>      ((i ≫ p).appLE ⊤ V.1 le_top).hom.Smooth := <span class="keyword">by</span></span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span>    obtain ⟨U,hz,a,φ,hφ,hφC,hker,hbranch⟩ := MMP.Mori.exists_cyclicCover_chart N 2 σ (i z)</span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span>    refine ⟨⟨i ⁻¹ᵁ U.1, U.2.preimage i⟩, hz, RingHom.smooth_def.2 ⟨?_, ?_⟩⟩</span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span>    · <span class="keyword">have</span> ideal : D.ideal U = Ideal.span {a} := (doubleSolid_affineIdealEq eqD.symm U).trans hbranch</span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span>      <span class="keyword">have</span> cov := (π ≫ p).smooth_appLE (isAffineOpen_top _) (U.2.preimage π) le_top</span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span>      <span class="keyword">rw</span> [← quadraticChart_composite i p U.1]</span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span>      <span class="keyword">apply</span> doubleSolid_formallySmooth_branch_chart (p.appLE ⊤ U.1 le_top).hom φ</span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span>        (i.app U.1).hom a hφ (D.subschemeι_app_surjective U) hker ((D.ker_subschemeι_app U).trans ideal)</span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span>      <span class="keyword">rw</span> [hφC, quadraticChart_composite π p U.1]</span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span>      <span class="keyword">exact</span> (RingHom.smooth_def.1 cov).1</span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span>    · <span class="keyword">exact</span> (i ≫ p).finitePresentation_appLE (isAffineOpen_top _) (U.2.preimage i) le_top</span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span>  choose V mem smoothV using locally</span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span>  <span class="keyword">exact</span> HasRingHomProperty.of_iSup_eq_top (Q := RingHom.Smooth) V</span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span>    (eq_top_iff.mpr fun z _ =&gt; Opens.mem_iSup.mpr ⟨z, mem z⟩) smoothV</span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span></span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span><span class="keyword">theorem</span> sexticBranchSmooth_of_nativeCoverSmooth {k : Type u} [Field k] (F : polyGrading k 3 6)</span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span>    (nz : F.val ≠ 0) (hs : Smooth (sexticDoubleProjection F ≫ projToSpecCoeff k 3)) :</span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span>    IsSmoothSexticBranch F :=</span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span>  quadraticBranch_smooth_of_coverSmooth (sexticLine k) (sexticPairing F) (sexticIdeal F)</span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span>    (sexticBranchIdealAgreement F nz) hs</span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span></span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span><span class="keyword">end</span> FanoThreefolds.PanelE</span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span></span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span></span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span>section</span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span></span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory Opposite</span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span><span class="keyword">open</span> Stacks.AlgebraicGeometry.ProjPolyChart (polyGrading)</span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span><span class="keyword">open</span> AlgebraicGeometry.ProjectiveSpectrum.Proj (degreeSection)</span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span><span class="keyword">open</span> Stacks.AlgebraicGeometry.ReflexiveModules</span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span></span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span>universe u</span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span>attribute [local <span class="keyword">instance</span>] MvPolynomial.gradedAlgebra</span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelE</span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span></span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span>attribute [local <span class="keyword">instance</span>] sexticLineInvertible</span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span></span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span>/<span class="comment">-- The square of an odd module morphism is the degree-two part of the induced graded algebra map. -/</span></span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span><span class="keyword">theorem</span> quadraticOdd_squareEvaluation {Y S : Scheme.{u}} (π : Y ⟶ S)</span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span>    (N : S.Modules) [AlgebraicGeometry.SheafOfModules.IsInvertible S.sheaf.obj S.ringCatSheaf.property N]</span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span>    (i : N ⟶ (Scheme.Modules.pushforward π).obj (doubleCoverStructure Y)) :</span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span>    <span class="keyword">let</span> D := MMP.Mori.cyclicCoverSituation N</span></span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a><span>    ∃ q : D.symmetricAlgebra.piece (2 : ℤ) ⟶ (Scheme.Modules.pushforward π).obj (doubleCoverStructure Y),</span></span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a><span>      ∀ (U : S.Opens) (x y : Γ(N,U)),</span></span>
+<span class="line" id="L91"><a class="ln" href="#L91">91</a><span>        <span class="keyword">let</span> e := (D.symmetricPieceIsoTensorPower 1).inv.val.app (op U)</span></span>
+<span class="line" id="L92"><a class="ln" href="#L92">92</a><span>        (q.val.app (op U) ((D.symmetricAlgebra.mul 1 1).app (op U) (e x) (e y)) : Γ(Y,π ⁻¹ᵁ U)) =</span></span>
+<span class="line" id="L93"><a class="ln" href="#L93">93</a><span>          doubleCoverSectionFunction π i U x * doubleCoverSectionFunction π i U y := <span class="keyword">by</span></span></span>
+<span class="line" id="L94"><a class="ln" href="#L94">94</a><span>  <span class="keyword">let</span> D := MMP.Mori.cyclicCoverSituation N</span></span>
+<span class="line" id="L95"><a class="ln" href="#L95">95</a><span>  <span class="keyword">let</span> R := Stacks.AffineAlgebraEquivalence.pushforwardAlgebra π</span></span>
+<span class="line" id="L96"><a class="ln" href="#L96">96</a><span>  <span class="keyword">let</span> e := D.symmetricPieceIsoTensorPower 1</span></span>
+<span class="line" id="L97"><a class="ln" href="#L97">97</a><span>  <span class="keyword">let</span> E := Stacks.RelativeSpec.unitalHomEquivModuleHom D.symmetricAlgebra R D.symmetricAlgebraGen</span></span>
+<span class="line" id="L98"><a class="ln" href="#L98">98</a><span>    D.isSymmetricAlgebra_symmetricAlgebra</span></span>
+<span class="line" id="L99"><a class="ln" href="#L99">99</a><span>  <span class="keyword">let</span> ψ := E.symm (D.symmetricAlgebraGen ≫ e.hom ≫ i)</span></span>
+<span class="line" id="L100"><a class="ln" href="#L100">100</a><span>  <span class="keyword">have</span> hext : D.symmetricAlgebraGen ≫ ψ.app 1 = D.symmetricAlgebraGen ≫ e.hom ≫ i :=</span></span>
+<span class="line" id="L101"><a class="ln" href="#L101">101</a><span>    E.apply_symm_apply _</span></span>
+<span class="line" id="L102"><a class="ln" href="#L102">102</a><span>  refine ⟨ψ.app 2, ?_⟩</span></span>
+<span class="line" id="L103"><a class="ln" href="#L103">103</a><span>  <span class="keyword">intro</span> U x y</span></span>
+<span class="line" id="L104"><a class="ln" href="#L104">104</a><span>  <span class="keyword">have</span> hx (z : Γ(N,U)) : (ψ.app 1).val.app (op U) (e.inv.val.app (op U) z) =</span></span>
+<span class="line" id="L105"><a class="ln" href="#L105">105</a><span>      doubleCoverSectionFunction π i U z := <span class="keyword">by</span></span></span>
+<span class="line" id="L106"><a class="ln" href="#L106">106</a><span>    <span class="keyword">let</span> b := e.inv.val.app (op U) z</span></span>
+<span class="line" id="L107"><a class="ln" href="#L107">107</a><span>    <span class="keyword">let</span> c := D.symmetricAlgebraGenIso.inv.val.app (op U) b</span></span>
+<span class="line" id="L108"><a class="ln" href="#L108">108</a><span>    <span class="keyword">have</span> hgen : D.symmetricAlgebraGen.val.app (op U) c = b := <span class="keyword">by</span></span></span>
+<span class="line" id="L109"><a class="ln" href="#L109">109</a><span>      <span class="keyword">rw</span> [D.symmetricAlgebraGen_eq]</span></span>
+<span class="line" id="L110"><a class="ln" href="#L110">110</a><span>      <span class="keyword">exact</span> congrArg (fun h =&gt; h.val.app (op U) b) D.symmetricAlgebraGenIso.inv_hom_id</span></span>
+<span class="line" id="L111"><a class="ln" href="#L111">111</a><span>    <span class="keyword">have</span> hval : e.hom.val.app (op U) b = z :=</span></span>
+<span class="line" id="L112"><a class="ln" href="#L112">112</a><span>      congrArg (fun h =&gt; h.val.app (op U) z) e.inv_hom_id</span></span>
+<span class="line" id="L113"><a class="ln" href="#L113">113</a><span>    <span class="keyword">have</span> hcoordinate := congrArg</span></span>
+<span class="line" id="L114"><a class="ln" href="#L114">114</a><span>      (fun f : D.L ⟶ (Scheme.Modules.pushforward π).obj (doubleCoverStructure Y) =&gt;</span></span>
+<span class="line" id="L115"><a class="ln" href="#L115">115</a><span>        (f.val.app (op U) c : Γ(Y,π ⁻¹ᵁ U))) hext</span></span>
+<span class="line" id="L116"><a class="ln" href="#L116">116</a><span>    <span class="keyword">exact</span> (congrArg ((ψ.app 1).val.app (op U)) hgen.symm).trans</span></span>
+<span class="line" id="L117"><a class="ln" href="#L117">117</a><span>      (hcoordinate.trans (congrArg (doubleCoverSectionFunction π i U)</span></span>
+<span class="line" id="L118"><a class="ln" href="#L118">118</a><span>        ((congrArg (e.hom.val.app (op U)) hgen).trans hval)))</span></span>
+<span class="line" id="L119"><a class="ln" href="#L119">119</a><span>  <span class="keyword">exact</span> (ψ.map_mul 1 1 (op U) (e.inv.val.app (op U) x) (e.inv.val.app (op U) y)).trans</span></span>
+<span class="line" id="L120"><a class="ln" href="#L120">120</a><span>    (congrArg₂ (fun a b : Γ(Y,π ⁻¹ᵁ U) =&gt; a * b) (hx x) (hx y))</span></span>
+<span class="line" id="L121"><a class="ln" href="#L121">121</a><span></span></span>
+<span class="line" id="L122"><a class="ln" href="#L122">122</a><span>/<span class="comment">-- Every functional on the symmetric square of O(-3) comes from an ordinary homogeneous sextic. -/</span></span></span>
+<span class="line" id="L123"><a class="ln" href="#L123">123</a><span><span class="keyword">theorem</span> sexticPairing_surjective (k : Type u) [Field k] :</span></span>
+<span class="line" id="L124"><a class="ln" href="#L124">124</a><span>    Function.Surjective (@sexticPairing k _) := <span class="keyword">by</span></span></span>
+<span class="line" id="L125"><a class="ln" href="#L125">125</a><span>  <span class="keyword">intro</span> σ</span></span>
+<span class="line" id="L126"><a class="ln" href="#L126">126</a><span>  <span class="keyword">let</span> T := doubleSolidTwist k 6</span></span>
+<span class="line" id="L127"><a class="ln" href="#L127">127</a><span>  <span class="keyword">let</span> P := DoubleSolidBase k</span></span>
+<span class="line" id="L128"><a class="ln" href="#L128">128</a><span>  letI : AlgebraicGeometry.SheafOfModules.IsInvertible P.sheaf.obj P.ringCatSheaf.property T :=</span></span>
+<span class="line" id="L129"><a class="ln" href="#L129">129</a><span>    (Stacks.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ _).1 (doubleSolidTwistInvertible k 6)</span></span>
+<span class="line" id="L130"><a class="ln" href="#L130">130</a><span>  <span class="keyword">let</span> e := sexticSquareDualIso k</span></span>
+<span class="line" id="L131"><a class="ln" href="#L131">131</a><span>  obtain ⟨z,hz⟩ := exists_globalSection_of_dualFunctional T (e.inv ≫ σ)</span></span>
+<span class="line" id="L132"><a class="ln" href="#L132">132</a><span>  obtain ⟨F,hF⟩ := (Stacks.ProjectiveSpace.Cohomology.bijective_degreeSection_mvPolynomial k 3 6).2 z</span></span>
+<span class="line" id="L133"><a class="ln" href="#L133">133</a><span>  refine ⟨F, ?_⟩</span></span>
+<span class="line" id="L134"><a class="ln" href="#L134">134</a><span>  change e.hom ≫ dualEvalHom T (degreeSection (polyGrading k 3) 6 F) = σ</span></span>
+<span class="line" id="L135"><a class="ln" href="#L135">135</a><span>  <span class="keyword">rw</span> [hF, hz]</span></span>
+<span class="line" id="L136"><a class="ln" href="#L136">136</a><span>  <span class="keyword">exact</span> e.hom_inv_id_assoc σ</span></span>
+<span class="line" id="L137"><a class="ln" href="#L137">137</a><span></span></span>
+<span class="line" id="L138"><a class="ln" href="#L138">138</a><span><span class="keyword">end</span> FanoThreefolds.PanelE</span></span>
+<span class="line" id="L139"><a class="ln" href="#L139">139</a><span></span></span>
+<span class="line" id="L140"><a class="ln" href="#L140">140</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L141"><a class="ln" href="#L141">141</a><span></span></span>
+<span class="line" id="L142"><a class="ln" href="#L142">142</a><span>section</span></span>
+<span class="line" id="L143"><a class="ln" href="#L143">143</a><span></span></span>
+<span class="line" id="L144"><a class="ln" href="#L144">144</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite</span></span>
+<span class="line" id="L145"><a class="ln" href="#L145">145</a><span><span class="keyword">open</span> Stacks.AlgebraicGeometry.ProjPolyChart (polyGrading projToSpecCoeff)</span></span>
+<span class="line" id="L146"><a class="ln" href="#L146">146</a><span><span class="keyword">open</span> Stacks.AlgebraicGeometry.ReflexiveModules</span></span>
+<span class="line" id="L147"><a class="ln" href="#L147">147</a><span><span class="keyword">open</span> AlgebraicGeometry.ProjectiveSpectrum.Proj (degreeSection degreeSection_zero)</span></span>
+<span class="line" id="L148"><a class="ln" href="#L148">148</a><span></span></span>
+<span class="line" id="L149"><a class="ln" href="#L149">149</a><span>universe u</span></span>
+<span class="line" id="L150"><a class="ln" href="#L150">150</a><span>attribute [local <span class="keyword">instance</span>] MvPolynomial.gradedAlgebra</span></span>
+<span class="line" id="L151"><a class="ln" href="#L151">151</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelE</span></span>
+<span class="line" id="L152"><a class="ln" href="#L152">152</a><span></span></span>
+<span class="line" id="L153"><a class="ln" href="#L153">153</a><span>attribute [local <span class="keyword">instance</span>] sexticLineInvertible</span></span>
+<span class="line" id="L154"><a class="ln" href="#L154">154</a><span></span></span>
+<span class="line" id="L155"><a class="ln" href="#L155">155</a><span>private <span class="keyword">theorem</span> evenOddCoordinates {S Y : Scheme.{u}} (π : Y ⟶ S) (N : S.Modules)</span></span>
+<span class="line" id="L156"><a class="ln" href="#L156">156</a><span>    (i : N ⟶ (Scheme.Modules.pushforward π).obj (doubleCoverStructure Y))</span></span>
+<span class="line" id="L157"><a class="ln" href="#L157">157</a><span>    (e : (Scheme.Modules.pushforward π).obj (doubleCoverStructure Y) ≅ doubleCoverStructure S ⊞ N)</span></span>
+<span class="line" id="L158"><a class="ln" href="#L158">158</a><span>    (e₀ : biprod.inl ≫ e.inv = doubleCoverUnitHom π)</span></span>
+<span class="line" id="L159"><a class="ln" href="#L159">159</a><span>    (e₁ : biprod.inr ≫ e.inv = i) (U : S.Opens) :</span></span>
+<span class="line" id="L160"><a class="ln" href="#L160">160</a><span>    Function.Bijective (fun p : Γ(S,U) × Γ(N,U) =&gt; π.app U p.1 + doubleCoverSectionFunction π i U p.2) := <span class="keyword">by</span></span></span>
+<span class="line" id="L161"><a class="ln" href="#L161">161</a><span>  <span class="keyword">let</span> O := doubleCoverStructure S</span></span>
+<span class="line" id="L162"><a class="ln" href="#L162">162</a><span>  <span class="keyword">let</span> V := op U</span></span>
+<span class="line" id="L163"><a class="ln" href="#L163">163</a><span>  <span class="keyword">let</span> z : Γ(S,U) × Γ(N,U) ≃ (O ⊞ N).val.obj V := {</span></span>
+<span class="line" id="L164"><a class="ln" href="#L164">164</a><span>    toFun v := _root_.SheafOfModules.biprodInl O N V v.1 + _root_.SheafOfModules.biprodInr O N V v.2</span></span>
+<span class="line" id="L165"><a class="ln" href="#L165">165</a><span>    invFun t := (_root_.SheafOfModules.biprodFst O N V t, _root_.SheafOfModules.biprodSnd O N V t)</span></span>
+<span class="line" id="L166"><a class="ln" href="#L166">166</a><span>    left_inv := fun ⟨a,b⟩ =&gt; <span class="keyword">by</span></span></span>
+<span class="line" id="L167"><a class="ln" href="#L167">167</a><span>      <span class="keyword">apply</span> Prod.ext</span></span>
+<span class="line" id="L168"><a class="ln" href="#L168">168</a><span>      · <span class="keyword">exact</span> (map_add (_root_.SheafOfModules.biprodFst O N V) _ _).trans</span></span>
+<span class="line" id="L169"><a class="ln" href="#L169">169</a><span>          ((congrArg₂ (· + ·) (_root_.SheafOfModules.biprodFst_inl O N V a)</span></span>
+<span class="line" id="L170"><a class="ln" href="#L170">170</a><span>            (_root_.SheafOfModules.biprodFst_inr O N V b)).trans (add_zero a))</span></span>
+<span class="line" id="L171"><a class="ln" href="#L171">171</a><span>      · <span class="keyword">exact</span> (map_add (_root_.SheafOfModules.biprodSnd O N V) _ _).trans</span></span>
+<span class="line" id="L172"><a class="ln" href="#L172">172</a><span>          ((congrArg₂ (· + ·) (_root_.SheafOfModules.biprodSnd_inl O N V a)</span></span>
+<span class="line" id="L173"><a class="ln" href="#L173">173</a><span>            (_root_.SheafOfModules.biprodSnd_inr O N V b)).trans (zero_add b))</span></span>
+<span class="line" id="L174"><a class="ln" href="#L174">174</a><span>    right_inv := _root_.SheafOfModules.biprodSections_total O N V }</span></span>
+<span class="line" id="L175"><a class="ln" href="#L175">175</a><span>  <span class="keyword">let</span> ev := _root_.SheafOfModules.evaluation S.ringCatSheaf V</span></span>
+<span class="line" id="L176"><a class="ln" href="#L176">176</a><span>  <span class="keyword">have</span> coordinates (p : Γ(S,U) × Γ(N,U)) :</span></span>
+<span class="line" id="L177"><a class="ln" href="#L177">177</a><span>      (ev.mapIso e.symm).toLinearEquiv (z p) = π.app U p.1 + doubleCoverSectionFunction π i U p.2 := <span class="keyword">by</span></span></span>
+<span class="line" id="L178"><a class="ln" href="#L178">178</a><span>    change e.inv.val.app V (_root_.SheafOfModules.biprodInl O N V p.1 + _root_.SheafOfModules.biprodInr O N V p.2) = _</span></span>
+<span class="line" id="L179"><a class="ln" href="#L179">179</a><span>    <span class="keyword">exact</span> ((e.inv.val.app V).hom.map_add _ _).trans &lt;| congrArg₂ (fun v w : Γ(Y,π ⁻¹ᵁ U) =&gt; v+w)</span></span>
+<span class="line" id="L180"><a class="ln" href="#L180">180</a><span>      (congrArg (fun f : O ⟶ (Scheme.Modules.pushforward π).obj (doubleCoverStructure Y) =&gt;</span></span>
+<span class="line" id="L181"><a class="ln" href="#L181">181</a><span>        f.val.app V p.1) e₀)</span></span>
+<span class="line" id="L182"><a class="ln" href="#L182">182</a><span>      (congrArg (fun f : N ⟶ (Scheme.Modules.pushforward π).obj (doubleCoverStructure Y) =&gt;</span></span>
+<span class="line" id="L183"><a class="ln" href="#L183">183</a><span>        f.val.app V p.2) e₁)</span></span>
+<span class="line" id="L184"><a class="ln" href="#L184">184</a><span>  <span class="keyword">exact</span> (funext coordinates) ▸ (ev.mapIso e.symm).toLinearEquiv.bijective.comp z.bijective</span></span>
+<span class="line" id="L185"><a class="ln" href="#L185">185</a><span></span></span>
+<span class="line" id="L186"><a class="ln" href="#L186">186</a><span>private <span class="keyword">theorem</span> zeroSextic_product {k : Type u} [Field k] (U : (DoubleSolidBase k).Opens)</span></span>
+<span class="line" id="L187"><a class="ln" href="#L187">187</a><span>    (x y : Γ(sexticLine k,U)) : sexticOddProduct (k := k) 0 U x y = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L188"><a class="ln" href="#L188">188</a><span>  <span class="keyword">let</span> T := doubleSolidTwist k 6</span></span>
+<span class="line" id="L189"><a class="ln" href="#L189">189</a><span>  <span class="keyword">let</span> D := sexticSituation k</span></span>
+<span class="line" id="L190"><a class="ln" href="#L190">190</a><span>  <span class="keyword">let</span> e := (D.symmetricPieceIsoTensorPower 1).inv.val.app (op U)</span></span>
+<span class="line" id="L191"><a class="ln" href="#L191">191</a><span>  <span class="keyword">let</span> t := (sexticSquareDualIso k).hom.val.app (op U) ((D.symmetricAlgebra.mul 1 1).app (op U) (e x) (e y))</span></span>
+<span class="line" id="L192"><a class="ln" href="#L192">192</a><span>  <span class="keyword">let</span> r := T.presheaf.map (homOfLE (le_top : U ≤ ⊤)).op</span></span>
+<span class="line" id="L193"><a class="ln" href="#L193">193</a><span>  change dualEvalLinearMap T t (r (degreeSection (polyGrading k 3) 6 0)) = 0</span></span>
+<span class="line" id="L194"><a class="ln" href="#L194">194</a><span>  <span class="keyword">rw</span> [degreeSection_zero]</span></span>
+<span class="line" id="L195"><a class="ln" href="#L195">195</a><span>  <span class="keyword">exact</span> (congrArg (dualEvalLinearMap T t) r.hom.map_zero).trans (dualEvalLinearMap T t).map_zero</span></span>
+<span class="line" id="L196"><a class="ln" href="#L196">196</a><span></span></span>
+<span class="line" id="L197"><a class="ln" href="#L197">197</a><span>/<span class="comment">-- A zero polynomial would force every odd function to be nilpotent on a reduced source. -/</span></span></span>
+<span class="line" id="L198"><a class="ln" href="#L198">198</a><span><span class="keyword">theorem</span> sexticEquation_ne_zero {k : Type u} [Field k] {X : Scheme.{u}} [IsReduced X]</span></span>
+<span class="line" id="L199"><a class="ln" href="#L199">199</a><span>    (π : X ⟶ DoubleSolidBase k) (F : polyGrading k 3 6) (algebra : HasSexticPushforwardAlgebra π F) :</span></span>
+<span class="line" id="L200"><a class="ln" href="#L200">200</a><span>    F.val ≠ 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L201"><a class="ln" href="#L201">201</a><span>  <span class="keyword">intro</span> h0</span></span>
+<span class="line" id="L202"><a class="ln" href="#L202">202</a><span>  obtain rfl : F = 0 := Subtype.ext h0</span></span>
+<span class="line" id="L203"><a class="ln" href="#L203">203</a><span>  obtain ⟨i,bij,mul⟩ := algebra</span></span>
+<span class="line" id="L204"><a class="ln" href="#L204">204</a><span>  <span class="keyword">let</span> P := DoubleSolidBase k</span></span>
+<span class="line" id="L205"><a class="ln" href="#L205">205</a><span>  <span class="keyword">let</span> N := sexticLine k</span></span>
+<span class="line" id="L206"><a class="ln" href="#L206">206</a><span>  letI : IsIntegral P := Stacks.AlgebraicGeometry.ProjPolyChart.isIntegral_proj k 3</span></span>
+<span class="line" id="L207"><a class="ln" href="#L207">207</a><span>  <span class="keyword">let</span> p : P := genericPoint P</span></span>
+<span class="line" id="L208"><a class="ln" href="#L208">208</a><span>  obtain ⟨V,mem,_,⟨b⟩⟩ :=</span></span>
+<span class="line" id="L209"><a class="ln" href="#L209">209</a><span>    exists_affineOpen_dualBasisOne_of_isInvertible N p (show p ∈ (⊤ : P.Opens) from trivial)</span></span>
+<span class="line" id="L210"><a class="ln" href="#L210">210</a><span>  letI : Nonempty (V.1 : P.Opens) := ⟨⟨p,mem⟩⟩</span></span>
+<span class="line" id="L211"><a class="ln" href="#L211">211</a><span>  <span class="keyword">let</span> x := dualBasisSection N b</span></span>
+<span class="line" id="L212"><a class="ln" href="#L212">212</a><span>  <span class="keyword">let</span> v := doubleCoverSectionFunction π i V.1</span></span>
+<span class="line" id="L213"><a class="ln" href="#L213">213</a><span>  <span class="keyword">have</span> zero : v x = 0 := (show IsNilpotent (v x) from ⟨2,</span></span>
+<span class="line" id="L214"><a class="ln" href="#L214">214</a><span>    (pow_two _).trans ((mul V.1 x x).trans</span></span>
+<span class="line" id="L215"><a class="ln" href="#L215">215</a><span>      ((congrArg (π.app V.1).hom (zeroSextic_product V.1 x x)).trans (π.app V.1).hom.map_zero))⟩).eq_zero</span></span>
+<span class="line" id="L216"><a class="ln" href="#L216">216</a><span>  <span class="keyword">have</span> zero&#x27; : v 0 = 0 := (i.val.app (op V.1)).hom.map_zero</span></span>
+<span class="line" id="L217"><a class="ln" href="#L217">217</a><span>  <span class="keyword">have</span> pair : ((0 : Γ(P,V.1)), x) = (0,0) := (bij V.1).1</span></span>
+<span class="line" id="L218"><a class="ln" href="#L218">218</a><span>    (congrArg (fun a : Γ(X,π ⁻¹ᵁ V.1) =&gt; π.app V.1 0 + a) (zero.trans zero&#x27;.symm))</span></span>
+<span class="line" id="L219"><a class="ln" href="#L219">219</a><span>  <span class="keyword">have</span> val : dualEvalLinearMap N (dualBasisCoord N b) x = (1 : Γ(P,V.1)) := evalAt_dualBasisSection b</span></span>
+<span class="line" id="L220"><a class="ln" href="#L220">220</a><span>  <span class="keyword">rw</span> [show x = 0 from congrArg Prod.snd pair, map_zero] at val</span></span>
+<span class="line" id="L221"><a class="ln" href="#L221">221</a><span>  <span class="keyword">exact</span> zero_ne_one val</span></span>
+<span class="line" id="L222"><a class="ln" href="#L222">222</a><span></span></span>
+<span class="line" id="L223"><a class="ln" href="#L223">223</a><span>/<span class="comment">-- The same finite morphism and its normalized trace supply the polynomial and its multiplication. -/</span></span></span>
+<span class="line" id="L224"><a class="ln" href="#L224">224</a><span><span class="keyword">theorem</span> sexticEquation_of_coverAlgebra {k : Type u} [Field k] [CharZero k] {X : Scheme.{u}}</span></span>
+<span class="line" id="L225"><a class="ln" href="#L225">225</a><span>    [IsIntegral X] (π : X ⟶ DoubleSolidBase k) [IsFinite π] [IsDominant π]</span></span>
+<span class="line" id="L226"><a class="ln" href="#L226">226</a><span>    (algebra : GenusTwoCoverAlgebraData π) :</span></span>
+<span class="line" id="L227"><a class="ln" href="#L227">227</a><span>    ∃ F : polyGrading k 3 6, F.val ≠ 0 ∧ HasSexticPushforwardAlgebra π F := <span class="keyword">by</span></span></span>
+<span class="line" id="L228"><a class="ln" href="#L228">228</a><span>  <span class="keyword">let</span> P := DoubleSolidBase k</span></span>
+<span class="line" id="L229"><a class="ln" href="#L229">229</a><span>  <span class="keyword">let</span> O := doubleCoverStructure P</span></span>
+<span class="line" id="L230"><a class="ln" href="#L230">230</a><span>  <span class="keyword">let</span> N := sexticLine k</span></span>
+<span class="line" id="L231"><a class="ln" href="#L231">231</a><span>  letI : IsIntegral P := Stacks.AlgebraicGeometry.ProjPolyChart.isIntegral_proj k 3</span></span>
+<span class="line" id="L232"><a class="ln" href="#L232">232</a><span>  letI : Smooth (projToSpecCoeff k 3) := Stacks.AlgebraicGeometry.ProjPolyChart.smooth_projToSpecCoeff k 3</span></span>
+<span class="line" id="L233"><a class="ln" href="#L233">233</a><span>  letI : IsNormal P := isNormal_of_isRegular P (isRegular_of_smooth_over_field (projToSpecCoeff k 3))</span></span>
+<span class="line" id="L234"><a class="ln" href="#L234">234</a><span>  <span class="keyword">let</span> τ := doubleCoverTrace (projToSpecCoeff k 3) π</span></span>
+<span class="line" id="L235"><a class="ln" href="#L235">235</a><span>  obtain ⟨b,e,_,even,odd,product⟩ := algebra</span></span>
+<span class="line" id="L236"><a class="ln" href="#L236">236</a><span>  <span class="keyword">let</span> i : N ⟶ _ := b.inv ≫ kernel.ι τ</span></span>
+<span class="line" id="L237"><a class="ln" href="#L237">237</a><span>  <span class="keyword">have</span> kernelEq : i ≫ τ = (0 : N ⟶ O) :=</span></span>
+<span class="line" id="L238"><a class="ln" href="#L238">238</a><span>    (Category.assoc b.inv (kernel.ι τ) τ).trans &lt;|</span></span>
+<span class="line" id="L239"><a class="ln" href="#L239">239</a><span>      (congrArg (fun f : kernel τ ⟶ O =&gt; b.inv ≫ f) (kernel.condition τ)).trans (comp_zero (f := b.inv))</span></span>
+<span class="line" id="L240"><a class="ln" href="#L240">240</a><span>  obtain ⟨q,square⟩ := quadraticOdd_squareEvaluation π N i</span></span>
+<span class="line" id="L241"><a class="ln" href="#L241">241</a><span>  obtain ⟨F,pairing⟩ := sexticPairing_surjective k (q ≫ τ)</span></span>
+<span class="line" id="L242"><a class="ln" href="#L242">242</a><span>  <span class="keyword">have</span> intrinsic : HasSexticPushforwardAlgebra π F := <span class="keyword">by</span></span></span>
+<span class="line" id="L243"><a class="ln" href="#L243">243</a><span>    refine ⟨i,evenOddCoordinates π N i e even odd,?_⟩</span></span>
+<span class="line" id="L244"><a class="ln" href="#L244">244</a><span>    <span class="keyword">intro</span> U x y</span></span>
+<span class="line" id="L245"><a class="ln" href="#L245">245</a><span>    <span class="keyword">have</span> tr (a : Γ(N,U)) : τ.val.app (op U) (doubleCoverSectionFunction π i U a) = 0 :=</span></span>
+<span class="line" id="L246"><a class="ln" href="#L246">246</a><span>      congrArg (fun h : N ⟶ O =&gt; (h.val.app (op U) a : Γ(P,U))) kernelEq</span></span>
+<span class="line" id="L247"><a class="ln" href="#L247">247</a><span>    refine (product U _ _ (tr x) (tr y)).trans &lt;| congrArg (π.app U).hom ?_</span></span>
+<span class="line" id="L248"><a class="ln" href="#L248">248</a><span>    unfold sexticOddProduct</span></span>
+<span class="line" id="L249"><a class="ln" href="#L249">249</a><span>    <span class="keyword">rw</span> [pairing]</span></span>
+<span class="line" id="L250"><a class="ln" href="#L250">250</a><span>    <span class="keyword">exact</span> congrArg (τ.val.app (op U)) (square U x y).symm</span></span>
+<span class="line" id="L251"><a class="ln" href="#L251">251</a><span>  <span class="keyword">exact</span> ⟨F, sexticEquation_ne_zero π F intrinsic, intrinsic⟩</span></span>
+<span class="line" id="L252"><a class="ln" href="#L252">252</a><span></span></span>
+<span class="line" id="L253"><a class="ln" href="#L253">253</a><span><span class="keyword">end</span> FanoThreefolds.PanelE</span></span>
+<span class="line" id="L254"><a class="ln" href="#L254">254</a><span></span></span>
+<span class="line" id="L255"><a class="ln" href="#L255">255</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L256"><a class="ln" href="#L256">256</a><span></span></span>
+<span class="line" id="L257"><a class="ln" href="#L257">257</a><span>section</span></span>
+<span class="line" id="L258"><a class="ln" href="#L258">258</a><span></span></span>
+<span class="line" id="L259"><a class="ln" href="#L259">259</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite</span></span>
+<span class="line" id="L260"><a class="ln" href="#L260">260</a><span><span class="keyword">open</span> Stacks.AlgebraicGeometry.ProjPolyChart (polyGrading)</span></span>
+<span class="line" id="L261"><a class="ln" href="#L261">261</a><span><span class="keyword">open</span> Stacks.AffineAlgebraEquivalence (pushforwardAlgebra isQuasicoherent_pushforwardAlgebra)</span></span>
+<span class="line" id="L262"><a class="ln" href="#L262">262</a><span></span></span>
+<span class="line" id="L263"><a class="ln" href="#L263">263</a><span>universe u</span></span>
+<span class="line" id="L264"><a class="ln" href="#L264">264</a><span>attribute [local <span class="keyword">instance</span>] MvPolynomial.gradedAlgebra</span></span>
+<span class="line" id="L265"><a class="ln" href="#L265">265</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelE</span></span>
+<span class="line" id="L266"><a class="ln" href="#L266">266</a><span></span></span>
+<span class="line" id="L267"><a class="ln" href="#L267">267</a><span>private <span class="keyword">theorem</span> multiplicative_of_oddProducts</span></span>
+<span class="line" id="L268"><a class="ln" href="#L268">268</a><span>    {R C D M : Type*} [CommRing R] [CommRing C] [CommRing D]</span></span>
+<span class="line" id="L269"><a class="ln" href="#L269">269</a><span>    (a : R →+* C) (b : R →+* D) (f : C →+ D) (i : M → C)</span></span>
+<span class="line" id="L270"><a class="ln" href="#L270">270</a><span>    (unitMap : ∀ r, f (a r) = b r)</span></span>
+<span class="line" id="L271"><a class="ln" href="#L271">271</a><span>    (scalarMap : ∀ r t, f (a r * t) = b r * f t)</span></span>
+<span class="line" id="L272"><a class="ln" href="#L272">272</a><span>    (span : Function.Surjective (fun v : R × M =&gt; a v.1 + i v.2))</span></span>
+<span class="line" id="L273"><a class="ln" href="#L273">273</a><span>    (oddMap : ∀ x y, f (i x * i y) = f (i x) * f (i y)) :</span></span>
+<span class="line" id="L274"><a class="ln" href="#L274">274</a><span>    ∀ z t, f (z * t) = f z * f t := <span class="keyword">by</span></span></span>
+<span class="line" id="L275"><a class="ln" href="#L275">275</a><span>  rintro z t</span></span>
+<span class="line" id="L276"><a class="ln" href="#L276">276</a><span>  obtain ⟨⟨r,x⟩,rfl⟩ := span z</span></span>
+<span class="line" id="L277"><a class="ln" href="#L277">277</a><span>  obtain ⟨⟨s,y⟩,rfl⟩ := span t</span></span>
+<span class="line" id="L278"><a class="ln" href="#L278">278</a><span>  <span class="keyword">simp</span> only [add_mul, mul_add, map_add, mul_comm (i x) (a s), scalarMap, oddMap, unitMap]</span></span>
+<span class="line" id="L279"><a class="ln" href="#L279">279</a><span>  ring</span></span>
+<span class="line" id="L280"><a class="ln" href="#L280">280</a><span></span></span>
+<span class="line" id="L281"><a class="ln" href="#L281">281</a><span>private <span class="keyword">noncomputable</span> <span class="keyword">abbrev</span> imageUnit {S X : Scheme.{u}} (π : X ⟶ S) :=</span></span>
+<span class="line" id="L282"><a class="ln" href="#L282">282</a><span>  (Scheme.Modules.pushforward π).obj (doubleCoverStructure X)</span></span>
+<span class="line" id="L283"><a class="ln" href="#L283">283</a><span></span></span>
+<span class="line" id="L284"><a class="ln" href="#L284">284</a><span>private <span class="keyword">noncomputable</span> <span class="keyword">def</span> algebraIsoOfSexticProducts {k : Type u} [Field k] {X Y : Scheme.{u}}</span></span>
+<span class="line" id="L285"><a class="ln" href="#L285">285</a><span>    (π : X ⟶ DoubleSolidBase k) (p : Y ⟶ DoubleSolidBase k) (F : polyGrading k 3 6)</span></span>
+<span class="line" id="L286"><a class="ln" href="#L286">286</a><span>    (hx : HasSexticPushforwardAlgebra π F) (hy : HasSexticPushforwardAlgebra p F) :</span></span>
+<span class="line" id="L287"><a class="ln" href="#L287">287</a><span>    pushforwardAlgebra π ≅ pushforwardAlgebra p := <span class="keyword">by</span></span></span>
+<span class="line" id="L288"><a class="ln" href="#L288">288</a><span>  classical</span></span>
+<span class="line" id="L289"><a class="ln" href="#L289">289</a><span>  <span class="keyword">let</span> S := DoubleSolidBase k</span></span>
+<span class="line" id="L290"><a class="ln" href="#L290">290</a><span>  <span class="keyword">let</span> N := sexticLine k</span></span>
+<span class="line" id="L291"><a class="ln" href="#L291">291</a><span>  <span class="keyword">let</span> i := hx.choose</span></span>
+<span class="line" id="L292"><a class="ln" href="#L292">292</a><span>  <span class="keyword">let</span> j := hy.choose</span></span>
+<span class="line" id="L293"><a class="ln" href="#L293">293</a><span>  obtain ⟨bi,mi⟩ := hx.choose_spec</span></span>
+<span class="line" id="L294"><a class="ln" href="#L294">294</a><span>  obtain ⟨bj,mj⟩ := hy.choose_spec</span></span>
+<span class="line" id="L295"><a class="ln" href="#L295">295</a><span>  <span class="keyword">let</span> b₁ := doubleCoverModuleIsoOfCoordinates π N i bi</span></span>
+<span class="line" id="L296"><a class="ln" href="#L296">296</a><span>  <span class="keyword">let</span> b₂ := doubleCoverModuleIsoOfCoordinates p N j bj</span></span>
+<span class="line" id="L297"><a class="ln" href="#L297">297</a><span>  <span class="keyword">let</span> e : imageUnit π ≅ imageUnit p := b₁ ≪≫ b₂.symm</span></span>
+<span class="line" id="L298"><a class="ln" href="#L298">298</a><span>  <span class="keyword">have</span> evenEq : doubleCoverUnitHom π ≫ e.hom = doubleCoverUnitHom p := <span class="keyword">by</span></span></span>
+<span class="line" id="L299"><a class="ln" href="#L299">299</a><span>    <span class="keyword">have</span> incl : biprod.inl ≫ b₁.inv = doubleCoverUnitHom π :=</span></span>
+<span class="line" id="L300"><a class="ln" href="#L300">300</a><span>      doubleCoverModuleIsoOfCoordinates_even π N i bi</span></span>
+<span class="line" id="L301"><a class="ln" href="#L301">301</a><span>    calc</span></span>
+<span class="line" id="L302"><a class="ln" href="#L302">302</a><span>      doubleCoverUnitHom π ≫ e.hom = (biprod.inl ≫ b₁.inv) ≫ e.hom :=</span></span>
+<span class="line" id="L303"><a class="ln" href="#L303">303</a><span>        congrArg (fun f : doubleCoverStructure S ⟶ imageUnit π =&gt; f ≫ e.hom) incl.symm</span></span>
+<span class="line" id="L304"><a class="ln" href="#L304">304</a><span>      _ = biprod.inl ≫ b₂.inv := <span class="keyword">by</span> <span class="keyword">simp</span> [e]</span></span>
+<span class="line" id="L305"><a class="ln" href="#L305">305</a><span>      _ = doubleCoverUnitHom p := doubleCoverModuleIsoOfCoordinates_even p N j bj</span></span>
+<span class="line" id="L306"><a class="ln" href="#L306">306</a><span>  <span class="keyword">have</span> oddEq : i ≫ e.hom = j := <span class="keyword">by</span></span></span>
+<span class="line" id="L307"><a class="ln" href="#L307">307</a><span>    calc</span></span>
+<span class="line" id="L308"><a class="ln" href="#L308">308</a><span>      i ≫ e.hom = (biprod.inr ≫ b₁.inv) ≫ e.hom :=</span></span>
+<span class="line" id="L309"><a class="ln" href="#L309">309</a><span>        congrArg (fun f : N ⟶ imageUnit π =&gt; f ≫ e.hom)</span></span>
+<span class="line" id="L310"><a class="ln" href="#L310">310</a><span>          (doubleCoverModuleIsoOfCoordinates_odd π N i bi).symm</span></span>
+<span class="line" id="L311"><a class="ln" href="#L311">311</a><span>      _ = biprod.inr ≫ b₂.inv := <span class="keyword">by</span> <span class="keyword">simp</span> [e]</span></span>
+<span class="line" id="L312"><a class="ln" href="#L312">312</a><span>      _ = j := doubleCoverModuleIsoOfCoordinates_odd p N j bj</span></span>
+<span class="line" id="L313"><a class="ln" href="#L313">313</a><span>  <span class="keyword">let</span> φ (U : S.Opens) : Γ(X,π ⁻¹ᵁ U) →+ Γ(Y,p ⁻¹ᵁ U) :=</span></span>
+<span class="line" id="L314"><a class="ln" href="#L314">314</a><span>    (e.hom.val.app (op U)).hom.toAddMonoidHom</span></span>
+<span class="line" id="L315"><a class="ln" href="#L315">315</a><span>  <span class="keyword">have</span> base (U : S.Opens) (a : Γ(S,U)) : φ U (π.app U a) = p.app U a :=</span></span>
+<span class="line" id="L316"><a class="ln" href="#L316">316</a><span>    congrArg (fun f : doubleCoverStructure S ⟶ imageUnit p =&gt; f.val.app (op U) a) evenEq</span></span>
+<span class="line" id="L317"><a class="ln" href="#L317">317</a><span>  <span class="keyword">have</span> odd (U : S.Opens) (x : Γ(N,U)) :</span></span>
+<span class="line" id="L318"><a class="ln" href="#L318">318</a><span>      φ U (doubleCoverSectionFunction π i U x) = doubleCoverSectionFunction p j U x :=</span></span>
+<span class="line" id="L319"><a class="ln" href="#L319">319</a><span>    congrArg (fun f : N ⟶ imageUnit p =&gt; f.val.app (op U) x) oddEq</span></span>
+<span class="line" id="L320"><a class="ln" href="#L320">320</a><span>  <span class="keyword">have</span> one (U : S.Opens) : φ U 1 = 1 :=</span></span>
+<span class="line" id="L321"><a class="ln" href="#L321">321</a><span>    (congrArg (φ U) (π.app U).hom.map_one.symm).trans ((base U 1).trans (p.app U).hom.map_one)</span></span>
+<span class="line" id="L322"><a class="ln" href="#L322">322</a><span>  <span class="keyword">have</span> mul (U : S.Opens) := multiplicative_of_oddProducts (π.app U).hom (p.app U).hom</span></span>
+<span class="line" id="L323"><a class="ln" href="#L323">323</a><span>    (φ U) (doubleCoverSectionFunction π i U) (base U)</span></span>
+<span class="line" id="L324"><a class="ln" href="#L324">324</a><span>    (fun a t =&gt; (e.hom.val.app (op U)).hom.map_smul a t) (bi U).2</span></span>
+<span class="line" id="L325"><a class="ln" href="#L325">325</a><span>    (fun x y =&gt; (congrArg (φ U) (mi U x y)).trans (((base U _).trans (mj U x y).symm).trans</span></span>
+<span class="line" id="L326"><a class="ln" href="#L326">326</a><span>      (congrArg₂ (fun v w : Γ(Y,p ⁻¹ᵁ U) =&gt; v*w) (odd U x).symm (odd U y).symm)))</span></span>
+<span class="line" id="L327"><a class="ln" href="#L327">327</a><span>  <span class="keyword">let</span> A := pushforwardAlgebra π</span></span>
+<span class="line" id="L328"><a class="ln" href="#L328">328</a><span>  <span class="keyword">let</span> B := pushforwardAlgebra p</span></span>
+<span class="line" id="L329"><a class="ln" href="#L329">329</a><span>  <span class="keyword">let</span> f : A ⟶ B := Stacks.RelativeSpec.AlgebraSheaf.homOfMultiplicative</span></span>
+<span class="line" id="L330"><a class="ln" href="#L330">330</a><span>    (A := A) (B := B) e.hom (fun U =&gt; one U.unop) (fun U =&gt; mul U.unop)</span></span>
+<span class="line" id="L331"><a class="ln" href="#L331">331</a><span>  letI (U : S.Opensᵒᵖ) : IsIso (f.right.hom.app U) :=</span></span>
+<span class="line" id="L332"><a class="ln" href="#L332">332</a><span>    (ConcreteCategory.isIso_iff_bijective _).mpr</span></span>
+<span class="line" id="L333"><a class="ln" href="#L333">333</a><span>      (((_root_.SheafOfModules.evaluation S.ringCatSheaf U).mapIso e).toLinearEquiv.bijective)</span></span>
+<span class="line" id="L334"><a class="ln" href="#L334">334</a><span>  letI : IsIso f.right.hom := NatIso.isIso_of_isIso_app _</span></span>
+<span class="line" id="L335"><a class="ln" href="#L335">335</a><span>  <span class="keyword">exact</span> Under.isoMk (ObjectProperty.isoMk _ (asIso f.right.hom)) (Under.w f)</span></span>
+<span class="line" id="L336"><a class="ln" href="#L336">336</a><span></span></span>
+<span class="line" id="L337"><a class="ln" href="#L337">337</a><span>/<span class="comment">-- Matching sextic multiplication on all opens identifies the two affine schemes over the given base. -/</span></span></span>
+<span class="line" id="L338"><a class="ln" href="#L338">338</a><span><span class="keyword">theorem</span> sexticAlgebra_iso_over {k : Type u} [Field k] {X Y : Scheme.{u}}</span></span>
+<span class="line" id="L339"><a class="ln" href="#L339">339</a><span>    (π : X ⟶ DoubleSolidBase k) (p : Y ⟶ DoubleSolidBase k) [IsAffineHom π] [IsAffineHom p]</span></span>
+<span class="line" id="L340"><a class="ln" href="#L340">340</a><span>    (F : polyGrading k 3 6) (hx : HasSexticPushforwardAlgebra π F) (hy : HasSexticPushforwardAlgebra p F) :</span></span>
+<span class="line" id="L341"><a class="ln" href="#L341">341</a><span>    ∃ e : X ≅ Y, e.hom ≫ p = π := <span class="keyword">by</span></span></span>
+<span class="line" id="L342"><a class="ln" href="#L342">342</a><span>  <span class="keyword">let</span> A := pushforwardAlgebra p</span></span>
+<span class="line" id="L343"><a class="ln" href="#L343">343</a><span>  letI : Stacks.RelativeSpec.AlgebraSheaf.IsQuasicoherent A := isQuasicoherent_pushforwardAlgebra p</span></span>
+<span class="line" id="L344"><a class="ln" href="#L344">344</a><span>  <span class="keyword">let</span> ea := algebraIsoOfSexticProducts π p F hx hy</span></span>
+<span class="line" id="L345"><a class="ln" href="#L345">345</a><span>  <span class="keyword">let</span> e := relativeSpecOverIsoOfAlgebraIso π A ea ≪≫</span></span>
+<span class="line" id="L346"><a class="ln" href="#L346">346</a><span>    (relativeSpecOverIsoOfAlgebraIso p A (Iso.refl _)).symm</span></span>
+<span class="line" id="L347"><a class="ln" href="#L347">347</a><span>  <span class="keyword">exact</span> ⟨(Over.forget _).mapIso e, Over.w e.hom⟩</span></span>
+<span class="line" id="L348"><a class="ln" href="#L348">348</a><span></span></span>
+<span class="line" id="L349"><a class="ln" href="#L349">349</a><span><span class="keyword">end</span> FanoThreefolds.PanelE</span></span>
+<span class="line" id="L350"><a class="ln" href="#L350">350</a><span></span></span>
+<span class="line" id="L351"><a class="ln" href="#L351">351</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L352"><a class="ln" href="#L352">352</a><span></span></span>
+<span class="line" id="L353"><a class="ln" href="#L353">353</a><span>section</span></span>
+<span class="line" id="L354"><a class="ln" href="#L354">354</a><span></span></span>
+<span class="line" id="L355"><a class="ln" href="#L355">355</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory</span></span>
+<span class="line" id="L356"><a class="ln" href="#L356">356</a><span><span class="keyword">open</span> Stacks.AlgebraicGeometry.ProjPolyChart (polyGrading projToSpecCoeff)</span></span>
+<span class="line" id="L357"><a class="ln" href="#L357">357</a><span></span></span>
+<span class="line" id="L358"><a class="ln" href="#L358">358</a><span>universe u</span></span>
+<span class="line" id="L359"><a class="ln" href="#L359">359</a><span>attribute [local <span class="keyword">instance</span>] MvPolynomial.gradedAlgebra</span></span>
+<span class="line" id="L360"><a class="ln" href="#L360">360</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelE</span></span>
+<span class="line" id="L361"><a class="ln" href="#L361">361</a><span></span></span>
+<span class="line" id="L362"><a class="ln" href="#L362">362</a><span>attribute [local <span class="keyword">instance</span>] sexticLineInvertible</span></span>
+<span class="line" id="L363"><a class="ln" href="#L363">363</a><span></span></span>
+<span class="line" id="L364"><a class="ln" href="#L364">364</a><span>/<span class="comment">-- Intrinsic genus-two recognition for the complete anticanonical system over the original field. -/</span></span></span>
+<span class="line" id="L365"><a class="ln" href="#L365">365</a><span><span class="keyword">theorem</span> genusTwoRecognitionStatement_proved : GenusTwoRecognitionStatement.{u} := <span class="keyword">by</span></span></span>
+<span class="line" id="L366"><a class="ln" href="#L366">366</a><span>  refine fun k _ _ _ X s _ _ dim ample rho index cube =&gt; ?_</span></span>
+<span class="line" id="L367"><a class="ln" href="#L367">367</a><span>  obtain ⟨four,gen,π,tri,pol,bij,fin,dom,flat,rank,data⟩ :=</span></span>
+<span class="line" id="L368"><a class="ln" href="#L368">368</a><span>    genusTwoCoverAlgebraStatement_proved.2 k X s dim ample rho index cube</span></span>
+<span class="line" id="L369"><a class="ln" href="#L369">369</a><span>  letI : IsIntegral X := (inferInstance : IsVariety k s).toIsIntegral</span></span>
+<span class="line" id="L370"><a class="ln" href="#L370">370</a><span>  letI : IsFinite π := fin</span></span>
+<span class="line" id="L371"><a class="ln" href="#L371">371</a><span>  letI : IsDominant π := dom</span></span>
+<span class="line" id="L372"><a class="ln" href="#L372">372</a><span>  obtain ⟨F,nz,alg⟩ := sexticEquation_of_coverAlgebra π data</span></span>
+<span class="line" id="L373"><a class="ln" href="#L373">373</a><span>  <span class="keyword">let</span> p := sexticDoubleProjection F</span></span>
+<span class="line" id="L374"><a class="ln" href="#L374">374</a><span>  letI : IsAffineHom p := MMP.Mori.isAffineHom_cyclicCoverToBase (sexticLine k) 2 (sexticPairing F)</span></span>
+<span class="line" id="L375"><a class="ln" href="#L375">375</a><span>  obtain ⟨e,overBase⟩ := sexticAlgebra_iso_over π p F alg (sexticNativeAlgebra F)</span></span>
+<span class="line" id="L376"><a class="ln" href="#L376">376</a><span>  <span class="keyword">have</span> triangle : e.hom ≫ (p ≫ projToSpecCoeff k 3) = s := <span class="keyword">by</span> <span class="keyword">rw</span> [← Category.assoc, overBase, tri]</span></span>
+<span class="line" id="L377"><a class="ln" href="#L377">377</a><span>  <span class="keyword">have</span> smooth : Smooth (p ≫ projToSpecCoeff k 3) := <span class="keyword">by</span></span></span>
+<span class="line" id="L378"><a class="ln" href="#L378">378</a><span>    <span class="keyword">have</span> fac : e.inv ≫ s = p ≫ projToSpecCoeff k 3 := <span class="keyword">by</span> <span class="keyword">rw</span> [← triangle, Iso.inv_hom_id_assoc]</span></span>
+<span class="line" id="L379"><a class="ln" href="#L379">379</a><span>    <span class="keyword">rw</span> [← fac]</span></span>
+<span class="line" id="L380"><a class="ln" href="#L380">380</a><span>    infer_instance</span></span>
+<span class="line" id="L381"><a class="ln" href="#L381">381</a><span>  <span class="keyword">exact</span> ⟨four,gen,π,⟨tri,pol,bij,fin,flat,rank⟩,F,nz,sexticBranchSmooth_of_nativeCoverSmooth F nz smooth,</span></span>
+<span class="line" id="L382"><a class="ln" href="#L382">382</a><span>    sexticBranchIdealAgreement F nz,alg,e,overBase⟩</span></span>
+<span class="line" id="L383"><a class="ln" href="#L383">383</a><span></span></span>
+<span class="line" id="L384"><a class="ln" href="#L384">384</a><span><span class="keyword">end</span> FanoThreefolds.PanelE</span></span>
+<span class="line" id="L385"><a class="ln" href="#L385">385</a><span></span></span>
+<span class="line" id="L386"><a class="ln" href="#L386">386</a><span><span class="keyword">end</span></span></span></code></pre></main></body></html>
