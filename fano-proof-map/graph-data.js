@@ -3,9 +3,9 @@ window.FANO_GRAPH = {
   "meta": {
     "title": "The rank-one Fano proof map",
     "scope": "A curated mathematical roadmap toward the 17 deformation families of smooth complex Fano threefolds with numerical Picard number one.",
-    "snapshot": "2026-12-07T12:26:22Z · accepted source snapshot",
-    "checkpoint": "9418efe4ecd7c08eaa96e2543cafc26425220020",
-    "updatedAt": "2026-12-07T12:26:22Z",
+    "snapshot": "2026-12-07T19:21:30Z · accepted source snapshot",
+    "checkpoint": "917b89b6a1bc8b75f69d34f423d6a3e223e3d5d8",
+    "updatedAt": "2026-12-07T19:21:30Z",
     "fieldScope": "Final classification over ℂ. Many verified local algebraic theorems hold over algebraically closed fields of characteristic zero at arbitrary Lean universe u; the regular-pair cancellation and chart theorem hold over any field.",
     "versionPins": {
       "Lean": "v4.35.0",
@@ -49,59 +49,60 @@ window.FANO_GRAPH = {
       "Intrinsic genus-three quartic-or-double-quadric recognition is verified at 837564d. Remaining intrinsic recognition claims concern higher genera; the full deformation classification remains open.",
       "Intrinsic genus-four complete quadric-cubic recognition is verified at aa67afb, allowing singular containing quadrics. Higher-genus recognition, genus bounds and the full deformation classification remain open.",
       "Intrinsic genus-five complete three-quadric recognition is verified at e3c5ec3. All three recognition goals in genera three, four and five have passed their public and independent direct checks. Genus bounds, higher-genus recognition and the full deformation classification remain open.",
-      "Smooth polarized K3 sections are verified at 9418efe. Extra K3 Picard and Brill–Noether conditions and the Mukai-bundle route remain open."
+      "Smooth polarized K3 sections are verified at 9418efe. Extra K3 Picard and Brill–Noether conditions and the Mukai-bundle route remain open.",
+      "Low-genus actual graded-ring presentations are verified at 917b89b. General Fano vanishing, genus bounds, higher-genus recognition and deformation certificates remain separate."
     ],
-    "mainCheckpoint": "Smooth polarized anticanonical K3 sections, unconditional anticanonical generation/map and low-genus intrinsic recognition are verified. Graded-ring presentations, genus bounds, higher-genus and deformation classification remain open.",
-    "bookPdfPages": 117,
-    "bookPdfSha256": "ed8bf4110870891220f33b78522dfda593a39d0e51427e34ddf8c9b86c9378f1"
+    "mainCheckpoint": "Full anticanonical section rings in genera two through five, smooth polarized K3 sections, unconditional anticanonical generation/map and low-genus intrinsic recognition are verified. Genus bounds, higher-genus models and deformation classification remain open.",
+    "bookPdfPages": 122,
+    "bookPdfSha256": "106f3649501ffaee1ef5ce3918e1281dd21bf83a0c66832e309b75ea0bdb8f67"
   },
   "panels": [
     {
       "id": "A",
       "title": "Whole rank-one classification",
-      "bookPage": 99,
+      "bookPage": 104,
       "description": "Overview: every arrow runs from a supporting result toward the result it helps prove. The final goal is exactly 17 deformation families."
     },
     {
       "id": "B",
       "title": "The five index-two models",
-      "bookPage": 100,
+      "bookPage": 105,
       "description": "All 27 index-two boxes are verified: the five intrinsic recognition cases, primitive degree bound, integral Picard reduction, supplied-model invariants in degrees one through five, and the recorded existence results. The weighted-sextic and Grassmannian-section coefficient opens are actual nonempty parameter loci. Connectedness and deformation-family certificates remain separate."
     },
     {
       "id": "C",
       "title": "Degree four: intrinsic recognition",
-      "bookPage": 102,
+      "bookPage": 107,
       "description": "Completed intrinsic degree-four route: remove fixed divisors, use actual regular curves and length-two tests, embed by the complete system, and identify the full two-quadric image ideal."
     },
     {
       "id": "D",
       "title": "Degree four: supplied construction",
-      "bookPage": 103,
+      "bookPage": 108,
       "description": "Completed supplied-model route: actual Cartier cuts, geometry, adjunction, numerical and Picard invariants; an explicit smooth nonempty model exists. The first quadric may be singular. Deformation-family claims remain open."
     },
     {
       "id": "E",
       "title": "The ten index-one genera",
-      "bookPage": 104,
-      "description": "Unconditional anticanonical generation and the complete embedding-or-degree-two-map alternative are verified over the original field. The full genus-two package, supplied genus-three models and quartic family, and supplied genus-four/five complete intersections with nonempty smooth families are verified. Intrinsic genus-three recognition, including its smooth double-quadric alternative, is also verified. Full intrinsic genus-four quadric-cubic recognition is also verified. Full intrinsic genus-five three-quadric recognition is also verified. Genus bounds, higher-genus recognition and deformation certificates remain open. Smooth polarized anticanonical K3 sections are also verified; the additional Picard/Brill–Noether inputs for Mukai bundles remain open."
+      "bookPage": 109,
+      "description": "Unconditional anticanonical generation and the complete embedding-or-degree-two-map alternative are verified over the original field. The full genus-two package, supplied genus-three models and quartic family, and supplied genus-four/five complete intersections with nonempty smooth families are verified. Intrinsic genus-three recognition, including its smooth double-quadric alternative, is also verified. Full intrinsic genus-four quadric-cubic recognition is also verified. Full intrinsic genus-five three-quadric recognition is also verified. Genus bounds, higher-genus recognition and deformation certificates remain open. Smooth polarized anticanonical K3 sections are also verified; the additional Picard/Brill–Noether inputs for Mukai bundles remain open. Full actual anticanonical section rings in genera two through five are now verified, including both genus-three alternatives."
     },
     {
       "id": "F",
       "title": "Existence, exhaustion and deformation classes",
-      "bookPage": 106,
+      "bookPage": 111,
       "description": "Close the gap between model theorems and the theorem that there are exactly seventeen deformation families."
     },
     {
       "id": "G",
       "title": "Shared inputs and high-index cases",
-      "bookPage": 71,
+      "bookPage": 72,
       "description": "Rank-one and high-index packages, linear kernel/finite-avoidance interfaces and regular-cut adjunction/intersection interfaces are verified under their exact hypotheses. Broader reusable packages and remaining model-specific applications retain their separate status."
     },
     {
       "id": "H",
       "title": "The completed cubic proof",
-      "bookPage": 59,
+      "bookPage": 60,
       "description": "Recognition and supplied-model invariants, with the main mathematical proof ingredients. Reduced Bertini pairs are proved after generation, avoiding a circular argument."
     }
   ],
@@ -3373,38 +3374,40 @@ window.FANO_GRAPH = {
     {
       "id": "low-genus-rings",
       "title": "Low-genus section rings and equations",
-      "statement": "The anticanonical graded ring in genera two through five has the required cover, hypersurface or complete-intersection presentation.",
+      "statement": "For a smooth projective rank-one exact-index-one Fano threefold over its original algebraically closed characteristic-zero field, the actual anticanonical graded section ring in genera two through five has its full weighted hypersurface or complete-intersection presentation, including both genus-three alternatives.",
       "hypotheses": [
-        "X is a smooth projective integral threefold over an algebraically closed field k of characteristic zero.",
-        "Statements are intended at arbitrary Lean universe u unless this node explicitly restricts to ℂ.",
-        "The conventional numerical Picard number ρ(X) is one.",
-        "Pic(X)=ℤ[H], with H primitive and ample; −K_X = rH.",
-        "r=1; g∈{2,3,4,5}.",
-        "X is Fano: its actual anticanonical invertible sheaf ω_X⁻¹ is ample."
+        "The original field k is algebraically closed of characteristic zero, at arbitrary Lean universe.",
+        "X is a smooth projective integral threefold with numerical Picard number one.",
+        "The actual anticanonical invertible sheaf A is ample with exact integral index one.",
+        "The relevant branch has actual anticanonical cube 2, 4, 6 or 8, respectively."
       ],
-      "conclusion": "The anticanonical graded ring in genera two through five has the required cover, hypersurface or complete-intersection presentation.",
-      "status": "planned",
-      "origin": "unassigned",
+      "conclusion": "For a smooth projective rank-one exact-index-one Fano threefold over its original algebraically closed characteristic-zero field, the actual anticanonical graded section ring in genera two through five has its full weighted hypersurface or complete-intersection presentation, including both genus-three alternatives.",
+      "status": "verified",
+      "origin": "project",
       "panels": [
         "E"
       ],
       "family": "index1",
-      "details": "Prove generators, relations, regularity and equality of full ideals; a count of relations alone is not enough.",
-      "leanDeclarations": [],
+      "details": "Constructs homogeneous images of every generator in the actual tensor-power section ring, a surjective polynomial algebra map, equality of its entire kernel with the relation ideal, and a regular relation sequence. Genus two: weights (1,1,1,1,3), sextic monic in the cover square. Genus three: a quartic in five degree-one variables OR weights (1,1,1,1,1,2) with a base quadric and a quartic monic in the cover square. Genus four: degrees (2,3) in six degree-one variables. Genus five: degrees (2,2,2) in seven degree-one variables. Base equations avoid the cover coordinate. The proof compares actual multiplication, regular-cut restriction and finite-flat-cover descent; a Hilbert-series equality alone is not used as a ring identification.",
+      "leanDeclarations": [
+        "FanoThreefolds.PanelE.API20261207.lowGenusRingsStatement_proved"
+      ],
       "evidence": [
         {
-          "label": "Project source and documentation records retained locally.",
-          "kind": "source"
-        },
-        {
-          "label": "Iskovskikh–Prokhorov, Fano Varieties (1999)",
-          "url": "https://link.springer.com/book/9783540614685",
-          "kind": "literature"
+          "kind": "verification",
+          "label": "Accepted source 917b89b: frozen fresh replay, public-root import, named/expanded arbitrary-universe statements, standard-three-axiom audit and separate direct Lean replay passed."
         }
       ],
-      "caveats": [],
+      "caveats": [
+        "The genus-three double-quadric alternative is retained; the theorem does not assert that all genus-three anticanonical maps embed.",
+        "No allowed-genus bound, connected parameter-family or deformation-equivalence assertion is proved by this endpoint."
+      ],
       "dependencies": [
-        "anticanonical-map"
+        "anticanonical-map",
+        "g2-recognition",
+        "g3-recognition",
+        "g4-recognition",
+        "g5-recognition"
       ],
       "alternativeDependencies": []
     },
@@ -3851,8 +3854,8 @@ window.FANO_GRAPH = {
         "This theorem does not settle the remaining genus bounds, higher-genus recognition or the full seventeen-family deformation classification."
       ],
       "dependencies": [
-        "low-genus-rings",
-        "g3-special"
+        "anticanonical-map",
+        "genus-numerics"
       ],
       "alternativeDependencies": []
     },
@@ -3985,7 +3988,8 @@ window.FANO_GRAPH = {
         "Higher-genus recognition and the full deformation classification remain open."
       ],
       "dependencies": [
-        "low-genus-rings"
+        "anticanonical-map",
+        "genus-numerics"
       ],
       "alternativeDependencies": []
     },
@@ -4125,7 +4129,8 @@ window.FANO_GRAPH = {
         "Genus bounds, higher-genus recognition and the full deformation classification remain open."
       ],
       "dependencies": [
-        "low-genus-rings"
+        "anticanonical-map",
+        "genus-numerics"
       ],
       "alternativeDependencies": []
     },
