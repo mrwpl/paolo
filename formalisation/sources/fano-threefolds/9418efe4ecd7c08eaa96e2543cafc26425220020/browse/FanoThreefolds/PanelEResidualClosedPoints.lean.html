@@ -1,0 +1,364 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FanoThreefolds/PanelEResidualClosedPoints.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/FanoThreefolds/PanelEResidualClosedPoints.lean">Raw source</a></p><h1>FanoThreefolds/PanelEResidualClosedPoints.lean</h1><p class="checkpoint">Accepted checkpoint 9418efe4ecd7c08eaa96e2543cafc26425220020</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> FanoThreefolds.PanelEConicSubsystem</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span><span class="keyword">import</span> FanoThreefolds.PanelESectionJets</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span><span class="keyword">import</span> Mathlib.LinearAlgebra.Dimension.Constructions</span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.Morphisms.Smooth.FibreRegularity</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.Variety.Smooth.RegularStalk</span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span><span class="keyword">import</span> StacksFrontier.RingTheory.LocalRing.CotangentQuotient</span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span></span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span>section</span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span></span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span>universe u v</span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span></span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelE</span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span></span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span>/<span class="comment">-- At a rational point, equations of order at least two act in the second jet</span></span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span>algebra through their residue-field span. This bounds the colength of their</span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span>ideal from below in terms of the actual quotient <span class="keyword">by</span> the cube. -/</span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span><span class="keyword">theorem</span> secondJet_finrank_le_colength_add_card {k : Type u} [Field k]</span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span>    {R : Type v} [CommRing R] [Algebra k R] (m : Ideal R)</span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span>    (rational : ∀ a : R, ∃ c : k, a - algebraMap k R c ∈ m)</span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span>    [Module.Finite k (R ⧸ m ^ 3)] {ι : Type*} [Fintype ι]</span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span>    (f : ι → R) (second : ∀ i, f i ∈ m ^ 2)</span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span>    [Module.Finite k (R ⧸ Ideal.span (Set.range f))] :</span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span>    Module.finrank k (R ⧸ m ^ 3) ≤</span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span>      Module.finrank k (R ⧸ Ideal.span (Set.range f)) + Fintype.card ι := <span class="keyword">by</span></span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span>  <span class="keyword">let</span> I := Ideal.span (Set.range f)</span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span>  <span class="keyword">let</span> T := R ⧸ m ^ 3</span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span>  <span class="keyword">let</span> π : R →ₐ[k] T := Ideal.Quotient.mkₐ k (m ^ 3)</span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span>  <span class="keyword">let</span> W := Submodule.span k (Set.range fun i =&gt; π (f i))</span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span>  <span class="keyword">have</span> inside : I ≤ m ^ 2 := Ideal.span_le.mpr (Set.range_subset_iff.mpr second)</span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span>  <span class="keyword">have</span> images (x : R) (hx : x ∈ I) : π x ∈ W := <span class="keyword">by</span></span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span>    change x ∈ Submodule.span R (Set.range f) at hx</span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span>    induction hx using Submodule.span_induction with</span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span>    | mem _ hi =&gt;</span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span>      obtain ⟨i,rfl⟩ := hi</span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span>      <span class="keyword">exact</span> Submodule.subset_span ⟨i,rfl⟩</span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>    | zero =&gt; simpa only [map_zero] using W.zero_mem</span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span>    | add a b _ _ ha hb =&gt; simpa only [map_add] using W.add_mem ha hb</span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span>    | smul a x hx ih =&gt;</span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span>      obtain ⟨c,hc⟩ := rational a</span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>      <span class="keyword">have</span> zero : π ((a - algebraMap k R c) * x) = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>        <span class="keyword">apply</span> Ideal.Quotient.eq_zero_iff_mem.mpr</span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span>        <span class="keyword">rw</span> [show m ^ 3 = m * m ^ 2 from pow_succ&#x27; m 2]</span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span>        <span class="keyword">exact</span> Ideal.mul_mem_mul hc (inside hx)</span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span>      <span class="keyword">rw</span> [sub_mul,map_sub,sub_eq_zero] at zero</span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span>      <span class="keyword">have</span> coeff : π (a*x) = c • π x := zero.trans (<span class="keyword">by</span> <span class="keyword">rw</span> [map_mul,π.commutes,Algebra.smul_def])</span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span>      change π (a*x) ∈ W</span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span>      <span class="keyword">rw</span> [coeff]</span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span>      <span class="keyword">exact</span> W.smul_mem c ih</span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span>  <span class="keyword">let</span> p := W.mkQ.comp π.toLinearMap</span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span>  <span class="keyword">have</span> kill : I.restrictScalars k ≤ LinearMap.ker p := <span class="keyword">by</span></span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span>    <span class="keyword">intro</span> x hx</span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span>    <span class="keyword">exact</span> (Submodule.Quotient.mk_eq_zero W).mpr (images x hx)</span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span>  <span class="keyword">let</span> φ := (I.restrictScalars k).liftQ p kill</span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span>  <span class="keyword">have</span> onto : Function.Surjective φ := <span class="keyword">by</span></span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span>    <span class="keyword">intro</span> y</span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span>    obtain ⟨z,rfl⟩ := W.mkQ_surjective y</span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span>    obtain ⟨x,rfl⟩ := Ideal.Quotient.mkₐ_surjective k (m ^ 3) z</span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span>    <span class="keyword">exact</span> ⟨Submodule.Quotient.mk x,rfl⟩</span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span>  <span class="keyword">let</span> e := Submodule.Quotient.restrictScalarsEquiv k I</span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span>  letI : Module.Finite k (R ⧸ I.restrictScalars k) := Module.Finite.equiv e.symm</span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span>  <span class="keyword">have</span> bound := LinearMap.finrank_le_finrank_of_surjective onto</span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span>  change Module.finrank k (T ⧸ W) ≤ Module.finrank k (R ⧸ I.restrictScalars k) at bound</span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span>  <span class="keyword">rw</span> [e.finrank_eq] at bound</span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span>  <span class="keyword">have</span> generators : Module.finrank k W ≤ Fintype.card ι :=</span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span>    finrank_range_le_card (R := k) (fun i =&gt; π (f i))</span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span>  <span class="keyword">exact</span> W.finrank_quotient_add_finrank.symm.le.trans (Nat.add_le_add bound generators)</span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span></span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span>/<span class="comment">-- Three equations cutting length at most six cannot all have zero first</span></span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span>jets once the length of the second jet algebra is at least ten. -/</span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span><span class="keyword">theorem</span> exists_nonzero_firstJet_of_tripleColength_le_six {k : Type u} [Field k]</span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span>    {R : Type v} [CommRing R] [Algebra k R] (m : Ideal R)</span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span>    (rational : ∀ a : R, ∃ c : k, a - algebraMap k R c ∈ m)</span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span>    (ten : 10 ≤ Module.finrank k (R ⧸ m ^ 3))</span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span>    (f : Fin 3 → R) [Module.Finite k (R ⧸ Ideal.span (Set.range f))]</span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span>    (six : Module.finrank k (R ⧸ Ideal.span (Set.range f)) ≤ 6) :</span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span>    ∃ j, f j ∉ m ^ 2 := <span class="keyword">by</span></span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span>  classical</span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span>  by_contra! second</span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span>  letI : Module.Finite k (R ⧸ m ^ 3) := Module.finite_of_finrank_pos (<span class="keyword">by</span> omega)</span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span>  <span class="keyword">have</span> bound := secondJet_finrank_le_colength_add_card m rational f second</span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span>  <span class="keyword">rw</span> [Fintype.card_fin] at bound</span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span>  omega</span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span></span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span><span class="keyword">end</span> FanoThreefolds.PanelE</span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span></span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span></span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span>section</span></span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a><span></span></span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory MonoidalCategory Opposite</span></span>
+<span class="line" id="L91"><a class="ln" href="#L91">91</a><span></span></span>
+<span class="line" id="L92"><a class="ln" href="#L92">92</a><span>universe u</span></span>
+<span class="line" id="L93"><a class="ln" href="#L93">93</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelE</span></span>
+<span class="line" id="L94"><a class="ln" href="#L94">94</a><span></span></span>
+<span class="line" id="L95"><a class="ln" href="#L95">95</a><span>@[instance_reducible] <span class="keyword">noncomputable</span> local <span class="keyword">instance</span> reducedConicTestMonoidal (X : Scheme.{u}) :</span></span>
+<span class="line" id="L96"><a class="ln" href="#L96">96</a><span>    MonoidalCategory X.Modules :=</span></span>
+<span class="line" id="L97"><a class="ln" href="#L97">97</a><span>  Stacks.SheafOfModules.sheafTensorMonoidal X.sheaf.obj X.ringCatSheaf.property</span></span>
+<span class="line" id="L98"><a class="ln" href="#L98">98</a><span></span></span>
+<span class="line" id="L99"><a class="ln" href="#L99">99</a><span>set_option backward.isDefEq.respectTransparency false</span></span>
+<span class="line" id="L100"><a class="ln" href="#L100">100</a><span>set_option backward.isDefEq.respectTransparency.types false</span></span>
+<span class="line" id="L101"><a class="ln" href="#L101">101</a><span>set_option maxHeartbeats 800000</span></span>
+<span class="line" id="L102"><a class="ln" href="#L102">102</a><span></span></span>
+<span class="line" id="L103"><a class="ln" href="#L103">103</a><span>/<span class="comment">-- A product in the square of a test ideal forces its first factor to vanish on</span></span></span>
+<span class="line" id="L104"><a class="ln" href="#L104">104</a><span>the reduced closure of all points <span class="keyword">where</span> the other factor escapes that square. -/</span></span>
+<span class="line" id="L105"><a class="ln" href="#L105">105</a><span><span class="keyword">theorem</span> quotient_le_reduced_test {X : Scheme.{u}} (Q D I : X.IdealSheafData) (T : Set X)</span></span>
+<span class="line" id="L106"><a class="ln" href="#L106">106</a><span>    (transverse : ∀ x ∈ T, ¬ AlgebraicGeometry.IdealSheafData.stalk D x ≤</span></span>
+<span class="line" id="L107"><a class="ln" href="#L107">107</a><span>      AlgebraicGeometry.IdealSheafData.stalk I x ^ 2) (product : Q * D ≤ I ^ 2) :</span></span>
+<span class="line" id="L108"><a class="ln" href="#L108">108</a><span>    Q ≤ Scheme.IdealSheafData.vanishingIdeal (TopologicalSpace.Closeds.closure T) := <span class="keyword">by</span></span></span>
+<span class="line" id="L109"><a class="ln" href="#L109">109</a><span>  <span class="keyword">apply</span> Scheme.IdealSheafData.le_support_iff_le_vanishingIdeal.mp</span></span>
+<span class="line" id="L110"><a class="ln" href="#L110">110</a><span>  <span class="keyword">apply</span> TopologicalSpace.Closeds.closure_le.mpr</span></span>
+<span class="line" id="L111"><a class="ln" href="#L111">111</a><span>  <span class="keyword">intro</span> x hx</span></span>
+<span class="line" id="L112"><a class="ln" href="#L112">112</a><span>  by_contra outside</span></span>
+<span class="line" id="L113"><a class="ln" href="#L113">113</a><span>  <span class="keyword">have</span> unit := (AlgebraicGeometry.IdealSheafData.stalk_eq_top_iff_not_mem_support Q x).2 outside</span></span>
+<span class="line" id="L114"><a class="ln" href="#L114">114</a><span>  <span class="keyword">have</span> hs := AlgebraicGeometry.IdealSheafData.stalk_mono product x</span></span>
+<span class="line" id="L115"><a class="ln" href="#L115">115</a><span>  <span class="keyword">rw</span> [AlgebraicGeometry.IdealSheafData.stalk_mul, AlgebraicGeometry.IdealSheafData.stalk_pow,</span></span>
+<span class="line" id="L116"><a class="ln" href="#L116">116</a><span>    unit, Ideal.top_mul] at hs</span></span>
+<span class="line" id="L117"><a class="ln" href="#L117">117</a><span>  <span class="keyword">exact</span> transverse x hx hs</span></span>
+<span class="line" id="L118"><a class="ln" href="#L118">118</a><span></span></span>
+<span class="line" id="L119"><a class="ln" href="#L119">119</a><span>private <span class="keyword">theorem</span> reducedTestZero {X Y : Scheme.{u}} (m : Y ⟶ X) (L : X.Modules)</span></span>
+<span class="line" id="L120"><a class="ln" href="#L120">120</a><span>    [Stacks.Ample.IsInvertibleModule X L] (v : Γ(L,⊤)) :</span></span>
+<span class="line" id="L121"><a class="ln" href="#L121">121</a><span>    pullbackGlobalSections m L v = 0 ↔ zeroScheme X L v ≤ m.ker :=</span></span>
+<span class="line" id="L122"><a class="ln" href="#L122">122</a><span>  (pullbackSection_eq_zero_iff_factorsThrough_zeroScheme X L v m).trans</span></span>
+<span class="line" id="L123"><a class="ln" href="#L123">123</a><span>    (factorsThrough_ideal_iff_ideal_le_ker _ m)</span></span>
+<span class="line" id="L124"><a class="ln" href="#L124">124</a><span></span></span>
+<span class="line" id="L125"><a class="ln" href="#L125">125</a><span>/<span class="comment">-- Divide a conic relation on the actual first Cartier member by its original</span></span></span>
+<span class="line" id="L126"><a class="ln" href="#L126">126</a><span>equation. The quotient vanishes scheme-theoretically on the reduced closure of</span></span>
+<span class="line" id="L127"><a class="ln" href="#L127">127</a><span>the test points. The common testing ideal need not be Cartier on the member. -/</span></span>
+<span class="line" id="L128"><a class="ln" href="#L128">128</a><span><span class="keyword">theorem</span> conicRelation_quotient_on_reduced_test {k : Type u} [Field k] {X : Scheme.{u}}</span></span>
+<span class="line" id="L129"><a class="ln" href="#L129">129</a><span>    (s : X ⟶ Spec (.of k)) (H : X.Modules) [iH : Stacks.Ample.IsInvertibleModule X H]</span></span>
+<span class="line" id="L130"><a class="ln" href="#L130">130</a><span>    (t : H.sections) (reg : IsRegularSection X.presheaf X.ringCatSheaf.property t)</span></span>
+<span class="line" id="L131"><a class="ln" href="#L131">131</a><span>    (a b c : Γ(H,⊤)) (I : X.IdealSheafData) (T : Set X)</span></span>
+<span class="line" id="L132"><a class="ln" href="#L132">132</a><span>    (ha : zeroScheme X H a ≤ I) (hb : zeroScheme X H b ≤ I) (hc : zeroScheme X H c ≤ I) :</span></span>
+<span class="line" id="L133"><a class="ln" href="#L133">133</a><span>    <span class="keyword">let</span> D := zeroScheme X H (t.eval (op ⊤))</span></span>
+<span class="line" id="L134"><a class="ln" href="#L134">134</a><span>    <span class="keyword">let</span> G := (Scheme.Modules.pullback D.subschemeι).obj H</span></span>
+<span class="line" id="L135"><a class="ln" href="#L135">135</a><span>    (∀ x ∈ T, ¬ AlgebraicGeometry.IdealSheafData.stalk D x ≤</span></span>
+<span class="line" id="L136"><a class="ln" href="#L136">136</a><span>      AlgebraicGeometry.IdealSheafData.stalk I x ^ 2) →</span></span>
+<span class="line" id="L137"><a class="ln" href="#L137">137</a><span>    PanelB.polarizationProduct G (pullbackSectionTop D.subschemeι H a) (pullbackSectionTop D.subschemeι H c) =</span></span>
+<span class="line" id="L138"><a class="ln" href="#L138">138</a><span>      PanelB.polarizationProduct G (pullbackSectionTop D.subschemeι H b) (pullbackSectionTop D.subschemeι H b) →</span></span>
+<span class="line" id="L139"><a class="ln" href="#L139">139</a><span>    ∃ d : Γ(H,⊤), PanelB.polarizationProduct H a c - PanelB.polarizationProduct H b b =</span></span>
+<span class="line" id="L140"><a class="ln" href="#L140">140</a><span>        PanelB.polarizationProduct H d (t.eval (op ⊤)) ∧</span></span>
+<span class="line" id="L141"><a class="ln" href="#L141">141</a><span>      pullbackGlobalSections</span></span>
+<span class="line" id="L142"><a class="ln" href="#L142">142</a><span>        (Scheme.IdealSheafData.vanishingIdeal (TopologicalSpace.Closeds.closure T)).subschemeι H d = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L143"><a class="ln" href="#L143">143</a><span>  <span class="keyword">intro</span> D G transverse conic</span></span>
+<span class="line" id="L144"><a class="ln" href="#L144">144</a><span>  <span class="comment">-- The empty Cartier divisor recovers unrestricted factorization on the first member.</span></span></span>
+<span class="line" id="L145"><a class="ln" href="#L145">145</a><span>  <span class="keyword">let</span> E : D.subscheme.IdealSheafData := ⊤</span></span>
+<span class="line" id="L146"><a class="ln" href="#L146">146</a><span>  <span class="keyword">let</span> m := E.subschemeι ≫ D.subschemeι</span></span>
+<span class="line" id="L147"><a class="ln" href="#L147">147</a><span>  <span class="keyword">have</span> empty (v : Γ(H,⊤)) : pullbackGlobalSections m H v = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L148"><a class="ln" href="#L148">148</a><span>    <span class="keyword">apply</span> (reducedTestZero m H v).mpr</span></span>
+<span class="line" id="L149"><a class="ln" href="#L149">149</a><span>    <span class="keyword">rw</span> [Scheme.ker_eq_top_of_isEmpty m]</span></span>
+<span class="line" id="L150"><a class="ln" href="#L150">150</a><span>    <span class="keyword">exact</span> le_top</span></span>
+<span class="line" id="L151"><a class="ln" href="#L151">151</a><span>  obtain ⟨d,divides,_⟩ := conicRelation_exists_quotient_vanishing s H t reg a b c E</span></span>
+<span class="line" id="L152"><a class="ln" href="#L152">152</a><span>    Stacks.Divisors.isEffectiveCartierDivisor_top (empty a) (empty b) (empty c) conic</span></span>
+<span class="line" id="L153"><a class="ln" href="#L153">153</a><span>  refine ⟨d,divides,(reducedTestZero _ H d).mpr ?_⟩</span></span>
+<span class="line" id="L154"><a class="ln" href="#L154">154</a><span>  <span class="keyword">rw</span> [Scheme.IdealSheafData.ker_subschemeι]</span></span>
+<span class="line" id="L155"><a class="ln" href="#L155">155</a><span>  <span class="keyword">apply</span> quotient_le_reduced_test _ D I T transverse</span></span>
+<span class="line" id="L156"><a class="ln" href="#L156">156</a><span>  <span class="keyword">let</span> L := H ⊗ H</span></span>
+<span class="line" id="L157"><a class="ln" href="#L157">157</a><span>  letI := Stacks.SheafOfModules.IsInvertible.ofAlgebraicGeometry _ _ H iH</span></span>
+<span class="line" id="L158"><a class="ln" href="#L158">158</a><span>  letI : Stacks.Ample.IsInvertibleModule X L := Stacks.InvertibleBridge.isInvertible_iff.mpr</span></span>
+<span class="line" id="L159"><a class="ln" href="#L159">159</a><span>    (Stacks.SheafOfModules.isInvertible_tensorSheaf X.presheaf X.ringCatSheaf.2 H H)</span></span>
+<span class="line" id="L160"><a class="ln" href="#L160">160</a><span>  <span class="keyword">let</span> J := I ^ 2</span></span>
+<span class="line" id="L161"><a class="ln" href="#L161">161</a><span>  <span class="keyword">let</span> R := recognitionRestriction s L J.subschemeι</span></span>
+<span class="line" id="L162"><a class="ln" href="#L162">162</a><span>  <span class="keyword">have</span> zero (z : Γ(L,⊤)) : R z = 0 ↔ zeroScheme X L z ≤ J := <span class="keyword">by</span></span></span>
+<span class="line" id="L163"><a class="ln" href="#L163">163</a><span>    change pullbackSectionTop J.subschemeι L z = 0 ↔ _</span></span>
+<span class="line" id="L164"><a class="ln" href="#L164">164</a><span>    <span class="keyword">rw</span> [← pullbackGlobalSections_eq_pullbackSectionTop, reducedTestZero, J.ker_subschemeι]</span></span>
+<span class="line" id="L165"><a class="ln" href="#L165">165</a><span>  <span class="keyword">have</span> mult (x y : Γ(H,⊤)) (hx : zeroScheme X H x ≤ I) (hy : zeroScheme X H y ≤ I) :</span></span>
+<span class="line" id="L166"><a class="ln" href="#L166">166</a><span>      R (PanelB.polarizationProduct H x y) = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L167"><a class="ln" href="#L167">167</a><span>    <span class="keyword">apply</span> (zero _).mpr</span></span>
+<span class="line" id="L168"><a class="ln" href="#L168">168</a><span>    <span class="keyword">rw</span> [zeroSchemeTensor_productIdeals H H x y]</span></span>
+<span class="line" id="L169"><a class="ln" href="#L169">169</a><span>    <span class="keyword">exact</span> (mul_le_mul&#x27; hx hy).trans_eq (pow_two I).symm</span></span>
+<span class="line" id="L170"><a class="ln" href="#L170">170</a><span>  <span class="keyword">have</span> diff := (zero _).mp ((map_sub R _ _).trans</span></span>
+<span class="line" id="L171"><a class="ln" href="#L171">171</a><span>    (sub_eq_zero.mpr ((mult a c ha hc).trans (mult b b hb hb).symm)))</span></span>
+<span class="line" id="L172"><a class="ln" href="#L172">172</a><span>  <span class="keyword">rw</span> [divides, zeroSchemeTensor_productIdeals H H d (t.eval (op ⊤))] at diff</span></span>
+<span class="line" id="L173"><a class="ln" href="#L173">173</a><span>  <span class="keyword">exact</span> diff</span></span>
+<span class="line" id="L174"><a class="ln" href="#L174">174</a><span></span></span>
+<span class="line" id="L175"><a class="ln" href="#L175">175</a><span><span class="keyword">end</span> FanoThreefolds.PanelE</span></span>
+<span class="line" id="L176"><a class="ln" href="#L176">176</a><span></span></span>
+<span class="line" id="L177"><a class="ln" href="#L177">177</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L178"><a class="ln" href="#L178">178</a><span></span></span>
+<span class="line" id="L179"><a class="ln" href="#L179">179</a><span>section</span></span>
+<span class="line" id="L180"><a class="ln" href="#L180">180</a><span></span></span>
+<span class="line" id="L181"><a class="ln" href="#L181">181</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory MonoidalCategory Opposite IsLocalRing</span></span>
+<span class="line" id="L182"><a class="ln" href="#L182">182</a><span><span class="keyword">open</span> TopologicalSpace</span></span>
+<span class="line" id="L183"><a class="ln" href="#L183">183</a><span></span></span>
+<span class="line" id="L184"><a class="ln" href="#L184">184</a><span>universe u v</span></span>
+<span class="line" id="L185"><a class="ln" href="#L185">185</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelE</span></span>
+<span class="line" id="L186"><a class="ln" href="#L186">186</a><span></span></span>
+<span class="line" id="L187"><a class="ln" href="#L187">187</a><span>@[instance_reducible] <span class="keyword">noncomputable</span> local <span class="keyword">instance</span> smoothConicSampleTensor (X : Scheme.{u}) :</span></span>
+<span class="line" id="L188"><a class="ln" href="#L188">188</a><span>    MonoidalCategory X.Modules :=</span></span>
+<span class="line" id="L189"><a class="ln" href="#L189">189</a><span>  Stacks.SheafOfModules.sheafTensorMonoidal X.sheaf.obj X.ringCatSheaf.property</span></span>
+<span class="line" id="L190"><a class="ln" href="#L190">190</a><span></span></span>
+<span class="line" id="L191"><a class="ln" href="#L191">191</a><span>set_option backward.isDefEq.respectTransparency false</span></span>
+<span class="line" id="L192"><a class="ln" href="#L192">192</a><span>set_option backward.isDefEq.respectTransparency.types false</span></span>
+<span class="line" id="L193"><a class="ln" href="#L193">193</a><span>set_option maxHeartbeats 800000</span></span>
+<span class="line" id="L194"><a class="ln" href="#L194">194</a><span></span></span>
+<span class="line" id="L195"><a class="ln" href="#L195">195</a><span>/<span class="comment">-- A surjection of regular local rings killing a nonzerodivisor kills an</span></span></span>
+<span class="line" id="L196"><a class="ln" href="#L196">196</a><span>element with nonzero cotangent <span class="keyword">class</span>. -/</span></span>
+<span class="line" id="L197"><a class="ln" href="#L197">197</a><span><span class="keyword">theorem</span> regularQuotient_kernel_not_le_maximalSquare</span></span>
+<span class="line" id="L198"><a class="ln" href="#L198">198</a><span>    {R : Type u} {B : Type v} [CommRing R] [CommRing B] [IsRegularLocalRing R] [IsRegularLocalRing B]</span></span>
+<span class="line" id="L199"><a class="ln" href="#L199">199</a><span>    (q : R →+* B) (onto : Function.Surjective q) {t : R} (reg : IsRegular t) (kill : q t = 0) :</span></span>
+<span class="line" id="L200"><a class="ln" href="#L200">200</a><span>    ¬ RingHom.ker q ≤ maximalIdeal R ^ 2 := <span class="keyword">by</span></span></span>
+<span class="line" id="L201"><a class="ln" href="#L201">201</a><span>  <span class="keyword">intro</span> small</span></span>
+<span class="line" id="L202"><a class="ln" href="#L202">202</a><span>  letI : Algebra R B := q.toAlgebra</span></span>
+<span class="line" id="L203"><a class="ln" href="#L203">203</a><span>  letI : IsLocalHom (algebraMap R B) := IsLocalHom.of_surjective _ onto</span></span>
+<span class="line" id="L204"><a class="ln" href="#L204">204</a><span>  <span class="keyword">have</span> eqr := finrank_cotangentSpace_eq_of_ker_le_sq (A := R) (B := B) onto small</span></span>
+<span class="line" id="L205"><a class="ln" href="#L205">205</a><span>  <span class="keyword">let</span> n := Module.finrank (ResidueField R) (CotangentSpace R)</span></span>
+<span class="line" id="L206"><a class="ln" href="#L206">206</a><span>  <span class="keyword">have</span> rd : ringKrullDim R = (n : WithBot ℕ∞) :=</span></span>
+<span class="line" id="L207"><a class="ln" href="#L207">207</a><span>    ((IsRegularLocalRing.iff_finrank_cotangentSpace R).mp inferInstance).symm</span></span>
+<span class="line" id="L208"><a class="ln" href="#L208">208</a><span>  <span class="keyword">have</span> bd : ringKrullDim B = (n : WithBot ℕ∞) :=</span></span>
+<span class="line" id="L209"><a class="ln" href="#L209">209</a><span>    ((IsRegularLocalRing.iff_finrank_cotangentSpace B).mp inferInstance).symm.trans</span></span>
+<span class="line" id="L210"><a class="ln" href="#L210">210</a><span>      (congrArg (fun r : ℕ =&gt; (r : WithBot ℕ∞)) eqr.symm)</span></span>
+<span class="line" id="L211"><a class="ln" href="#L211">211</a><span>  <span class="keyword">have</span> drop := ringKrullDim_succ_le_of_surjective q onto reg.mem_nonZeroDivisors kill</span></span>
+<span class="line" id="L212"><a class="ln" href="#L212">212</a><span>  <span class="keyword">rw</span> [rd,bd] at drop</span></span>
+<span class="line" id="L213"><a class="ln" href="#L213">213</a><span>  <span class="keyword">have</span> bad : ((n+1 : ℕ) : WithBot ℕ∞) ≤ (n : WithBot ℕ∞) := <span class="keyword">by</span></span></span>
+<span class="line" id="L214"><a class="ln" href="#L214">214</a><span>    push_cast</span></span>
+<span class="line" id="L215"><a class="ln" href="#L215">215</a><span>    <span class="keyword">exact</span> drop</span></span>
+<span class="line" id="L216"><a class="ln" href="#L216">216</a><span>  <span class="keyword">exact</span> (Nat.not_succ_le_self n) ((Nat.cast_le (α := WithBot ℕ∞)).mp bad)</span></span>
+<span class="line" id="L217"><a class="ln" href="#L217">217</a><span></span></span>
+<span class="line" id="L218"><a class="ln" href="#L218">218</a><span>/<span class="comment">-- At a smooth point of a Cartier divisor on a smooth variety the actual</span></span></span>
+<span class="line" id="L219"><a class="ln" href="#L219">219</a><span>ambient ideal of the divisor escapes the square of every scheme ideal supported</span></span>
+<span class="line" id="L220"><a class="ln" href="#L220">220</a><span>there. Smoothness of the divisor is local at the specified point. -/</span></span>
+<span class="line" id="L221"><a class="ln" href="#L221">221</a><span><span class="keyword">theorem</span> smoothCartierPoint_transverse {k : Type u} [Field k] [PerfectField k] {X : Scheme.{u}}</span></span>
+<span class="line" id="L222"><a class="ln" href="#L222">222</a><span>    (s : X ⟶ Spec (.of k)) [Smooth s] (D : X.IdealSheafData)</span></span>
+<span class="line" id="L223"><a class="ln" href="#L223">223</a><span>    (cart : Stacks.Divisors.IsEffectiveCartierDivisor D) (y : D.subscheme)</span></span>
+<span class="line" id="L224"><a class="ln" href="#L224">224</a><span>    (smooth : InfinitesimalLifting.SmoothAt (D.subschemeι ≫ s) y)</span></span>
+<span class="line" id="L225"><a class="ln" href="#L225">225</a><span>    (I : X.IdealSheafData) (onCentre : D.subschemeι y ∈ I.support) :</span></span>
+<span class="line" id="L226"><a class="ln" href="#L226">226</a><span>    ¬ AlgebraicGeometry.IdealSheafData.stalk D (D.subschemeι y) ≤</span></span>
+<span class="line" id="L227"><a class="ln" href="#L227">227</a><span>      AlgebraicGeometry.IdealSheafData.stalk I (D.subschemeι y) ^ 2 := <span class="keyword">by</span></span></span>
+<span class="line" id="L228"><a class="ln" href="#L228">228</a><span>  <span class="keyword">let</span> x := D.subschemeι y</span></span>
+<span class="line" id="L229"><a class="ln" href="#L229">229</a><span>  <span class="keyword">let</span> R := X.presheaf.stalk x</span></span>
+<span class="line" id="L230"><a class="ln" href="#L230">230</a><span>  <span class="keyword">let</span> B := D.subscheme.presheaf.stalk y</span></span>
+<span class="line" id="L231"><a class="ln" href="#L231">231</a><span>  <span class="keyword">let</span> q : R →+* B := (D.subschemeι.stalkMap y).hom</span></span>
+<span class="line" id="L232"><a class="ln" href="#L232">232</a><span>  letI : IsRegularLocalRing R := isRegularLocalRing_stalk_of_smooth_over_field s x</span></span>
+<span class="line" id="L233"><a class="ln" href="#L233">233</a><span>  letI : Algebra k (D.subscheme.residueField y) :=</span></span>
+<span class="line" id="L234"><a class="ln" href="#L234">234</a><span>    ((Scheme.ΓSpecIso (.of k)).inv ≫ (D.subschemeι ≫ s).appTop ≫ D.subscheme.Γevaluation y).hom.toAlgebra</span></span>
+<span class="line" id="L235"><a class="ln" href="#L235">235</a><span>  letI : IsRegularLocalRing B :=</span></span>
+<span class="line" id="L236"><a class="ln" href="#L236">236</a><span>    (smoothAt_iff_isRegularLocalRing_stalk (D.subschemeι ≫ s) y</span></span>
+<span class="line" id="L237"><a class="ln" href="#L237">237</a><span>      (Algebra.isSeparableExtension_of_perfectField k _)).mp smooth</span></span>
+<span class="line" id="L238"><a class="ln" href="#L238">238</a><span>  <span class="keyword">have</span> kernel : RingHom.ker q = AlgebraicGeometry.IdealSheafData.stalk D x :=</span></span>
+<span class="line" id="L239"><a class="ln" href="#L239">239</a><span>    (AlgebraicGeometry.IdealSheafData.stalk_ker_of_isClosedImmersion D.subschemeι y).symm.trans</span></span>
+<span class="line" id="L240"><a class="ln" href="#L240">240</a><span>      (congrArg (fun J : X.IdealSheafData =&gt; AlgebraicGeometry.IdealSheafData.stalk J x) D.ker_subschemeι)</span></span>
+<span class="line" id="L241"><a class="ln" href="#L241">241</a><span>  obtain ⟨t,reg,ht⟩ :=</span></span>
+<span class="line" id="L242"><a class="ln" href="#L242">242</a><span>    Stacks.Divisors.exists_isRegular_stalk_eq_span_of_isEffectiveCartierDivisor D cart x</span></span>
+<span class="line" id="L243"><a class="ln" href="#L243">243</a><span>  <span class="keyword">have</span> kt : q t = 0 := RingHom.mem_ker.mp (show t ∈ RingHom.ker q <span class="keyword">by</span></span></span>
+<span class="line" id="L244"><a class="ln" href="#L244">244</a><span>    <span class="keyword">rw</span> [kernel,ht]</span></span>
+<span class="line" id="L245"><a class="ln" href="#L245">245</a><span>    <span class="keyword">exact</span> Ideal.mem_span_singleton_self t)</span></span>
+<span class="line" id="L246"><a class="ln" href="#L246">246</a><span>  <span class="keyword">have</span> proper : AlgebraicGeometry.IdealSheafData.stalk I x ≠ ⊤ := fun top =&gt;</span></span>
+<span class="line" id="L247"><a class="ln" href="#L247">247</a><span>    (AlgebraicGeometry.IdealSheafData.stalk_eq_top_iff_not_mem_support I x).mp top onCentre</span></span>
+<span class="line" id="L248"><a class="ln" href="#L248">248</a><span>  <span class="keyword">intro</span> h</span></span>
+<span class="line" id="L249"><a class="ln" href="#L249">249</a><span>  <span class="keyword">apply</span> regularQuotient_kernel_not_le_maximalSquare q (D.subschemeι.stalkMap_surjective y) reg kt</span></span>
+<span class="line" id="L250"><a class="ln" href="#L250">250</a><span>  <span class="keyword">rw</span> [kernel]</span></span>
+<span class="line" id="L251"><a class="ln" href="#L251">251</a><span>  refine le_trans h ?_</span></span>
+<span class="line" id="L252"><a class="ln" href="#L252">252</a><span>  <span class="keyword">rw</span> [pow_two,pow_two]</span></span>
+<span class="line" id="L253"><a class="ln" href="#L253">253</a><span>  <span class="keyword">exact</span> mul_le_mul&#x27; (le_maximalIdeal proper) (le_maximalIdeal proper)</span></span>
+<span class="line" id="L254"><a class="ln" href="#L254">254</a><span></span></span>
+<span class="line" id="L255"><a class="ln" href="#L255">255</a><span>/<span class="comment">-- The literal reduced union of finitely many closed original points. -/</span></span></span>
+<span class="line" id="L256"><a class="ln" href="#L256">256</a><span><span class="keyword">noncomputable</span> <span class="keyword">def</span> finiteConicSample {X : Scheme.{u}} {n : ℕ} (x : Fin n → X)</span></span>
+<span class="line" id="L257"><a class="ln" href="#L257">257</a><span>    (closed : ∀ i, IsClosed ({x i} : Set X)) : X.IdealSheafData :=</span></span>
+<span class="line" id="L258"><a class="ln" href="#L258">258</a><span>  Scheme.IdealSheafData.vanishingIdeal ⟨Set.range x,<span class="keyword">by</span></span></span>
+<span class="line" id="L259"><a class="ln" href="#L259">259</a><span>    <span class="keyword">rw</span> [Set.range_eq_iUnion]</span></span>
+<span class="line" id="L260"><a class="ln" href="#L260">260</a><span>    <span class="keyword">exact</span> isClosed_iUnion_of_finite closed⟩</span></span>
+<span class="line" id="L261"><a class="ln" href="#L261">261</a><span></span></span>
+<span class="line" id="L262"><a class="ln" href="#L262">262</a><span>/<span class="comment">-- The quotient of an actual conic relation on a Cartier member vanishes</span></span></span>
+<span class="line" id="L263"><a class="ln" href="#L263">263</a><span>on any finite reduced sample of smooth points <span class="keyword">where</span> all three sections vanish. -/</span></span>
+<span class="line" id="L264"><a class="ln" href="#L264">264</a><span><span class="keyword">theorem</span> conicRelation_quotient_on_finite_smooth_sample {k : Type u} [Field k] [PerfectField k]</span></span>
+<span class="line" id="L265"><a class="ln" href="#L265">265</a><span>    {X : Scheme.{u}} (s : X ⟶ Spec (.of k)) [Smooth s] (H : X.Modules)</span></span>
+<span class="line" id="L266"><a class="ln" href="#L266">266</a><span>    [Stacks.Ample.IsInvertibleModule X H] (t : H.sections)</span></span>
+<span class="line" id="L267"><a class="ln" href="#L267">267</a><span>    (reg : IsRegularSection X.presheaf X.ringCatSheaf.property t) (a b c : Γ(H,⊤)) {n : ℕ} :</span></span>
+<span class="line" id="L268"><a class="ln" href="#L268">268</a><span>    <span class="keyword">let</span> D := zeroScheme X H (t.eval (op ⊤))</span></span>
+<span class="line" id="L269"><a class="ln" href="#L269">269</a><span>    <span class="keyword">let</span> G := (Scheme.Modules.pullback D.subschemeι).obj H</span></span>
+<span class="line" id="L270"><a class="ln" href="#L270">270</a><span>    ∀ (y : Fin n → D.subscheme) (closed : ∀ i, IsClosed ({D.subschemeι (y i)} : Set X)),</span></span>
+<span class="line" id="L271"><a class="ln" href="#L271">271</a><span>    (∀ i, InfinitesimalLifting.SmoothAt (D.subschemeι ≫ s) (y i)) →</span></span>
+<span class="line" id="L272"><a class="ln" href="#L272">272</a><span>    <span class="keyword">let</span> I := finiteConicSample (fun i =&gt; D.subschemeι (y i)) closed</span></span>
+<span class="line" id="L273"><a class="ln" href="#L273">273</a><span>    zeroScheme X H a ≤ I → zeroScheme X H b ≤ I → zeroScheme X H c ≤ I →</span></span>
+<span class="line" id="L274"><a class="ln" href="#L274">274</a><span>    PanelB.polarizationProduct G (pullbackSectionTop D.subschemeι H a) (pullbackSectionTop D.subschemeι H c) =</span></span>
+<span class="line" id="L275"><a class="ln" href="#L275">275</a><span>      PanelB.polarizationProduct G (pullbackSectionTop D.subschemeι H b) (pullbackSectionTop D.subschemeι H b) →</span></span>
+<span class="line" id="L276"><a class="ln" href="#L276">276</a><span>    ∃ d : Γ(H,⊤), PanelB.polarizationProduct H a c - PanelB.polarizationProduct H b b =</span></span>
+<span class="line" id="L277"><a class="ln" href="#L277">277</a><span>        PanelB.polarizationProduct H d (t.eval (op ⊤)) ∧ pullbackGlobalSections I.subschemeι H d = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L278"><a class="ln" href="#L278">278</a><span>  <span class="keyword">intro</span> D G y closed smooth I ha hb hc relation</span></span>
+<span class="line" id="L279"><a class="ln" href="#L279">279</a><span>  <span class="keyword">let</span> x : Fin n → X := fun i =&gt; D.subschemeι (y i)</span></span>
+<span class="line" id="L280"><a class="ln" href="#L280">280</a><span>  <span class="keyword">have</span> cl : IsClosed (Set.range x) := <span class="keyword">by</span></span></span>
+<span class="line" id="L281"><a class="ln" href="#L281">281</a><span>    <span class="keyword">rw</span> [Set.range_eq_iUnion]</span></span>
+<span class="line" id="L282"><a class="ln" href="#L282">282</a><span>    <span class="keyword">exact</span> isClosed_iUnion_of_finite closed</span></span>
+<span class="line" id="L283"><a class="ln" href="#L283">283</a><span>  <span class="keyword">let</span> Z : Closeds X := ⟨Set.range x,cl⟩</span></span>
+<span class="line" id="L284"><a class="ln" href="#L284">284</a><span>  <span class="keyword">have</span> closure : Closeds.closure (Set.range x) = Z := SetLike.coe_injective cl.closure_eq</span></span>
+<span class="line" id="L285"><a class="ln" href="#L285">285</a><span>  <span class="keyword">have</span> cart : Stacks.Divisors.IsEffectiveCartierDivisor D :=</span></span>
+<span class="line" id="L286"><a class="ln" href="#L286">286</a><span>    (isEffectiveCartierDivisor_zeroScheme_iff_isRegularSection X H t).mpr reg</span></span>
+<span class="line" id="L287"><a class="ln" href="#L287">287</a><span>  <span class="keyword">have</span> transverse : ∀ p ∈ Set.range x, ¬ AlgebraicGeometry.IdealSheafData.stalk D p ≤</span></span>
+<span class="line" id="L288"><a class="ln" href="#L288">288</a><span>      AlgebraicGeometry.IdealSheafData.stalk I p ^ 2 := <span class="keyword">by</span></span></span>
+<span class="line" id="L289"><a class="ln" href="#L289">289</a><span>    rintro p ⟨i,rfl⟩</span></span>
+<span class="line" id="L290"><a class="ln" href="#L290">290</a><span>    <span class="keyword">apply</span> smoothCartierPoint_transverse s D cart (y i) (smooth i) I</span></span>
+<span class="line" id="L291"><a class="ln" href="#L291">291</a><span>    change x i ∈ ((Scheme.IdealSheafData.vanishingIdeal Z).support : Set X)</span></span>
+<span class="line" id="L292"><a class="ln" href="#L292">292</a><span>    <span class="keyword">rw</span> [Scheme.IdealSheafData.coe_support_vanishingIdeal]</span></span>
+<span class="line" id="L293"><a class="ln" href="#L293">293</a><span>    <span class="keyword">exact</span> Set.mem_range_self i</span></span>
+<span class="line" id="L294"><a class="ln" href="#L294">294</a><span>  obtain ⟨d,eqn,van⟩ := conicRelation_quotient_on_reduced_test s H t reg a b c I (Set.range x)</span></span>
+<span class="line" id="L295"><a class="ln" href="#L295">295</a><span>    ha hb hc transverse relation</span></span>
+<span class="line" id="L296"><a class="ln" href="#L296">296</a><span>  refine ⟨d,eqn,?_⟩</span></span>
+<span class="line" id="L297"><a class="ln" href="#L297">297</a><span>  <span class="keyword">rw</span> [closure] at van</span></span>
+<span class="line" id="L298"><a class="ln" href="#L298">298</a><span>  <span class="keyword">exact</span> van</span></span>
+<span class="line" id="L299"><a class="ln" href="#L299">299</a><span></span></span>
+<span class="line" id="L300"><a class="ln" href="#L300">300</a><span><span class="keyword">end</span> FanoThreefolds.PanelE</span></span>
+<span class="line" id="L301"><a class="ln" href="#L301">301</a><span></span></span>
+<span class="line" id="L302"><a class="ln" href="#L302">302</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L303"><a class="ln" href="#L303">303</a><span></span></span>
+<span class="line" id="L304"><a class="ln" href="#L304">304</a><span>section</span></span>
+<span class="line" id="L305"><a class="ln" href="#L305">305</a><span></span></span>
+<span class="line" id="L306"><a class="ln" href="#L306">306</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory IsLocalRing</span></span>
+<span class="line" id="L307"><a class="ln" href="#L307">307</a><span></span></span>
+<span class="line" id="L308"><a class="ln" href="#L308">308</a><span>universe u</span></span>
+<span class="line" id="L309"><a class="ln" href="#L309">309</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelE</span></span>
+<span class="line" id="L310"><a class="ln" href="#L310">310</a><span></span></span>
+<span class="line" id="L311"><a class="ln" href="#L311">311</a><span>set_option backward.isDefEq.respectTransparency false</span></span>
+<span class="line" id="L312"><a class="ln" href="#L312">312</a><span>set_option backward.isDefEq.respectTransparency.types false</span></span>
+<span class="line" id="L313"><a class="ln" href="#L313">313</a><span></span></span>
+<span class="line" id="L314"><a class="ln" href="#L314">314</a><span>/<span class="comment">-- The local first-jet criterion on the original Cartier subscheme. It uses the</span></span></span>
+<span class="line" id="L315"><a class="ln" href="#L315">315</a><span>actual stalk ideal and includes nonclosed points. -/</span></span>
+<span class="line" id="L316"><a class="ln" href="#L316">316</a><span><span class="keyword">theorem</span> cartierMember_regularStalk_iff_firstJet {X : Scheme.{u}} (smoothX : IsRegular X)</span></span>
+<span class="line" id="L317"><a class="ln" href="#L317">317</a><span>    (D : X.IdealSheafData) (cart : Stacks.Divisors.IsEffectiveCartierDivisor D) (y : D.subscheme) :</span></span>
+<span class="line" id="L318"><a class="ln" href="#L318">318</a><span>    IsRegularLocalRing (D.subscheme.presheaf.stalk y) ↔</span></span>
+<span class="line" id="L319"><a class="ln" href="#L319">319</a><span>      ¬ AlgebraicGeometry.IdealSheafData.stalk D (D.subschemeι y) ≤</span></span>
+<span class="line" id="L320"><a class="ln" href="#L320">320</a><span>        maximalIdeal (X.presheaf.stalk (D.subschemeι y)) ^ 2 := <span class="keyword">by</span></span></span>
+<span class="line" id="L321"><a class="ln" href="#L321">321</a><span>  <span class="keyword">let</span> x := D.subschemeι y</span></span>
+<span class="line" id="L322"><a class="ln" href="#L322">322</a><span>  <span class="keyword">let</span> R := X.presheaf.stalk x</span></span>
+<span class="line" id="L323"><a class="ln" href="#L323">323</a><span>  <span class="keyword">let</span> B := D.subscheme.presheaf.stalk y</span></span>
+<span class="line" id="L324"><a class="ln" href="#L324">324</a><span>  <span class="keyword">let</span> q : R →+* B := (D.subschemeι.stalkMap y).hom</span></span>
+<span class="line" id="L325"><a class="ln" href="#L325">325</a><span>  letI : IsRegularLocalRing R := smoothX.isRegularLocalRing_stalk x</span></span>
+<span class="line" id="L326"><a class="ln" href="#L326">326</a><span>  <span class="keyword">have</span> onto : Function.Surjective q := D.subschemeι.stalkMap_surjective y</span></span>
+<span class="line" id="L327"><a class="ln" href="#L327">327</a><span>  <span class="keyword">have</span> kernel : RingHom.ker q = AlgebraicGeometry.IdealSheafData.stalk D x :=</span></span>
+<span class="line" id="L328"><a class="ln" href="#L328">328</a><span>    (AlgebraicGeometry.IdealSheafData.stalk_ker_of_isClosedImmersion D.subschemeι y).symm.trans</span></span>
+<span class="line" id="L329"><a class="ln" href="#L329">329</a><span>      (congrArg (fun J : X.IdealSheafData =&gt; AlgebraicGeometry.IdealSheafData.stalk J x) D.ker_subschemeι)</span></span>
+<span class="line" id="L330"><a class="ln" href="#L330">330</a><span>  obtain ⟨t,rt,gen⟩ := Stacks.Divisors.exists_isRegular_stalk_eq_span_of_isEffectiveCartierDivisor D cart x</span></span>
+<span class="line" id="L331"><a class="ln" href="#L331">331</a><span>  <span class="keyword">have</span> kt : t ∈ RingHom.ker q := <span class="keyword">by</span> <span class="keyword">rw</span> [kernel,gen]; <span class="keyword">exact</span> Ideal.mem_span_singleton_self t</span></span>
+<span class="line" id="L332"><a class="ln" href="#L332">332</a><span>  constructor</span></span>
+<span class="line" id="L333"><a class="ln" href="#L333">333</a><span>  · <span class="keyword">intro</span> h</span></span>
+<span class="line" id="L334"><a class="ln" href="#L334">334</a><span>    letI : IsRegularLocalRing B := h</span></span>
+<span class="line" id="L335"><a class="ln" href="#L335">335</a><span>    <span class="keyword">rw</span> [← kernel]</span></span>
+<span class="line" id="L336"><a class="ln" href="#L336">336</a><span>    <span class="keyword">exact</span> regularQuotient_kernel_not_le_maximalSquare q onto rt (RingHom.mem_ker.mp kt)</span></span>
+<span class="line" id="L337"><a class="ln" href="#L337">337</a><span>  · <span class="keyword">intro</span> h</span></span>
+<span class="line" id="L338"><a class="ln" href="#L338">338</a><span>    <span class="keyword">have</span> ht : t ∉ maximalIdeal R ^ 2 := fun ht =&gt; h (gen.trans_le (Ideal.span_le.mpr (Set.singleton_subset_iff.mpr ht)))</span></span>
+<span class="line" id="L339"><a class="ln" href="#L339">339</a><span>    <span class="keyword">have</span> tm : t ∈ maximalIdeal R := le_maximalIdeal (RingHom.ker_ne_top q) kt</span></span>
+<span class="line" id="L340"><a class="ln" href="#L340">340</a><span>    letI : IsRegularLocalRing (R ⧸ Ideal.span {t}) :=</span></span>
+<span class="line" id="L341"><a class="ln" href="#L341">341</a><span>      Stacks.RegularLocalRing.DirectedColimit.isRegularLocalRing_quotient_span_singleton tm ht</span></span>
+<span class="line" id="L342"><a class="ln" href="#L342">342</a><span>    <span class="keyword">exact</span> IsRegularLocalRing.of_ringEquiv ((Ideal.quotEquivOfEq (kernel.trans gen).symm).trans</span></span>
+<span class="line" id="L343"><a class="ln" href="#L343">343</a><span>      (RingHom.quotientKerEquivOfSurjective onto))</span></span>
+<span class="line" id="L344"><a class="ln" href="#L344">344</a><span></span></span>
+<span class="line" id="L345"><a class="ln" href="#L345">345</a><span>/<span class="comment">-- Regularity of a particular original member is exactly first-order vanishing</span></span></span>
+<span class="line" id="L346"><a class="ln" href="#L346">346</a><span>with a nonzero linear term at every point on that member. -/</span></span>
+<span class="line" id="L347"><a class="ln" href="#L347">347</a><span><span class="keyword">theorem</span> cartierMember_regular_iff_firstJets {X : Scheme.{u}} [IsLocallyNoetherian X]</span></span>
+<span class="line" id="L348"><a class="ln" href="#L348">348</a><span>    (ambient : IsRegular X) (D : X.IdealSheafData)</span></span>
+<span class="line" id="L349"><a class="ln" href="#L349">349</a><span>    (cart : Stacks.Divisors.IsEffectiveCartierDivisor D) :</span></span>
+<span class="line" id="L350"><a class="ln" href="#L350">350</a><span>    IsRegular D.subscheme ↔ ∀ y : D.subscheme,</span></span>
+<span class="line" id="L351"><a class="ln" href="#L351">351</a><span>      ¬ AlgebraicGeometry.IdealSheafData.stalk D (D.subschemeι y) ≤</span></span>
+<span class="line" id="L352"><a class="ln" href="#L352">352</a><span>        maximalIdeal (X.presheaf.stalk (D.subschemeι y)) ^ 2 := <span class="keyword">by</span></span></span>
+<span class="line" id="L353"><a class="ln" href="#L353">353</a><span>  constructor</span></span>
+<span class="line" id="L354"><a class="ln" href="#L354">354</a><span>  · <span class="keyword">intro</span> h y</span></span>
+<span class="line" id="L355"><a class="ln" href="#L355">355</a><span>    <span class="keyword">exact</span> (cartierMember_regularStalk_iff_firstJet ambient D cart y).mp (h.isRegularLocalRing_stalk y)</span></span>
+<span class="line" id="L356"><a class="ln" href="#L356">356</a><span>  · <span class="keyword">intro</span> jets</span></span>
+<span class="line" id="L357"><a class="ln" href="#L357">357</a><span>    <span class="keyword">apply</span> (isRegular_iff_regular_stalks D.subscheme).2</span></span>
+<span class="line" id="L358"><a class="ln" href="#L358">358</a><span>    refine ⟨LocallyOfFiniteType.isLocallyNoetherian D.subschemeι, fun y =&gt; ?_⟩</span></span>
+<span class="line" id="L359"><a class="ln" href="#L359">359</a><span>    <span class="keyword">exact</span> (cartierMember_regularStalk_iff_firstJet ambient D cart y).2 (jets y)</span></span>
+<span class="line" id="L360"><a class="ln" href="#L360">360</a><span></span></span>
+<span class="line" id="L361"><a class="ln" href="#L361">361</a><span><span class="keyword">end</span> FanoThreefolds.PanelE</span></span>
+<span class="line" id="L362"><a class="ln" href="#L362">362</a><span></span></span>
+<span class="line" id="L363"><a class="ln" href="#L363">363</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L364"><a class="ln" href="#L364">364</a><span></span></span></code></pre></main></body></html>
