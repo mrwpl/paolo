@@ -1,0 +1,541 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FanoThreefolds/PanelBGrassmannianBundles.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/FanoThreefolds/PanelBGrassmannianBundles.lean">Raw source</a></p><h1>FanoThreefolds/PanelBGrassmannianBundles.lean</h1><p class="checkpoint">Accepted checkpoint 7e1ccac38caa8095da5cf5352138bf4d28ae5ec6</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> FanoThreefolds.PanelBRestartConstructionBoundaryCharts</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span><span class="keyword">import</span> FanoThreefolds.PanelBSingleBoundaryPicard</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span><span class="keyword">import</span> FanoThreefolds.CubicGeometry</span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.Chow.ZeroSchemePullback.Basic</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.Divisors.SplitClosedImmersionIdeal</span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span><span class="keyword">import</span> FanoThreefolds.PanelBLinearSubstitution</span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span><span class="keyword">import</span> FanoThreefolds.PanelBGrassmannianTangentCuts</span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span><span class="keyword">import</span> Mathlib.Algebra.MvPolynomial.Nilpotent</span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.PicardUFD.ProjectiveSpace</span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.NormInvertible.PullbackGenerator</span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span></span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span>section</span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory MvPolynomial TopologicalSpace Stacks.ProjectiveChart</span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span><span class="keyword">open</span> Stacks.AlgebraicGeometry.ProjPolyChart (polyGrading)</span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span><span class="keyword">open</span> AlgebraicGeometry.ProjectiveSpectrum.Proj (twistingSheaf degreeSection)</span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span></span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span>universe u</span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelB.Plucker</span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span>attribute [local <span class="keyword">instance</span>] MvPolynomial.gradedAlgebra</span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span></span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span><span class="keyword">noncomputable</span> <span class="keyword">abbrev</span> insideBoundary (k : Type u) [Field k] :</span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span>    (pluckerIdeal k).subscheme.IdealSheafData :=</span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span>  (formIdeal k 1 (pivotZero k)).comap (pluckerIdeal k).subschemeι</span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span></span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span><span class="keyword">theorem</span> insideBoundary_support {k : Type u} [Field k] (x : (pluckerIdeal k).subscheme) :</span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span>    x ∈ (insideBoundary k).support ↔ x ∉ subschemeChart (pluckerIdeal k).subschemeι 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span>  <span class="keyword">rw</span> [insideBoundary, Scheme.IdealSheafData.support_comap]</span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span>  <span class="keyword">exact</span> form_mem_support_iff (pivotZero k) ((pluckerIdeal k).subschemeι x)</span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span></span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span>/<span class="comment">-- The boundary cut on the Grassmannian is the ambient scheme cut by its equations and p01. -/</span></span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span><span class="keyword">theorem</span> insideBoundary_iso_over (k : Type u) [Field k] :</span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span>    ∃ e : (boundaryIdeal k).subscheme ≅ (insideBoundary k).subscheme,</span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span>      e.hom ≫ ((insideBoundary k).subschemeι ≫ (pluckerIdeal k).subschemeι) =</span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span>        (boundaryIdeal k).subschemeι := <span class="keyword">by</span></span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span>  <span class="keyword">let</span> j := (insideBoundary k).subschemeι ≫ (pluckerIdeal k).subschemeι</span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>  <span class="keyword">have</span> eq : j.ker = (boundaryIdeal k).subschemeι.ker := <span class="keyword">by</span></span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span>    change ((insideBoundary k).subschemeι ≫ (pluckerIdeal k).subschemeι).ker = _</span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span>    <span class="keyword">rw</span> [Scheme.IdealSheafData.ker_subschemeι, boundaryIdeal_eq, Scheme.Hom.ker_comp,</span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span>      Scheme.IdealSheafData.ker_subschemeι, insideBoundary,</span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>      Stacks.IdealSheaf.map_comap_of_isClosedImmersion, Scheme.IdealSheafData.ker_subschemeι,</span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>      sup_comm]</span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span>  <span class="keyword">let</span> f := IsClosedImmersion.lift j (boundaryIdeal k).subschemeι eq.le</span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span>  letI : IsIso f := IsClosedImmersion.isIso_lift j (boundaryIdeal k).subschemeι eq</span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span>  <span class="keyword">exact</span> ⟨asIso f, IsClosedImmersion.lift_fac j (boundaryIdeal k).subschemeι eq.le⟩</span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span></span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span><span class="keyword">theorem</span> insideBoundary_isIntegral (k : Type u) [Field k] [CharZero k] :</span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span>    IsIntegral (insideBoundary k).subscheme := <span class="keyword">by</span></span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span>  letI := boundary_isIntegral k</span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span>  obtain ⟨e, _⟩ := insideBoundary_iso_over k</span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span>  <span class="keyword">exact</span> IsIntegral.of_isIso e.hom</span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span></span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span><span class="keyword">theorem</span> insideBoundary_cartier (k : Type u) [Field k] [CharZero k] :</span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span>    Stacks.Divisors.IsEffectiveCartierDivisor (insideBoundary k) := <span class="keyword">by</span></span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span>  <span class="keyword">let</span> G := (pluckerIdeal k).subscheme</span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span>  <span class="keyword">let</span> j := (pluckerIdeal k).subschemeι</span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span>  <span class="keyword">let</span> T := twistingSheaf (polyGrading k 9) (1 : ℤ)</span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span>  letI := Stacks.AlgebraicGeometry.ProjTwistDegreeOneCover.isInvertibleModule_twistingSheaf</span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span>    (polyGrading k 9) (Stacks.AlgebraicGeometry.ProjTwistRank.degreeOneCover_polyGrading k 9) (1 : ℤ)</span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span>  <span class="keyword">let</span> H := (Scheme.Modules.pullback j).obj T</span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span>  letI : AlgebraicGeometry.SheafOfModules.IsInvertible G.sheaf.obj G.ringCatSheaf.property H :=</span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span>    isInvertible_pullbackObj j T</span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span>  <span class="keyword">let</span> z := degreeSection (polyGrading k 9) 1 (pivotZero k)</span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span>  <span class="keyword">let</span> w := pullbackGlobalSections j T z</span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span>  letI : IsIntegral G := plucker_isIntegral k</span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span>  <span class="keyword">have</span> eqn : insideBoundary k = zeroScheme G H w := (Stacks.Divisors.zeroScheme_pullback j T z).symm</span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span>  <span class="keyword">rw</span> [eqn]</span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span>  <span class="keyword">apply</span> isEffectiveCartierDivisor_zeroScheme_of_ne_zero (X := G) H w</span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span>  <span class="keyword">intro</span> hz</span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span>  obtain ⟨x, hx⟩ := ambient_all_pivots (k := k)</span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span>  <span class="keyword">have</span> bot : insideBoundary k = ⊥ := <span class="keyword">by</span></span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span>    <span class="keyword">rw</span> [eqn, hz]</span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span>    <span class="keyword">exact</span> AlgebraicGeometry.zeroScheme_zero (X := G) H</span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span>  <span class="keyword">exact</span> (insideBoundary_support x).mp (<span class="keyword">by</span> <span class="keyword">rw</span> [bot, Scheme.IdealSheafData.support_bot]; trivial) (hx 0)</span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span></span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span>private <span class="keyword">theorem</span> normal_of_projective_charts {k : Type u} [Field k] {n : ℕ}</span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span>    {G : Scheme.{u}} (j : G ⟶ AlgebraicGeometry.Proj (polyGrading k n)) [IsClosedImmersion j]</span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span>    (hn : ∀ t : Fin (n + 1), IsNormalRing Γ(G, subschemeChart j t)) : IsNormal G := <span class="keyword">by</span></span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span>  <span class="keyword">let</span> U : ULift.{u} (Fin (n + 1)) → G.affineOpens := fun t =&gt;</span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span>    ⟨subschemeChart j t.down, isAffineOpen_subschemeChart j t.down⟩</span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span>  <span class="keyword">have</span> criterion : (∃ (I : Type u) (V : I → G.affineOpens),</span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span>      IsOpenCover (fun i =&gt; (V i : G.Opens)) ∧ ∀ i, IsNormalRing Γ(G, V i)) ↔ IsNormal G :=</span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span>    (isNormal_tfae G).out 3 1 rfl rfl</span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span>  <span class="keyword">exact</span> criterion.mp ⟨ULift.{u} (Fin (n + 1)), U,</span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span>    IsOpenCover.mk ((ULift.down_surjective.iSup_comp (subschemeChart j)).trans</span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span>      (iSup_subschemeChart_eq_top j)), fun t =&gt; hn t.down⟩</span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span></span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span>private <span class="keyword">theorem</span> normal_of_polynomial_coordinates {k σ R : Type u} [Field k] [CommRing R]</span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span>    (e : MvPolynomial σ k ≃+* R) : IsNormalRing R :=</span></span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a><span>  IsNormalRing.congr e (IsNormalRing.of_isIntegrallyClosed (MvPolynomial σ k))</span></span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a><span></span></span>
+<span class="line" id="L91"><a class="ln" href="#L91">91</a><span>set_option maxHeartbeats 600000 in</span></span>
+<span class="line" id="L92"><a class="ln" href="#L92">92</a><span><span class="keyword">theorem</span> plucker_normal (k : Type u) [Field k] [CharZero k] : IsNormal (pluckerIdeal k).subscheme :=</span></span>
+<span class="line" id="L93"><a class="ln" href="#L93">93</a><span>  normal_of_projective_charts (k := k) (n := 9) (pluckerIdeal k).subschemeι</span></span>
+<span class="line" id="L94"><a class="ln" href="#L94">94</a><span>    (fun t =&gt; normal_of_polynomial_coordinates (k := k) (σ := Variables.{u} t) (ambientChartEquiv k t))</span></span>
+<span class="line" id="L95"><a class="ln" href="#L95">95</a><span></span></span>
+<span class="line" id="L96"><a class="ln" href="#L96">96</a><span>/<span class="comment">-- The integral Cartier boundary itself generates the integral Picard group. -/</span></span></span>
+<span class="line" id="L97"><a class="ln" href="#L97">97</a><span><span class="keyword">theorem</span> plucker_picard_cyclic (k : Type u) [Field k] [CharZero k] :</span></span>
+<span class="line" id="L98"><a class="ln" href="#L98">98</a><span>    ∃ g : (pluckerIdeal k).subscheme.picardGroup,</span></span>
+<span class="line" id="L99"><a class="ln" href="#L99">99</a><span>      Function.Surjective (zmultiplesHom (pluckerIdeal k).subscheme.picardGroup g) := <span class="keyword">by</span></span></span>
+<span class="line" id="L100"><a class="ln" href="#L100">100</a><span>  classical</span></span>
+<span class="line" id="L101"><a class="ln" href="#L101">101</a><span>  <span class="keyword">let</span> G := (pluckerIdeal k).subscheme</span></span>
+<span class="line" id="L102"><a class="ln" href="#L102">102</a><span>  <span class="keyword">let</span> E := insideBoundary k</span></span>
+<span class="line" id="L103"><a class="ln" href="#L103">103</a><span>  <span class="keyword">let</span> U := subschemeChart (pluckerIdeal k).subschemeι 0</span></span>
+<span class="line" id="L104"><a class="ln" href="#L104">104</a><span>  letI : IsIntegral G := plucker_isIntegral k</span></span>
+<span class="line" id="L105"><a class="ln" href="#L105">105</a><span>  letI : IsNormal G := plucker_normal k</span></span>
+<span class="line" id="L106"><a class="ln" href="#L106">106</a><span>  letI : IsLocallyNoetherian (AlgebraicGeometry.Proj (polyGrading k 9)) :=</span></span>
+<span class="line" id="L107"><a class="ln" href="#L107">107</a><span>    Stacks.AlgebraicGeometry.Proj.isLocallyNoetherian_proj _</span></span>
+<span class="line" id="L108"><a class="ln" href="#L108">108</a><span>  letI : IsLocallyNoetherian G := LocallyOfFiniteType.isLocallyNoetherian (pluckerIdeal k).subschemeι</span></span>
+<span class="line" id="L109"><a class="ln" href="#L109">109</a><span>  letI : IsIntegral E.subscheme := insideBoundary_isIntegral k</span></span>
+<span class="line" id="L110"><a class="ln" href="#L110">110</a><span>  letI : Stacks.Divisors.IsEffectiveCartierDivisor E := insideBoundary_cartier k</span></span>
+<span class="line" id="L111"><a class="ln" href="#L111">111</a><span>  <span class="keyword">have</span> comp : E.support.compl = U := <span class="keyword">by</span></span></span>
+<span class="line" id="L112"><a class="ln" href="#L112">112</a><span>    ext x</span></span>
+<span class="line" id="L113"><a class="ln" href="#L113">113</a><span>    change (x ∉ (insideBoundary k).support) ↔ x ∈ subschemeChart (pluckerIdeal k).subschemeι 0</span></span>
+<span class="line" id="L114"><a class="ln" href="#L114">114</a><span>    <span class="keyword">rw</span> [insideBoundary_support, not_not]</span></span>
+<span class="line" id="L115"><a class="ln" href="#L115">115</a><span>  <span class="keyword">let</span> e := (ambientChartEquiv k 0).trans U.topIso.symm.commRingCatIsoToRingEquiv</span></span>
+<span class="line" id="L116"><a class="ln" href="#L116">116</a><span>  refine ⟨Stacks.Divisors.picardClass E, picard_generated_of_affine_factorial_complement E ?_ ?_ ?_⟩</span></span>
+<span class="line" id="L117"><a class="ln" href="#L117">117</a><span>  · <span class="keyword">rw</span> [comp]; <span class="keyword">exact</span> isAffineOpen_subschemeChart (pluckerIdeal k).subschemeι 0</span></span>
+<span class="line" id="L118"><a class="ln" href="#L118">118</a><span>  · <span class="keyword">rw</span> [comp]; <span class="keyword">exact</span> e.symm.toMulEquiv.isDomain _</span></span>
+<span class="line" id="L119"><a class="ln" href="#L119">119</a><span>  · <span class="keyword">rw</span> [comp]; <span class="keyword">exact</span> e.toMulEquiv.uniqueFactorizationMonoid inferInstance</span></span>
+<span class="line" id="L120"><a class="ln" href="#L120">120</a><span></span></span>
+<span class="line" id="L121"><a class="ln" href="#L121">121</a><span><span class="keyword">end</span> FanoThreefolds.PanelB.Plucker</span></span>
+<span class="line" id="L122"><a class="ln" href="#L122">122</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L123"><a class="ln" href="#L123">123</a><span></span></span>
+<span class="line" id="L124"><a class="ln" href="#L124">124</a><span>section</span></span>
+<span class="line" id="L125"><a class="ln" href="#L125">125</a><span>section</span></span>
+<span class="line" id="L126"><a class="ln" href="#L126">126</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory MvPolynomial</span></span>
+<span class="line" id="L127"><a class="ln" href="#L127">127</a><span><span class="keyword">open</span> Stacks.AlgebraicGeometry.ProjPolyChart (polyGrading projToSpecCoeff)</span></span>
+<span class="line" id="L128"><a class="ln" href="#L128">128</a><span><span class="keyword">open</span> AlgebraicGeometry.ProjectiveSpectrum.Proj (twistingSheaf degreeSection degreeSection_zero)</span></span>
+<span class="line" id="L129"><a class="ln" href="#L129">129</a><span>universe u</span></span>
+<span class="line" id="L130"><a class="ln" href="#L130">130</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelB</span></span>
+<span class="line" id="L131"><a class="ln" href="#L131">131</a><span><span class="keyword">open</span> LinearSection</span></span>
+<span class="line" id="L132"><a class="ln" href="#L132">132</a><span>attribute [local <span class="keyword">instance</span>] MvPolynomial.gradedAlgebra MvPolynomial.weightedGradedAlgebra</span></span>
+<span class="line" id="L133"><a class="ln" href="#L133">133</a><span></span></span>
+<span class="line" id="L134"><a class="ln" href="#L134">134</a><span>/<span class="comment">-- The Schubert line has ambient coordinates [s:t:0:⋯:0] over the original field. -/</span></span></span>
+<span class="line" id="L135"><a class="ln" href="#L135">135</a><span><span class="keyword">noncomputable</span> <span class="keyword">def</span> pluckerLineForms (k : Type u) [Field k] : Fin 10 → One k 1 :=</span></span>
+<span class="line" id="L136"><a class="ln" href="#L136">136</a><span>  ![variableForm k 1 0,variableForm k 1 1,0,0,0,0,0,0,0,0]</span></span>
+<span class="line" id="L137"><a class="ln" href="#L137">137</a><span></span></span>
+<span class="line" id="L138"><a class="ln" href="#L138">138</a><span><span class="keyword">theorem</span> pluckerLineForms_span (k : Type u) [Field k] :</span></span>
+<span class="line" id="L139"><a class="ln" href="#L139">139</a><span>    Submodule.span k (Set.range (pluckerLineForms k)) = ⊤ := <span class="keyword">by</span></span></span>
+<span class="line" id="L140"><a class="ln" href="#L140">140</a><span>  <span class="keyword">apply</span> top_unique</span></span>
+<span class="line" id="L141"><a class="ln" href="#L141">141</a><span>  <span class="keyword">rw</span> [← (variableBasis k 1).span_eq]</span></span>
+<span class="line" id="L142"><a class="ln" href="#L142">142</a><span>  <span class="keyword">apply</span> Submodule.span_mono</span></span>
+<span class="line" id="L143"><a class="ln" href="#L143">143</a><span>  rintro _ ⟨i,rfl⟩</span></span>
+<span class="line" id="L144"><a class="ln" href="#L144">144</a><span>  <span class="keyword">rw</span> [variableBasis_apply]</span></span>
+<span class="line" id="L145"><a class="ln" href="#L145">145</a><span>  fin_cases i</span></span>
+<span class="line" id="L146"><a class="ln" href="#L146">146</a><span>  · <span class="keyword">exact</span> ⟨0,rfl⟩</span></span>
+<span class="line" id="L147"><a class="ln" href="#L147">147</a><span>  · <span class="keyword">exact</span> ⟨1,rfl⟩</span></span>
+<span class="line" id="L148"><a class="ln" href="#L148">148</a><span></span></span>
+<span class="line" id="L149"><a class="ln" href="#L149">149</a><span><span class="keyword">noncomputable</span> <span class="keyword">abbrev</span> pluckerLineAmbient (k : Type u) [Field k] :=</span></span>
+<span class="line" id="L150"><a class="ln" href="#L150">150</a><span>  embedding (pluckerLineForms k) (pluckerLineForms_span k)</span></span>
+<span class="line" id="L151"><a class="ln" href="#L151">151</a><span></span></span>
+<span class="line" id="L152"><a class="ln" href="#L152">152</a><span><span class="keyword">theorem</span> pluckerLineForms_kill (k : Type u) [Field k] (i : Fin 5) :</span></span>
+<span class="line" id="L153"><a class="ln" href="#L153">153</a><span>    restrictForm (pluckerLineForms k) (pluckerQuadrics k i) = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L154"><a class="ln" href="#L154">154</a><span>  <span class="keyword">apply</span> Subtype.ext</span></span>
+<span class="line" id="L155"><a class="ln" href="#L155">155</a><span>  change substitution (pluckerLineForms k) (pluckerQuadrics k i).val = 0</span></span>
+<span class="line" id="L156"><a class="ln" href="#L156">156</a><span>  fin_cases i &lt;;&gt; <span class="keyword">simp</span> [pluckerQuadrics,threeTermQuadric,substitution_X,pluckerLineForms]</span></span>
+<span class="line" id="L157"><a class="ln" href="#L157">157</a><span></span></span>
+<span class="line" id="L158"><a class="ln" href="#L158">158</a><span><span class="keyword">theorem</span> pluckerIdeal_le_pluckerLine_kernel (k : Type u) [Field k] :</span></span>
+<span class="line" id="L159"><a class="ln" href="#L159">159</a><span>    pluckerIdeal k ≤ (pluckerLineAmbient k).ker := <span class="keyword">by</span></span></span>
+<span class="line" id="L160"><a class="ln" href="#L160">160</a><span>  <span class="keyword">let</span> f := pluckerLineAmbient k</span></span>
+<span class="line" id="L161"><a class="ln" href="#L161">161</a><span>  <span class="keyword">apply</span> iSup_le</span></span>
+<span class="line" id="L162"><a class="ln" href="#L162">162</a><span>  <span class="keyword">intro</span> i</span></span>
+<span class="line" id="L163"><a class="ln" href="#L163">163</a><span>  <span class="keyword">rw</span> [← Scheme.IdealSheafData.map_bot,Scheme.IdealSheafData.le_map_iff_comap_le]</span></span>
+<span class="line" id="L164"><a class="ln" href="#L164">164</a><span>  change (equationIdeal 9 2 (pluckerQuadrics k i)).comap f ≤ ⊥</span></span>
+<span class="line" id="L165"><a class="ln" href="#L165">165</a><span>  <span class="keyword">rw</span> [equation_comap,pluckerLineForms_kill]</span></span>
+<span class="line" id="L166"><a class="ln" href="#L166">166</a><span>  <span class="keyword">let</span> P := AlgebraicGeometry.Proj (polyGrading k 1)</span></span>
+<span class="line" id="L167"><a class="ln" href="#L167">167</a><span>  <span class="keyword">let</span> T : P.Modules := twistingSheaf (polyGrading k 1) (2 : ℤ)</span></span>
+<span class="line" id="L168"><a class="ln" href="#L168">168</a><span>  letI : AlgebraicGeometry.SheafOfModules.IsInvertible P.sheaf.obj P.ringCatSheaf.property T :=</span></span>
+<span class="line" id="L169"><a class="ln" href="#L169">169</a><span>    Stacks.AlgebraicGeometry.ProjTwistDegreeOneCover.isInvertibleModule_twistingSheaf _</span></span>
+<span class="line" id="L170"><a class="ln" href="#L170">170</a><span>      (Stacks.AlgebraicGeometry.ProjTwistRank.degreeOneCover_polyGrading k 1) 2</span></span>
+<span class="line" id="L171"><a class="ln" href="#L171">171</a><span>  <span class="keyword">simp</span> only [equationIdeal,degreeSection_zero]</span></span>
+<span class="line" id="L172"><a class="ln" href="#L172">172</a><span>  <span class="keyword">exact</span> (AlgebraicGeometry.zeroScheme_zero (X := P) T).le</span></span>
+<span class="line" id="L173"><a class="ln" href="#L173">173</a><span></span></span>
+<span class="line" id="L174"><a class="ln" href="#L174">174</a><span><span class="keyword">noncomputable</span> <span class="keyword">def</span> pluckerLine (k : Type u) [Field k] :</span></span>
+<span class="line" id="L175"><a class="ln" href="#L175">175</a><span>    AlgebraicGeometry.Proj (polyGrading k 1) ⟶ (pluckerIdeal k).subscheme :=</span></span>
+<span class="line" id="L176"><a class="ln" href="#L176">176</a><span>  IsClosedImmersion.lift (pluckerIdeal k).subschemeι (pluckerLineAmbient k)</span></span>
+<span class="line" id="L177"><a class="ln" href="#L177">177</a><span>    (<span class="keyword">by</span> <span class="keyword">rw</span> [Scheme.IdealSheafData.ker_subschemeι]; <span class="keyword">exact</span> pluckerIdeal_le_pluckerLine_kernel k)</span></span>
+<span class="line" id="L178"><a class="ln" href="#L178">178</a><span></span></span>
+<span class="line" id="L179"><a class="ln" href="#L179">179</a><span>@[reassoc] <span class="keyword">theorem</span> pluckerLine_ι (k : Type u) [Field k] :</span></span>
+<span class="line" id="L180"><a class="ln" href="#L180">180</a><span>    pluckerLine k ≫ (pluckerIdeal k).subschemeι = pluckerLineAmbient k :=</span></span>
+<span class="line" id="L181"><a class="ln" href="#L181">181</a><span>  IsClosedImmersion.lift_fac _ _ _</span></span>
+<span class="line" id="L182"><a class="ln" href="#L182">182</a><span></span></span>
+<span class="line" id="L183"><a class="ln" href="#L183">183</a><span><span class="keyword">theorem</span> pluckerLine_isClosedImmersion (k : Type u) [Field k] : IsClosedImmersion (pluckerLine k) := <span class="keyword">by</span></span></span>
+<span class="line" id="L184"><a class="ln" href="#L184">184</a><span>  letI : IsClosedImmersion (pluckerLine k ≫ (pluckerIdeal k).subschemeι) := <span class="keyword">by</span></span></span>
+<span class="line" id="L185"><a class="ln" href="#L185">185</a><span>    <span class="keyword">rw</span> [pluckerLine_ι]</span></span>
+<span class="line" id="L186"><a class="ln" href="#L186">186</a><span>    infer_instance</span></span>
+<span class="line" id="L187"><a class="ln" href="#L187">187</a><span>  <span class="keyword">exact</span> IsClosedImmersion.of_comp_isClosedImmersion (pluckerLine k) (pluckerIdeal k).subschemeι</span></span>
+<span class="line" id="L188"><a class="ln" href="#L188">188</a><span></span></span>
+<span class="line" id="L189"><a class="ln" href="#L189">189</a><span><span class="keyword">theorem</span> pluckerLine_over (k : Type u) [Field k] :</span></span>
+<span class="line" id="L190"><a class="ln" href="#L190">190</a><span>    pluckerLine k ≫ (pluckerIdeal k).subschemeι ≫ projToSpecCoeff k 9 = projToSpecCoeff k 1 := <span class="keyword">by</span></span></span>
+<span class="line" id="L191"><a class="ln" href="#L191">191</a><span>  <span class="keyword">rw</span> [pluckerLine_ι_assoc]</span></span>
+<span class="line" id="L192"><a class="ln" href="#L192">192</a><span>  <span class="keyword">exact</span> embedding_over _ _</span></span>
+<span class="line" id="L193"><a class="ln" href="#L193">193</a><span></span></span>
+<span class="line" id="L194"><a class="ln" href="#L194">194</a><span><span class="keyword">noncomputable</span> <span class="keyword">def</span> pluckerLine_twist (k : Type u) [Field k] (n : ℤ) :</span></span>
+<span class="line" id="L195"><a class="ln" href="#L195">195</a><span>    (Scheme.Modules.pullback (pluckerLine k)).obj</span></span>
+<span class="line" id="L196"><a class="ln" href="#L196">196</a><span>      ((Scheme.Modules.pullback (pluckerIdeal k).subschemeι).obj (twistingSheaf (polyGrading k 9) n)) ≅</span></span>
+<span class="line" id="L197"><a class="ln" href="#L197">197</a><span>    twistingSheaf (polyGrading k 1) n :=</span></span>
+<span class="line" id="L198"><a class="ln" href="#L198">198</a><span>  (Scheme.Modules.pullbackComp (pluckerLine k) (pluckerIdeal k).subschemeι).app _ ≪≫</span></span>
+<span class="line" id="L199"><a class="ln" href="#L199">199</a><span>    (Scheme.Modules.pullbackCongr (pluckerLine_ι k)).app _ ≪≫</span></span>
+<span class="line" id="L200"><a class="ln" href="#L200">200</a><span>    twistIso (pluckerLineForms k) (pluckerLineForms_span k) n</span></span>
+<span class="line" id="L201"><a class="ln" href="#L201">201</a><span></span></span>
+<span class="line" id="L202"><a class="ln" href="#L202">202</a><span><span class="keyword">end</span> FanoThreefolds.PanelB</span></span>
+<span class="line" id="L203"><a class="ln" href="#L203">203</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L204"><a class="ln" href="#L204">204</a><span></span></span>
+<span class="line" id="L205"><a class="ln" href="#L205">205</a><span>section</span></span>
+<span class="line" id="L206"><a class="ln" href="#L206">206</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory Opposite MvPolynomial</span></span>
+<span class="line" id="L207"><a class="ln" href="#L207">207</a><span><span class="keyword">open</span> Stacks.ProjectiveChart</span></span>
+<span class="line" id="L208"><a class="ln" href="#L208">208</a><span><span class="keyword">open</span> Stacks.AlgebraicGeometry.ProjPolyChart (projToSpecCoeff)</span></span>
+<span class="line" id="L209"><a class="ln" href="#L209">209</a><span>universe u</span></span>
+<span class="line" id="L210"><a class="ln" href="#L210">210</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelB</span></span>
+<span class="line" id="L211"><a class="ln" href="#L211">211</a><span><span class="keyword">open</span> Plucker</span></span>
+<span class="line" id="L212"><a class="ln" href="#L212">212</a><span></span></span>
+<span class="line" id="L213"><a class="ln" href="#L213">213</a><span><span class="keyword">noncomputable</span> <span class="keyword">abbrev</span> grassmannStructure (k : Type u) [Field k] := (pluckerIdeal k).subschemeι ≫ projToSpecCoeff k 9</span></span>
+<span class="line" id="L214"><a class="ln" href="#L214">214</a><span></span></span>
+<span class="line" id="L215"><a class="ln" href="#L215">215</a><span><span class="keyword">noncomputable</span> <span class="keyword">abbrev</span> grassmannChart (k : Type u) [Field k] (t : Fin 10) :=</span></span>
+<span class="line" id="L216"><a class="ln" href="#L216">216</a><span>  subschemeChart (pluckerIdeal k).subschemeι t</span></span>
+<span class="line" id="L217"><a class="ln" href="#L217">217</a><span></span></span>
+<span class="line" id="L218"><a class="ln" href="#L218">218</a><span><span class="keyword">noncomputable</span> <span class="keyword">def</span> grassmannChartPolynomial (k : Type u) [Field k] (t : Fin 10) :</span></span>
+<span class="line" id="L219"><a class="ln" href="#L219">219</a><span>    MvPolynomial (Fin 6) k ≃+* Γ((pluckerIdeal k).subscheme,grassmannChart k t) :=</span></span>
+<span class="line" id="L220"><a class="ln" href="#L220">220</a><span>  (sixVariableEquiv k t).symm.toRingEquiv.trans (ambientChartEquiv k t)</span></span>
+<span class="line" id="L221"><a class="ln" href="#L221">221</a><span></span></span>
+<span class="line" id="L222"><a class="ln" href="#L222">222</a><span><span class="keyword">theorem</span> ambientChartEquiv_chartMap {k : Type u} [Field k] (t : Fin 10)</span></span>
+<span class="line" id="L223"><a class="ln" href="#L223">223</a><span>    (x : MvPolynomial (Fin 9) k) :</span></span>
+<span class="line" id="L224"><a class="ln" href="#L224">224</a><span>    ambientChartEquiv k t (chartMap k t x) = chartPresentation (pluckerIdeal k).subschemeι t x := <span class="keyword">by</span></span></span>
+<span class="line" id="L225"><a class="ln" href="#L225">225</a><span>  <span class="keyword">exact</span> congrArg (fun v =&gt;</span></span>
+<span class="line" id="L226"><a class="ln" href="#L226">226</a><span>    (RingHom.quotientKerEquivOfSurjective (chartPresentation_surjective (pluckerIdeal k).subschemeι t))</span></span>
+<span class="line" id="L227"><a class="ln" href="#L227">227</a><span>      (Ideal.quotEquivOfEq (chartMap_kernel k t) v))</span></span>
+<span class="line" id="L228"><a class="ln" href="#L228">228</a><span>    (RingHom.quotientKerEquivOfSurjective_symm_apply (f := (chartMap k t).toRingHom)</span></span>
+<span class="line" id="L229"><a class="ln" href="#L229">229</a><span>      (sectionChartMap_surjective k t) x)</span></span>
+<span class="line" id="L230"><a class="ln" href="#L230">230</a><span></span></span>
+<span class="line" id="L231"><a class="ln" href="#L231">231</a><span><span class="keyword">theorem</span> ambientChartEquiv_minor {k : Type u} [Field k] (t j : Fin 10) :</span></span>
+<span class="line" id="L232"><a class="ln" href="#L232">232</a><span>    ambientChartEquiv k t (matrixMinors (universal k t) j) = coordinates k t j := <span class="keyword">by</span></span></span>
+<span class="line" id="L233"><a class="ln" href="#L233">233</a><span>  <span class="keyword">have</span> e := DFunLike.congr_fun (chartMap_dehom k t) (X j)</span></span>
+<span class="line" id="L234"><a class="ln" href="#L234">234</a><span>  change chartMap k t (dehomCoeff k t (X j)) = (aeval (matrixMinors (universal k t))) (X j) at e</span></span>
+<span class="line" id="L235"><a class="ln" href="#L235">235</a><span>  <span class="keyword">rw</span> [MvPolynomial.aeval_X] at e</span></span>
+<span class="line" id="L236"><a class="ln" href="#L236">236</a><span>  <span class="keyword">exact</span> (congrArg (ambientChartEquiv k t) e.symm).trans (ambientChartEquiv_chartMap t _)</span></span>
+<span class="line" id="L237"><a class="ln" href="#L237">237</a><span></span></span>
+<span class="line" id="L238"><a class="ln" href="#L238">238</a><span><span class="keyword">theorem</span> grassmannChartPolynomial_C {k : Type u} [Field k] (t : Fin 10) (a : k) :</span></span>
+<span class="line" id="L239"><a class="ln" href="#L239">239</a><span>    grassmannChartPolynomial k t (C a) =</span></span>
+<span class="line" id="L240"><a class="ln" href="#L240">240</a><span>      ((grassmannStructure k).appLE ⊤ (grassmannChart k t) le_top).hom ((Scheme.ΓSpecIso (.of k)).inv.hom a) := <span class="keyword">by</span></span></span>
+<span class="line" id="L241"><a class="ln" href="#L241">241</a><span>  change ambientChartEquiv k t ((sixVariableEquiv k t).symm (algebraMap k _ a)) = _</span></span>
+<span class="line" id="L242"><a class="ln" href="#L242">242</a><span>  <span class="keyword">rw</span> [AlgEquiv.commutes,← (chartMap k t).commutes,ambientChartEquiv_chartMap]</span></span>
+<span class="line" id="L243"><a class="ln" href="#L243">243</a><span>  <span class="keyword">exact</span> chartPresentation_C (pluckerIdeal k).subschemeι t a</span></span>
+<span class="line" id="L244"><a class="ln" href="#L244">244</a><span></span></span>
+<span class="line" id="L245"><a class="ln" href="#L245">245</a><span><span class="keyword">noncomputable</span> <span class="keyword">def</span> grassmannCoordinates (k : Type u) [Field k] (t : Fin 10) (i : Fin 6) :</span></span>
+<span class="line" id="L246"><a class="ln" href="#L246">246</a><span>    Γ((pluckerIdeal k).subscheme,grassmannChart k t) :=</span></span>
+<span class="line" id="L247"><a class="ln" href="#L247">247</a><span>  permutePairCoordinates (pivotPermutation t) (coordinates k t) (chartFreeIndex i)</span></span>
+<span class="line" id="L248"><a class="ln" href="#L248">248</a><span></span></span>
+<span class="line" id="L249"><a class="ln" href="#L249">249</a><span><span class="keyword">theorem</span> grassmannChartPolynomial_X {k : Type u} [Field k] (t : Fin 10) (i : Fin 6) :</span></span>
+<span class="line" id="L250"><a class="ln" href="#L250">250</a><span>    grassmannChartPolynomial k t (X i) = grassmannCoordinates k t i := <span class="keyword">by</span></span></span>
+<span class="line" id="L251"><a class="ln" href="#L251">251</a><span>  change ambientChartEquiv k t ((sixVariableEquiv k t).symm (X i)) = _</span></span>
+<span class="line" id="L252"><a class="ln" href="#L252">252</a><span>  <span class="keyword">rw</span> [← sixVariableEquiv_normalizedMinor t i,AlgEquiv.symm_apply_apply]</span></span>
+<span class="line" id="L253"><a class="ln" href="#L253">253</a><span>  unfold grassmannCoordinates permutePairCoordinates</span></span>
+<span class="line" id="L254"><a class="ln" href="#L254">254</a><span>  generalize pivotPermutation t (pairs (chartFreeIndex i)).val.1 = a</span></span>
+<span class="line" id="L255"><a class="ln" href="#L255">255</a><span>  generalize pivotPermutation t (pairs (chartFreeIndex i)).val.2 = b</span></span>
+<span class="line" id="L256"><a class="ln" href="#L256">256</a><span>  fin_cases a &lt;;&gt; fin_cases b &lt;;&gt; <span class="keyword">simp</span> [entries,ambientChartEquiv_minor]</span></span>
+<span class="line" id="L257"><a class="ln" href="#L257">257</a><span></span></span>
+<span class="line" id="L258"><a class="ln" href="#L258">258</a><span>/<span class="comment">-- Constants use the very same structure morphism as the geometric sheaf of differentials.</span></span></span>
+<span class="line" id="L259"><a class="ln" href="#L259">259</a><span>Changing from k to Γ(Spec k,⊤) only transports coefficients <span class="keyword">by</span> the standard ring isomorphism. -/</span></span>
+<span class="line" id="L260"><a class="ln" href="#L260">260</a><span><span class="keyword">noncomputable</span> <span class="keyword">def</span> grassmannChartBaseAlgEquiv (k : Type u) [Field k] (t : Fin 10) :</span></span>
+<span class="line" id="L261"><a class="ln" href="#L261">261</a><span>    letI := ((grassmannStructure k).appLE ⊤ (grassmannChart k t) le_top).hom.toAlgebra</span></span>
+<span class="line" id="L262"><a class="ln" href="#L262">262</a><span>    MvPolynomial (Fin 6) Γ(Spec (.of k),⊤) ≃ₐ[Γ(Spec (.of k),⊤)]</span></span>
+<span class="line" id="L263"><a class="ln" href="#L263">263</a><span>      Γ((pluckerIdeal k).subscheme,grassmannChart k t) := <span class="keyword">by</span></span></span>
+<span class="line" id="L264"><a class="ln" href="#L264">264</a><span>  letI := ((grassmannStructure k).appLE ⊤ (grassmannChart k t) le_top).hom.toAlgebra</span></span>
+<span class="line" id="L265"><a class="ln" href="#L265">265</a><span>  <span class="keyword">let</span> e := (Scheme.ΓSpecIso (.of k)).commRingCatIsoToRingEquiv</span></span>
+<span class="line" id="L266"><a class="ln" href="#L266">266</a><span>  refine AlgEquiv.ofRingEquiv (f := (MvPolynomial.mapEquiv (Fin 6) e).trans (grassmannChartPolynomial k t)) ?_</span></span>
+<span class="line" id="L267"><a class="ln" href="#L267">267</a><span>  <span class="keyword">intro</span> a</span></span>
+<span class="line" id="L268"><a class="ln" href="#L268">268</a><span>  change grassmannChartPolynomial k t (MvPolynomial.map e.toRingHom (C a)) = _</span></span>
+<span class="line" id="L269"><a class="ln" href="#L269">269</a><span>  <span class="keyword">rw</span> [MvPolynomial.map_C,grassmannChartPolynomial_C]</span></span>
+<span class="line" id="L270"><a class="ln" href="#L270">270</a><span>  change ((grassmannStructure k).appLE ⊤ (grassmannChart k t) le_top).hom (e.symm (e a)) = _</span></span>
+<span class="line" id="L271"><a class="ln" href="#L271">271</a><span>  <span class="keyword">rw</span> [e.symm_apply_apply]</span></span>
+<span class="line" id="L272"><a class="ln" href="#L272">272</a><span>  rfl</span></span>
+<span class="line" id="L273"><a class="ln" href="#L273">273</a><span></span></span>
+<span class="line" id="L274"><a class="ln" href="#L274">274</a><span><span class="keyword">theorem</span> grassmannChartBaseAlgEquiv_X {k : Type u} [Field k] (t : Fin 10) (i : Fin 6) :</span></span>
+<span class="line" id="L275"><a class="ln" href="#L275">275</a><span>    letI := ((grassmannStructure k).appLE ⊤ (grassmannChart k t) le_top).hom.toAlgebra</span></span>
+<span class="line" id="L276"><a class="ln" href="#L276">276</a><span>    grassmannChartBaseAlgEquiv k t (X i) = grassmannCoordinates k t i := <span class="keyword">by</span></span></span>
+<span class="line" id="L277"><a class="ln" href="#L277">277</a><span>  letI := ((grassmannStructure k).appLE ⊤ (grassmannChart k t) le_top).hom.toAlgebra</span></span>
+<span class="line" id="L278"><a class="ln" href="#L278">278</a><span>  change grassmannChartPolynomial k t (MvPolynomial.map _ (X i)) = _</span></span>
+<span class="line" id="L279"><a class="ln" href="#L279">279</a><span>  <span class="keyword">rw</span> [MvPolynomial.map_X,grassmannChartPolynomial_X]</span></span>
+<span class="line" id="L280"><a class="ln" href="#L280">280</a><span></span></span>
+<span class="line" id="L281"><a class="ln" href="#L281">281</a><span><span class="keyword">noncomputable</span> <span class="keyword">def</span> grassmannChartCanonicalForm (k : Type u) [Field k] (t : Fin 10) :=</span></span>
+<span class="line" id="L282"><a class="ln" href="#L282">282</a><span>  coordinateTopForm (grassmannStructure k) (grassmannCoordinates k t)</span></span>
+<span class="line" id="L283"><a class="ln" href="#L283">283</a><span></span></span>
+<span class="line" id="L284"><a class="ln" href="#L284">284</a><span>/<span class="comment">-- A free generator for the *actual six-form sheaf* on each of the ten standard Plücker charts. -/</span></span></span>
+<span class="line" id="L285"><a class="ln" href="#L285">285</a><span><span class="keyword">theorem</span> grassmannCanonicalForm_smul_bijective {k : Type u} [Field k] (t : Fin 10) :</span></span>
+<span class="line" id="L286"><a class="ln" href="#L286">286</a><span>    Function.Bijective fun a : Γ((pluckerIdeal k).subscheme,grassmannChart k t) =&gt;</span></span>
+<span class="line" id="L287"><a class="ln" href="#L287">287</a><span>      a • grassmannChartCanonicalForm k t := <span class="keyword">by</span></span></span>
+<span class="line" id="L288"><a class="ln" href="#L288">288</a><span>  letI := ((grassmannStructure k).appLE ⊤ (grassmannChart k t) le_top).hom.toAlgebra</span></span>
+<span class="line" id="L289"><a class="ln" href="#L289">289</a><span>  <span class="keyword">let</span> e := grassmannChartBaseAlgEquiv k t</span></span>
+<span class="line" id="L290"><a class="ln" href="#L290">290</a><span>  <span class="keyword">have</span> h := coordinateTopForm_smul_bijective (grassmannStructure k)</span></span>
+<span class="line" id="L291"><a class="ln" href="#L291">291</a><span>    (isAffineOpen_subschemeChart (pluckerIdeal k).subschemeι t)</span></span>
+<span class="line" id="L292"><a class="ln" href="#L292">292</a><span>    (isAffineOpen_top (Spec (.of k))) le_top e.symm</span></span>
+<span class="line" id="L293"><a class="ln" href="#L293">293</a><span>  simpa only [AlgEquiv.symm_symm,grassmannChartBaseAlgEquiv_X,grassmannChartCanonicalForm,e] using h</span></span>
+<span class="line" id="L294"><a class="ln" href="#L294">294</a><span></span></span>
+<span class="line" id="L295"><a class="ln" href="#L295">295</a><span>/<span class="comment">-- Every chart unit comes from the original field. -/</span></span></span>
+<span class="line" id="L296"><a class="ln" href="#L296">296</a><span><span class="keyword">theorem</span> grassmannChart_unit_is_constant {k : Type u} [Field k] (t : Fin 10)</span></span>
+<span class="line" id="L297"><a class="ln" href="#L297">297</a><span>    (a : Γ((pluckerIdeal k).subscheme,grassmannChart k t)) (h : IsUnit a) :</span></span>
+<span class="line" id="L298"><a class="ln" href="#L298">298</a><span>    ∃ c : kˣ, grassmannChartPolynomial k t (C c.val) = a := <span class="keyword">by</span></span></span>
+<span class="line" id="L299"><a class="ln" href="#L299">299</a><span>  <span class="keyword">let</span> e := grassmannChartPolynomial k t</span></span>
+<span class="line" id="L300"><a class="ln" href="#L300">300</a><span>  obtain ⟨x,hx,eqn⟩ := MvPolynomial.isUnit_iff_eq_C_of_isReduced.mp (h.map e.symm.toMonoidHom)</span></span>
+<span class="line" id="L301"><a class="ln" href="#L301">301</a><span>  refine ⟨hx.unit,?_⟩</span></span>
+<span class="line" id="L302"><a class="ln" href="#L302">302</a><span>  change e (C hx.unit.val) = a</span></span>
+<span class="line" id="L303"><a class="ln" href="#L303">303</a><span>  <span class="keyword">rw</span> [hx.unit_spec]</span></span>
+<span class="line" id="L304"><a class="ln" href="#L304">304</a><span>  change e.symm a = C x at eqn</span></span>
+<span class="line" id="L305"><a class="ln" href="#L305">305</a><span>  <span class="keyword">exact</span> (congrArg e eqn.symm).trans (e.apply_symm_apply a)</span></span>
+<span class="line" id="L306"><a class="ln" href="#L306">306</a><span></span></span>
+<span class="line" id="L307"><a class="ln" href="#L307">307</a><span>/<span class="comment">-- Once the two regular chart frames are compared, any integer exponent is detected on the</span></span></span>
+<span class="line" id="L308"><a class="ln" href="#L308">308</a><span>actual nonempty overlap. A positive power of a nonunit coordinate cannot equal a chart unit. -/</span></span>
+<span class="line" id="L309"><a class="ln" href="#L309">309</a><span><span class="keyword">theorem</span> exponent_zero_of_power_lifts_to_unit {R S : Type*} [CommRing R] [CommRing S]</span></span>
+<span class="line" id="L310"><a class="ln" href="#L310">310</a><span>    (φ : R →+* S) (inj : Function.Injective φ) (x : R) (nx : ¬ IsUnit x)</span></span>
+<span class="line" id="L311"><a class="ln" href="#L311">311</a><span>    (z : Sˣ) (hx : φ x = z.val) (m : ℤ) (a : Rˣ)</span></span>
+<span class="line" id="L312"><a class="ln" href="#L312">312</a><span>    (hm : z^m = Units.map φ.toMonoidHom a) : m = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L313"><a class="ln" href="#L313">313</a><span>  <span class="keyword">have</span> no (n : ℕ) (unit : Rˣ) (e : (z^(n+1) : Sˣ) = Units.map φ.toMonoidHom unit) : False := <span class="keyword">by</span></span></span>
+<span class="line" id="L314"><a class="ln" href="#L314">314</a><span>    <span class="keyword">have</span> eqn : x ^ (n+1) = unit.val := inj (<span class="keyword">by</span></span></span>
+<span class="line" id="L315"><a class="ln" href="#L315">315</a><span>      <span class="keyword">rw</span> [map_pow,hx]</span></span>
+<span class="line" id="L316"><a class="ln" href="#L316">316</a><span>      <span class="keyword">exact</span> congrArg Units.val e)</span></span>
+<span class="line" id="L317"><a class="ln" href="#L317">317</a><span>    <span class="keyword">exact</span> nx (isUnit_pow_succ_iff.mp (eqn.symm ▸ unit.isUnit))</span></span>
+<span class="line" id="L318"><a class="ln" href="#L318">318</a><span>  cases m with</span></span>
+<span class="line" id="L319"><a class="ln" href="#L319">319</a><span>  | ofNat m =&gt;</span></span>
+<span class="line" id="L320"><a class="ln" href="#L320">320</a><span>    cases m with</span></span>
+<span class="line" id="L321"><a class="ln" href="#L321">321</a><span>    | zero =&gt; rfl</span></span>
+<span class="line" id="L322"><a class="ln" href="#L322">322</a><span>    | succ n =&gt;</span></span>
+<span class="line" id="L323"><a class="ln" href="#L323">323</a><span>      <span class="keyword">exact</span> (no n a ((zpow_natCast z (n+1)).symm.trans hm)).elim</span></span>
+<span class="line" id="L324"><a class="ln" href="#L324">324</a><span>  | negSucc n =&gt;</span></span>
+<span class="line" id="L325"><a class="ln" href="#L325">325</a><span>    <span class="keyword">exact</span> (no n a⁻¹ (<span class="keyword">by</span> simpa using congrArg (fun v : Sˣ =&gt; v⁻¹) hm)).elim</span></span>
+<span class="line" id="L326"><a class="ln" href="#L326">326</a><span></span></span>
+<span class="line" id="L327"><a class="ln" href="#L327">327</a><span><span class="keyword">end</span> FanoThreefolds.PanelB</span></span>
+<span class="line" id="L328"><a class="ln" href="#L328">328</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L329"><a class="ln" href="#L329">329</a><span></span></span>
+<span class="line" id="L330"><a class="ln" href="#L330">330</a><span>section</span></span>
+<span class="line" id="L331"><a class="ln" href="#L331">331</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory Opposite MvPolynomial</span></span>
+<span class="line" id="L332"><a class="ln" href="#L332">332</a><span><span class="keyword">open</span> Stacks.ProjectiveChart</span></span>
+<span class="line" id="L333"><a class="ln" href="#L333">333</a><span><span class="keyword">open</span> Stacks.AlgebraicGeometry.ProjPolyChart (polyGrading projToSpecCoeff)</span></span>
+<span class="line" id="L334"><a class="ln" href="#L334">334</a><span>universe u</span></span>
+<span class="line" id="L335"><a class="ln" href="#L335">335</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelB</span></span>
+<span class="line" id="L336"><a class="ln" href="#L336">336</a><span><span class="keyword">open</span> Plucker</span></span>
+<span class="line" id="L337"><a class="ln" href="#L337">337</a><span>attribute [local <span class="keyword">instance</span>] MvPolynomial.gradedAlgebra</span></span>
+<span class="line" id="L338"><a class="ln" href="#L338">338</a><span>attribute [local implicit_reducible] TopCat.Sheaf sheafCompose</span></span>
+<span class="line" id="L339"><a class="ln" href="#L339">339</a><span>  Stacks.SheafOfModules.TensorSheafification.structureSheaf</span></span>
+<span class="line" id="L340"><a class="ln" href="#L340">340</a><span>attribute [local instance_reducible] ProjectiveSpectrum.top</span></span>
+<span class="line" id="L341"><a class="ln" href="#L341">341</a><span></span></span>
+<span class="line" id="L342"><a class="ln" href="#L342">342</a><span><span class="keyword">noncomputable</span> <span class="keyword">abbrev</span> projectiveChart (k : Type u) [Field k] (i : Fin 10) :=</span></span>
+<span class="line" id="L343"><a class="ln" href="#L343">343</a><span>  Proj.basicOpen (polyGrading k 9) (X i)</span></span>
+<span class="line" id="L344"><a class="ln" href="#L344">344</a><span><span class="keyword">noncomputable</span> <span class="keyword">abbrev</span> ambientRatio (k : Type u) [Field k] (i j : Fin 10) :=</span></span>
+<span class="line" id="L345"><a class="ln" href="#L345">345</a><span>  sectionsChartEquiv k i (dehomCoeff k i (X j))</span></span>
+<span class="line" id="L346"><a class="ln" href="#L346">346</a><span><span class="keyword">noncomputable</span> <span class="keyword">abbrev</span> resRing {Y : Scheme.{u}} {U V : Y.Opens} (h : V ≤ U) :=</span></span>
+<span class="line" id="L347"><a class="ln" href="#L347">347</a><span>  (Y.presheaf.map (homOfLE h).op).hom</span></span>
+<span class="line" id="L348"><a class="ln" href="#L348">348</a><span></span></span>
+<span class="line" id="L349"><a class="ln" href="#L349">349</a><span>private <span class="keyword">theorem</span> ambientRatio_val {k : Type u} [Field k] (i j : Fin 10) (x : projectiveChart k i) :</span></span>
+<span class="line" id="L350"><a class="ln" href="#L350">350</a><span>    ((ambientRatio k i j).1 x).val =</span></span>
+<span class="line" id="L351"><a class="ln" href="#L351">351</a><span>      Localization.mk (MvPolynomial.X j) ⟨MvPolynomial.X i,x.2⟩ := <span class="keyword">by</span></span></span>
+<span class="line" id="L352"><a class="ln" href="#L352">352</a><span>  letI : x.1.asHomogeneousIdeal.toIdeal.IsPrime := x.1.isPrime</span></span>
+<span class="line" id="L353"><a class="ln" href="#L353">353</a><span>  by_cases eqn : j = i</span></span>
+<span class="line" id="L354"><a class="ln" href="#L354">354</a><span>  · subst j</span></span>
+<span class="line" id="L355"><a class="ln" href="#L355">355</a><span>    <span class="keyword">rw</span> [ambientRatio,dehomCoeff_X_self,map_one]</span></span>
+<span class="line" id="L356"><a class="ln" href="#L356">356</a><span>    change (1 : HomogeneousLocalization.AtPrime (polyGrading k 9) x.1.asHomogeneousIdeal.toIdeal).val = _</span></span>
+<span class="line" id="L357"><a class="ln" href="#L357">357</a><span>    <span class="keyword">rw</span> [HomogeneousLocalization.val_one,← Localization.mk_one]</span></span>
+<span class="line" id="L358"><a class="ln" href="#L358">358</a><span>    <span class="keyword">exact</span> Localization.mk_eq_mk_iff.mpr (Localization.r_of_eq (<span class="keyword">by</span> <span class="keyword">simp</span>))</span></span>
+<span class="line" id="L359"><a class="ln" href="#L359">359</a><span>  obtain ⟨v,rfl⟩ := Fin.exists_succAbove_eq eqn</span></span>
+<span class="line" id="L360"><a class="ln" href="#L360">360</a><span>  <span class="keyword">rw</span> [ambientRatio,dehomCoeff_X_succAbove]</span></span>
+<span class="line" id="L361"><a class="ln" href="#L361">361</a><span>  change (((Proj.basicOpenIsoAway (polyGrading k 9) (X i) (X_mem_degree_one k i)</span></span>
+<span class="line" id="L362"><a class="ln" href="#L362">362</a><span>      (<span class="keyword">by</span> decide : 0 &lt; 1)).commRingCatIsoToRingEquiv</span></span>
+<span class="line" id="L363"><a class="ln" href="#L363">363</a><span>      (chartRingEquiv k i (X v))).1 x).val = _</span></span>
+<span class="line" id="L364"><a class="ln" href="#L364">364</a><span>  <span class="keyword">rw</span> [Stacks.PicardUFD.chartRingEquiv_X]</span></span>
+<span class="line" id="L365"><a class="ln" href="#L365">365</a><span>  change Localization.mk (X (i.succAbove v) ^ 1) ⟨X i ^ 1,_⟩ = _</span></span>
+<span class="line" id="L366"><a class="ln" href="#L366">366</a><span>  <span class="keyword">simp</span></span></span>
+<span class="line" id="L367"><a class="ln" href="#L367">367</a><span></span></span>
+<span class="line" id="L368"><a class="ln" href="#L368">368</a><span>private <span class="keyword">theorem</span> fraction_chain {R : Type*} [CommMonoid R] {S : Submonoid R}</span></span>
+<span class="line" id="L369"><a class="ln" href="#L369">369</a><span>    (a : R) (b c : S) :</span></span>
+<span class="line" id="L370"><a class="ln" href="#L370">370</a><span>    Localization.mk a c = Localization.mk (b : R) c * Localization.mk a b := <span class="keyword">by</span></span></span>
+<span class="line" id="L371"><a class="ln" href="#L371">371</a><span>  <span class="keyword">rw</span> [Localization.mk_mul]</span></span>
+<span class="line" id="L372"><a class="ln" href="#L372">372</a><span>  <span class="keyword">exact</span> Localization.mk_eq_mk_iff.mpr (Localization.r_of_eq (mul_assoc (c : R) (b : R) a))</span></span>
+<span class="line" id="L373"><a class="ln" href="#L373">373</a><span></span></span>
+<span class="line" id="L374"><a class="ln" href="#L374">374</a><span>set_option maxHeartbeats 500000 in</span></span>
+<span class="line" id="L375"><a class="ln" href="#L375">375</a><span>/<span class="comment">-- X_b/X_j=(X_i/X_j)(X_b/X_i) as regular *functions on the actual projective overlap*,</span></span></span>
+<span class="line" id="L376"><a class="ln" href="#L376">376</a><span>including when the numerator vanishes. -/</span></span>
+<span class="line" id="L377"><a class="ln" href="#L377">377</a><span><span class="keyword">theorem</span> ambientRatio_overlap {k : Type u} [Field k] (i j b : Fin 10) :</span></span>
+<span class="line" id="L378"><a class="ln" href="#L378">378</a><span>    <span class="keyword">let</span> C := projectiveChart k i ⊓ projectiveChart k j</span></span>
+<span class="line" id="L379"><a class="ln" href="#L379">379</a><span>    resRing (show C ≤ projectiveChart k j from inf_le_right) (ambientRatio k j b) =</span></span>
+<span class="line" id="L380"><a class="ln" href="#L380">380</a><span>      resRing (show C ≤ projectiveChart k j from inf_le_right) (ambientRatio k j i) *</span></span>
+<span class="line" id="L381"><a class="ln" href="#L381">381</a><span>      resRing (show C ≤ projectiveChart k i from inf_le_left) (ambientRatio k i b) := <span class="keyword">by</span></span></span>
+<span class="line" id="L382"><a class="ln" href="#L382">382</a><span>  <span class="keyword">intro</span> C</span></span>
+<span class="line" id="L383"><a class="ln" href="#L383">383</a><span>  <span class="keyword">apply</span> Subtype.ext</span></span>
+<span class="line" id="L384"><a class="ln" href="#L384">384</a><span>  funext x</span></span>
+<span class="line" id="L385"><a class="ln" href="#L385">385</a><span>  <span class="keyword">apply</span> HomogeneousLocalization.val_injective _</span></span>
+<span class="line" id="L386"><a class="ln" href="#L386">386</a><span>  change ((ambientRatio k j b).1 ⟨x.1,x.2.2⟩).val =</span></span>
+<span class="line" id="L387"><a class="ln" href="#L387">387</a><span>    ((ambientRatio k j i).1 ⟨x.1,x.2.2⟩ * (ambientRatio k i b).1 ⟨x.1,x.2.1⟩).val</span></span>
+<span class="line" id="L388"><a class="ln" href="#L388">388</a><span>  <span class="keyword">let</span> xi : projectiveChart k i := ⟨x.1,x.2.1⟩</span></span>
+<span class="line" id="L389"><a class="ln" href="#L389">389</a><span>  <span class="keyword">let</span> xj : projectiveChart k j := ⟨x.1,x.2.2⟩</span></span>
+<span class="line" id="L390"><a class="ln" href="#L390">390</a><span>  <span class="keyword">rw</span> [HomogeneousLocalization.val_mul]</span></span>
+<span class="line" id="L391"><a class="ln" href="#L391">391</a><span>  refine (ambientRatio_val j b xj).trans (Eq.trans ?_</span></span>
+<span class="line" id="L392"><a class="ln" href="#L392">392</a><span>    (congrArg₂ (· * ·) (ambientRatio_val j i xj).symm (ambientRatio_val i b xi).symm))</span></span>
+<span class="line" id="L393"><a class="ln" href="#L393">393</a><span>  <span class="keyword">exact</span> fraction_chain _ _ _</span></span>
+<span class="line" id="L394"><a class="ln" href="#L394">394</a><span></span></span>
+<span class="line" id="L395"><a class="ln" href="#L395">395</a><span><span class="keyword">noncomputable</span> <span class="keyword">abbrev</span> grassmannOverlap (k : Type u) [Field k] := grassmannChart k 0 ⊓ grassmannChart k 1</span></span>
+<span class="line" id="L396"><a class="ln" href="#L396">396</a><span></span></span>
+<span class="line" id="L397"><a class="ln" href="#L397">397</a><span>private <span class="keyword">theorem</span> restrict_coordinate_from_ambient {k : Type u} [Field k] (j b : Fin 10)</span></span>
+<span class="line" id="L398"><a class="ln" href="#L398">398</a><span>    {W : (AlgebraicGeometry.Proj (polyGrading k 9)).Opens} (h : W ≤ projectiveChart k j) :</span></span>
+<span class="line" id="L399"><a class="ln" href="#L399">399</a><span>    resRing (show (pluckerIdeal k).subschemeι ⁻¹ᵁ W ≤ grassmannChart k j from</span></span>
+<span class="line" id="L400"><a class="ln" href="#L400">400</a><span>      (TopologicalSpace.Opens.map _).monotone h) (coordinates k j b) =</span></span>
+<span class="line" id="L401"><a class="ln" href="#L401">401</a><span>      ((pluckerIdeal k).subschemeι.app W).hom (resRing h (ambientRatio k j b)) := <span class="keyword">by</span></span></span>
+<span class="line" id="L402"><a class="ln" href="#L402">402</a><span>  <span class="keyword">let</span> i := (pluckerIdeal k).subschemeι</span></span>
+<span class="line" id="L403"><a class="ln" href="#L403">403</a><span>  <span class="keyword">exact</span> (DFunLike.congr_fun (congrArg CommRingCat.Hom.hom (i.naturality (homOfLE h).op))</span></span>
+<span class="line" id="L404"><a class="ln" href="#L404">404</a><span>    (ambientRatio k j b)).symm</span></span>
+<span class="line" id="L405"><a class="ln" href="#L405">405</a><span></span></span>
+<span class="line" id="L406"><a class="ln" href="#L406">406</a><span><span class="keyword">noncomputable</span> <span class="keyword">abbrev</span> grassmannOverlapZero {k : Type u} [Field k] :=</span></span>
+<span class="line" id="L407"><a class="ln" href="#L407">407</a><span>  resRing (show grassmannOverlap k ≤ grassmannChart k 0 from inf_le_left)</span></span>
+<span class="line" id="L408"><a class="ln" href="#L408">408</a><span><span class="keyword">noncomputable</span> <span class="keyword">abbrev</span> grassmannOverlapOne {k : Type u} [Field k] :=</span></span>
+<span class="line" id="L409"><a class="ln" href="#L409">409</a><span>  resRing (show grassmannOverlap k ≤ grassmannChart k 1 from inf_le_right)</span></span>
+<span class="line" id="L410"><a class="ln" href="#L410">410</a><span></span></span>
+<span class="line" id="L411"><a class="ln" href="#L411">411</a><span><span class="keyword">theorem</span> grassmannCoordinates_overlap {k : Type u} [Field k] (b : Fin 10) :</span></span>
+<span class="line" id="L412"><a class="ln" href="#L412">412</a><span>    grassmannOverlapOne (coordinates k 1 b) =</span></span>
+<span class="line" id="L413"><a class="ln" href="#L413">413</a><span>      grassmannOverlapOne (coordinates k 1 0) * grassmannOverlapZero (coordinates k 0 b) := <span class="keyword">by</span></span></span>
+<span class="line" id="L414"><a class="ln" href="#L414">414</a><span>  <span class="keyword">let</span> W := projectiveChart k 0 ⊓ projectiveChart k 1</span></span>
+<span class="line" id="L415"><a class="ln" href="#L415">415</a><span>  <span class="keyword">let</span> f := ((pluckerIdeal k).subschemeι.app W).hom</span></span>
+<span class="line" id="L416"><a class="ln" href="#L416">416</a><span>  <span class="keyword">exact</span> (restrict_coordinate_from_ambient (W := W) 1 b inf_le_right).trans</span></span>
+<span class="line" id="L417"><a class="ln" href="#L417">417</a><span>    ((congrArg f (ambientRatio_overlap (k := k) 0 1 b)).trans</span></span>
+<span class="line" id="L418"><a class="ln" href="#L418">418</a><span>      ((map_mul f _ _).trans (congrArg₂ (· * ·)</span></span>
+<span class="line" id="L419"><a class="ln" href="#L419">419</a><span>        (restrict_coordinate_from_ambient (W := W) 1 0 inf_le_right).symm</span></span>
+<span class="line" id="L420"><a class="ln" href="#L420">420</a><span>        (restrict_coordinate_from_ambient (W := W) 0 b inf_le_left).symm)))</span></span>
+<span class="line" id="L421"><a class="ln" href="#L421">421</a><span></span></span>
+<span class="line" id="L422"><a class="ln" href="#L422">422</a><span><span class="keyword">noncomputable</span> <span class="keyword">abbrev</span> grassmannOverlapRatio (k : Type u) [Field k] :=</span></span>
+<span class="line" id="L423"><a class="ln" href="#L423">423</a><span>  grassmannOverlapOne (coordinates k 1 0)</span></span>
+<span class="line" id="L424"><a class="ln" href="#L424">424</a><span><span class="keyword">noncomputable</span> <span class="keyword">def</span> grassmannOverlapUnit (k : Type u) [Field k] : Γ((pluckerIdeal k).subscheme,grassmannOverlap k)ˣ :=</span></span>
+<span class="line" id="L425"><a class="ln" href="#L425">425</a><span>  Units.map ((pluckerIdeal k).subschemeι.app (projectiveChart k 0 ⊓ projectiveChart k 1)).hom.toMonoidHom</span></span>
+<span class="line" id="L426"><a class="ln" href="#L426">426</a><span>    (Stacks.PicardUFD.overlapRatioUnit k 1 (0 : Fin 10) 1)</span></span>
+<span class="line" id="L427"><a class="ln" href="#L427">427</a><span></span></span>
+<span class="line" id="L428"><a class="ln" href="#L428">428</a><span><span class="keyword">theorem</span> grassmannOverlapUnit_val {k : Type u} [Field k] :</span></span>
+<span class="line" id="L429"><a class="ln" href="#L429">429</a><span>    (grassmannOverlapUnit k).val = grassmannOverlapRatio k := <span class="keyword">by</span></span></span>
+<span class="line" id="L430"><a class="ln" href="#L430">430</a><span>  <span class="keyword">let</span> W := projectiveChart k 0 ⊓ projectiveChart k 1</span></span>
+<span class="line" id="L431"><a class="ln" href="#L431">431</a><span>  refine Eq.trans ?_ (restrict_coordinate_from_ambient (W := W) 1 0 inf_le_right).symm</span></span>
+<span class="line" id="L432"><a class="ln" href="#L432">432</a><span>  <span class="keyword">apply</span> congrArg (((pluckerIdeal k).subschemeι.app W).hom)</span></span>
+<span class="line" id="L433"><a class="ln" href="#L433">433</a><span>  <span class="keyword">apply</span> Subtype.ext</span></span>
+<span class="line" id="L434"><a class="ln" href="#L434">434</a><span>  funext x</span></span>
+<span class="line" id="L435"><a class="ln" href="#L435">435</a><span>  <span class="keyword">apply</span> HomogeneousLocalization.val_injective _</span></span>
+<span class="line" id="L436"><a class="ln" href="#L436">436</a><span>  change (Stacks.PicardUFD.ratioFun k 1 (0 : Fin 10) 1 inf_le_left inf_le_right x).val =</span></span>
+<span class="line" id="L437"><a class="ln" href="#L437">437</a><span>    ((ambientRatio k 1 0).1 ⟨x.1,x.2.2⟩).val</span></span>
+<span class="line" id="L438"><a class="ln" href="#L438">438</a><span>  refine Eq.trans ?_ (ambientRatio_val 1 0 (⟨x.1,x.2.2⟩ : projectiveChart k 1)).symm</span></span>
+<span class="line" id="L439"><a class="ln" href="#L439">439</a><span>  letI : x.1.asHomogeneousIdeal.toIdeal.IsPrime := x.1.isPrime</span></span>
+<span class="line" id="L440"><a class="ln" href="#L440">440</a><span>  <span class="keyword">have</span> den : (X (0 : Fin 10) : MvPolynomial (Fin 10) k)^0 * X (1 : Fin 10)^1 ∈</span></span>
+<span class="line" id="L441"><a class="ln" href="#L441">441</a><span>      x.1.asHomogeneousIdeal.toIdeal.primeCompl := <span class="keyword">by</span></span></span>
+<span class="line" id="L442"><a class="ln" href="#L442">442</a><span>    <span class="keyword">rw</span> [pow_zero,pow_one,one_mul]</span></span>
+<span class="line" id="L443"><a class="ln" href="#L443">443</a><span>    <span class="keyword">exact</span> x.2.2</span></span>
+<span class="line" id="L444"><a class="ln" href="#L444">444</a><span>  change Localization.mk ((X (0 : Fin 10) : MvPolynomial (Fin 10) k)^1 * X (1 : Fin 10)^0)</span></span>
+<span class="line" id="L445"><a class="ln" href="#L445">445</a><span>    ⟨_,den⟩ = _</span></span>
+<span class="line" id="L446"><a class="ln" href="#L446">446</a><span>  <span class="keyword">apply</span> Localization.mk_eq_mk_iff.mpr</span></span>
+<span class="line" id="L447"><a class="ln" href="#L447">447</a><span>  <span class="keyword">apply</span> Localization.r_of_eq</span></span>
+<span class="line" id="L448"><a class="ln" href="#L448">448</a><span>  <span class="keyword">simp</span> only [pow_zero,pow_one,one_mul,mul_one]</span></span>
+<span class="line" id="L449"><a class="ln" href="#L449">449</a><span></span></span>
+<span class="line" id="L450"><a class="ln" href="#L450">450</a><span><span class="keyword">noncomputable</span> <span class="keyword">abbrev</span> grassmannOverlapVars (k : Type u) [Field k] (i : Fin 6) :=</span></span>
+<span class="line" id="L451"><a class="ln" href="#L451">451</a><span>  grassmannOverlapZero (grassmannCoordinates k 0 i)</span></span>
+<span class="line" id="L452"><a class="ln" href="#L452">452</a><span></span></span>
+<span class="line" id="L453"><a class="ln" href="#L453">453</a><span><span class="keyword">theorem</span> grassmannOverlapRatio_eq_inverse {k : Type u} [Field k] :</span></span>
+<span class="line" id="L454"><a class="ln" href="#L454">454</a><span>    grassmannOverlapRatio k * grassmannOverlapVars k 0 = 1 := <span class="keyword">by</span></span></span>
+<span class="line" id="L455"><a class="ln" href="#L455">455</a><span>  <span class="keyword">have</span> h := grassmannCoordinates_overlap (k := k) 1</span></span>
+<span class="line" id="L456"><a class="ln" href="#L456">456</a><span>  change grassmannOverlapOne (coordinates k 1 0) * grassmannOverlapZero (coordinates k 0 1) = 1</span></span>
+<span class="line" id="L457"><a class="ln" href="#L457">457</a><span>  simpa only [coordinate_pivot,map_one] using h.symm</span></span>
+<span class="line" id="L458"><a class="ln" href="#L458">458</a><span></span></span>
+<span class="line" id="L459"><a class="ln" href="#L459">459</a><span>private <span class="keyword">theorem</span> map_chart_five {R S : Type*} [CommRing R] [CommRing S]</span></span>
+<span class="line" id="L460"><a class="ln" href="#L460">460</a><span>    (g : R →+* S) (p : Fin 10 → R) (i : Fin 5) :</span></span>
+<span class="line" id="L461"><a class="ln" href="#L461">461</a><span>    g (five p i) = five (fun j =&gt; g (p j)) i := <span class="keyword">by</span></span></span>
+<span class="line" id="L462"><a class="ln" href="#L462">462</a><span>  fin_cases i &lt;;&gt; <span class="keyword">simp</span> [five]</span></span>
+<span class="line" id="L463"><a class="ln" href="#L463">463</a><span></span></span>
+<span class="line" id="L464"><a class="ln" href="#L464">464</a><span><span class="keyword">theorem</span> grassmannOverlapZero_coords {k : Type u} [Field k] (j : Fin 10) :</span></span>
+<span class="line" id="L465"><a class="ln" href="#L465">465</a><span>    grassmannOverlapZero (coordinates k 0 j) = chartPluckerPoint (grassmannOverlapVars k) j := <span class="keyword">by</span></span></span>
+<span class="line" id="L466"><a class="ln" href="#L466">466</a><span>  <span class="keyword">let</span> p := fun b =&gt; grassmannOverlapZero (coordinates k 0 b)</span></span>
+<span class="line" id="L467"><a class="ln" href="#L467">467</a><span>  <span class="keyword">have</span> hf (i : Fin 5) : five p i = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L468"><a class="ln" href="#L468">468</a><span>    change five (fun b =&gt; grassmannOverlapZero (coordinates k 0 b)) i = 0</span></span>
+<span class="line" id="L469"><a class="ln" href="#L469">469</a><span>    <span class="keyword">rw</span> [← map_chart_five,coordinate_equations,map_zero]</span></span>
+<span class="line" id="L470"><a class="ln" href="#L470">470</a><span>  <span class="keyword">have</span> h0 : p 0 = 1 := <span class="keyword">by</span> dsimp [p]; <span class="keyword">rw</span> [coordinate_pivot,map_one]</span></span>
+<span class="line" id="L471"><a class="ln" href="#L471">471</a><span>  <span class="keyword">have</span> eqn := chartPluckerPoint_coords p h0 hf</span></span>
+<span class="line" id="L472"><a class="ln" href="#L472">472</a><span>  <span class="keyword">exact</span> congrFun eqn.symm j</span></span>
+<span class="line" id="L473"><a class="ln" href="#L473">473</a><span></span></span>
+<span class="line" id="L474"><a class="ln" href="#L474">474</a><span><span class="keyword">theorem</span> grassmannCoordinates_adjacent {k : Type u} [Field k] (i : Fin 6) :</span></span>
+<span class="line" id="L475"><a class="ln" href="#L475">475</a><span>    grassmannOverlapOne (grassmannCoordinates k 1 i) =</span></span>
+<span class="line" id="L476"><a class="ln" href="#L476">476</a><span>      adjacentCoordinates (grassmannOverlapVars k) (grassmannOverlapRatio k) i := <span class="keyword">by</span></span></span>
+<span class="line" id="L477"><a class="ln" href="#L477">477</a><span>  rcases subsingleton_or_nontrivial Γ((pluckerIdeal k).subscheme,grassmannOverlap k) with small | large</span></span>
+<span class="line" id="L478"><a class="ln" href="#L478">478</a><span>  · <span class="keyword">exact</span> small.elim _ _</span></span>
+<span class="line" id="L479"><a class="ln" href="#L479">479</a><span>  letI : Nontrivial Γ((pluckerIdeal k).subscheme,grassmannOverlap k) := large</span></span>
+<span class="line" id="L480"><a class="ln" href="#L480">480</a><span>  <span class="keyword">let</span> x := grassmannOverlapVars k</span></span>
+<span class="line" id="L481"><a class="ln" href="#L481">481</a><span>  <span class="keyword">let</span> z := grassmannOverlapRatio k</span></span>
+<span class="line" id="L482"><a class="ln" href="#L482">482</a><span>  <span class="keyword">have</span> hz : z*x 0=1 := grassmannOverlapRatio_eq_inverse</span></span>
+<span class="line" id="L483"><a class="ln" href="#L483">483</a><span>  <span class="keyword">let</span> q := fun i =&gt; grassmannOverlapOne (coordinates k 1 i)</span></span>
+<span class="line" id="L484"><a class="ln" href="#L484">484</a><span>  <span class="keyword">have</span> facts (b : Fin 10) : q b = z*chartPluckerPoint x b := <span class="keyword">by</span></span></span>
+<span class="line" id="L485"><a class="ln" href="#L485">485</a><span>    <span class="keyword">rw</span> [← grassmannOverlapZero_coords]</span></span>
+<span class="line" id="L486"><a class="ln" href="#L486">486</a><span>    <span class="keyword">exact</span> grassmannCoordinates_overlap b</span></span>
+<span class="line" id="L487"><a class="ln" href="#L487">487</a><span>  <span class="keyword">have</span> rev := adjacentCoordinates_plucker x z hz</span></span>
+<span class="line" id="L488"><a class="ln" href="#L488">488</a><span>  <span class="keyword">have</span> left : grassmannOverlapOne (grassmannCoordinates k 1 i) =</span></span>
+<span class="line" id="L489"><a class="ln" href="#L489">489</a><span>      permutePairCoordinates (pivotPermutation 1) q (chartFreeIndex i) := <span class="keyword">by</span></span></span>
+<span class="line" id="L490"><a class="ln" href="#L490">490</a><span>    unfold grassmannCoordinates</span></span>
+<span class="line" id="L491"><a class="ln" href="#L491">491</a><span>    <span class="keyword">rw</span> [adjacentPlucker_permutation,adjacentPlucker_permutation]</span></span>
+<span class="line" id="L492"><a class="ln" href="#L492">492</a><span>    fin_cases i &lt;;&gt; <span class="keyword">simp</span> [q,chartFreeIndex]</span></span>
+<span class="line" id="L493"><a class="ln" href="#L493">493</a><span>  <span class="keyword">rw</span> [left,adjacentPlucker_permutation]</span></span>
+<span class="line" id="L494"><a class="ln" href="#L494">494</a><span>  <span class="keyword">have</span> get := congrFun rev (chartFreeIndex i)</span></span>
+<span class="line" id="L495"><a class="ln" href="#L495">495</a><span>  <span class="keyword">rw</span> [adjacentPlucker_permutation] at get</span></span>
+<span class="line" id="L496"><a class="ln" href="#L496">496</a><span>  fin_cases i &lt;;&gt; <span class="keyword">simp</span> [facts,chartFreeIndex,chartPluckerPoint,q] at get ⊢ &lt;;&gt;</span></span>
+<span class="line" id="L497"><a class="ln" href="#L497">497</a><span>    first | <span class="keyword">exact</span> get.symm | linear_combination -get</span></span>
+<span class="line" id="L498"><a class="ln" href="#L498">498</a><span></span></span>
+<span class="line" id="L499"><a class="ln" href="#L499">499</a><span><span class="keyword">theorem</span> coordinateTopForm_restrict {X S : Scheme.{u}} (s : X ⟶ S) {U V : X.Opens}</span></span>
+<span class="line" id="L500"><a class="ln" href="#L500">500</a><span>    (h : V ≤ U) (x : Fin 6 → Γ(X,U)) :</span></span>
+<span class="line" id="L501"><a class="ln" href="#L501">501</a><span>    (Scheme.Modules.exteriorPower (Scheme.Hom.relativeDifferentials s) 6).val.map (homOfLE h).op</span></span>
+<span class="line" id="L502"><a class="ln" href="#L502">502</a><span>      (coordinateTopForm s x) = coordinateTopForm s (fun j =&gt; resRing h (x j)) := <span class="keyword">by</span></span></span>
+<span class="line" id="L503"><a class="ln" href="#L503">503</a><span>  <span class="keyword">let</span> D := Scheme.Hom.relativeDifferentials s</span></span>
+<span class="line" id="L504"><a class="ln" href="#L504">504</a><span>  <span class="keyword">let</span> ν := (Scheme.Modules.exteriorGenerator D).val</span></span>
+<span class="line" id="L505"><a class="ln" href="#L505">505</a><span>  <span class="keyword">let</span> B := (Scheme.Modules.exteriorAlgebra D).toPresheafGradedAlgebra</span></span>
+<span class="line" id="L506"><a class="ln" href="#L506">506</a><span>  <span class="keyword">let</span> f := (homOfLE h).op</span></span>
+<span class="line" id="L507"><a class="ln" href="#L507">507</a><span>  <span class="keyword">let</span> δ := Scheme.Hom.universalRelativeDerivation s</span></span>
+<span class="line" id="L508"><a class="ln" href="#L508">508</a><span>  <span class="keyword">exact</span> (B.homogeneousProd_naturality f 6 (fun i =&gt; ν.app (op U) (δ.d (x i)))).trans</span></span>
+<span class="line" id="L509"><a class="ln" href="#L509">509</a><span>    (congrArg (B.homogeneousProd (op V) 6) (funext fun i =&gt;</span></span>
+<span class="line" id="L510"><a class="ln" href="#L510">510</a><span>      ((PresheafOfModules.naturality_apply ν f (δ.d (x i))).symm).trans</span></span>
+<span class="line" id="L511"><a class="ln" href="#L511">511</a><span>        (congrArg (ν.app (op V)) (δ.d_map f (x i)).symm)))</span></span>
+<span class="line" id="L512"><a class="ln" href="#L512">512</a><span></span></span>
+<span class="line" id="L513"><a class="ln" href="#L513">513</a><span>/<span class="comment">-- The relative top forms transform by (p01/p02)^5 on the actual adjacent Plücker open. -/</span></span></span>
+<span class="line" id="L514"><a class="ln" href="#L514">514</a><span><span class="keyword">theorem</span> grassmannCanonicalForms_overlap {k : Type u} [Field k] :</span></span>
+<span class="line" id="L515"><a class="ln" href="#L515">515</a><span>    <span class="keyword">let</span> K := Scheme.Modules.exteriorPower (Scheme.Hom.relativeDifferentials (grassmannStructure k)) 6</span></span>
+<span class="line" id="L516"><a class="ln" href="#L516">516</a><span>    K.val.map (homOfLE (show grassmannOverlap k ≤ grassmannChart k 1 from inf_le_right)).op</span></span>
+<span class="line" id="L517"><a class="ln" href="#L517">517</a><span>      (grassmannChartCanonicalForm k 1) =</span></span>
+<span class="line" id="L518"><a class="ln" href="#L518">518</a><span>      (grassmannOverlapRatio k)^5 •</span></span>
+<span class="line" id="L519"><a class="ln" href="#L519">519</a><span>      (show Γ(K,grassmannOverlap k) from</span></span>
+<span class="line" id="L520"><a class="ln" href="#L520">520</a><span>        K.val.map (homOfLE (show grassmannOverlap k ≤ grassmannChart k 0 from inf_le_left)).op</span></span>
+<span class="line" id="L521"><a class="ln" href="#L521">521</a><span>          (grassmannChartCanonicalForm k 0)) := <span class="keyword">by</span></span></span>
+<span class="line" id="L522"><a class="ln" href="#L522">522</a><span>  dsimp only [grassmannChartCanonicalForm]</span></span>
+<span class="line" id="L523"><a class="ln" href="#L523">523</a><span>  <span class="keyword">rw</span> [coordinateTopForm_restrict,coordinateTopForm_restrict]</span></span>
+<span class="line" id="L524"><a class="ln" href="#L524">524</a><span>  <span class="keyword">have</span> coords : (fun i =&gt; grassmannOverlapOne (grassmannCoordinates k 1 i)) =</span></span>
+<span class="line" id="L525"><a class="ln" href="#L525">525</a><span>      adjacentCoordinates (grassmannOverlapVars k) (grassmannOverlapRatio k) :=</span></span>
+<span class="line" id="L526"><a class="ln" href="#L526">526</a><span>    funext grassmannCoordinates_adjacent</span></span>
+<span class="line" id="L527"><a class="ln" href="#L527">527</a><span>  <span class="keyword">rw</span> [coords]</span></span>
+<span class="line" id="L528"><a class="ln" href="#L528">528</a><span>  <span class="keyword">have</span> aff : IsAffineOpen (grassmannOverlap k) := <span class="keyword">by</span></span></span>
+<span class="line" id="L529"><a class="ln" href="#L529">529</a><span>    change IsAffineOpen ((pluckerIdeal k).subschemeι ⁻¹ᵁ</span></span>
+<span class="line" id="L530"><a class="ln" href="#L530">530</a><span>      (Proj.basicOpen (polyGrading k 9) (X (0 : Fin 10)) ⊓ Proj.basicOpen (polyGrading k 9) (X 1)))</span></span>
+<span class="line" id="L531"><a class="ln" href="#L531">531</a><span>    <span class="keyword">rw</span> [← Proj.basicOpen_mul]</span></span>
+<span class="line" id="L532"><a class="ln" href="#L532">532</a><span>    <span class="keyword">apply</span> IsAffineOpen.preimage</span></span>
+<span class="line" id="L533"><a class="ln" href="#L533">533</a><span>    <span class="keyword">exact</span> Proj.isAffineOpen_basicOpen (polyGrading k 9) _</span></span>
+<span class="line" id="L534"><a class="ln" href="#L534">534</a><span>      (show X (0 : Fin 10) * X 1 ∈ polyGrading k 9 (1+1) from</span></span>
+<span class="line" id="L535"><a class="ln" href="#L535">535</a><span>        SetLike.mul_mem_graded (X_mem_degree_one k 0) (X_mem_degree_one k 1)) (<span class="keyword">by</span> decide)</span></span>
+<span class="line" id="L536"><a class="ln" href="#L536">536</a><span>  <span class="keyword">exact</span> coordinateTopForm_adjacent _ aff _ _ grassmannOverlapRatio_eq_inverse</span></span>
+<span class="line" id="L537"><a class="ln" href="#L537">537</a><span></span></span>
+<span class="line" id="L538"><a class="ln" href="#L538">538</a><span><span class="keyword">end</span> FanoThreefolds.PanelB</span></span>
+<span class="line" id="L539"><a class="ln" href="#L539">539</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L540"><a class="ln" href="#L540">540</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L541"><a class="ln" href="#L541">541</a><span></span></span></code></pre></main></body></html>

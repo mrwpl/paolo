@@ -1,0 +1,148 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FanoThreefolds/PanelEResidualClosedObstruction.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/FanoThreefolds/PanelEResidualClosedObstruction.lean">Raw source</a></p><h1>FanoThreefolds/PanelEResidualClosedObstruction.lean</h1><p class="checkpoint">Accepted checkpoint 7e1ccac38caa8095da5cf5352138bf4d28ae5ec6</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> FanoThreefolds.PanelEResidualLciGeometry</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span><span class="keyword">import</span> FanoThreefolds.PanelEResidualBaseObstruction</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span></span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory TopologicalSpace</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span></span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span>universe u</span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelE</span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span></span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span><span class="keyword">open</span> IsLocalRing</span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span></span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span>/<span class="comment">-- Two generators for a finite local ideal can be selected from any nonempty</span></span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span>generating family. The two selected members can coincide for a principal ideal. -/</span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span>private <span class="keyword">theorem</span> pairFromSpanningFamily {R : Type*} [CommRing R] [IsLocalRing R]</span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span>    {V : Type*} [Nonempty V] (e : V → R) (I : Ideal R) (fg : I.FG)</span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span>    (span : I = Ideal.span (Set.range e)) (two : ∃ a b : R, I = Ideal.span {a,b}) :</span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span>    ∃ v w : V, I = Ideal.span {e v,e w} := <span class="keyword">by</span></span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span>  classical</span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span>  <span class="keyword">have</span> mem (v : V) : e v ∈ I := <span class="keyword">by</span> <span class="keyword">rw</span> [span]; <span class="keyword">exact</span> Ideal.subset_span (Set.mem_range_self v)</span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span>  <span class="keyword">have</span> pick {J : Ideal R} (miss : ¬ I ≤ J) : ∃ v, e v ∉ J := <span class="keyword">by</span></span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span>    by_contra! h</span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span>    <span class="keyword">apply</span> miss</span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span>    <span class="keyword">rw</span> [span]</span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span>    <span class="keyword">exact</span> Ideal.span_le.mpr (<span class="keyword">by</span> rintro _ ⟨v,rfl⟩; <span class="keyword">exact</span> h v)</span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span>  by_cases bot : I = ⊥</span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span>  · <span class="keyword">let</span> v := Classical.choice (inferInstance : Nonempty V)</span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span>    refine ⟨v,v,le_antisymm (<span class="keyword">by</span> <span class="keyword">rw</span> [bot]; <span class="keyword">exact</span> bot_le) ?_⟩</span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span>    simpa only [Set.insert_eq_of_mem (Set.mem_singleton (e v))] using</span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span>      (Ideal.span_singleton_le_iff_mem I).mpr (mem v)</span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span>  <span class="keyword">have</span> proper : ¬ I ≤ maximalIdeal R * I := <span class="keyword">by</span></span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span>    <span class="keyword">intro</span> sub</span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span>    <span class="keyword">apply</span> bot</span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span>    <span class="keyword">apply</span> le_bot_iff.mp</span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span>    <span class="keyword">apply</span> Submodule.le_of_le_smul_of_le_jacobson_bot fg (maximalIdeal_le_jacobson (⊥ : Ideal R))</span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span>    simpa only [bot_sup_eq,Ideal.smul_eq_mul] using sub</span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span>  obtain ⟨v,hv⟩ := pick proper</span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>  by_cases pr : I.IsPrincipal</span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span>  · obtain ⟨a,generator⟩ := pr</span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span>    <span class="keyword">have</span> gen : I = Ideal.span {a} := generator</span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span>    <span class="keyword">have</span> ha : a ∈ I := <span class="keyword">by</span> <span class="keyword">rw</span> [gen]; <span class="keyword">exact</span> Ideal.mem_span_singleton_self a</span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>    obtain ⟨c,eqn⟩ := Ideal.mem_span_singleton.mp (gen ▸ mem v)</span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>    <span class="keyword">have</span> unit : IsUnit c := notMem_maximalIdeal.mp (fun hc =&gt; hv (<span class="keyword">by</span></span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span>      simpa only [eqn, mul_comm a c] using (Ideal.mul_mem_mul hc ha)))</span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span>    <span class="keyword">let</span> J : Ideal R := Ideal.span {e v}</span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span>    <span class="keyword">have</span> hJ : e v ∈ J := Ideal.mem_span_singleton_self _</span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span>    <span class="keyword">have</span> aJ : a ∈ J := (J.unit_mul_mem_iff_mem unit).mp (<span class="keyword">by</span> <span class="keyword">rw</span> [mul_comm c a,← eqn]; <span class="keyword">exact</span> hJ)</span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span>    <span class="keyword">have</span> eq : I = J := le_antisymm (gen.le.trans ((Ideal.span_singleton_le_iff_mem J).mpr aJ))</span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span>      ((Ideal.span_singleton_le_iff_mem I).mpr (mem v))</span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span>    <span class="keyword">exact</span> ⟨v,v,<span class="keyword">by</span> simpa only [Set.insert_eq_of_mem (Set.mem_singleton (e v)),J] using eq⟩</span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span>  · obtain ⟨w,hw⟩ := pick (localBase_not_le_one_generator fg pr (mem v))</span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span>    <span class="keyword">exact</span> ⟨v,w,(localBase_pair_generates_iff fg pr two (mem v) (mem w)).2 ⟨hv,hw⟩⟩</span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span></span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span>/<span class="comment">-- The actual locus at which two generators suffice for the complete base</span></span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span>ideal is <span class="keyword">open</span>. Locally these generators are two original global sections. -/</span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span><span class="keyword">theorem</span> isOpen_completeBase_twoGenerated {X : Scheme.{u}} [IsLocallyNoetherian X]</span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span>    (A : X.Modules) [Stacks.Ample.IsInvertibleModule X A] :</span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span>    IsOpen {x : X | ∃ a b : X.presheaf.stalk x,</span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span>      AlgebraicGeometry.IdealSheafData.stalk (fixedCompleteBaseIdeal A) x = Ideal.span {a,b}} := <span class="keyword">by</span></span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span>  classical</span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span>  <span class="keyword">let</span> I := fixedCompleteBaseIdeal A</span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span>  <span class="keyword">let</span> E (v w : Γ(A,⊤)) := zeroScheme X A v ⊔ zeroScheme X A w</span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span>  <span class="keyword">have</span> incl (v w : Γ(A,⊤)) : E v w ≤ I := sup_le</span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span>    (le_iSup (fun z : Γ(A,⊤) =&gt; zeroScheme X A z) v) (le_iSup (fun z : Γ(A,⊤) =&gt; zeroScheme X A z) w)</span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span>  <span class="keyword">apply</span> isOpen_iff_forall_mem_open.mpr</span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span>  <span class="keyword">intro</span> x hx</span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span>  <span class="keyword">let</span> f := pairFrameAt A x</span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span>  <span class="keyword">let</span> coeff (v : Γ(A,⊤)) := pairFrameGerm A f.chart f.equiv x f.mem v</span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span>  <span class="keyword">let</span> J := AlgebraicGeometry.IdealSheafData.stalk I x</span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span>  <span class="keyword">have</span> span : J = Ideal.span (Set.range coeff) :=</span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span>    Stacks.Chow.BertiniChain.stalk_familyCut_eq_span A (id : Γ(A,⊤) → Γ(A,⊤)) x f.chart f.mem f.equiv</span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span>  <span class="keyword">have</span> pairStalk (v w : Γ(A,⊤)) (y : X) (f : PairAffineFrame A y) :</span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span>      AlgebraicGeometry.IdealSheafData.stalk (E v w) y =</span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span>        Ideal.span {pairFrameGerm A f.chart f.equiv y f.mem v,pairFrameGerm A f.chart f.equiv y f.mem w} := <span class="keyword">by</span></span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span>    change AlgebraicGeometry.IdealSheafData.stalk (zeroScheme X A v ⊔ zeroScheme X A w) y = _</span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span>    <span class="keyword">rw</span> [AlgebraicGeometry.IdealSheafData.stalk_sup,</span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span>      Stacks.Divisors.stalk_zeroScheme_eq_span_germ A v f.chart f.equiv _ rfl y f.mem,</span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span>      Stacks.Divisors.stalk_zeroScheme_eq_span_germ A w f.chart f.equiv _ rfl y f.mem,Ideal.span_insert] &lt;;&gt; rfl</span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span>  letI : IsNoetherianRing (X.presheaf.stalk x) := inferInstance</span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span>  obtain ⟨v,w,pair⟩ := pairFromSpanningFamily coeff J (Ideal.fg_of_isNoetherianRing J) span hx</span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span>  <span class="keyword">let</span> U := {y : X | AlgebraicGeometry.IdealSheafData.stalk (E v w) y = AlgebraicGeometry.IdealSheafData.stalk I y}</span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span>  refine ⟨U,?_,isOpen_equalBaseStalks (E v w) I (incl v w), (pairStalk v w x f).trans pair.symm⟩</span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span>  <span class="keyword">intro</span> y hy</span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span>  <span class="keyword">exact</span> ⟨_,_,hy.symm.trans (pairStalk v w y (pairFrameAt A y))⟩</span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span></span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span>/<span class="comment">-- Either there are only finitely many base stalks needing more than two</span></span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span>generators, or an integral closed curve consists entirely of such points. -/</span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span><span class="keyword">theorem</span> nonTwoGeneratedBase_finite_or_integralCurve {X : Scheme.{u}} [IsNoetherian X]</span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span>    {d : ℕ} (dim : topologicalKrullDim X ≤ d)</span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span>    (A : X.Modules) [Stacks.Ample.IsInvertibleModule X A] :</span></span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a><span>    <span class="keyword">let</span> bad := {x : X | ¬ ∃ a b : X.presheaf.stalk x,</span></span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a><span>      AlgebraicGeometry.IdealSheafData.stalk (fixedCompleteBaseIdeal A) x = Ideal.span {a,b}}</span></span>
+<span class="line" id="L91"><a class="ln" href="#L91">91</a><span>    bad.Finite ∨ ∃ C : X.IdealSheafData, IsIntegral C.subscheme ∧</span></span>
+<span class="line" id="L92"><a class="ln" href="#L92">92</a><span>      topologicalKrullDim C.subscheme = 1 ∧ (C.support : Set X) ⊆ bad := <span class="keyword">by</span></span></span>
+<span class="line" id="L93"><a class="ln" href="#L93">93</a><span>  classical</span></span>
+<span class="line" id="L94"><a class="ln" href="#L94">94</a><span>  letI : IsLocallyNoetherian X := (inferInstance : AlgebraicGeometry.IsNoetherian X).toIsLocallyNoetherian</span></span>
+<span class="line" id="L95"><a class="ln" href="#L95">95</a><span>  <span class="keyword">intro</span> bad</span></span>
+<span class="line" id="L96"><a class="ln" href="#L96">96</a><span>  by_cases finite : bad.Finite</span></span>
+<span class="line" id="L97"><a class="ln" href="#L97">97</a><span>  · <span class="keyword">exact</span> Or.inl finite</span></span>
+<span class="line" id="L98"><a class="ln" href="#L98">98</a><span>  · <span class="keyword">exact</span> Or.inr (exists_integralClosedCurve_in_infiniteClosed dim (isOpen_completeBase_twoGenerated A).isClosed_compl finite)</span></span>
+<span class="line" id="L99"><a class="ln" href="#L99">99</a><span></span></span>
+<span class="line" id="L100"><a class="ln" href="#L100">100</a><span>/<span class="comment">-- Two generators at the closed points of the support suffice on a</span></span></span>
+<span class="line" id="L101"><a class="ln" href="#L101">101</a><span>quasi-compact scheme. The chosen pair may differ from point to point. -/</span></span>
+<span class="line" id="L102"><a class="ln" href="#L102">102</a><span><span class="keyword">theorem</span> baseIdeal_twoGenerated_of_closed {X : Scheme.{u}} [CompactSpace X]</span></span>
+<span class="line" id="L103"><a class="ln" href="#L103">103</a><span>    (I : X.IdealSheafData)</span></span>
+<span class="line" id="L104"><a class="ln" href="#L104">104</a><span>    (atClosed : ∀ y ∈ I.support, IsClosed ({y} : Set X) → ∃ a b : X.presheaf.stalk y,</span></span>
+<span class="line" id="L105"><a class="ln" href="#L105">105</a><span>      AlgebraicGeometry.IdealSheafData.stalk I y = Ideal.span {a, b}) :</span></span>
+<span class="line" id="L106"><a class="ln" href="#L106">106</a><span>    ∀ x ∈ I.support, ∃ a b : X.presheaf.stalk x,</span></span>
+<span class="line" id="L107"><a class="ln" href="#L107">107</a><span>      AlgebraicGeometry.IdealSheafData.stalk I x = Ideal.span {a, b} := <span class="keyword">by</span></span></span>
+<span class="line" id="L108"><a class="ln" href="#L108">108</a><span>  <span class="keyword">intro</span> x hx</span></span>
+<span class="line" id="L109"><a class="ln" href="#L109">109</a><span>  <span class="keyword">have</span> nonempty : (closure ({x} : Set X)).Nonempty := ⟨x, subset_closure rfl⟩</span></span>
+<span class="line" id="L110"><a class="ln" href="#L110">110</a><span>  obtain ⟨y, hy, closed⟩ := isClosed_closure.exists_closed_singleton nonempty</span></span>
+<span class="line" id="L111"><a class="ln" href="#L111">111</a><span>  <span class="keyword">have</span> h : x ⤳ y := specializes_iff_mem_closure.mpr hy</span></span>
+<span class="line" id="L112"><a class="ln" href="#L112">112</a><span>  <span class="keyword">have</span> incl : closure ({x} : Set X) ⊆ (I.support : Set X) :=</span></span>
+<span class="line" id="L113"><a class="ln" href="#L113">113</a><span>    closure_minimal (Set.singleton_subset_iff.mpr hx) I.support.isClosed</span></span>
+<span class="line" id="L114"><a class="ln" href="#L114">114</a><span>  obtain ⟨a, b, pair⟩ := atClosed y (incl hy) closed</span></span>
+<span class="line" id="L115"><a class="ln" href="#L115">115</a><span>  <span class="keyword">let</span> r := (X.presheaf.stalkSpecializes h).hom</span></span>
+<span class="line" id="L116"><a class="ln" href="#L116">116</a><span>  refine ⟨r a, r b, ?_⟩</span></span>
+<span class="line" id="L117"><a class="ln" href="#L117">117</a><span>  <span class="keyword">rw</span> [idealStalk_generization I h, pair, Ideal.map_span]</span></span>
+<span class="line" id="L118"><a class="ln" href="#L118">118</a><span>  <span class="keyword">simp</span> only [Set.image_insert_eq, Set.image_singleton, r]</span></span>
+<span class="line" id="L119"><a class="ln" href="#L119">119</a><span></span></span>
+<span class="line" id="L120"><a class="ln" href="#L120">120</a><span>/<span class="comment">-- Under the original threefold hypotheses, failure of anticanonical</span></span></span>
+<span class="line" id="L121"><a class="ln" href="#L121">121</a><span>generation forces a closed point of the actual base ideal <span class="keyword">where</span> two local</span></span>
+<span class="line" id="L122"><a class="ln" href="#L122">122</a><span>equations do not suffice. -/</span></span>
+<span class="line" id="L123"><a class="ln" href="#L123">123</a><span><span class="keyword">theorem</span> anticanonicalFailure_hasClosedNonTwoGeneratedStalk</span></span>
+<span class="line" id="L124"><a class="ln" href="#L124">124</a><span>    {k : Type u} [Field k] [IsAlgClosed k] [CharZero k] {X : Scheme.{u}}</span></span>
+<span class="line" id="L125"><a class="ln" href="#L125">125</a><span>    (s : X ⟶ Spec (.of k)) [IsProjectiveVariety k s] [Smooth s] (dim : topologicalKrullDim X = 3) :</span></span>
+<span class="line" id="L126"><a class="ln" href="#L126">126</a><span>    <span class="keyword">let</span> A := sheafDual (canonicalBundle s)</span></span>
+<span class="line" id="L127"><a class="ln" href="#L127">127</a><span>    letI invA : Stacks.Ample.IsInvertibleModule X A := PanelG.threefoldAnticanonicalInvertible s dim</span></span>
+<span class="line" id="L128"><a class="ln" href="#L128">128</a><span>    <span class="keyword">let</span> cls := (Stacks.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ A).2 invA</span></span>
+<span class="line" id="L129"><a class="ln" href="#L129">129</a><span>    Scheme.Modules.IsAmple X A → MMP.Mori.picardNumber s = 1 →</span></span>
+<span class="line" id="L130"><a class="ln" href="#L130">130</a><span>    IsGreatest {r : ℤ | 0 &lt; r ∧ ∃ L : X.picardGroup, X.picardClass A cls = r • L} 1 →</span></span>
+<span class="line" id="L131"><a class="ln" href="#L131">131</a><span>    ¬ Stacks.ProjectiveFromSections.GeneratesStalks (id : Γ(A,⊤) → Γ(A,⊤)) →</span></span>
+<span class="line" id="L132"><a class="ln" href="#L132">132</a><span>    ∃ x : X, x ∈ (fixedCompleteBaseIdeal A).support ∧ IsClosed ({x} : Set X) ∧</span></span>
+<span class="line" id="L133"><a class="ln" href="#L133">133</a><span>      ¬ ∃ a b : X.presheaf.stalk x,</span></span>
+<span class="line" id="L134"><a class="ln" href="#L134">134</a><span>        AlgebraicGeometry.IdealSheafData.stalk (fixedCompleteBaseIdeal A) x = Ideal.span {a, b} := <span class="keyword">by</span></span></span>
+<span class="line" id="L135"><a class="ln" href="#L135">135</a><span>  <span class="keyword">let</span> A := sheafDual (canonicalBundle s)</span></span>
+<span class="line" id="L136"><a class="ln" href="#L136">136</a><span>  letI := PanelG.threefoldAnticanonicalInvertible s dim</span></span>
+<span class="line" id="L137"><a class="ln" href="#L137">137</a><span>  refine fun ample rank index failure =&gt; ?_</span></span>
+<span class="line" id="L138"><a class="ln" href="#L138">138</a><span>  letI : CompactSpace X := QuasiCompact.compactSpace_of_compactSpace s</span></span>
+<span class="line" id="L139"><a class="ln" href="#L139">139</a><span>  classical</span></span>
+<span class="line" id="L140"><a class="ln" href="#L140">140</a><span>  by_contra none</span></span>
+<span class="line" id="L141"><a class="ln" href="#L141">141</a><span>  <span class="keyword">apply</span> failure</span></span>
+<span class="line" id="L142"><a class="ln" href="#L142">142</a><span>  <span class="keyword">apply</span> anticanonicalGeneration_of_twoGenerated_originalBase s dim ample rank index</span></span>
+<span class="line" id="L143"><a class="ln" href="#L143">143</a><span>  <span class="keyword">apply</span> baseIdeal_twoGenerated_of_closed</span></span>
+<span class="line" id="L144"><a class="ln" href="#L144">144</a><span>  <span class="keyword">intro</span> x hx closed</span></span>
+<span class="line" id="L145"><a class="ln" href="#L145">145</a><span>  by_contra missing</span></span>
+<span class="line" id="L146"><a class="ln" href="#L146">146</a><span>  <span class="keyword">exact</span> none ⟨x, hx, closed, missing⟩</span></span>
+<span class="line" id="L147"><a class="ln" href="#L147">147</a><span></span></span>
+<span class="line" id="L148"><a class="ln" href="#L148">148</a><span><span class="keyword">end</span> FanoThreefolds.PanelE</span></span></code></pre></main></body></html>

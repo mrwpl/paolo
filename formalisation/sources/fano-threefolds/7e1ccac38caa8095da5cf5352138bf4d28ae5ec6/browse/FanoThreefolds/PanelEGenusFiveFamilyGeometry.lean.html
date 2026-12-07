@@ -1,0 +1,1133 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FanoThreefolds/PanelEGenusFiveFamilyGeometry.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/FanoThreefolds/PanelEGenusFiveFamilyGeometry.lean">Raw source</a></p><h1>FanoThreefolds/PanelEGenusFiveFamilyGeometry.lean</h1><p class="checkpoint">Accepted checkpoint 7e1ccac38caa8095da5cf5352138bf4d28ae5ec6</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> FanoThreefolds.QuadricsDiagonalSmooth</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span><span class="keyword">import</span> FanoThreefolds.PanelEGenusFiveTarget</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span><span class="keyword">import</span> FanoThreefolds.PanelEGenusFourFamily</span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.ProjModelStructureMap.CoefficientBaseChangeCartesian</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.ProjModelStructureMap.DegreeSectionBaseChange</span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.ProjModelStructureMap.ComparisonNatural</span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.Descent.EffectiveEpi.QuasicoherentSectionsEqualizer.GlobalSections</span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span><span class="keyword">import</span> Mathlib.RingTheory.Regular.Flat</span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span><span class="keyword">import</span> Mathlib.RingTheory.AdjoinRoot</span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span><span class="keyword">import</span> Mathlib.Tactic.LinearCombination</span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span><span class="keyword">import</span> Mathlib.Tactic.Ring</span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span><span class="keyword">import</span> FanoThreefolds.PanelEGenusFiveJacobianCriterion</span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span></span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span>section</span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span></span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span><span class="keyword">open</span> scoped BigOperators</span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span></span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelE.GenusFive</span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span></span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span>/<span class="comment">-- The first three moments of the squared coordinates vanish. The</span></span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span>quadratic polynomial with roots at any two prescribed indices then</span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span>detects a fourth nonzero coordinate, including over residue domains. -/</span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span><span class="keyword">theorem</span> threeQuadrics_minor_coordinates {K : Type*} [CommRing K] [IsDomain K]</span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span>    (a x : Fin 7 → K) (distinct : Function.Injective a)</span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span>    (h₀ : ∑ i, x i ^ 2 = 0) (h₁ : ∑ i, a i * x i ^ 2 = 0)</span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span>    (h₂ : ∑ i, (a i)^2 * x i ^ 2 = 0) (j : Fin 7) (hj : x j ≠ 0) :</span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span>    ∃ p q r : Fin 7, p ≠ j ∧ q ≠ j ∧ r ≠ j ∧ p ≠ q ∧ p ≠ r ∧ q ≠ r ∧</span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span>      (a q - a p) * (a r - a p) * (a r - a q) * x p * x q * x r ≠ 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span>  classical</span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span>  <span class="keyword">have</span> avoid (p q : Fin 7) (hp : p ≠ j) (hq : q ≠ j) :</span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span>      ∃ i, i ≠ j ∧ i ≠ p ∧ i ≠ q ∧ x i ≠ 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span>    by_contra! none</span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span>    <span class="keyword">have</span> vanish : ∑ i, (a i-a p)*(a i-a q)*(x i)^2 = 0 := calc</span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span>      _ = (∑ i, (a i)^2*(x i)^2) - (a p+a q)*(∑ i, a i*(x i)^2) +</span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span>            (a p*a q)*(∑ i, (x i)^2) := <span class="keyword">by</span></span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>        <span class="keyword">rw</span> [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_sub_distrib, ← Finset.sum_add_distrib]</span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span>        <span class="keyword">apply</span> Finset.sum_congr rfl</span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span>        <span class="keyword">intro</span> i _</span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span>        ring</span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>      _ = 0 := <span class="keyword">by</span> <span class="keyword">rw</span> [h₀,h₁,h₂]; ring</span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>    <span class="keyword">rw</span> [Finset.sum_eq_single j (fun i _ hij =&gt; <span class="keyword">by</span></span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span>      by_cases hip : i = p</span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span>      · <span class="keyword">simp</span> [hip]</span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span>      by_cases hiq : i = q</span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span>      · <span class="keyword">simp</span> [hiq]</span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span>      <span class="keyword">simp</span> [none i hij hip hiq]) (<span class="keyword">by</span> <span class="keyword">simp</span>)] at vanish</span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span>    <span class="keyword">exact</span> (mul_ne_zero (mul_ne_zero (sub_ne_zero.mpr (distinct.ne hp.symm))</span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span>      (sub_ne_zero.mpr (distinct.ne hq.symm))) (pow_ne_zero 2 hj)) vanish</span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span>  <span class="keyword">let</span> seed := j.succAbove 0</span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span>  <span class="keyword">have</span> hs : seed ≠ j := Fin.succAbove_ne _ _</span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span>  obtain ⟨p,hp,_,_,hxp⟩ := avoid seed seed hs hs</span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span>  obtain ⟨q,hq,hqp,_,hxq⟩ := avoid p p hp hp</span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span>  obtain ⟨r,hr,hrp,hrq,hxr⟩ := avoid p q hp hq</span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span>  refine ⟨p,q,r,hp,hq,hr,hqp.symm,hrp.symm,hrq.symm,?_⟩</span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span>  <span class="keyword">exact</span> mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero</span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span>    (mul_ne_zero (sub_ne_zero.mpr (distinct.ne hqp)) (sub_ne_zero.mpr (distinct.ne hrp)))</span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span>    (sub_ne_zero.mpr (distinct.ne hrq))) hxp) hxq) hxr</span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span></span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span><span class="keyword">end</span> FanoThreefolds.PanelE.GenusFive</span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span></span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span></span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span>section</span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span></span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span><span class="keyword">open</span> CategoryTheory AlgebraicGeometry TopologicalSpace</span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span><span class="keyword">open</span> Stacks.AlgebraicGeometry.ProjPolyChart (polyGrading projToSpecCoeff)</span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span><span class="keyword">open</span> Stacks.ProjectiveCohomology (projModelMap projModelTwistTransport projToSpecCoeff_eq_projModelToSpec)</span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span><span class="keyword">open</span> ProjectiveSpectrum.Proj (twistingSheaf degreeSection)</span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span></span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span>universe u</span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelE.GenusFive.Family</span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span>attribute [local <span class="keyword">instance</span>] MvPolynomial.gradedAlgebra</span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span><span class="keyword">noncomputable</span> section</span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span></span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span><span class="keyword">theorem</span> coefficient_counts : Fintype.card (Exponents 2) = 28 ∧ Fintype.card Index = 84 := <span class="keyword">by</span></span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span>  classical</span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span>  <span class="keyword">have</span> h : Fintype.card (Exponents 2) = 28 := <span class="keyword">by</span></span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span>    <span class="keyword">simp</span> only [Exponents, Stacks.UniversalForms.Exponents, Fintype.card_coe,</span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span>      Finset.card_finsuppAntidiag_nat_eq_choose, Finset.card_univ, Fintype.card_fin]</span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span>    decide</span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span>  <span class="keyword">exact</span> ⟨h,<span class="keyword">by</span> <span class="keyword">rw</span> [show Fintype.card Index = 3 * Fintype.card (Exponents 2) <span class="keyword">by</span> <span class="keyword">simp</span> [Index],h]⟩</span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span></span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span>private <span class="keyword">theorem</span> reconstruct {K : Type u} [Field K] {d : ℕ} (g : polyGrading K 6 d) :</span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span>    ∑ a : Exponents d, MvPolynomial.monomial a.val (g.val.coeff a.val) = g.val := <span class="keyword">by</span></span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span>  classical</span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span>  <span class="keyword">rw</span> [Finset.sum_coe_sort (Stacks.UniversalForms.Exponents 6 d)</span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span>    (fun a =&gt; MvPolynomial.monomial a (g.val.coeff a))]</span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span>  conv_rhs =&gt; <span class="keyword">rw</span> [g.val.as_sum]</span></span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a><span>  symm</span></span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a><span>  refine Finset.sum_subset (fun e he =&gt; ?_) (fun e _ he =&gt; ?_)</span></span>
+<span class="line" id="L91"><a class="ln" href="#L91">91</a><span>  · <span class="keyword">rw</span> [Finset.mem_finsuppAntidiag]</span></span>
+<span class="line" id="L92"><a class="ln" href="#L92">92</a><span>    refine ⟨?_,Finset.subset_univ _⟩</span></span>
+<span class="line" id="L93"><a class="ln" href="#L93">93</a><span>    <span class="keyword">rw</span> [← Finsupp.degree_eq_sum,Finsupp.degree_eq_weight_one]</span></span>
+<span class="line" id="L94"><a class="ln" href="#L94">94</a><span>    <span class="keyword">exact</span> g.2 (MvPolynomial.mem_support_iff.mp he)</span></span>
+<span class="line" id="L95"><a class="ln" href="#L95">95</a><span>  · <span class="keyword">rw</span> [MvPolynomial.notMem_support_iff.mp he,MvPolynomial.monomial_zero]</span></span>
+<span class="line" id="L96"><a class="ln" href="#L96">96</a><span></span></span>
+<span class="line" id="L97"><a class="ln" href="#L97">97</a><span><span class="keyword">theorem</span> specialize_form (k : Type u) [Field k] {K : Type u} [Field K] [Algebra k K]</span></span>
+<span class="line" id="L98"><a class="ln" href="#L98">98</a><span>    (q r t : polyGrading K 6 2) (i : Fin 3) :</span></span>
+<span class="line" id="L99"><a class="ln" href="#L99">99</a><span>    MvPolynomial.map (specialize k q r t) (universalForm k i).val = (equationAt q r t i).val := <span class="keyword">by</span></span></span>
+<span class="line" id="L100"><a class="ln" href="#L100">100</a><span>  classical</span></span>
+<span class="line" id="L101"><a class="ln" href="#L101">101</a><span>  simpa only [universalForm,map_sum,MvPolynomial.map_monomial,specialize,MvPolynomial.eval₂Hom_X&#x27;] using</span></span>
+<span class="line" id="L102"><a class="ln" href="#L102">102</a><span>    reconstruct (equationAt q r t i)</span></span>
+<span class="line" id="L103"><a class="ln" href="#L103">103</a><span></span></span>
+<span class="line" id="L104"><a class="ln" href="#L104">104</a><span><span class="keyword">theorem</span> specialize_forms (k : Type u) [Field k] {K : Type u} [Field K] [Algebra k K]</span></span>
+<span class="line" id="L105"><a class="ln" href="#L105">105</a><span>    (q r t : polyGrading K 6 2) :</span></span>
+<span class="line" id="L106"><a class="ln" href="#L106">106</a><span>    MvPolynomial.map (specialize k q r t) (universalForm k 0).val = q.val ∧</span></span>
+<span class="line" id="L107"><a class="ln" href="#L107">107</a><span>    MvPolynomial.map (specialize k q r t) (universalForm k 1).val = r.val ∧</span></span>
+<span class="line" id="L108"><a class="ln" href="#L108">108</a><span>    MvPolynomial.map (specialize k q r t) (universalForm k 2).val = t.val :=</span></span>
+<span class="line" id="L109"><a class="ln" href="#L109">109</a><span>  ⟨specialize_form k q r t 0,specialize_form k q r t 1,specialize_form k q r t 2⟩</span></span>
+<span class="line" id="L110"><a class="ln" href="#L110">110</a><span></span></span>
+<span class="line" id="L111"><a class="ln" href="#L111">111</a><span>private <span class="keyword">theorem</span> ringLine (R : Type u) [CommRing R] (d : ℤ) :</span></span>
+<span class="line" id="L112"><a class="ln" href="#L112">112</a><span>    Stacks.Ample.IsInvertibleModule (AlgebraicGeometry.Proj (polyGrading R 6)) (twistingSheaf (polyGrading R 6) d) :=</span></span>
+<span class="line" id="L113"><a class="ln" href="#L113">113</a><span>  Stacks.AlgebraicGeometry.ProjTwistDegreeOneCover.isInvertibleModule_twistingSheaf _</span></span>
+<span class="line" id="L114"><a class="ln" href="#L114">114</a><span>    (Stacks.AlgebraicGeometry.ProjTwistRank.degreeOneCover_polyGrading R 6) d</span></span>
+<span class="line" id="L115"><a class="ln" href="#L115">115</a><span>attribute [local <span class="keyword">instance</span>] ringLine</span></span>
+<span class="line" id="L116"><a class="ln" href="#L116">116</a><span></span></span>
+<span class="line" id="L117"><a class="ln" href="#L117">117</a><span>/<span class="comment">-- Scheme-theoretic vanishing of a homogeneous equation commutes with any coefficient change. -/</span></span></span>
+<span class="line" id="L118"><a class="ln" href="#L118">118</a><span><span class="keyword">theorem</span> comap_ringEquationIdeal {R T : Type u} [CommRing R] [CommRing T] (h : R →+* T) {d : ℕ}</span></span>
+<span class="line" id="L119"><a class="ln" href="#L119">119</a><span>    (a : polyGrading R 6 d) (b : polyGrading T 6 d) (eqn : MvPolynomial.map h a.val = b.val) :</span></span>
+<span class="line" id="L120"><a class="ln" href="#L120">120</a><span>    (ringEquationIdeal a).comap (projModelMap 6 h) = ringEquationIdeal b := <span class="keyword">by</span></span></span>
+<span class="line" id="L121"><a class="ln" href="#L121">121</a><span>  <span class="keyword">let</span> f := projModelMap 6 h</span></span>
+<span class="line" id="L122"><a class="ln" href="#L122">122</a><span>  <span class="keyword">let</span> L : (AlgebraicGeometry.Proj (polyGrading R 6)).Modules := twistingSheaf (polyGrading R 6) (d : ℤ)</span></span>
+<span class="line" id="L123"><a class="ln" href="#L123">123</a><span>  <span class="keyword">let</span> T&#x27; : (AlgebraicGeometry.Proj (polyGrading T 6)).Modules := twistingSheaf (polyGrading T 6) (d : ℤ)</span></span>
+<span class="line" id="L124"><a class="ln" href="#L124">124</a><span>  <span class="keyword">let</span> e : (Scheme.Modules.pullback f).obj L ≅ T&#x27; := projModelTwistTransport 6 h d</span></span>
+<span class="line" id="L125"><a class="ln" href="#L125">125</a><span>  <span class="keyword">let</span> z := degreeSection (polyGrading R 6) d a</span></span>
+<span class="line" id="L126"><a class="ln" href="#L126">126</a><span>  letI : Stacks.Ample.IsInvertibleModule (AlgebraicGeometry.Proj (polyGrading T 6)) ((Scheme.Modules.pullback f).obj L) :=</span></span>
+<span class="line" id="L127"><a class="ln" href="#L127">127</a><span>    isInvertible_pullbackObj f L</span></span>
+<span class="line" id="L128"><a class="ln" href="#L128">128</a><span>  <span class="keyword">have</span> transport : e.hom.app ⊤ (pullbackGlobalSections f L z) = degreeSection (polyGrading T 6) d b := <span class="keyword">by</span></span></span>
+<span class="line" id="L129"><a class="ln" href="#L129">129</a><span>    refine (congrArg (fun w : Γ((Scheme.Modules.pullback f).obj L,⊤) =&gt; e.hom.app ⊤ w)</span></span>
+<span class="line" id="L130"><a class="ln" href="#L130">130</a><span>      (pullbackGlobalSections_eq_pullbackSectionTop f L z)).trans ?_</span></span>
+<span class="line" id="L131"><a class="ln" href="#L131">131</a><span>    <span class="keyword">exact</span> (Stacks.ProjectiveCohomology.projModelTwistTransport_app_top_degreeSection 6 h d a).trans</span></span>
+<span class="line" id="L132"><a class="ln" href="#L132">132</a><span>      (congrArg (degreeSection (polyGrading T 6) d) (Subtype.ext eqn))</span></span>
+<span class="line" id="L133"><a class="ln" href="#L133">133</a><span>  <span class="keyword">exact</span> (Stacks.Divisors.zeroScheme_pullback f L z).symm.trans</span></span>
+<span class="line" id="L134"><a class="ln" href="#L134">134</a><span>    ((Stacks.Divisors.zeroScheme_congr_iso e (pullbackGlobalSections f L z)).symm.trans</span></span>
+<span class="line" id="L135"><a class="ln" href="#L135">135</a><span>      (congrArg (fun w : Γ(T&#x27;, ⊤) =&gt; zeroScheme (AlgebraicGeometry.Proj (polyGrading T 6)) T&#x27; w) transport))</span></span>
+<span class="line" id="L136"><a class="ln" href="#L136">136</a><span></span></span>
+<span class="line" id="L137"><a class="ln" href="#L137">137</a><span><span class="keyword">theorem</span> familyFiberComparison (k : Type u) [Field k] {K : Type u} [Field K] [Algebra k K]</span></span>
+<span class="line" id="L138"><a class="ln" href="#L138">138</a><span>    (q r t : polyGrading K 6 2) : FiberComparison k q r t := <span class="keyword">by</span></span></span>
+<span class="line" id="L139"><a class="ln" href="#L139">139</a><span>  <span class="keyword">let</span> h := specialize k q r t</span></span>
+<span class="line" id="L140"><a class="ln" href="#L140">140</a><span>  <span class="keyword">let</span> m := ambientMap k q r t</span></span>
+<span class="line" id="L141"><a class="ln" href="#L141">141</a><span>  <span class="keyword">let</span> I := universalIdeal k</span></span>
+<span class="line" id="L142"><a class="ln" href="#L142">142</a><span>  <span class="keyword">let</span> J := tripleIdeal q r t</span></span>
+<span class="line" id="L143"><a class="ln" href="#L143">143</a><span>  <span class="keyword">have</span> ambient : IsPullback m (projToSpecCoeff K 6) (projToSpecCoeff (Coeff k) 6) (point k q r t) := <span class="keyword">by</span></span></span>
+<span class="line" id="L144"><a class="ln" href="#L144">144</a><span>    change IsPullback (projModelMap 6 h) (projToSpecCoeff K 6) (projToSpecCoeff (Coeff k) 6) _</span></span>
+<span class="line" id="L145"><a class="ln" href="#L145">145</a><span>    <span class="keyword">rw</span> [projToSpecCoeff_eq_projModelToSpec,projToSpecCoeff_eq_projModelToSpec]</span></span>
+<span class="line" id="L146"><a class="ln" href="#L146">146</a><span>    <span class="keyword">exact</span> (Stacks.ProjectiveCohomology.isPullback_projModelToSpec (Coeff k) K 6 h).flip</span></span>
+<span class="line" id="L147"><a class="ln" href="#L147">147</a><span>  <span class="keyword">have</span> mapped := specialize_forms k q r t</span></span>
+<span class="line" id="L148"><a class="ln" href="#L148">148</a><span>  <span class="keyword">have</span> eqn : I.comap m = J := <span class="keyword">by</span></span></span>
+<span class="line" id="L149"><a class="ln" href="#L149">149</a><span>    change (ringEquationIdeal (universalForm k 0) ⊔ ringEquationIdeal (universalForm k 1) ⊔</span></span>
+<span class="line" id="L150"><a class="ln" href="#L150">150</a><span>      ringEquationIdeal (universalForm k 2)).comap (projModelMap 6 h) =</span></span>
+<span class="line" id="L151"><a class="ln" href="#L151">151</a><span>      ringEquationIdeal q ⊔ ringEquationIdeal r ⊔ ringEquationIdeal t</span></span>
+<span class="line" id="L152"><a class="ln" href="#L152">152</a><span>    <span class="keyword">rw</span> [Scheme.IdealSheafData.comap_sup, Scheme.IdealSheafData.comap_sup, comap_ringEquationIdeal h _ q mapped.1,</span></span>
+<span class="line" id="L153"><a class="ln" href="#L153">153</a><span>      comap_ringEquationIdeal h _ r mapped.2.1, comap_ringEquationIdeal h _ t mapped.2.2]</span></span>
+<span class="line" id="L154"><a class="ln" href="#L154">154</a><span>  obtain ⟨f,square⟩ := GenusFour.Family.squareOfComap m I J eqn</span></span>
+<span class="line" id="L155"><a class="ln" href="#L155">155</a><span>  refine ⟨?_,f,square.paste_vert ambient,square.w,?_⟩</span></span>
+<span class="line" id="L156"><a class="ln" href="#L156">156</a><span>  · change Spec.map _ ≫ Spec.map _ = Spec.map _</span></span>
+<span class="line" id="L157"><a class="ln" href="#L157">157</a><span>    <span class="keyword">rw</span> [← Spec.map_comp, ← CommRingCat.ofHom_comp]</span></span>
+<span class="line" id="L158"><a class="ln" href="#L158">158</a><span>    <span class="keyword">apply</span> congrArg (fun f : k →+* K =&gt; Spec.map (CommRingCat.ofHom f))</span></span>
+<span class="line" id="L159"><a class="ln" href="#L159">159</a><span>    <span class="keyword">apply</span> RingHom.ext</span></span>
+<span class="line" id="L160"><a class="ln" href="#L160">160</a><span>    <span class="keyword">intro</span> x</span></span>
+<span class="line" id="L161"><a class="ln" href="#L161">161</a><span>    <span class="keyword">exact</span> MvPolynomial.eval₂Hom_C _ _ _</span></span>
+<span class="line" id="L162"><a class="ln" href="#L162">162</a><span>  · <span class="keyword">let</span> L := twistingSheaf (polyGrading (Coeff k) 6) (1 : ℤ)</span></span>
+<span class="line" id="L163"><a class="ln" href="#L163">163</a><span>    <span class="keyword">exact</span> ⟨(Scheme.Modules.pullbackComp f I.subschemeι).app L ≪≫</span></span>
+<span class="line" id="L164"><a class="ln" href="#L164">164</a><span>      (Scheme.Modules.pullbackCongr square.w).app L ≪≫</span></span>
+<span class="line" id="L165"><a class="ln" href="#L165">165</a><span>      ((Scheme.Modules.pullbackComp J.subschemeι m).app L).symm ≪≫</span></span>
+<span class="line" id="L166"><a class="ln" href="#L166">166</a><span>      (Scheme.Modules.pullback J.subschemeι).mapIso (projModelTwistTransport 6 h 1)⟩</span></span>
+<span class="line" id="L167"><a class="ln" href="#L167">167</a><span></span></span>
+<span class="line" id="L168"><a class="ln" href="#L168">168</a><span><span class="keyword">def</span> mapEquation {R S : Type u} [CommRing R] [CommRing S] (h : R →+* S) {d : ℕ}</span></span>
+<span class="line" id="L169"><a class="ln" href="#L169">169</a><span>    (q : polyGrading R 6 d) : polyGrading S 6 d :=</span></span>
+<span class="line" id="L170"><a class="ln" href="#L170">170</a><span>  ⟨MvPolynomial.map h q.val, (MvPolynomial.mem_homogeneousSubmodule _ _).2</span></span>
+<span class="line" id="L171"><a class="ln" href="#L171">171</a><span>    (((MvPolynomial.mem_homogeneousSubmodule _ _).1 q.property).map h)⟩</span></span>
+<span class="line" id="L172"><a class="ln" href="#L172">172</a><span></span></span>
+<span class="line" id="L173"><a class="ln" href="#L173">173</a><span><span class="keyword">theorem</span> relativeAmbientSquare {R S : Type u} [CommRing R] [CommRing S] (h : R →+* S) :</span></span>
+<span class="line" id="L174"><a class="ln" href="#L174">174</a><span>    IsPullback (projModelMap 6 h) (projToSpecCoeff S 6) (projToSpecCoeff R 6)</span></span>
+<span class="line" id="L175"><a class="ln" href="#L175">175</a><span>      (Spec.map (CommRingCat.ofHom h)) := <span class="keyword">by</span></span></span>
+<span class="line" id="L176"><a class="ln" href="#L176">176</a><span>  <span class="keyword">rw</span> [projToSpecCoeff_eq_projModelToSpec,projToSpecCoeff_eq_projModelToSpec]</span></span>
+<span class="line" id="L177"><a class="ln" href="#L177">177</a><span>  <span class="keyword">exact</span> (Stacks.ProjectiveCohomology.isPullback_projModelToSpec R S 6 h).flip</span></span>
+<span class="line" id="L178"><a class="ln" href="#L178">178</a><span></span></span>
+<span class="line" id="L179"><a class="ln" href="#L179">179</a><span><span class="keyword">abbrev</span> ambientTriple {R : Type u} [CommRing R] (q r t : polyGrading R 6 2) :=</span></span>
+<span class="line" id="L180"><a class="ln" href="#L180">180</a><span>  ringEquationIdeal q ⊔ ringEquationIdeal r ⊔ ringEquationIdeal t</span></span>
+<span class="line" id="L181"><a class="ln" href="#L181">181</a><span><span class="keyword">abbrev</span> tripleProjection {R : Type u} [CommRing R] (q r t : polyGrading R 6 2) :=</span></span>
+<span class="line" id="L182"><a class="ln" href="#L182">182</a><span>  (ambientTriple q r t).subschemeι ≫ projToSpecCoeff R 6</span></span>
+<span class="line" id="L183"><a class="ln" href="#L183">183</a><span></span></span>
+<span class="line" id="L184"><a class="ln" href="#L184">184</a><span><span class="keyword">theorem</span> tripleProjection_proper {R : Type u} [CommRing R]</span></span>
+<span class="line" id="L185"><a class="ln" href="#L185">185</a><span>    (q r t : polyGrading R 6 2) : IsProper (tripleProjection q r t) := <span class="keyword">by</span></span></span>
+<span class="line" id="L186"><a class="ln" href="#L186">186</a><span>  letI := Stacks.ProjCoherentCohomologyFinite.isProper_projToSpecCoeff R 6</span></span>
+<span class="line" id="L187"><a class="ln" href="#L187">187</a><span>  <span class="keyword">exact</span> inferInstanceAs (IsProper ((ambientTriple q r t).subschemeι ≫ projToSpecCoeff R 6))</span></span>
+<span class="line" id="L188"><a class="ln" href="#L188">188</a><span></span></span>
+<span class="line" id="L189"><a class="ln" href="#L189">189</a><span><span class="keyword">theorem</span> tripleProjection_lfp {R : Type u} [CommRing R] [IsNoetherianRing R]</span></span>
+<span class="line" id="L190"><a class="ln" href="#L190">190</a><span>    (q r t : polyGrading R 6 2) : LocallyOfFinitePresentation (tripleProjection q r t) := <span class="keyword">by</span></span></span>
+<span class="line" id="L191"><a class="ln" href="#L191">191</a><span>  letI : Smooth (projToSpecCoeff R 6) := Stacks.AlgebraicGeometry.ProjPolyChart.smooth_projToSpecCoeff R 6</span></span>
+<span class="line" id="L192"><a class="ln" href="#L192">192</a><span>  letI : IsLocallyNoetherian (AlgebraicGeometry.Proj (polyGrading R 6)) :=</span></span>
+<span class="line" id="L193"><a class="ln" href="#L193">193</a><span>    LocallyOfFiniteType.isLocallyNoetherian (projToSpecCoeff R 6)</span></span>
+<span class="line" id="L194"><a class="ln" href="#L194">194</a><span>  <span class="keyword">exact</span> inferInstanceAs (LocallyOfFinitePresentation ((ambientTriple q r t).subschemeι ≫ projToSpecCoeff R 6))</span></span>
+<span class="line" id="L195"><a class="ln" href="#L195">195</a><span></span></span>
+<span class="line" id="L196"><a class="ln" href="#L196">196</a><span>attribute [local <span class="keyword">instance</span>] tripleProjection_proper tripleProjection_lfp</span></span>
+<span class="line" id="L197"><a class="ln" href="#L197">197</a><span></span></span>
+<span class="line" id="L198"><a class="ln" href="#L198">198</a><span><span class="keyword">theorem</span> tripleBaseChange {R S : Type u} [CommRing R] [CommRing S] (h : R →+* S)</span></span>
+<span class="line" id="L199"><a class="ln" href="#L199">199</a><span>    (q r t : polyGrading R 6 2)</span></span>
+<span class="line" id="L200"><a class="ln" href="#L200">200</a><span>    (q&#x27; r&#x27; t&#x27; : polyGrading S 6 2)</span></span>
+<span class="line" id="L201"><a class="ln" href="#L201">201</a><span>    (eq : MvPolynomial.map h q.val = q&#x27;.val) (er : MvPolynomial.map h r.val = r&#x27;.val) (et : MvPolynomial.map h t.val = t&#x27;.val) :</span></span>
+<span class="line" id="L202"><a class="ln" href="#L202">202</a><span>    ∃ g : (ambientTriple q&#x27; r&#x27; t&#x27;).subscheme ⟶ (ambientTriple q r t).subscheme,</span></span>
+<span class="line" id="L203"><a class="ln" href="#L203">203</a><span>      IsPullback g (tripleProjection q&#x27; r&#x27; t&#x27;) (tripleProjection q r t) (Spec.map (CommRingCat.ofHom h)) := <span class="keyword">by</span></span></span>
+<span class="line" id="L204"><a class="ln" href="#L204">204</a><span>  <span class="keyword">have</span> ideals : (ambientTriple q r t).comap (projModelMap 6 h) = ambientTriple q&#x27; r&#x27; t&#x27; := <span class="keyword">by</span></span></span>
+<span class="line" id="L205"><a class="ln" href="#L205">205</a><span>    change (ringEquationIdeal q ⊔ ringEquationIdeal r ⊔ ringEquationIdeal t).comap _ = _</span></span>
+<span class="line" id="L206"><a class="ln" href="#L206">206</a><span>    <span class="keyword">rw</span> [Scheme.IdealSheafData.comap_sup,Scheme.IdealSheafData.comap_sup,comap_ringEquationIdeal h q q&#x27; eq,comap_ringEquationIdeal h r r&#x27; er,comap_ringEquationIdeal h t t&#x27; et]</span></span>
+<span class="line" id="L207"><a class="ln" href="#L207">207</a><span>  obtain ⟨g,hs⟩ := GenusFour.Family.squareOfComap _ _ _ ideals</span></span>
+<span class="line" id="L208"><a class="ln" href="#L208">208</a><span>  <span class="keyword">exact</span> ⟨g,hs.paste_vert (relativeAmbientSquare h)⟩</span></span>
+<span class="line" id="L209"><a class="ln" href="#L209">209</a><span></span></span>
+<span class="line" id="L210"><a class="ln" href="#L210">210</a><span></span></span>
+<span class="line" id="L211"><a class="ln" href="#L211">211</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L212"><a class="ln" href="#L212">212</a><span><span class="keyword">end</span> FanoThreefolds.PanelE.GenusFive.Family</span></span>
+<span class="line" id="L213"><a class="ln" href="#L213">213</a><span></span></span>
+<span class="line" id="L214"><a class="ln" href="#L214">214</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L215"><a class="ln" href="#L215">215</a><span></span></span>
+<span class="line" id="L216"><a class="ln" href="#L216">216</a><span>section</span></span>
+<span class="line" id="L217"><a class="ln" href="#L217">217</a><span></span></span>
+<span class="line" id="L218"><a class="ln" href="#L218">218</a><span><span class="keyword">open</span> scoped Polynomial Pointwise</span></span>
+<span class="line" id="L219"><a class="ln" href="#L219">219</a><span><span class="keyword">open</span> RingTheory.Sequence</span></span>
+<span class="line" id="L220"><a class="ln" href="#L220">220</a><span></span></span>
+<span class="line" id="L221"><a class="ln" href="#L221">221</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelE.GenusFive</span></span>
+<span class="line" id="L222"><a class="ln" href="#L222">222</a><span><span class="keyword">noncomputable</span> section</span></span>
+<span class="line" id="L223"><a class="ln" href="#L223">223</a><span></span></span>
+<span class="line" id="L224"><a class="ln" href="#L224">224</a><span>private <span class="keyword">theorem</span> weakPair_iff {A : Type*} [CommRing A] (r s : A) :</span></span>
+<span class="line" id="L225"><a class="ln" href="#L225">225</a><span>    IsWeaklyRegular A [r,s] ↔ IsSMulRegular A r ∧ ∀ x : A, r ∣ s*x → r ∣ x := <span class="keyword">by</span></span></span>
+<span class="line" id="L226"><a class="ln" href="#L226">226</a><span>  <span class="keyword">rw</span> [isWeaklyRegular_cons_iff,isWeaklyRegular_singleton_iff,isSMulRegular_quotient_iff_mem_of_smul_mem]</span></span>
+<span class="line" id="L227"><a class="ln" href="#L227">227</a><span>  <span class="keyword">have</span> span : r • (⊤ : Ideal A) = Ideal.span {r} := <span class="keyword">by</span></span></span>
+<span class="line" id="L228"><a class="ln" href="#L228">228</a><span>    <span class="keyword">simp</span> [← Submodule.ideal_span_singleton_smul]</span></span>
+<span class="line" id="L229"><a class="ln" href="#L229">229</a><span>  <span class="keyword">simp</span> only [span,Ideal.mem_span_singleton,smul_eq_mul]</span></span>
+<span class="line" id="L230"><a class="ln" href="#L230">230</a><span></span></span>
+<span class="line" id="L231"><a class="ln" href="#L231">231</a><span>/<span class="comment">-- Dividing each of two successive nonzerodivisors by any ring factors</span></span></span>
+<span class="line" id="L232"><a class="ln" href="#L232">232</a><span>retains weak regularity, with no factoriality hypothesis on the ring. -/</span></span>
+<span class="line" id="L233"><a class="ln" href="#L233">233</a><span><span class="keyword">theorem</span> weakPair_of_multiples {A : Type*} [CommRing A] {r s b c : A}</span></span>
+<span class="line" id="L234"><a class="ln" href="#L234">234</a><span>    (rb : r ∣ b) (sc : s ∣ c) (h : IsWeaklyRegular A [b,c]) : IsWeaklyRegular A [r,s] := <span class="keyword">by</span></span></span>
+<span class="line" id="L235"><a class="ln" href="#L235">235</a><span>  obtain ⟨u,rfl⟩ := rb</span></span>
+<span class="line" id="L236"><a class="ln" href="#L236">236</a><span>  obtain ⟨v,rfl⟩ := sc</span></span>
+<span class="line" id="L237"><a class="ln" href="#L237">237</a><span>  obtain ⟨cancel,divide⟩ := (weakPair_iff _ _).mp h</span></span>
+<span class="line" id="L238"><a class="ln" href="#L238">238</a><span>  <span class="keyword">have</span> regularR : IsSMulRegular A r := <span class="keyword">by</span></span></span>
+<span class="line" id="L239"><a class="ln" href="#L239">239</a><span>    <span class="keyword">intro</span> x y h</span></span>
+<span class="line" id="L240"><a class="ln" href="#L240">240</a><span>    <span class="keyword">apply</span> cancel</span></span>
+<span class="line" id="L241"><a class="ln" href="#L241">241</a><span>    change r*u*x=r*u*y</span></span>
+<span class="line" id="L242"><a class="ln" href="#L242">242</a><span>    change r*x=r*y at h</span></span>
+<span class="line" id="L243"><a class="ln" href="#L243">243</a><span>    linear_combination u*h</span></span>
+<span class="line" id="L244"><a class="ln" href="#L244">244</a><span>  <span class="keyword">have</span> regularU : IsSMulRegular A u := <span class="keyword">by</span></span></span>
+<span class="line" id="L245"><a class="ln" href="#L245">245</a><span>    <span class="keyword">intro</span> x y h</span></span>
+<span class="line" id="L246"><a class="ln" href="#L246">246</a><span>    <span class="keyword">apply</span> cancel</span></span>
+<span class="line" id="L247"><a class="ln" href="#L247">247</a><span>    change r*u*x=r*u*y</span></span>
+<span class="line" id="L248"><a class="ln" href="#L248">248</a><span>    change u*x=u*y at h</span></span>
+<span class="line" id="L249"><a class="ln" href="#L249">249</a><span>    linear_combination r*h</span></span>
+<span class="line" id="L250"><a class="ln" href="#L250">250</a><span>  refine (weakPair_iff _ _).mpr ⟨regularR,?_⟩</span></span>
+<span class="line" id="L251"><a class="ln" href="#L251">251</a><span>  rintro x ⟨y,hy⟩</span></span>
+<span class="line" id="L252"><a class="ln" href="#L252">252</a><span>  <span class="keyword">have</span> div : r*u ∣ (s*v)*(u*x) := ⟨v*y, <span class="keyword">by</span> linear_combination (u*v)*hy⟩</span></span>
+<span class="line" id="L253"><a class="ln" href="#L253">253</a><span>  obtain ⟨z,hz⟩ := divide (u*x) div</span></span>
+<span class="line" id="L254"><a class="ln" href="#L254">254</a><span>  <span class="keyword">exact</span> ⟨z,regularU (show u*x=u*(r*z) <span class="keyword">by</span> linear_combination hz)⟩</span></span>
+<span class="line" id="L255"><a class="ln" href="#L255">255</a><span></span></span>
+<span class="line" id="L256"><a class="ln" href="#L256">256</a><span>private <span class="keyword">theorem</span> free_of_unit_leading {A : Type*} [CommRing A] {Q : A[X]}</span></span>
+<span class="line" id="L257"><a class="ln" href="#L257">257</a><span>    (lead : IsUnit Q.leadingCoeff) : Module.Free A (AdjoinRoot Q) := <span class="keyword">by</span></span></span>
+<span class="line" id="L258"><a class="ln" href="#L258">258</a><span>  <span class="keyword">let</span> Q&#x27; := lead.unit⁻¹ • Q</span></span>
+<span class="line" id="L259"><a class="ln" href="#L259">259</a><span>  <span class="keyword">have</span> monic : Q&#x27;.Monic := Polynomial.monic_of_isUnit_leadingCoeff_inv_smul lead</span></span>
+<span class="line" id="L260"><a class="ln" href="#L260">260</a><span>  <span class="keyword">have</span> assoc : Associated Q&#x27; Q := <span class="keyword">by</span></span></span>
+<span class="line" id="L261"><a class="ln" href="#L261">261</a><span>    change Associated (lead.unit⁻¹ • Q) Q</span></span>
+<span class="line" id="L262"><a class="ln" href="#L262">262</a><span>    <span class="keyword">rw</span> [Units.smul_def,← Polynomial.C_mul&#x27;]</span></span>
+<span class="line" id="L263"><a class="ln" href="#L263">263</a><span>    <span class="keyword">exact</span> associated_unit_mul_left _ _ ((lead.unit⁻¹).isUnit.map Polynomial.C)</span></span>
+<span class="line" id="L264"><a class="ln" href="#L264">264</a><span>  letI := monic.free_adjoinRoot</span></span>
+<span class="line" id="L265"><a class="ln" href="#L265">265</a><span>  <span class="keyword">exact</span> Module.Free.of_equiv (AdjoinRoot.algEquivOfAssociated A Q&#x27; Q assoc).toLinearEquiv</span></span>
+<span class="line" id="L266"><a class="ln" href="#L266">266</a><span></span></span>
+<span class="line" id="L267"><a class="ln" href="#L267">267</a><span>/<span class="comment">-- Elimination in one variable. In the quotient by the first polynomial,</span></span></span>
+<span class="line" id="L268"><a class="ln" href="#L268">268</a><span>each of the other two divides its scalar eliminant. Coprime eliminants</span></span>
+<span class="line" id="L269"><a class="ln" href="#L269">269</a><span>remain a weak regular pair after the free extension <span class="keyword">by</span> the first root. -/</span></span>
+<span class="line" id="L270"><a class="ln" href="#L270">270</a><span><span class="keyword">theorem</span> weakTriple_of_eliminants {A : Type*} [CommRing A] [IsDomain A] [DecompositionMonoid A]</span></span>
+<span class="line" id="L271"><a class="ln" href="#L271">271</a><span>    (Q R S : A[X]) (lead : IsUnit Q.leadingCoeff) (b c : A) (bnz : b ≠ 0)</span></span>
+<span class="line" id="L272"><a class="ln" href="#L272">272</a><span>    (cop : IsRelPrime b c)</span></span>
+<span class="line" id="L273"><a class="ln" href="#L273">273</a><span>    (br : AdjoinRoot.mk Q R ∣ algebraMap A (AdjoinRoot Q) b)</span></span>
+<span class="line" id="L274"><a class="ln" href="#L274">274</a><span>    (cs : AdjoinRoot.mk Q S ∣ algebraMap A (AdjoinRoot Q) c) :</span></span>
+<span class="line" id="L275"><a class="ln" href="#L275">275</a><span>    IsWeaklyRegular A[X] [Q,R,S] := <span class="keyword">by</span></span></span>
+<span class="line" id="L276"><a class="ln" href="#L276">276</a><span>  <span class="keyword">let</span> B := A[X] ⧸ Ideal.span {Q}</span></span>
+<span class="line" id="L277"><a class="ln" href="#L277">277</a><span>  letI : Module.Free A B := free_of_unit_leading lead</span></span>
+<span class="line" id="L278"><a class="ln" href="#L278">278</a><span>  <span class="keyword">have</span> base : IsWeaklyRegular A [b,c] :=</span></span>
+<span class="line" id="L279"><a class="ln" href="#L279">279</a><span>    (weakPair_iff _ _).mpr ⟨fun _ _ e =&gt; mul_left_cancel₀ bnz e,</span></span>
+<span class="line" id="L280"><a class="ln" href="#L280">280</a><span>      fun x h =&gt; cop.dvd_of_dvd_mul_left h⟩</span></span>
+<span class="line" id="L281"><a class="ln" href="#L281">281</a><span>  <span class="keyword">have</span> up : IsWeaklyRegular B [algebraMap A B b,algebraMap A B c] := base.of_flat (S := B)</span></span>
+<span class="line" id="L282"><a class="ln" href="#L282">282</a><span>  <span class="keyword">have</span> tail : IsWeaklyRegular B [algebraMap A[X] B R,algebraMap A[X] B S] :=</span></span>
+<span class="line" id="L283"><a class="ln" href="#L283">283</a><span>    weakPair_of_multiples (A := B) (r := algebraMap A[X] B R) (s := algebraMap A[X] B S)</span></span>
+<span class="line" id="L284"><a class="ln" href="#L284">284</a><span>      (b := algebraMap A B b) (c := algebraMap A B c) br cs up</span></span>
+<span class="line" id="L285"><a class="ln" href="#L285">285</a><span>  <span class="keyword">have</span> Qnz : Q ≠ 0 := fun eq =&gt; lead.ne_zero (<span class="keyword">by</span> <span class="keyword">simp</span> [eq])</span></span>
+<span class="line" id="L286"><a class="ln" href="#L286">286</a><span>  refine (isWeaklyRegular_cons_iff _ _ _).mpr ⟨fun _ _ e =&gt; mul_left_cancel₀ Qnz e,?_⟩</span></span>
+<span class="line" id="L287"><a class="ln" href="#L287">287</a><span>  <span class="keyword">let</span> E : QuotSMulTop Q A[X] ≃ₗ[A[X]] B :=</span></span>
+<span class="line" id="L288"><a class="ln" href="#L288">288</a><span>    Submodule.quotEquivOfEq (Q • (⊤ : Ideal A[X])) (Ideal.span {Q})</span></span>
+<span class="line" id="L289"><a class="ln" href="#L289">289</a><span>      (<span class="keyword">by</span> <span class="keyword">simp</span> [← Submodule.ideal_span_singleton_smul])</span></span>
+<span class="line" id="L290"><a class="ln" href="#L290">290</a><span>  <span class="keyword">apply</span> (E.isWeaklyRegular_congr [R,S]).mpr</span></span>
+<span class="line" id="L291"><a class="ln" href="#L291">291</a><span>  <span class="keyword">exact</span> (isWeaklyRegular_map_algebraMap_iff (S := B) B [R,S]).mp tail</span></span>
+<span class="line" id="L292"><a class="ln" href="#L292">292</a><span></span></span>
+<span class="line" id="L293"><a class="ln" href="#L293">293</a><span><span class="keyword">def</span> elimLinear {A : Type*} [CommRing A] (Q R : A[X]) (i : ℕ) : A :=</span></span>
+<span class="line" id="L294"><a class="ln" href="#L294">294</a><span>  Q.coeff 2 * R.coeff i - R.coeff 2 * Q.coeff i</span></span>
+<span class="line" id="L295"><a class="ln" href="#L295">295</a><span></span></span>
+<span class="line" id="L296"><a class="ln" href="#L296">296</a><span>/<span class="comment">-- Constant norm of the linear remainder after eliminating the square term. -/</span></span></span>
+<span class="line" id="L297"><a class="ln" href="#L297">297</a><span><span class="keyword">def</span> quarticEliminant {A : Type*} [CommRing A] (Q R : A[X]) : A :=</span></span>
+<span class="line" id="L298"><a class="ln" href="#L298">298</a><span>  Q.coeff 2 * elimLinear Q R 0 ^ 2 - Q.coeff 1 * elimLinear Q R 1 * elimLinear Q R 0 +</span></span>
+<span class="line" id="L299"><a class="ln" href="#L299">299</a><span>    Q.coeff 0 * elimLinear Q R 1 ^ 2</span></span>
+<span class="line" id="L300"><a class="ln" href="#L300">300</a><span></span></span>
+<span class="line" id="L301"><a class="ln" href="#L301">301</a><span>private <span class="keyword">theorem</span> quadratic_repr {A : Type*} [CommRing A] (P : A[X]) (h : P.natDegree ≤ 2) :</span></span>
+<span class="line" id="L302"><a class="ln" href="#L302">302</a><span>    P = Polynomial.C (P.coeff 0) + Polynomial.C (P.coeff 1)*Polynomial.X +</span></span>
+<span class="line" id="L303"><a class="ln" href="#L303">303</a><span>      Polynomial.C (P.coeff 2)*Polynomial.X^2 := <span class="keyword">by</span></span></span>
+<span class="line" id="L304"><a class="ln" href="#L304">304</a><span>  simpa [Finset.sum_range_succ] using</span></span>
+<span class="line" id="L305"><a class="ln" href="#L305">305</a><span>    P.as_sum_range_C_mul_X_pow&#x27; (n := 3) (<span class="keyword">by</span> omega)</span></span>
+<span class="line" id="L306"><a class="ln" href="#L306">306</a><span></span></span>
+<span class="line" id="L307"><a class="ln" href="#L307">307</a><span><span class="keyword">theorem</span> mk_dvd_quarticEliminant {A : Type*} [CommRing A] (Q R : A[X])</span></span>
+<span class="line" id="L308"><a class="ln" href="#L308">308</a><span>    (hq : Q.natDegree ≤ 2) (hr : R.natDegree ≤ 2) :</span></span>
+<span class="line" id="L309"><a class="ln" href="#L309">309</a><span>    AdjoinRoot.mk Q R ∣ algebraMap A (AdjoinRoot Q) (quarticEliminant Q R) := <span class="keyword">by</span></span></span>
+<span class="line" id="L310"><a class="ln" href="#L310">310</a><span>  <span class="keyword">let</span> z := AdjoinRoot.root Q</span></span>
+<span class="line" id="L311"><a class="ln" href="#L311">311</a><span>  <span class="keyword">let</span> f : A →+* AdjoinRoot Q := algebraMap A (AdjoinRoot Q)</span></span>
+<span class="line" id="L312"><a class="ln" href="#L312">312</a><span>  <span class="keyword">let</span> e := f (elimLinear Q R 1)</span></span>
+<span class="line" id="L313"><a class="ln" href="#L313">313</a><span>  <span class="keyword">let</span> d := f (elimLinear Q R 0)</span></span>
+<span class="line" id="L314"><a class="ln" href="#L314">314</a><span>  <span class="keyword">have</span> eqQ : f (Q.coeff 0)+f (Q.coeff 1)*z+f (Q.coeff 2)*z^2=0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L315"><a class="ln" href="#L315">315</a><span>    <span class="keyword">have</span> h := congrArg (AdjoinRoot.mk Q) (quadratic_repr Q hq)</span></span>
+<span class="line" id="L316"><a class="ln" href="#L316">316</a><span>    simpa only [AdjoinRoot.mk_self,map_add,map_mul,map_pow,AdjoinRoot.mk_X,AdjoinRoot.mk_C,</span></span>
+<span class="line" id="L317"><a class="ln" href="#L317">317</a><span>      f,AdjoinRoot.algebraMap_eq,z] using h.symm</span></span>
+<span class="line" id="L318"><a class="ln" href="#L318">318</a><span>  <span class="keyword">have</span> eqR : AdjoinRoot.mk Q R = f (R.coeff 0)+f (R.coeff 1)*z+f (R.coeff 2)*z^2 := <span class="keyword">by</span></span></span>
+<span class="line" id="L319"><a class="ln" href="#L319">319</a><span>    simpa only [map_add,map_mul,map_pow,AdjoinRoot.mk_X,AdjoinRoot.mk_C,</span></span>
+<span class="line" id="L320"><a class="ln" href="#L320">320</a><span>      f,AdjoinRoot.algebraMap_eq,z] using congrArg (AdjoinRoot.mk Q) (quadratic_repr R hr)</span></span>
+<span class="line" id="L321"><a class="ln" href="#L321">321</a><span>  <span class="keyword">have</span> line : f (Q.coeff 2)*AdjoinRoot.mk Q R=e*z+d := <span class="keyword">by</span></span></span>
+<span class="line" id="L322"><a class="ln" href="#L322">322</a><span>    <span class="keyword">rw</span> [eqR]</span></span>
+<span class="line" id="L323"><a class="ln" href="#L323">323</a><span>    dsimp only [e,d,elimLinear]</span></span>
+<span class="line" id="L324"><a class="ln" href="#L324">324</a><span>    <span class="keyword">simp</span> only [map_sub,map_mul]</span></span>
+<span class="line" id="L325"><a class="ln" href="#L325">325</a><span>    linear_combination f (R.coeff 2)*eqQ</span></span>
+<span class="line" id="L326"><a class="ln" href="#L326">326</a><span>  refine ⟨-(f (Q.coeff 2))*(f (Q.coeff 2)*e*z+f (Q.coeff 1)*e-f (Q.coeff 2)*d),?_⟩</span></span>
+<span class="line" id="L327"><a class="ln" href="#L327">327</a><span>  change f (quarticEliminant Q R) = _</span></span>
+<span class="line" id="L328"><a class="ln" href="#L328">328</a><span>  <span class="keyword">simp</span> only [quarticEliminant,map_add,map_sub,map_mul,map_pow]</span></span>
+<span class="line" id="L329"><a class="ln" href="#L329">329</a><span>  change f (Q.coeff 2)*d^2-f (Q.coeff 1)*e*d+f (Q.coeff 0)*e^2=_</span></span>
+<span class="line" id="L330"><a class="ln" href="#L330">330</a><span>  linear_combination e^2*eqQ + (f (Q.coeff 2)*e*z+f (Q.coeff 1)*e-f (Q.coeff 2)*d)*line</span></span>
+<span class="line" id="L331"><a class="ln" href="#L331">331</a><span></span></span>
+<span class="line" id="L332"><a class="ln" href="#L332">332</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L333"><a class="ln" href="#L333">333</a><span><span class="keyword">end</span> FanoThreefolds.PanelE.GenusFive</span></span>
+<span class="line" id="L334"><a class="ln" href="#L334">334</a><span></span></span>
+<span class="line" id="L335"><a class="ln" href="#L335">335</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L336"><a class="ln" href="#L336">336</a><span></span></span>
+<span class="line" id="L337"><a class="ln" href="#L337">337</a><span>section</span></span>
+<span class="line" id="L338"><a class="ln" href="#L338">338</a><span></span></span>
+<span class="line" id="L339"><a class="ln" href="#L339">339</a><span><span class="keyword">open</span> MvPolynomial RingTheory.Sequence</span></span>
+<span class="line" id="L340"><a class="ln" href="#L340">340</a><span><span class="keyword">open</span> Stacks.AlgebraicGeometry.ProjPolyChart (polyGrading)</span></span>
+<span class="line" id="L341"><a class="ln" href="#L341">341</a><span></span></span>
+<span class="line" id="L342"><a class="ln" href="#L342">342</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelE.GenusFive</span></span>
+<span class="line" id="L343"><a class="ln" href="#L343">343</a><span>universe u</span></span>
+<span class="line" id="L344"><a class="ln" href="#L344">344</a><span><span class="keyword">noncomputable</span> section</span></span>
+<span class="line" id="L345"><a class="ln" href="#L345">345</a><span></span></span>
+<span class="line" id="L346"><a class="ln" href="#L346">346</a><span><span class="keyword">def</span> eliminant {A : Type u} [CommRing A] (q r : MvPolynomial (Fin 7) A) :</span></span>
+<span class="line" id="L347"><a class="ln" href="#L347">347</a><span>    MvPolynomial (Fin 6) A := quarticEliminant (finSuccEquiv A 6 q) (finSuccEquiv A 6 r)</span></span>
+<span class="line" id="L348"><a class="ln" href="#L348">348</a><span></span></span>
+<span class="line" id="L349"><a class="ln" href="#L349">349</a><span><span class="keyword">def</span> regularCoefficient {A : Type u} [CommRing A] (q r s : MvPolynomial (Fin 7) A) : A :=</span></span>
+<span class="line" id="L350"><a class="ln" href="#L350">350</a><span>  <span class="keyword">let</span> f := GenusFour.linePolynomial (eliminant q r)</span></span>
+<span class="line" id="L351"><a class="ln" href="#L351">351</a><span>  <span class="keyword">let</span> g := GenusFour.linePolynomial (eliminant q s)</span></span>
+<span class="line" id="L352"><a class="ln" href="#L352">352</a><span>  ((finSuccEquiv A 6 q).coeff 2).coeff 0 * (f.coeff 4 * f.resultant g 4 4)</span></span>
+<span class="line" id="L353"><a class="ln" href="#L353">353</a><span></span></span>
+<span class="line" id="L354"><a class="ln" href="#L354">354</a><span>private <span class="keyword">theorem</span> degree_le {K : Type u} [Field K] {n d : ℕ} (q : polyGrading K n d) :</span></span>
+<span class="line" id="L355"><a class="ln" href="#L355">355</a><span>    q.val.totalDegree ≤ d := <span class="keyword">by</span></span></span>
+<span class="line" id="L356"><a class="ln" href="#L356">356</a><span>  by_cases z : q.val = 0</span></span>
+<span class="line" id="L357"><a class="ln" href="#L357">357</a><span>  · <span class="keyword">simp</span> [z]</span></span>
+<span class="line" id="L358"><a class="ln" href="#L358">358</a><span>  · <span class="keyword">exact</span> (q.property.totalDegree z).le</span></span>
+<span class="line" id="L359"><a class="ln" href="#L359">359</a><span></span></span>
+<span class="line" id="L360"><a class="ln" href="#L360">360</a><span>private <span class="keyword">theorem</span> layerDegree {K : Type u} [Field K] (q : polyGrading K 6 2)</span></span>
+<span class="line" id="L361"><a class="ln" href="#L361">361</a><span>    (i : ℕ) : ((finSuccEquiv K 6 q.val).coeff i).totalDegree ≤ 2-i := <span class="keyword">by</span></span></span>
+<span class="line" id="L362"><a class="ln" href="#L362">362</a><span>  by_cases z : (finSuccEquiv K 6 q.val).coeff i = 0</span></span>
+<span class="line" id="L363"><a class="ln" href="#L363">363</a><span>  · <span class="keyword">simp</span> [z]</span></span>
+<span class="line" id="L364"><a class="ln" href="#L364">364</a><span>  · <span class="keyword">have</span> h := totalDegree_coeff_finSuccEquiv_add_le q.val i z</span></span>
+<span class="line" id="L365"><a class="ln" href="#L365">365</a><span>    <span class="keyword">have</span> := degree_le q</span></span>
+<span class="line" id="L366"><a class="ln" href="#L366">366</a><span>    omega</span></span>
+<span class="line" id="L367"><a class="ln" href="#L367">367</a><span></span></span>
+<span class="line" id="L368"><a class="ln" href="#L368">368</a><span>private <span class="keyword">theorem</span> eliminantDegree {K : Type u} [Field K] (q r : polyGrading K 6 2) :</span></span>
+<span class="line" id="L369"><a class="ln" href="#L369">369</a><span>    (eliminant q.val r.val).totalDegree ≤ 4 := <span class="keyword">by</span></span></span>
+<span class="line" id="L370"><a class="ln" href="#L370">370</a><span>  <span class="keyword">let</span> P := finSuccEquiv K 6 q.val</span></span>
+<span class="line" id="L371"><a class="ln" href="#L371">371</a><span>  <span class="keyword">let</span> R := finSuccEquiv K 6 r.val</span></span>
+<span class="line" id="L372"><a class="ln" href="#L372">372</a><span>  <span class="keyword">have</span> a : (P.coeff 2).totalDegree ≤ 0 := layerDegree q 2</span></span>
+<span class="line" id="L373"><a class="ln" href="#L373">373</a><span>  <span class="keyword">have</span> b : (P.coeff 1).totalDegree ≤ 1 := layerDegree q 1</span></span>
+<span class="line" id="L374"><a class="ln" href="#L374">374</a><span>  <span class="keyword">have</span> c : (P.coeff 0).totalDegree ≤ 2 := layerDegree q 0</span></span>
+<span class="line" id="L375"><a class="ln" href="#L375">375</a><span>  <span class="keyword">have</span> a&#x27; : (R.coeff 2).totalDegree ≤ 0 := layerDegree r 2</span></span>
+<span class="line" id="L376"><a class="ln" href="#L376">376</a><span>  <span class="keyword">have</span> remDegree (i : ℕ) : (elimLinear P R i).totalDegree ≤ 2-i := <span class="keyword">by</span></span></span>
+<span class="line" id="L377"><a class="ln" href="#L377">377</a><span>    <span class="keyword">apply</span> (totalDegree_sub _ _).trans</span></span>
+<span class="line" id="L378"><a class="ln" href="#L378">378</a><span>    <span class="keyword">apply</span> max_le</span></span>
+<span class="line" id="L379"><a class="ln" href="#L379">379</a><span>    · <span class="keyword">exact</span> (totalDegree_mul _ _).trans (<span class="keyword">by</span> simpa only [Nat.zero_add] using Nat.add_le_add a (layerDegree r i))</span></span>
+<span class="line" id="L380"><a class="ln" href="#L380">380</a><span>    · <span class="keyword">exact</span> (totalDegree_mul _ _).trans (<span class="keyword">by</span> simpa only [Nat.zero_add] using Nat.add_le_add a&#x27; (layerDegree q i))</span></span>
+<span class="line" id="L381"><a class="ln" href="#L381">381</a><span>  <span class="keyword">let</span> v := elimLinear P R 1</span></span>
+<span class="line" id="L382"><a class="ln" href="#L382">382</a><span>  <span class="keyword">let</span> w := elimLinear P R 0</span></span>
+<span class="line" id="L383"><a class="ln" href="#L383">383</a><span>  <span class="keyword">have</span> dv : v.totalDegree ≤ 1 := remDegree 1</span></span>
+<span class="line" id="L384"><a class="ln" href="#L384">384</a><span>  <span class="keyword">have</span> dw : w.totalDegree ≤ 2 := remDegree 0</span></span>
+<span class="line" id="L385"><a class="ln" href="#L385">385</a><span>  change (P.coeff 2*w^2-P.coeff 1*v*w+P.coeff 0*v^2).totalDegree ≤ 4</span></span>
+<span class="line" id="L386"><a class="ln" href="#L386">386</a><span>  <span class="keyword">apply</span> (totalDegree_add _ _).trans</span></span>
+<span class="line" id="L387"><a class="ln" href="#L387">387</a><span>  <span class="keyword">apply</span> max_le</span></span>
+<span class="line" id="L388"><a class="ln" href="#L388">388</a><span>  · <span class="keyword">apply</span> (totalDegree_sub _ _).trans</span></span>
+<span class="line" id="L389"><a class="ln" href="#L389">389</a><span>    <span class="keyword">apply</span> max_le</span></span>
+<span class="line" id="L390"><a class="ln" href="#L390">390</a><span>    · <span class="keyword">exact</span> (totalDegree_mul _ _).trans (Nat.add_le_add a ((totalDegree_pow _ _).trans (Nat.mul_le_mul_left 2 dw)))</span></span>
+<span class="line" id="L391"><a class="ln" href="#L391">391</a><span>    · <span class="keyword">exact</span> (totalDegree_mul _ _).trans (Nat.add_le_add ((totalDegree_mul _ _).trans (Nat.add_le_add b dv)) dw)</span></span>
+<span class="line" id="L392"><a class="ln" href="#L392">392</a><span>  · <span class="keyword">exact</span> (totalDegree_mul _ _).trans (Nat.add_le_add c ((totalDegree_pow _ _).trans (Nat.mul_le_mul_left 2 dv)))</span></span>
+<span class="line" id="L393"><a class="ln" href="#L393">393</a><span></span></span>
+<span class="line" id="L394"><a class="ln" href="#L394">394</a><span>/<span class="comment">-- The specialized univariate resultant detects all common factors of the</span></span></span>
+<span class="line" id="L395"><a class="ln" href="#L395">395</a><span>quartic eliminants, using that the first one has scalar leading coefficient. -/</span></span>
+<span class="line" id="L396"><a class="ln" href="#L396">396</a><span>private <span class="keyword">theorem</span> quartics_relPrime {K : Type u} [Field K] (b c : MvPolynomial (Fin 6) K)</span></span>
+<span class="line" id="L397"><a class="ln" href="#L397">397</a><span>    (hb : b.totalDegree ≤ 4) (hc : c.totalDegree ≤ 4)</span></span>
+<span class="line" id="L398"><a class="ln" href="#L398">398</a><span>    (hl : (GenusFour.linePolynomial b).coeff 4 ≠ 0)</span></span>
+<span class="line" id="L399"><a class="ln" href="#L399">399</a><span>    (hr : (GenusFour.linePolynomial b).resultant (GenusFour.linePolynomial c) 4 4 ≠ 0) :</span></span>
+<span class="line" id="L400"><a class="ln" href="#L400">400</a><span>    b ≠ 0 ∧ IsRelPrime b c := <span class="keyword">by</span></span></span>
+<span class="line" id="L401"><a class="ln" href="#L401">401</a><span>  <span class="keyword">let</span> e := finSuccEquiv K 5</span></span>
+<span class="line" id="L402"><a class="ln" href="#L402">402</a><span>  <span class="keyword">let</span> ψ := MvPolynomial.eval (Pi.single (0 : Fin 5) (1 : K))</span></span>
+<span class="line" id="L403"><a class="ln" href="#L403">403</a><span>  <span class="keyword">let</span> P := e b</span></span>
+<span class="line" id="L404"><a class="ln" href="#L404">404</a><span>  <span class="keyword">let</span> T := e c</span></span>
+<span class="line" id="L405"><a class="ln" href="#L405">405</a><span>  <span class="keyword">have</span> db : P.natDegree ≤ 4 := (natDegree_finSuccEquiv b).le.trans ((degreeOf_le_totalDegree _ _).trans hb)</span></span>
+<span class="line" id="L406"><a class="ln" href="#L406">406</a><span>  <span class="keyword">have</span> dc : T.natDegree ≤ 4 := (natDegree_finSuccEquiv c).le.trans ((degreeOf_le_totalDegree _ _).trans hc)</span></span>
+<span class="line" id="L407"><a class="ln" href="#L407">407</a><span>  <span class="keyword">have</span> nz : P.coeff 4 ≠ 0 := fun z =&gt; hl (show (P.map ψ).coeff 4 = 0 <span class="keyword">by</span> <span class="keyword">rw</span> [Polynomial.coeff_map,z,map_zero])</span></span>
+<span class="line" id="L408"><a class="ln" href="#L408">408</a><span>  <span class="keyword">have</span> pdeg : P.natDegree = 4 := le_antisymm db (Polynomial.le_natDegree_of_ne_zero nz)</span></span>
+<span class="line" id="L409"><a class="ln" href="#L409">409</a><span>  <span class="keyword">have</span> d := totalDegree_coeff_finSuccEquiv_add_le b 4 nz</span></span>
+<span class="line" id="L410"><a class="ln" href="#L410">410</a><span>  change (P.coeff 4).totalDegree + 4 ≤ b.totalDegree at d</span></span>
+<span class="line" id="L411"><a class="ln" href="#L411">411</a><span>  <span class="keyword">have</span> scalar := totalDegree_eq_zero_iff_eq_C.mp (show (P.coeff 4).totalDegree = 0 <span class="keyword">by</span> omega)</span></span>
+<span class="line" id="L412"><a class="ln" href="#L412">412</a><span>  <span class="keyword">have</span> unit : IsUnit P.leadingCoeff := <span class="keyword">by</span></span></span>
+<span class="line" id="L413"><a class="ln" href="#L413">413</a><span>    <span class="keyword">rw</span> [← Polynomial.coeff_natDegree,pdeg,scalar]</span></span>
+<span class="line" id="L414"><a class="ln" href="#L414">414</a><span>    <span class="keyword">exact</span> (isUnit_iff_ne_zero.mpr (fun z =&gt; nz (scalar.trans (<span class="keyword">by</span> <span class="keyword">simp</span> [z])))).map MvPolynomial.C</span></span>
+<span class="line" id="L415"><a class="ln" href="#L415">415</a><span>  <span class="keyword">have</span> res : P.resultant T 4 4 ≠ 0 := fun z =&gt; hr (show (P.map ψ).resultant (T.map ψ) 4 4 = 0 <span class="keyword">by</span></span></span>
+<span class="line" id="L416"><a class="ln" href="#L416">416</a><span>    <span class="keyword">rw</span> [Polynomial.resultant_map_map,z,map_zero])</span></span>
+<span class="line" id="L417"><a class="ln" href="#L417">417</a><span>  obtain ⟨l,m,_,_,bez⟩ := Polynomial.exists_mul_add_mul_eq_C_resultant P T db dc (Or.inl (<span class="keyword">by</span> decide))</span></span>
+<span class="line" id="L418"><a class="ln" href="#L418">418</a><span>  refine ⟨fun z =&gt; nz (<span class="keyword">by</span> <span class="keyword">simp</span> [P,e,z]),?_⟩</span></span>
+<span class="line" id="L419"><a class="ln" href="#L419">419</a><span>  <span class="keyword">intro</span> v hv hw</span></span>
+<span class="line" id="L420"><a class="ln" href="#L420">420</a><span>  <span class="keyword">have</span> vp := map_dvd e hv</span></span>
+<span class="line" id="L421"><a class="ln" href="#L421">421</a><span>  <span class="keyword">have</span> vc : e v ∣ Polynomial.C (P.resultant T 4 4) := <span class="keyword">by</span></span></span>
+<span class="line" id="L422"><a class="ln" href="#L422">422</a><span>    <span class="keyword">rw</span> [← bez]</span></span>
+<span class="line" id="L423"><a class="ln" href="#L423">423</a><span>    <span class="keyword">exact</span> dvd_add (dvd_mul_of_dvd_left vp _) (dvd_mul_of_dvd_left (map_dvd e hw) _)</span></span>
+<span class="line" id="L424"><a class="ln" href="#L424">424</a><span>  <span class="keyword">have</span> deg : (e v).natDegree ≤ 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L425"><a class="ln" href="#L425">425</a><span>    simpa using Polynomial.natDegree_le_of_dvd vc (Polynomial.C_ne_zero.mpr res)</span></span>
+<span class="line" id="L426"><a class="ln" href="#L426">426</a><span>  <span class="keyword">have</span> ev := Polynomial.eq_C_of_natDegree_le_zero deg</span></span>
+<span class="line" id="L427"><a class="ln" href="#L427">427</a><span>  <span class="keyword">have</span> u := isUnit_of_dvd_unit (Polynomial.leadingCoeff_dvd_leadingCoeff vp) unit</span></span>
+<span class="line" id="L428"><a class="ln" href="#L428">428</a><span>  <span class="keyword">rw</span> [ev,Polynomial.leadingCoeff_C] at u</span></span>
+<span class="line" id="L429"><a class="ln" href="#L429">429</a><span>  <span class="keyword">have</span> vu : IsUnit (e v) := <span class="keyword">by</span> <span class="keyword">rw</span> [ev]; <span class="keyword">exact</span> u.map Polynomial.C</span></span>
+<span class="line" id="L430"><a class="ln" href="#L430">430</a><span>  simpa using vu.map e.symm.toRingHom</span></span>
+<span class="line" id="L431"><a class="ln" href="#L431">431</a><span></span></span>
+<span class="line" id="L432"><a class="ln" href="#L432">432</a><span><span class="keyword">theorem</span> regularTriple_of_regularCoefficient_ne_zero {K : Type u} [Field K]</span></span>
+<span class="line" id="L433"><a class="ln" href="#L433">433</a><span>    (q r s : polyGrading K 6 2) (h : regularCoefficient q.val r.val s.val ≠ 0) :</span></span>
+<span class="line" id="L434"><a class="ln" href="#L434">434</a><span>    RegularTriple q r s := <span class="keyword">by</span></span></span>
+<span class="line" id="L435"><a class="ln" href="#L435">435</a><span>  <span class="keyword">let</span> A := MvPolynomial (Fin 6) K</span></span>
+<span class="line" id="L436"><a class="ln" href="#L436">436</a><span>  <span class="keyword">let</span> e := finSuccEquiv K 6</span></span>
+<span class="line" id="L437"><a class="ln" href="#L437">437</a><span>  <span class="keyword">let</span> P := e q.val</span></span>
+<span class="line" id="L438"><a class="ln" href="#L438">438</a><span>  <span class="keyword">let</span> R := e r.val</span></span>
+<span class="line" id="L439"><a class="ln" href="#L439">439</a><span>  <span class="keyword">let</span> S := e s.val</span></span>
+<span class="line" id="L440"><a class="ln" href="#L440">440</a><span>  <span class="keyword">let</span> b := eliminant q.val r.val</span></span>
+<span class="line" id="L441"><a class="ln" href="#L441">441</a><span>  <span class="keyword">let</span> c := eliminant q.val s.val</span></span>
+<span class="line" id="L442"><a class="ln" href="#L442">442</a><span>  <span class="keyword">have</span> nz := mul_ne_zero_iff.mp h</span></span>
+<span class="line" id="L443"><a class="ln" href="#L443">443</a><span>  <span class="keyword">have</span> nz&#x27; := mul_ne_zero_iff.mp nz.2</span></span>
+<span class="line" id="L444"><a class="ln" href="#L444">444</a><span>  obtain ⟨bnz,cop⟩ := quartics_relPrime b c (eliminantDegree q r) (eliminantDegree q s) nz&#x27;.1 nz&#x27;.2</span></span>
+<span class="line" id="L445"><a class="ln" href="#L445">445</a><span>  <span class="keyword">have</span> bound (f : polyGrading K 6 2) : (e f.val).natDegree ≤ 2 :=</span></span>
+<span class="line" id="L446"><a class="ln" href="#L446">446</a><span>    (natDegree_finSuccEquiv f.val).le.trans ((degreeOf_le_totalDegree _ _).trans (degree_le f))</span></span>
+<span class="line" id="L447"><a class="ln" href="#L447">447</a><span>  <span class="keyword">have</span> nonzero : P.coeff 2 ≠ 0 := fun z =&gt; nz.1 (<span class="keyword">by</span> change (P.coeff 2).coeff 0 = 0; <span class="keyword">simp</span> [z])</span></span>
+<span class="line" id="L448"><a class="ln" href="#L448">448</a><span>  <span class="keyword">have</span> lc : IsUnit P.leadingCoeff := <span class="keyword">by</span></span></span>
+<span class="line" id="L449"><a class="ln" href="#L449">449</a><span>    <span class="keyword">rw</span> [← Polynomial.coeff_natDegree,le_antisymm (bound q) (Polynomial.le_natDegree_of_ne_zero nonzero)]</span></span>
+<span class="line" id="L450"><a class="ln" href="#L450">450</a><span>    <span class="keyword">have</span> eq := totalDegree_eq_zero_iff_eq_C.mp (Nat.eq_zero_of_le_zero (layerDegree q 2))</span></span>
+<span class="line" id="L451"><a class="ln" href="#L451">451</a><span>    <span class="keyword">rw</span> [eq]</span></span>
+<span class="line" id="L452"><a class="ln" href="#L452">452</a><span>    <span class="keyword">exact</span> (isUnit_iff_ne_zero.mpr nz.1).map MvPolynomial.C</span></span>
+<span class="line" id="L453"><a class="ln" href="#L453">453</a><span>  <span class="keyword">have</span> weak := weakTriple_of_eliminants P R S lc b c bnz cop</span></span>
+<span class="line" id="L454"><a class="ln" href="#L454">454</a><span>    (mk_dvd_quarticEliminant P R (bound q) (bound r))</span></span>
+<span class="line" id="L455"><a class="ln" href="#L455">455</a><span>    (mk_dvd_quarticEliminant P S (bound q) (bound s))</span></span>
+<span class="line" id="L456"><a class="ln" href="#L456">456</a><span>  <span class="keyword">have</span> orig : IsWeaklyRegular (MvPolynomial (Fin 7) K) [q.val,r.val,s.val] := <span class="keyword">by</span></span></span>
+<span class="line" id="L457"><a class="ln" href="#L457">457</a><span>    <span class="keyword">apply</span> (e.toRingEquiv.toAddEquiv.isWeaklyRegular_congr</span></span>
+<span class="line" id="L458"><a class="ln" href="#L458">458</a><span>      (as := [q.val,r.val,s.val]) (bs := [P,R,S]) ?_).mpr weak</span></span>
+<span class="line" id="L459"><a class="ln" href="#L459">459</a><span>    <span class="keyword">exact</span> .cons (fun x =&gt; map_mul e _ _) (.cons (fun x =&gt; map_mul e _ _) (.cons (fun x =&gt; map_mul e _ _) .nil))</span></span>
+<span class="line" id="L460"><a class="ln" href="#L460">460</a><span>  refine ⟨orig,?_⟩</span></span>
+<span class="line" id="L461"><a class="ln" href="#L461">461</a><span>  <span class="keyword">let</span> v : MvPolynomial (Fin 7) K →+* K := MvPolynomial.constantCoeff</span></span>
+<span class="line" id="L462"><a class="ln" href="#L462">462</a><span>  <span class="keyword">have</span> mem (f : polyGrading K 6 2) : f.val ∈ RingHom.ker v := <span class="keyword">by</span></span></span>
+<span class="line" id="L463"><a class="ln" href="#L463">463</a><span>    change f.val.coeff 0 = 0</span></span>
+<span class="line" id="L464"><a class="ln" href="#L464">464</a><span>    <span class="keyword">exact</span> f.property.coeff_eq_zero (<span class="keyword">by</span> <span class="keyword">simp</span>)</span></span>
+<span class="line" id="L465"><a class="ln" href="#L465">465</a><span>  <span class="keyword">have</span> le : Ideal.ofList [q.val,r.val,s.val] ≤ RingHom.ker v := <span class="keyword">by</span></span></span>
+<span class="line" id="L466"><a class="ln" href="#L466">466</a><span>    <span class="keyword">simp</span> only [Ideal.ofList_cons,Ideal.ofList_nil,sup_bot_eq,sup_le_iff,Ideal.span_singleton_le_iff_mem]</span></span>
+<span class="line" id="L467"><a class="ln" href="#L467">467</a><span>    <span class="keyword">exact</span> ⟨mem q,mem r,mem s⟩</span></span>
+<span class="line" id="L468"><a class="ln" href="#L468">468</a><span>  <span class="keyword">rw</span> [Ideal.smul_eq_mul,Ideal.mul_top]</span></span>
+<span class="line" id="L469"><a class="ln" href="#L469">469</a><span>  <span class="keyword">exact</span> fun eq =&gt; RingHom.ker_ne_top v (top_unique (eq.le.trans le))</span></span>
+<span class="line" id="L470"><a class="ln" href="#L470">470</a><span></span></span>
+<span class="line" id="L471"><a class="ln" href="#L471">471</a><span><span class="keyword">theorem</span> finSucc_map_coeffs {A B : Type u} [CommRing A] [CommRing B] (h : A →+* B)</span></span>
+<span class="line" id="L472"><a class="ln" href="#L472">472</a><span>    (p : MvPolynomial (Fin 7) A) :</span></span>
+<span class="line" id="L473"><a class="ln" href="#L473">473</a><span>    finSuccEquiv B 6 (MvPolynomial.map h p) = (finSuccEquiv A 6 p).map (MvPolynomial.map h) := <span class="keyword">by</span></span></span>
+<span class="line" id="L474"><a class="ln" href="#L474">474</a><span>  <span class="keyword">have</span> eq : (finSuccEquiv B 6).toRingHom.comp (MvPolynomial.map h) =</span></span>
+<span class="line" id="L475"><a class="ln" href="#L475">475</a><span>      (Polynomial.mapRingHom (MvPolynomial.map h)).comp (finSuccEquiv A 6).toRingHom := <span class="keyword">by</span></span></span>
+<span class="line" id="L476"><a class="ln" href="#L476">476</a><span>    <span class="keyword">apply</span> MvPolynomial.ringHom_ext</span></span>
+<span class="line" id="L477"><a class="ln" href="#L477">477</a><span>    · <span class="keyword">intro</span> t</span></span>
+<span class="line" id="L478"><a class="ln" href="#L478">478</a><span>      <span class="keyword">simp</span> [finSuccEquiv_apply]</span></span>
+<span class="line" id="L479"><a class="ln" href="#L479">479</a><span>    · <span class="keyword">intro</span> i</span></span>
+<span class="line" id="L480"><a class="ln" href="#L480">480</a><span>      refine Fin.cases ?_ (fun j =&gt; ?_) i</span></span>
+<span class="line" id="L481"><a class="ln" href="#L481">481</a><span>      · <span class="keyword">simp</span> [finSuccEquiv_X_zero]</span></span>
+<span class="line" id="L482"><a class="ln" href="#L482">482</a><span>      · <span class="keyword">simp</span> [finSuccEquiv_X_succ]</span></span>
+<span class="line" id="L483"><a class="ln" href="#L483">483</a><span>  <span class="keyword">exact</span> DFunLike.congr_fun eq p</span></span>
+<span class="line" id="L484"><a class="ln" href="#L484">484</a><span></span></span>
+<span class="line" id="L485"><a class="ln" href="#L485">485</a><span><span class="keyword">theorem</span> eliminant_map {A B : Type u} [CommRing A] [CommRing B] (h : A →+* B)</span></span>
+<span class="line" id="L486"><a class="ln" href="#L486">486</a><span>    (q r : MvPolynomial (Fin 7) A) :</span></span>
+<span class="line" id="L487"><a class="ln" href="#L487">487</a><span>    eliminant (MvPolynomial.map h q) (MvPolynomial.map h r) = MvPolynomial.map h (eliminant q r) := <span class="keyword">by</span></span></span>
+<span class="line" id="L488"><a class="ln" href="#L488">488</a><span>  <span class="keyword">simp</span> only [eliminant,finSucc_map_coeffs,quarticEliminant,elimLinear,Polynomial.coeff_map,</span></span>
+<span class="line" id="L489"><a class="ln" href="#L489">489</a><span>    map_add,map_mul,map_pow,map_sub]</span></span>
+<span class="line" id="L490"><a class="ln" href="#L490">490</a><span></span></span>
+<span class="line" id="L491"><a class="ln" href="#L491">491</a><span><span class="keyword">theorem</span> regularCoefficient_map {A B : Type u} [CommRing A] [CommRing B] (h : A →+* B)</span></span>
+<span class="line" id="L492"><a class="ln" href="#L492">492</a><span>    (q r s : MvPolynomial (Fin 7) A) : regularCoefficient (MvPolynomial.map h q)</span></span>
+<span class="line" id="L493"><a class="ln" href="#L493">493</a><span>      (MvPolynomial.map h r) (MvPolynomial.map h s) = h (regularCoefficient q r s) := <span class="keyword">by</span></span></span>
+<span class="line" id="L494"><a class="ln" href="#L494">494</a><span>  <span class="keyword">have</span> line (b : MvPolynomial (Fin 7) A) : GenusFour.linePolynomial</span></span>
+<span class="line" id="L495"><a class="ln" href="#L495">495</a><span>      (eliminant (MvPolynomial.map h q) (MvPolynomial.map h b)) =</span></span>
+<span class="line" id="L496"><a class="ln" href="#L496">496</a><span>      (GenusFour.linePolynomial (eliminant q b)).map h :=</span></span>
+<span class="line" id="L497"><a class="ln" href="#L497">497</a><span>    (congrArg GenusFour.linePolynomial (eliminant_map h q b)).trans</span></span>
+<span class="line" id="L498"><a class="ln" href="#L498">498</a><span>      (GenusFour.linePolynomial_map h _)</span></span>
+<span class="line" id="L499"><a class="ln" href="#L499">499</a><span>  <span class="keyword">have</span> result := (congrArg₂ (fun f g : Polynomial B =&gt; f.resultant g 4 4) (line r) (line s)).trans</span></span>
+<span class="line" id="L500"><a class="ln" href="#L500">500</a><span>    (Polynomial.resultant_map_map (GenusFour.linePolynomial (eliminant q r))</span></span>
+<span class="line" id="L501"><a class="ln" href="#L501">501</a><span>      (GenusFour.linePolynomial (eliminant q s)) 4 4 h)</span></span>
+<span class="line" id="L502"><a class="ln" href="#L502">502</a><span>  unfold regularCoefficient</span></span>
+<span class="line" id="L503"><a class="ln" href="#L503">503</a><span>  dsimp only</span></span>
+<span class="line" id="L504"><a class="ln" href="#L504">504</a><span>  <span class="keyword">rw</span> [map_mul h,map_mul h]</span></span>
+<span class="line" id="L505"><a class="ln" href="#L505">505</a><span>  refine congrArg₂ (· * ·) ?_ (congrArg₂ (· * ·) ?_ result)</span></span>
+<span class="line" id="L506"><a class="ln" href="#L506">506</a><span>  · <span class="keyword">simp</span> only [finSucc_map_coeffs,Polynomial.coeff_map,MvPolynomial.coeff_map]</span></span>
+<span class="line" id="L507"><a class="ln" href="#L507">507</a><span>  · <span class="keyword">rw</span> [line r,Polynomial.coeff_map]</span></span>
+<span class="line" id="L508"><a class="ln" href="#L508">508</a><span></span></span>
+<span class="line" id="L509"><a class="ln" href="#L509">509</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L510"><a class="ln" href="#L510">510</a><span><span class="keyword">end</span> FanoThreefolds.PanelE.GenusFive</span></span>
+<span class="line" id="L511"><a class="ln" href="#L511">511</a><span></span></span>
+<span class="line" id="L512"><a class="ln" href="#L512">512</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L513"><a class="ln" href="#L513">513</a><span></span></span>
+<span class="line" id="L514"><a class="ln" href="#L514">514</a><span>section</span></span>
+<span class="line" id="L515"><a class="ln" href="#L515">515</a><span></span></span>
+<span class="line" id="L516"><a class="ln" href="#L516">516</a><span>section</span></span>
+<span class="line" id="L517"><a class="ln" href="#L517">517</a><span></span></span>
+<span class="line" id="L518"><a class="ln" href="#L518">518</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory MvPolynomial</span></span>
+<span class="line" id="L519"><a class="ln" href="#L519">519</a><span><span class="keyword">open</span> Stacks.ProjectiveChart</span></span>
+<span class="line" id="L520"><a class="ln" href="#L520">520</a><span><span class="keyword">open</span> Stacks.AlgebraicGeometry.ProjPolyChart (polyGrading projToSpecCoeff)</span></span>
+<span class="line" id="L521"><a class="ln" href="#L521">521</a><span></span></span>
+<span class="line" id="L522"><a class="ln" href="#L522">522</a><span>universe u</span></span>
+<span class="line" id="L523"><a class="ln" href="#L523">523</a><span>attribute [local <span class="keyword">instance</span>] MvPolynomial.gradedAlgebra</span></span>
+<span class="line" id="L524"><a class="ln" href="#L524">524</a><span></span></span>
+<span class="line" id="L525"><a class="ln" href="#L525">525</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelE.GenusFive.Family</span></span>
+<span class="line" id="L526"><a class="ln" href="#L526">526</a><span></span></span>
+<span class="line" id="L527"><a class="ln" href="#L527">527</a><span>/<span class="comment">-- The chart coordinate ring of the simultaneous zero scheme uses the three</span></span></span>
+<span class="line" id="L528"><a class="ln" href="#L528">528</a><span>dehomogenizations of the supplied equations, also at a singular point. -/</span></span>
+<span class="line" id="L529"><a class="ln" href="#L529">529</a><span><span class="keyword">theorem</span> triple_chartKernel {k : Type u} [CommRing k] (F G H : polyGrading k 6 2) (j : Fin 7) :</span></span>
+<span class="line" id="L530"><a class="ln" href="#L530">530</a><span>    <span class="keyword">let</span> D := ringEquationIdeal F ⊔ ringEquationIdeal G ⊔ ringEquationIdeal H</span></span>
+<span class="line" id="L531"><a class="ln" href="#L531">531</a><span>    RingHom.ker (chartPresentation D.subschemeι j) =</span></span>
+<span class="line" id="L532"><a class="ln" href="#L532">532</a><span>      Ideal.span (Set.range ![dehomCoeff k j F, dehomCoeff k j G, dehomCoeff k j H]) := <span class="keyword">by</span></span></span>
+<span class="line" id="L533"><a class="ln" href="#L533">533</a><span>  <span class="keyword">intro</span> D</span></span>
+<span class="line" id="L534"><a class="ln" href="#L534">534</a><span>  <span class="keyword">let</span> U : (AlgebraicGeometry.Proj (polyGrading k 6)).affineOpens :=</span></span>
+<span class="line" id="L535"><a class="ln" href="#L535">535</a><span>    ⟨Proj.basicOpen (polyGrading k 6) (X j), isAffineOpen_basicOpen_X (R := k) j⟩</span></span>
+<span class="line" id="L536"><a class="ln" href="#L536">536</a><span>  <span class="keyword">let</span> e := sectionsChartEquiv k j</span></span>
+<span class="line" id="L537"><a class="ln" href="#L537">537</a><span>  <span class="keyword">let</span> J := Ideal.span (Set.range ![dehomCoeff k j F, dehomCoeff k j G, dehomCoeff k j H])</span></span>
+<span class="line" id="L538"><a class="ln" href="#L538">538</a><span>  <span class="keyword">have</span> eqn {d : ℕ} (T : polyGrading k 6 d) : (ringEquationIdeal T).ideal U = Ideal.span {e (dehomCoeff k j T)} := <span class="keyword">by</span></span></span>
+<span class="line" id="L539"><a class="ln" href="#L539">539</a><span>    <span class="keyword">rw</span> [← Scheme.IdealSheafData.ker_subschemeι (ringEquationIdeal T), Scheme.Hom.ker_apply]</span></span>
+<span class="line" id="L540"><a class="ln" href="#L540">540</a><span>    <span class="keyword">exact</span> ker_app_basicOpen_X_of_ker_eq_zeroScheme k T _ (Scheme.IdealSheafData.ker_subschemeι _) j</span></span>
+<span class="line" id="L541"><a class="ln" href="#L541">541</a><span>  <span class="keyword">have</span> pair : Set.range ![dehomCoeff k j F, dehomCoeff k j G, dehomCoeff k j H] =</span></span>
+<span class="line" id="L542"><a class="ln" href="#L542">542</a><span>      {dehomCoeff k j F, dehomCoeff k j G, dehomCoeff k j H} := <span class="keyword">by</span></span></span>
+<span class="line" id="L543"><a class="ln" href="#L543">543</a><span>    ext x</span></span>
+<span class="line" id="L544"><a class="ln" href="#L544">544</a><span>    constructor</span></span>
+<span class="line" id="L545"><a class="ln" href="#L545">545</a><span>    · rintro ⟨a, rfl⟩</span></span>
+<span class="line" id="L546"><a class="ln" href="#L546">546</a><span>      fin_cases a &lt;;&gt; <span class="keyword">simp</span></span></span>
+<span class="line" id="L547"><a class="ln" href="#L547">547</a><span>    · rintro (rfl | rfl | hx)</span></span>
+<span class="line" id="L548"><a class="ln" href="#L548">548</a><span>      · <span class="keyword">exact</span> ⟨0,rfl⟩</span></span>
+<span class="line" id="L549"><a class="ln" href="#L549">549</a><span>      · <span class="keyword">exact</span> ⟨1,rfl⟩</span></span>
+<span class="line" id="L550"><a class="ln" href="#L550">550</a><span>      · <span class="keyword">exact</span> ⟨2, (Set.mem_singleton_iff.mp hx).symm⟩</span></span>
+<span class="line" id="L551"><a class="ln" href="#L551">551</a><span>  <span class="keyword">have</span> ker : RingHom.ker (D.subschemeι.app U.1).hom = J.map e.toRingHom := <span class="keyword">by</span></span></span>
+<span class="line" id="L552"><a class="ln" href="#L552">552</a><span>    dsimp only [J]</span></span>
+<span class="line" id="L553"><a class="ln" href="#L553">553</a><span>    <span class="keyword">rw</span> [← Scheme.Hom.ker_apply, Scheme.IdealSheafData.ker_subschemeι, Ideal.map_span, pair,</span></span>
+<span class="line" id="L554"><a class="ln" href="#L554">554</a><span>      Set.image_insert_eq, Set.image_insert_eq, Set.image_singleton, Ideal.span_insert, Ideal.span_insert, ← sup_assoc]</span></span>
+<span class="line" id="L555"><a class="ln" href="#L555">555</a><span>    <span class="keyword">exact</span> congrArg₂ (· ⊔ ·) (congrArg₂ (· ⊔ ·) (eqn F) (eqn G)) (eqn H)</span></span>
+<span class="line" id="L556"><a class="ln" href="#L556">556</a><span>  change (RingHom.ker (D.subschemeι.app U.1).hom).comap e.toRingHom = J</span></span>
+<span class="line" id="L557"><a class="ln" href="#L557">557</a><span>  <span class="keyword">rw</span> [ker]</span></span>
+<span class="line" id="L558"><a class="ln" href="#L558">558</a><span>  <span class="keyword">exact</span> Ideal.comap_map_of_bijective e.toRingHom e.bijective (I := J)</span></span>
+<span class="line" id="L559"><a class="ln" href="#L559">559</a><span></span></span>
+<span class="line" id="L560"><a class="ln" href="#L560">560</a><span>/<span class="comment">-- Smoothness of these seven explicit chart quotients gives smoothness of the</span></span></span>
+<span class="line" id="L561"><a class="ln" href="#L561">561</a><span>original scheme with its projection to the coefficient field. -/</span></span>
+<span class="line" id="L562"><a class="ln" href="#L562">562</a><span><span class="keyword">theorem</span> triple_smooth_of_chart_quotients {k : Type u} [CommRing k] (F G H : polyGrading k 6 2)</span></span>
+<span class="line" id="L563"><a class="ln" href="#L563">563</a><span>    (smooth : ∀ j : Fin 7, Algebra.Smooth k</span></span>
+<span class="line" id="L564"><a class="ln" href="#L564">564</a><span>      (MvPolynomial (Fin 6) k ⧸ Ideal.span (Set.range ![dehomCoeff k j F, dehomCoeff k j G, dehomCoeff k j H]))) :</span></span>
+<span class="line" id="L565"><a class="ln" href="#L565">565</a><span>    <span class="keyword">let</span> D := ringEquationIdeal F ⊔ ringEquationIdeal G ⊔ ringEquationIdeal H</span></span>
+<span class="line" id="L566"><a class="ln" href="#L566">566</a><span>    Smooth (D.subschemeι ≫ projToSpecCoeff k 6) := <span class="keyword">by</span></span></span>
+<span class="line" id="L567"><a class="ln" href="#L567">567</a><span>  <span class="keyword">intro</span> D</span></span>
+<span class="line" id="L568"><a class="ln" href="#L568">568</a><span>  <span class="keyword">let</span> i := D.subschemeι</span></span>
+<span class="line" id="L569"><a class="ln" href="#L569">569</a><span>  refine HasRingHomProperty.of_iSup_eq_top (P := @Smooth) (Q := RingHom.Smooth)</span></span>
+<span class="line" id="L570"><a class="ln" href="#L570">570</a><span>    (fun j : Fin 7 =&gt; ⟨subschemeChart i j, isAffineOpen_subschemeChart i j⟩)</span></span>
+<span class="line" id="L571"><a class="ln" href="#L571">571</a><span>    (iSup_subschemeChart_eq_top i) fun j =&gt; ?_</span></span>
+<span class="line" id="L572"><a class="ln" href="#L572">572</a><span>  <span class="keyword">let</span> ψ := ((i ≫ projToSpecCoeff k 6).appLE ⊤ (subschemeChart i j) le_top).hom</span></span>
+<span class="line" id="L573"><a class="ln" href="#L573">573</a><span>  <span class="keyword">let</span> e := (Scheme.ΓSpecIso (.of k)).symm.commRingCatIsoToRingEquiv</span></span>
+<span class="line" id="L574"><a class="ln" href="#L574">574</a><span>  <span class="keyword">have</span> comp : ψ.comp e.toRingHom = (chartPresentation i j).comp C := <span class="keyword">by</span></span></span>
+<span class="line" id="L575"><a class="ln" href="#L575">575</a><span>    ext r</span></span>
+<span class="line" id="L576"><a class="ln" href="#L576">576</a><span>    <span class="keyword">exact</span> (chartPresentation_C i j r).symm</span></span>
+<span class="line" id="L577"><a class="ln" href="#L577">577</a><span>  <span class="keyword">let</span> J := Ideal.span (Set.range ![dehomCoeff k j F, dehomCoeff k j G, dehomCoeff k j H])</span></span>
+<span class="line" id="L578"><a class="ln" href="#L578">578</a><span>  <span class="keyword">have</span> h : RingHom.Smooth ((chartPresentation i j).comp C) := <span class="keyword">by</span></span></span>
+<span class="line" id="L579"><a class="ln" href="#L579">579</a><span>    letI : Algebra k Γ(D.subscheme, subschemeChart i j) := ((chartPresentation i j).comp C).toAlgebra</span></span>
+<span class="line" id="L580"><a class="ln" href="#L580">580</a><span>    <span class="keyword">let</span> eq : (MvPolynomial (Fin 6) k ⧸ J) ≃ₐ[k] Γ(D.subscheme, subschemeChart i j) :=</span></span>
+<span class="line" id="L581"><a class="ln" href="#L581">581</a><span>      { (Ideal.quotEquivOfEq (triple_chartKernel F G H j).symm).trans</span></span>
+<span class="line" id="L582"><a class="ln" href="#L582">582</a><span>        (RingHom.quotientKerEquivOfSurjective (chartPresentation_surjective i j)) with</span></span>
+<span class="line" id="L583"><a class="ln" href="#L583">583</a><span>        commutes&#x27; := fun _ =&gt; rfl }</span></span>
+<span class="line" id="L584"><a class="ln" href="#L584">584</a><span>    letI := smooth j</span></span>
+<span class="line" id="L585"><a class="ln" href="#L585">585</a><span>    <span class="keyword">exact</span> Algebra.Smooth.of_equiv eq</span></span>
+<span class="line" id="L586"><a class="ln" href="#L586">586</a><span>  <span class="keyword">have</span> finish := RingHom.Smooth.respectsIso.2 (ψ.comp e.toRingHom) e.symm (comp ▸ h)</span></span>
+<span class="line" id="L587"><a class="ln" href="#L587">587</a><span>  rwa [RingHom.comp_assoc, show e.toRingHom.comp e.symm.toRingHom = RingHom.id _ from</span></span>
+<span class="line" id="L588"><a class="ln" href="#L588">588</a><span>    RingHom.ext e.apply_symm_apply, RingHom.comp_id] at finish</span></span>
+<span class="line" id="L589"><a class="ln" href="#L589">589</a><span></span></span>
+<span class="line" id="L590"><a class="ln" href="#L590">590</a><span><span class="keyword">end</span> FanoThreefolds.PanelE.GenusFive.Family</span></span>
+<span class="line" id="L591"><a class="ln" href="#L591">591</a><span></span></span>
+<span class="line" id="L592"><a class="ln" href="#L592">592</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L593"><a class="ln" href="#L593">593</a><span></span></span>
+<span class="line" id="L594"><a class="ln" href="#L594">594</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L595"><a class="ln" href="#L595">595</a><span></span></span>
+<span class="line" id="L596"><a class="ln" href="#L596">596</a><span>section</span></span>
+<span class="line" id="L597"><a class="ln" href="#L597">597</a><span></span></span>
+<span class="line" id="L598"><a class="ln" href="#L598">598</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory MvPolynomial</span></span>
+<span class="line" id="L599"><a class="ln" href="#L599">599</a><span><span class="keyword">open</span> Stacks.ProjectiveChart</span></span>
+<span class="line" id="L600"><a class="ln" href="#L600">600</a><span><span class="keyword">open</span> Stacks.AlgebraicGeometry.ProjPolyChart (polyGrading projToSpecCoeff)</span></span>
+<span class="line" id="L601"><a class="ln" href="#L601">601</a><span><span class="keyword">open</span> scoped BigOperators</span></span>
+<span class="line" id="L602"><a class="ln" href="#L602">602</a><span></span></span>
+<span class="line" id="L603"><a class="ln" href="#L603">603</a><span>universe u</span></span>
+<span class="line" id="L604"><a class="ln" href="#L604">604</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelE.GenusFive</span></span>
+<span class="line" id="L605"><a class="ln" href="#L605">605</a><span>attribute [local <span class="keyword">instance</span>] MvPolynomial.gradedAlgebra</span></span>
+<span class="line" id="L606"><a class="ln" href="#L606">606</a><span></span></span>
+<span class="line" id="L607"><a class="ln" href="#L607">607</a><span><span class="keyword">noncomputable</span> <span class="keyword">def</span> exampleForm (k : Type u) [Field k] (s : Fin 3) : polyGrading k 6 2 :=</span></span>
+<span class="line" id="L608"><a class="ln" href="#L608">608</a><span>  ⟨∑ i : Fin 7, C ((i.val : k)^s.val) * X i ^ 2,</span></span>
+<span class="line" id="L609"><a class="ln" href="#L609">609</a><span>    MvPolynomial.IsHomogeneous.sum _ _ _ fun i _ =&gt; MvPolynomial.isHomogeneous_C_mul_X_pow _ _ _⟩</span></span>
+<span class="line" id="L610"><a class="ln" href="#L610">610</a><span></span></span>
+<span class="line" id="L611"><a class="ln" href="#L611">611</a><span><span class="keyword">theorem</span> exampleEquations (k : Type u) [Field k] (s : Fin 3) :</span></span>
+<span class="line" id="L612"><a class="ln" href="#L612">612</a><span>    (Family.equationAt (exampleForm k 0) (exampleForm k 1) (exampleForm k 2) s).val =</span></span>
+<span class="line" id="L613"><a class="ln" href="#L613">613</a><span>      ∑ i : Fin 7, C ((i.val : k)^s.val) * X i ^ 2 := <span class="keyword">by</span> fin_cases s &lt;;&gt; rfl</span></span>
+<span class="line" id="L614"><a class="ln" href="#L614">614</a><span></span></span>
+<span class="line" id="L615"><a class="ln" href="#L615">615</a><span>private <span class="keyword">theorem</span> exampleDerivative (k : Type u) [Field k] (s : Fin 3) (i : Fin 7) :</span></span>
+<span class="line" id="L616"><a class="ln" href="#L616">616</a><span>    pderiv i (exampleForm k s).val = C ((i.val : k)^s.val) * (2 * X i) := <span class="keyword">by</span></span></span>
+<span class="line" id="L617"><a class="ln" href="#L617">617</a><span>  classical</span></span>
+<span class="line" id="L618"><a class="ln" href="#L618">618</a><span>  change pderiv i (∑ b : Fin 7, C ((b.val : k)^s.val) * X b ^ 2) = _</span></span>
+<span class="line" id="L619"><a class="ln" href="#L619">619</a><span>  <span class="keyword">rw</span> [map_sum,Finset.sum_eq_single i]</span></span>
+<span class="line" id="L620"><a class="ln" href="#L620">620</a><span>  · <span class="keyword">simp</span> [pderiv_C_mul,pderiv_pow,pderiv_X]</span></span>
+<span class="line" id="L621"><a class="ln" href="#L621">621</a><span>  · <span class="keyword">intro</span> b _ hb</span></span>
+<span class="line" id="L622"><a class="ln" href="#L622">622</a><span>    <span class="keyword">simp</span> [pderiv_C_mul,pderiv_pow,pderiv_X,hb,Ne.symm hb]</span></span>
+<span class="line" id="L623"><a class="ln" href="#L623">623</a><span>  · <span class="keyword">simp</span></span></span>
+<span class="line" id="L624"><a class="ln" href="#L624">624</a><span></span></span>
+<span class="line" id="L625"><a class="ln" href="#L625">625</a><span>private <span class="keyword">theorem</span> example_chart_minor {k K : Type u} [Field k] [CommRing K] [IsDomain K]</span></span>
+<span class="line" id="L626"><a class="ln" href="#L626">626</a><span>    [CharZero K] (j : Fin 7) (φ : MvPolynomial (Fin 6) k →+* K)</span></span>
+<span class="line" id="L627"><a class="ln" href="#L627">627</a><span>    (zero : ∀ s : Fin 3, φ (dehomCoeff k j (exampleForm k s)) = 0) :</span></span>
+<span class="line" id="L628"><a class="ln" href="#L628">628</a><span>    ∃ e : Fin 3 ↪ Fin 6, φ (Matrix.of (fun p s : Fin 3 =&gt;</span></span>
+<span class="line" id="L629"><a class="ln" href="#L629">629</a><span>      pderiv (e p) (dehomCoeff k j (exampleForm k s)))).det ≠ 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L630"><a class="ln" href="#L630">630</a><span>  classical</span></span>
+<span class="line" id="L631"><a class="ln" href="#L631">631</a><span>  <span class="keyword">let</span> σ : MvPolynomial (Fin 7) k →+* K := φ.comp (dehomCoeff k j)</span></span>
+<span class="line" id="L632"><a class="ln" href="#L632">632</a><span>  <span class="keyword">let</span> ψ : k →+* K := σ.comp C</span></span>
+<span class="line" id="L633"><a class="ln" href="#L633">633</a><span>  <span class="keyword">let</span> x (i : Fin 7) := σ (X i)</span></span>
+<span class="line" id="L634"><a class="ln" href="#L634">634</a><span>  <span class="keyword">let</span> a (i : Fin 7) := (i.val : K)</span></span>
+<span class="line" id="L635"><a class="ln" href="#L635">635</a><span>  <span class="keyword">have</span> sum (s : Fin 3) : ∑ i : Fin 7, (a i)^s.val * (x i)^2 = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L636"><a class="ln" href="#L636">636</a><span>    calc _ = ∑ i : Fin 7, ψ ((i.val : k)^s.val) * (x i)^2 := <span class="keyword">by</span> <span class="keyword">simp</span> [a]</span></span>
+<span class="line" id="L637"><a class="ln" href="#L637">637</a><span>         _ = σ (exampleForm k s).val := <span class="keyword">by</span></span></span>
+<span class="line" id="L638"><a class="ln" href="#L638">638</a><span>           change _ = σ (∑ i : Fin 7, C ((i.val : k)^s.val) * X i^2)</span></span>
+<span class="line" id="L639"><a class="ln" href="#L639">639</a><span>           <span class="keyword">simp</span> only [map_sum,map_mul,map_pow] &lt;;&gt; rfl</span></span>
+<span class="line" id="L640"><a class="ln" href="#L640">640</a><span>         _ = 0 := zero s</span></span>
+<span class="line" id="L641"><a class="ln" href="#L641">641</a><span>  <span class="keyword">have</span> hj : x j ≠ 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L642"><a class="ln" href="#L642">642</a><span>    change φ (dehomCoeff k j (X j)) ≠ 0</span></span>
+<span class="line" id="L643"><a class="ln" href="#L643">643</a><span>    <span class="keyword">rw</span> [dehomCoeff_X_self,map_one]</span></span>
+<span class="line" id="L644"><a class="ln" href="#L644">644</a><span>    <span class="keyword">exact</span> one_ne_zero</span></span>
+<span class="line" id="L645"><a class="ln" href="#L645">645</a><span>  obtain ⟨p,q,r,hp,hq,hr,hpq,hpr,hqr,hn⟩ := threeQuadrics_minor_coordinates a x</span></span>
+<span class="line" id="L646"><a class="ln" href="#L646">646</a><span>    (fun l m h =&gt; Fin.ext (Nat.cast_injective h))</span></span>
+<span class="line" id="L647"><a class="ln" href="#L647">647</a><span>    (<span class="keyword">by</span> simpa using sum 0) (<span class="keyword">by</span> simpa using sum 1) (<span class="keyword">by</span> simpa using sum 2) j hj</span></span>
+<span class="line" id="L648"><a class="ln" href="#L648">648</a><span>  obtain ⟨p&#x27;, rfl⟩ := (Fin.eq_self_or_eq_succAbove j p).resolve_left hp</span></span>
+<span class="line" id="L649"><a class="ln" href="#L649">649</a><span>  obtain ⟨q&#x27;, rfl⟩ := (Fin.eq_self_or_eq_succAbove j q).resolve_left hq</span></span>
+<span class="line" id="L650"><a class="ln" href="#L650">650</a><span>  obtain ⟨r&#x27;, rfl⟩ := (Fin.eq_self_or_eq_succAbove j r).resolve_left hr</span></span>
+<span class="line" id="L651"><a class="ln" href="#L651">651</a><span>  <span class="keyword">have</span> h₁ : p&#x27; ≠ q&#x27; := fun h =&gt; hpq (congrArg j.succAbove h)</span></span>
+<span class="line" id="L652"><a class="ln" href="#L652">652</a><span>  <span class="keyword">have</span> h₂ : p&#x27; ≠ r&#x27; := fun h =&gt; hpr (congrArg j.succAbove h)</span></span>
+<span class="line" id="L653"><a class="ln" href="#L653">653</a><span>  <span class="keyword">have</span> h₃ : q&#x27; ≠ r&#x27; := fun h =&gt; hqr (congrArg j.succAbove h)</span></span>
+<span class="line" id="L654"><a class="ln" href="#L654">654</a><span>  <span class="keyword">let</span> e : Fin 3 ↪ Fin 6 := ⟨![p&#x27;,q&#x27;,r&#x27;], <span class="keyword">by</span></span></span>
+<span class="line" id="L655"><a class="ln" href="#L655">655</a><span>    <span class="keyword">intro</span> l m h</span></span>
+<span class="line" id="L656"><a class="ln" href="#L656">656</a><span>    fin_cases l &lt;;&gt; fin_cases m</span></span>
+<span class="line" id="L657"><a class="ln" href="#L657">657</a><span>    all_goals</span></span>
+<span class="line" id="L658"><a class="ln" href="#L658">658</a><span>      first</span></span>
+<span class="line" id="L659"><a class="ln" href="#L659">659</a><span>      | rfl</span></span>
+<span class="line" id="L660"><a class="ln" href="#L660">660</a><span>      | <span class="keyword">exact</span> (h₁ h).elim</span></span>
+<span class="line" id="L661"><a class="ln" href="#L661">661</a><span>      | <span class="keyword">exact</span> (h₁ h.symm).elim</span></span>
+<span class="line" id="L662"><a class="ln" href="#L662">662</a><span>      | <span class="keyword">exact</span> (h₂ h).elim</span></span>
+<span class="line" id="L663"><a class="ln" href="#L663">663</a><span>      | <span class="keyword">exact</span> (h₂ h.symm).elim</span></span>
+<span class="line" id="L664"><a class="ln" href="#L664">664</a><span>      | <span class="keyword">exact</span> (h₃ h).elim</span></span>
+<span class="line" id="L665"><a class="ln" href="#L665">665</a><span>      | <span class="keyword">exact</span> (h₃ h.symm).elim⟩</span></span>
+<span class="line" id="L666"><a class="ln" href="#L666">666</a><span>  <span class="keyword">have</span> der (l : Fin 6) (s : Fin 3) :</span></span>
+<span class="line" id="L667"><a class="ln" href="#L667">667</a><span>      φ (pderiv l (dehomCoeff k j (exampleForm k s))) =</span></span>
+<span class="line" id="L668"><a class="ln" href="#L668">668</a><span>        (a (j.succAbove l))^s.val * (2 * x (j.succAbove l)) := <span class="keyword">by</span></span></span>
+<span class="line" id="L669"><a class="ln" href="#L669">669</a><span>    <span class="keyword">rw</span> [pderiv_dehomCoeff,exampleDerivative]</span></span>
+<span class="line" id="L670"><a class="ln" href="#L670">670</a><span>    change σ (C _ * (2 * X _)) = _</span></span>
+<span class="line" id="L671"><a class="ln" href="#L671">671</a><span>    <span class="keyword">have</span> c (z : k) : σ (C z) = ψ z := rfl</span></span>
+<span class="line" id="L672"><a class="ln" href="#L672">672</a><span>    <span class="keyword">simp</span> only [map_mul,c,map_pow,map_natCast,map_ofNat,a,x]</span></span>
+<span class="line" id="L673"><a class="ln" href="#L673">673</a><span>  refine ⟨e, fun h =&gt; ?_⟩</span></span>
+<span class="line" id="L674"><a class="ln" href="#L674">674</a><span>  <span class="keyword">rw</span> [Matrix.det_fin_three] at h</span></span>
+<span class="line" id="L675"><a class="ln" href="#L675">675</a><span>  <span class="keyword">simp</span> only [Matrix.of_apply,map_add,map_sub,map_mul,der] at h</span></span>
+<span class="line" id="L676"><a class="ln" href="#L676">676</a><span>  <span class="keyword">simp</span> only [show e 0 = p&#x27; from rfl, show e 1 = q&#x27; from rfl, show e 2 = r&#x27; from rfl,</span></span>
+<span class="line" id="L677"><a class="ln" href="#L677">677</a><span>    show (0 : Fin 3).val = 0 from rfl, show (1 : Fin 3).val = 1 from rfl,</span></span>
+<span class="line" id="L678"><a class="ln" href="#L678">678</a><span>    show (2 : Fin 3).val = 2 from rfl] at h</span></span>
+<span class="line" id="L679"><a class="ln" href="#L679">679</a><span>  <span class="keyword">apply</span> mul_ne_zero (<span class="keyword">by</span> norm_num : (8 : K) ≠ 0) hn</span></span>
+<span class="line" id="L680"><a class="ln" href="#L680">680</a><span>  linear_combination h</span></span>
+<span class="line" id="L681"><a class="ln" href="#L681">681</a><span></span></span>
+<span class="line" id="L682"><a class="ln" href="#L682">682</a><span>private <span class="keyword">theorem</span> example_chart_smooth (k : Type u) [Field k] [CharZero k] (j : Fin 7) :</span></span>
+<span class="line" id="L683"><a class="ln" href="#L683">683</a><span>    <span class="keyword">let</span> δ := dehomCoeff k j</span></span>
+<span class="line" id="L684"><a class="ln" href="#L684">684</a><span>    Algebra.Smooth k (MvPolynomial (Fin 6) k ⧸ Ideal.span (Set.range</span></span>
+<span class="line" id="L685"><a class="ln" href="#L685">685</a><span>      ![δ (exampleForm k 0),δ (exampleForm k 1),δ (exampleForm k 2)])) := <span class="keyword">by</span></span></span>
+<span class="line" id="L686"><a class="ln" href="#L686">686</a><span>  classical</span></span>
+<span class="line" id="L687"><a class="ln" href="#L687">687</a><span>  <span class="keyword">intro</span> δ</span></span>
+<span class="line" id="L688"><a class="ln" href="#L688">688</a><span>  <span class="keyword">let</span> v : Fin 3 → MvPolynomial (Fin 6) k := fun s =&gt; δ (exampleForm k s)</span></span>
+<span class="line" id="L689"><a class="ln" href="#L689">689</a><span>  <span class="keyword">have</span> eq : ![δ (exampleForm k 0),δ (exampleForm k 1),δ (exampleForm k 2)] = v := <span class="keyword">by</span></span></span>
+<span class="line" id="L690"><a class="ln" href="#L690">690</a><span>    funext i; fin_cases i &lt;;&gt; rfl</span></span>
+<span class="line" id="L691"><a class="ln" href="#L691">691</a><span>  <span class="keyword">rw</span> [eq]</span></span>
+<span class="line" id="L692"><a class="ln" href="#L692">692</a><span>  <span class="keyword">apply</span> smooth_quotient_of_jacobian_minors v</span></span>
+<span class="line" id="L693"><a class="ln" href="#L693">693</a><span>  <span class="keyword">intro</span> q</span></span>
+<span class="line" id="L694"><a class="ln" href="#L694">694</a><span>  <span class="keyword">let</span> I := Ideal.span (Set.range v)</span></span>
+<span class="line" id="L695"><a class="ln" href="#L695">695</a><span>  <span class="keyword">let</span> K := (MvPolynomial (Fin 6) k ⧸ I) ⧸ q.asIdeal</span></span>
+<span class="line" id="L696"><a class="ln" href="#L696">696</a><span>  <span class="keyword">let</span> φ : MvPolynomial (Fin 6) k →+* K := (Ideal.Quotient.mk q.asIdeal).comp (Ideal.Quotient.mk I)</span></span>
+<span class="line" id="L697"><a class="ln" href="#L697">697</a><span>  letI : CharZero K := charZero_of_injective_ringHom (φ.comp C).injective</span></span>
+<span class="line" id="L698"><a class="ln" href="#L698">698</a><span>  <span class="keyword">have</span> hv (l : Fin 3) : φ (v l) = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L699"><a class="ln" href="#L699">699</a><span>    change Ideal.Quotient.mk q.asIdeal (Ideal.Quotient.mk I (v l)) = 0</span></span>
+<span class="line" id="L700"><a class="ln" href="#L700">700</a><span>    <span class="keyword">rw</span> [Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.subset_span (Set.mem_range_self l)),map_zero]</span></span>
+<span class="line" id="L701"><a class="ln" href="#L701">701</a><span>  <span class="keyword">have</span> projectiveZero (s : Fin 3) : φ (dehomCoeff k j (exampleForm k s)) = 0 := hv s</span></span>
+<span class="line" id="L702"><a class="ln" href="#L702">702</a><span>  obtain ⟨e,he⟩ := example_chart_minor (k := k) (K := K) j φ projectiveZero</span></span>
+<span class="line" id="L703"><a class="ln" href="#L703">703</a><span>  <span class="keyword">exact</span> ⟨e,fun h =&gt; he (Ideal.Quotient.eq_zero_iff_mem.mpr h)⟩</span></span>
+<span class="line" id="L704"><a class="ln" href="#L704">704</a><span></span></span>
+<span class="line" id="L705"><a class="ln" href="#L705">705</a><span><span class="keyword">theorem</span> example_smooth (k : Type u) [Field k] [CharZero k] :</span></span>
+<span class="line" id="L706"><a class="ln" href="#L706">706</a><span>    Smooth ((tripleIdeal (exampleForm k 0) (exampleForm k 1) (exampleForm k 2)).subschemeι ≫</span></span>
+<span class="line" id="L707"><a class="ln" href="#L707">707</a><span>      projToSpecCoeff k 6) :=</span></span>
+<span class="line" id="L708"><a class="ln" href="#L708">708</a><span>  Family.triple_smooth_of_chart_quotients _ _ _ (example_chart_smooth k)</span></span>
+<span class="line" id="L709"><a class="ln" href="#L709">709</a><span></span></span>
+<span class="line" id="L710"><a class="ln" href="#L710">710</a><span><span class="keyword">end</span> FanoThreefolds.PanelE.GenusFive</span></span>
+<span class="line" id="L711"><a class="ln" href="#L711">711</a><span></span></span>
+<span class="line" id="L712"><a class="ln" href="#L712">712</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L713"><a class="ln" href="#L713">713</a><span></span></span>
+<span class="line" id="L714"><a class="ln" href="#L714">714</a><span>section</span></span>
+<span class="line" id="L715"><a class="ln" href="#L715">715</a><span></span></span>
+<span class="line" id="L716"><a class="ln" href="#L716">716</a><span><span class="keyword">open</span> MvPolynomial</span></span>
+<span class="line" id="L717"><a class="ln" href="#L717">717</a><span><span class="keyword">open</span> scoped BigOperators Polynomial</span></span>
+<span class="line" id="L718"><a class="ln" href="#L718">718</a><span></span></span>
+<span class="line" id="L719"><a class="ln" href="#L719">719</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelE.GenusFive</span></span>
+<span class="line" id="L720"><a class="ln" href="#L720">720</a><span>universe u</span></span>
+<span class="line" id="L721"><a class="ln" href="#L721">721</a><span><span class="keyword">noncomputable</span> section</span></span>
+<span class="line" id="L722"><a class="ln" href="#L722">722</a><span></span></span>
+<span class="line" id="L723"><a class="ln" href="#L723">723</a><span>private <span class="keyword">def</span> tailForm (k : Type u) [Field k] (s : Fin 3) : MvPolynomial (Fin 6) k :=</span></span>
+<span class="line" id="L724"><a class="ln" href="#L724">724</a><span>  ∑ i : Fin 6, C ((i.succ.val : k)^s.val)*X i^2</span></span>
+<span class="line" id="L725"><a class="ln" href="#L725">725</a><span></span></span>
+<span class="line" id="L726"><a class="ln" href="#L726">726</a><span>private <span class="keyword">theorem</span> example_split (k : Type u) [Field k] (s : Fin 3) :</span></span>
+<span class="line" id="L727"><a class="ln" href="#L727">727</a><span>    finSuccEquiv k 6 (exampleForm k s).val =</span></span>
+<span class="line" id="L728"><a class="ln" href="#L728">728</a><span>      Polynomial.C (C ((0 : k)^s.val)) * Polynomial.X^2 + Polynomial.C (tailForm k s) := <span class="keyword">by</span></span></span>
+<span class="line" id="L729"><a class="ln" href="#L729">729</a><span>  change finSuccEquiv k 6 (∑ i : Fin 7, C ((i.val : k)^s.val)*X i^2) = _</span></span>
+<span class="line" id="L730"><a class="ln" href="#L730">730</a><span>  <span class="keyword">rw</span> [Fin.sum_univ_succ]</span></span>
+<span class="line" id="L731"><a class="ln" href="#L731">731</a><span>  <span class="keyword">simp</span> only [map_sum,map_add,map_mul,map_pow,finSuccEquiv_X_zero,finSuccEquiv_X_succ,Fin.val_zero,</span></span>
+<span class="line" id="L732"><a class="ln" href="#L732">732</a><span>    Nat.cast_zero,tailForm]</span></span>
+<span class="line" id="L733"><a class="ln" href="#L733">733</a><span>  <span class="keyword">have</span> c (a : k) : finSuccEquiv k 6 (C a) = Polynomial.C (C a) := <span class="keyword">by</span> <span class="keyword">simp</span> [finSuccEquiv_apply]</span></span>
+<span class="line" id="L734"><a class="ln" href="#L734">734</a><span>  <span class="keyword">simp</span> only [c,map_sum,map_mul,map_pow]</span></span>
+<span class="line" id="L735"><a class="ln" href="#L735">735</a><span></span></span>
+<span class="line" id="L736"><a class="ln" href="#L736">736</a><span>private <span class="keyword">theorem</span> example_slices (k : Type u) [Field k] :</span></span>
+<span class="line" id="L737"><a class="ln" href="#L737">737</a><span>    ((finSuccEquiv k 6 (exampleForm k 0).val).coeff 2 = 1) ∧</span></span>
+<span class="line" id="L738"><a class="ln" href="#L738">738</a><span>      (∀ j : Fin 3, j ≠ 0 → eliminant (exampleForm k 0).val (exampleForm k j).val =</span></span>
+<span class="line" id="L739"><a class="ln" href="#L739">739</a><span>        (tailForm k j)^2) := <span class="keyword">by</span></span></span>
+<span class="line" id="L740"><a class="ln" href="#L740">740</a><span>  constructor</span></span>
+<span class="line" id="L741"><a class="ln" href="#L741">741</a><span>  · <span class="keyword">rw</span> [example_split]</span></span>
+<span class="line" id="L742"><a class="ln" href="#L742">742</a><span>    <span class="keyword">simp</span> [Polynomial.coeff_add,Polynomial.coeff_C_mul,Polynomial.coeff_C]</span></span>
+<span class="line" id="L743"><a class="ln" href="#L743">743</a><span>  · <span class="keyword">intro</span> j hj</span></span>
+<span class="line" id="L744"><a class="ln" href="#L744">744</a><span>    <span class="keyword">have</span> nonzero : j.val ≠ 0 := fun eq =&gt; hj (Fin.ext eq)</span></span>
+<span class="line" id="L745"><a class="ln" href="#L745">745</a><span>    <span class="keyword">simp</span> [eliminant,quarticEliminant,elimLinear,example_split,nonzero,</span></span>
+<span class="line" id="L746"><a class="ln" href="#L746">746</a><span>      Polynomial.coeff_add,Polynomial.coeff_C_mul,Polynomial.coeff_C,Polynomial.coeff_X_pow]</span></span>
+<span class="line" id="L747"><a class="ln" href="#L747">747</a><span></span></span>
+<span class="line" id="L748"><a class="ln" href="#L748">748</a><span>private <span class="keyword">def</span> lineMap (k : Type u) [Field k] : MvPolynomial (Fin 6) k →+* k[X] :=</span></span>
+<span class="line" id="L749"><a class="ln" href="#L749">749</a><span>  (Polynomial.mapRingHom (eval (Pi.single (0 : Fin 5) (1 : k)))).comp (finSuccEquiv k 5).toRingHom</span></span>
+<span class="line" id="L750"><a class="ln" href="#L750">750</a><span></span></span>
+<span class="line" id="L751"><a class="ln" href="#L751">751</a><span>private <span class="keyword">theorem</span> lineCoordinate (k : Type u) [Field k] (i : Fin 6) :</span></span>
+<span class="line" id="L752"><a class="ln" href="#L752">752</a><span>    lineMap k (X i) = if i = 0 then Polynomial.X else if i = 1 then 1 else 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L753"><a class="ln" href="#L753">753</a><span>  refine Fin.cases ?_ (fun j =&gt; ?_) i</span></span>
+<span class="line" id="L754"><a class="ln" href="#L754">754</a><span>  · <span class="keyword">simp</span> [lineMap,finSuccEquiv_X_zero]</span></span>
+<span class="line" id="L755"><a class="ln" href="#L755">755</a><span>  · change ((finSuccEquiv k 5) (X j.succ)).map (eval (Pi.single 0 (1:k))) = _</span></span>
+<span class="line" id="L756"><a class="ln" href="#L756">756</a><span>    <span class="keyword">rw</span> [finSuccEquiv_X_succ,Polynomial.map_C,eval_X]</span></span>
+<span class="line" id="L757"><a class="ln" href="#L757">757</a><span>    fin_cases j &lt;;&gt; <span class="keyword">simp</span> [Pi.single_apply]</span></span>
+<span class="line" id="L758"><a class="ln" href="#L758">758</a><span></span></span>
+<span class="line" id="L759"><a class="ln" href="#L759">759</a><span>private <span class="keyword">theorem</span> tailLine (k : Type u) [Field k] (s : Fin 3) :</span></span>
+<span class="line" id="L760"><a class="ln" href="#L760">760</a><span>    lineMap k (tailForm k s) = Polynomial.X^2 + Polynomial.C ((2 : k)^s.val) := <span class="keyword">by</span></span></span>
+<span class="line" id="L761"><a class="ln" href="#L761">761</a><span>  <span class="keyword">have</span> c (z : k) : lineMap k (C z) = Polynomial.C z := <span class="keyword">by</span> <span class="keyword">simp</span> [lineMap,finSuccEquiv_apply]</span></span>
+<span class="line" id="L762"><a class="ln" href="#L762">762</a><span>  change lineMap k (∑ i : Fin 6, C ((i.succ.val : k)^s.val)*X i^2) = _</span></span>
+<span class="line" id="L763"><a class="ln" href="#L763">763</a><span>  <span class="keyword">simp</span> only [map_sum,map_mul,map_pow,c,lineCoordinate]</span></span>
+<span class="line" id="L764"><a class="ln" href="#L764">764</a><span>  <span class="keyword">simp</span> [Fin.sum_univ_succ] &lt;;&gt; <span class="keyword">rw</span> [map_ofNat (Polynomial.C : k →+* k[X]) 2] &lt;;&gt; norm_num</span></span>
+<span class="line" id="L765"><a class="ln" href="#L765">765</a><span></span></span>
+<span class="line" id="L766"><a class="ln" href="#L766">766</a><span><span class="keyword">theorem</span> example_regularCoefficient_ne_zero (k : Type u) [Field k] [CharZero k] :</span></span>
+<span class="line" id="L767"><a class="ln" href="#L767">767</a><span>    regularCoefficient (exampleForm k 0).val (exampleForm k 1).val (exampleForm k 2).val ≠ 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L768"><a class="ln" href="#L768">768</a><span>  <span class="keyword">let</span> f := Polynomial.X^2 + Polynomial.C (2:k)</span></span>
+<span class="line" id="L769"><a class="ln" href="#L769">769</a><span>  <span class="keyword">let</span> g := Polynomial.X^2 + Polynomial.C (4:k)</span></span>
+<span class="line" id="L770"><a class="ln" href="#L770">770</a><span>  <span class="keyword">have</span> hl (s : Fin 3) (hs : s ≠ 0) : GenusFour.linePolynomial</span></span>
+<span class="line" id="L771"><a class="ln" href="#L771">771</a><span>      (eliminant (exampleForm k 0).val (exampleForm k s).val) =</span></span>
+<span class="line" id="L772"><a class="ln" href="#L772">772</a><span>      (Polynomial.X^2+Polynomial.C ((2:k)^s.val))^2 := <span class="keyword">by</span></span></span>
+<span class="line" id="L773"><a class="ln" href="#L773">773</a><span>    change lineMap k _ = _</span></span>
+<span class="line" id="L774"><a class="ln" href="#L774">774</a><span>    <span class="keyword">rw</span> [(example_slices k).2 s hs,map_pow,tailLine]</span></span>
+<span class="line" id="L775"><a class="ln" href="#L775">775</a><span>  <span class="keyword">have</span> l₁ : GenusFour.linePolynomial (eliminant (exampleForm k 0).val (exampleForm k 1).val) = f^2 := <span class="keyword">by</span></span></span>
+<span class="line" id="L776"><a class="ln" href="#L776">776</a><span>    simpa [f] using hl 1 (<span class="keyword">by</span> decide)</span></span>
+<span class="line" id="L777"><a class="ln" href="#L777">777</a><span>  <span class="keyword">have</span> l₂ : GenusFour.linePolynomial (eliminant (exampleForm k 0).val (exampleForm k 2).val) = g^2 := <span class="keyword">by</span></span></span>
+<span class="line" id="L778"><a class="ln" href="#L778">778</a><span>    convert hl 2 (<span class="keyword">by</span> decide) using 1 &lt;;&gt; norm_num [g]</span></span>
+<span class="line" id="L779"><a class="ln" href="#L779">779</a><span>  <span class="keyword">have</span> fc : IsCoprime f g := <span class="keyword">by</span></span></span>
+<span class="line" id="L780"><a class="ln" href="#L780">780</a><span>    refine ⟨Polynomial.C (-(2:k)⁻¹),Polynomial.C ((2:k)⁻¹),?_⟩</span></span>
+<span class="line" id="L781"><a class="ln" href="#L781">781</a><span>    <span class="keyword">have</span> h : ((2:k)⁻¹)*2=1 := inv_mul_cancel₀ (<span class="keyword">by</span> norm_num)</span></span>
+<span class="line" id="L782"><a class="ln" href="#L782">782</a><span>    <span class="keyword">have</span> hz := congrArg (Polynomial.C : k →+* k[X]) h</span></span>
+<span class="line" id="L783"><a class="ln" href="#L783">783</a><span>    <span class="keyword">simp</span> only [map_mul,map_one,map_ofNat] at hz</span></span>
+<span class="line" id="L784"><a class="ln" href="#L784">784</a><span>    <span class="keyword">simp</span> only [f,g,map_neg,map_ofNat]</span></span>
+<span class="line" id="L785"><a class="ln" href="#L785">785</a><span>    linear_combination hz</span></span>
+<span class="line" id="L786"><a class="ln" href="#L786">786</a><span>  <span class="keyword">have</span> df : (f^2).natDegree=4 := <span class="keyword">by</span> <span class="keyword">simp</span> [f,Polynomial.natDegree_pow,Polynomial.natDegree_X_pow_add_C]</span></span>
+<span class="line" id="L787"><a class="ln" href="#L787">787</a><span>  <span class="keyword">have</span> dg : (g^2).natDegree=4 := <span class="keyword">by</span> <span class="keyword">simp</span> [g,Polynomial.natDegree_pow,Polynomial.natDegree_X_pow_add_C]</span></span>
+<span class="line" id="L788"><a class="ln" href="#L788">788</a><span>  <span class="keyword">have</span> monic : f.Monic := Polynomial.monic_X_pow_add_C _ (<span class="keyword">by</span> decide)</span></span>
+<span class="line" id="L789"><a class="ln" href="#L789">789</a><span>  <span class="keyword">have</span> lead : (f^2).coeff 4 = 1 := <span class="keyword">by</span> <span class="keyword">rw</span> [← df,Polynomial.coeff_natDegree]; <span class="keyword">exact</span> (monic.pow 2).leadingCoeff</span></span>
+<span class="line" id="L790"><a class="ln" href="#L790">790</a><span>  <span class="keyword">have</span> nr : Polynomial.resultant (f^2) (g^2) (f^2).natDegree (g^2).natDegree ≠ 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L791"><a class="ln" href="#L791">791</a><span>    <span class="keyword">intro</span> z</span></span>
+<span class="line" id="L792"><a class="ln" href="#L792">792</a><span>    <span class="keyword">exact</span> (Polynomial.resultant_eq_zero_iff.mp z).2 fc.pow</span></span>
+<span class="line" id="L793"><a class="ln" href="#L793">793</a><span>  <span class="keyword">rw</span> [df,dg] at nr</span></span>
+<span class="line" id="L794"><a class="ln" href="#L794">794</a><span>  <span class="keyword">have</span> comparison := congrArg₂ (fun p q : k[X] =&gt; p.resultant q 4 4) l₁ l₂</span></span>
+<span class="line" id="L795"><a class="ln" href="#L795">795</a><span>  <span class="keyword">have</span> coeffComparison := (congrArg (fun p : k[X] =&gt; p.coeff 4) l₁).trans lead</span></span>
+<span class="line" id="L796"><a class="ln" href="#L796">796</a><span>  <span class="keyword">have</span> first : ((finSuccEquiv k 6 (exampleForm k 0).val).coeff 2).coeff 0 ≠ 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L797"><a class="ln" href="#L797">797</a><span>    <span class="keyword">rw</span> [(example_slices k).1]; <span class="keyword">simp</span></span></span>
+<span class="line" id="L798"><a class="ln" href="#L798">798</a><span>  <span class="keyword">exact</span> mul_ne_zero first (mul_ne_zero (fun z =&gt; one_ne_zero (coeffComparison.symm.trans z))</span></span>
+<span class="line" id="L799"><a class="ln" href="#L799">799</a><span>    (fun z =&gt; nr (comparison.symm.trans z)))</span></span>
+<span class="line" id="L800"><a class="ln" href="#L800">800</a><span></span></span>
+<span class="line" id="L801"><a class="ln" href="#L801">801</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L802"><a class="ln" href="#L802">802</a><span><span class="keyword">end</span> FanoThreefolds.PanelE.GenusFive</span></span>
+<span class="line" id="L803"><a class="ln" href="#L803">803</a><span></span></span>
+<span class="line" id="L804"><a class="ln" href="#L804">804</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L805"><a class="ln" href="#L805">805</a><span></span></span>
+<span class="line" id="L806"><a class="ln" href="#L806">806</a><span>section</span></span>
+<span class="line" id="L807"><a class="ln" href="#L807">807</a><span></span></span>
+<span class="line" id="L808"><a class="ln" href="#L808">808</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory CategoryTheory.Limits</span></span>
+<span class="line" id="L809"><a class="ln" href="#L809">809</a><span><span class="keyword">open</span> AlgebraicGeometry.ProjectiveSpectrum.Proj (twistingSheaf degreeSection)</span></span>
+<span class="line" id="L810"><a class="ln" href="#L810">810</a><span><span class="keyword">open</span> Stacks.AlgebraicGeometry.ProjPolyChart (polyGrading projToSpecCoeff)</span></span>
+<span class="line" id="L811"><a class="ln" href="#L811">811</a><span><span class="keyword">open</span> Stacks.ProjectiveCohomology (projModelMap)</span></span>
+<span class="line" id="L812"><a class="ln" href="#L812">812</a><span><span class="keyword">open</span> FanoThreefolds.PanelG.RegularCut</span></span>
+<span class="line" id="L813"><a class="ln" href="#L813">813</a><span></span></span>
+<span class="line" id="L814"><a class="ln" href="#L814">814</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelE.GenusFive.Family</span></span>
+<span class="line" id="L815"><a class="ln" href="#L815">815</a><span>universe u</span></span>
+<span class="line" id="L816"><a class="ln" href="#L816">816</a><span>attribute [local <span class="keyword">instance</span>] MvPolynomial.gradedAlgebra recognitionDivisorInvertible cutBaseInvertible cutTwistInvertible</span></span>
+<span class="line" id="L817"><a class="ln" href="#L817">817</a><span><span class="keyword">noncomputable</span> section</span></span>
+<span class="line" id="L818"><a class="ln" href="#L818">818</a><span></span></span>
+<span class="line" id="L819"><a class="ln" href="#L819">819</a><span>private <span class="keyword">theorem</span> effectiveAfterPrefix {K : Type u} [Field K] (ls : List (Form K 6)) (f : Form K 6)</span></span>
+<span class="line" id="L820"><a class="ln" href="#L820">820</a><span>    (reg : RingTheory.Sequence.IsRegular (MvPolynomial (Fin 7) K) ((ls ++ [f]).map fun b =&gt; b.2.val))</span></span>
+<span class="line" id="L821"><a class="ln" href="#L821">821</a><span>    (J : (AlgebraicGeometry.Proj (polyGrading K 6)).IdealSheafData) (hJ : formsIdeal ls=J) :</span></span>
+<span class="line" id="L822"><a class="ln" href="#L822">822</a><span>    Stacks.Divisors.IsEffectiveCartierDivisor ((ringEquationIdeal f.2).comap J.subschemeι) := <span class="keyword">by</span></span></span>
+<span class="line" id="L823"><a class="ln" href="#L823">823</a><span>  subst J</span></span>
+<span class="line" id="L824"><a class="ln" href="#L824">824</a><span>  <span class="keyword">let</span> i := (formsIdeal ls).subschemeι</span></span>
+<span class="line" id="L825"><a class="ln" href="#L825">825</a><span>  <span class="keyword">have</span> regZ := (isEffectiveCartierDivisor_zeroScheme_iff_isRegularSection (formsIdeal ls).subscheme _</span></span>
+<span class="line" id="L826"><a class="ln" href="#L826">826</a><span>    (cutSection i f)).2 (regular_cutSection_of_regular_append ls f reg)</span></span>
+<span class="line" id="L827"><a class="ln" href="#L827">827</a><span>  <span class="keyword">exact</span> (congrArg Stacks.Divisors.IsEffectiveCartierDivisor (cutIdeal_eq_comap i f)).mp regZ</span></span>
+<span class="line" id="L828"><a class="ln" href="#L828">828</a><span></span></span>
+<span class="line" id="L829"><a class="ln" href="#L829">829</a><span>private <span class="keyword">theorem</span> firstQuadricCartier {K : Type u} [Field K] (q : polyGrading K 6 2) (nq : q.val ≠ 0) :</span></span>
+<span class="line" id="L830"><a class="ln" href="#L830">830</a><span>    Stacks.Divisors.IsEffectiveCartierDivisor (ringEquationIdeal q) := <span class="keyword">by</span></span></span>
+<span class="line" id="L831"><a class="ln" href="#L831">831</a><span>  <span class="keyword">let</span> P := AlgebraicGeometry.Proj (polyGrading K 6)</span></span>
+<span class="line" id="L832"><a class="ln" href="#L832">832</a><span>  letI : IsIntegral P := Stacks.AlgebraicGeometry.ProjPolyChart.isIntegral_proj K 6</span></span>
+<span class="line" id="L833"><a class="ln" href="#L833">833</a><span>  letI := Stacks.AlgebraicGeometry.ProjTwistDegreeOneCover.isInvertibleModule_twistingSheaf</span></span>
+<span class="line" id="L834"><a class="ln" href="#L834">834</a><span>    (polyGrading K 6) (Stacks.AlgebraicGeometry.ProjTwistRank.degreeOneCover_polyGrading K 6) (2 : ℤ)</span></span>
+<span class="line" id="L835"><a class="ln" href="#L835">835</a><span>  <span class="keyword">exact</span> isEffectiveCartierDivisor_zeroScheme_of_ne_zero (X := P)</span></span>
+<span class="line" id="L836"><a class="ln" href="#L836">836</a><span>    (twistingSheaf (polyGrading K 6) (2 : ℤ)) (degreeSection (polyGrading K 6) 2 q)</span></span>
+<span class="line" id="L837"><a class="ln" href="#L837">837</a><span>    (Stacks.ProjectiveSpace.Cohomology.degreeSection_ne_zero K 6 2 q nq)</span></span>
+<span class="line" id="L838"><a class="ln" href="#L838">838</a><span></span></span>
+<span class="line" id="L839"><a class="ln" href="#L839">839</a><span>private <span class="keyword">theorem</span> regularFieldCuts {K : Type u} [Field K] (q r s : polyGrading K 6 2)</span></span>
+<span class="line" id="L840"><a class="ln" href="#L840">840</a><span>    (reg : RegularTriple q r s) :</span></span>
+<span class="line" id="L841"><a class="ln" href="#L841">841</a><span>    Stacks.Divisors.IsEffectiveCartierDivisor (ringEquationIdeal q) ∧</span></span>
+<span class="line" id="L842"><a class="ln" href="#L842">842</a><span>      Stacks.Divisors.IsEffectiveCartierDivisor ((ringEquationIdeal r).comap (ringEquationIdeal q).subschemeι) ∧</span></span>
+<span class="line" id="L843"><a class="ln" href="#L843">843</a><span>      Stacks.Divisors.IsEffectiveCartierDivisor ((ringEquationIdeal s).comap</span></span>
+<span class="line" id="L844"><a class="ln" href="#L844">844</a><span>        (ringEquationIdeal q ⊔ ringEquationIdeal r).subschemeι) := <span class="keyword">by</span></span></span>
+<span class="line" id="L845"><a class="ln" href="#L845">845</a><span>  <span class="keyword">let</span> a : Form K 6 := ⟨2,q⟩</span></span>
+<span class="line" id="L846"><a class="ln" href="#L846">846</a><span>  <span class="keyword">let</span> b : Form K 6 := ⟨2,r⟩</span></span>
+<span class="line" id="L847"><a class="ln" href="#L847">847</a><span>  <span class="keyword">let</span> c : Form K 6 := ⟨2,s⟩</span></span>
+<span class="line" id="L848"><a class="ln" href="#L848">848</a><span>  <span class="keyword">have</span> ha : formsIdeal [a] = ringEquationIdeal q := <span class="keyword">by</span></span></span>
+<span class="line" id="L849"><a class="ln" href="#L849">849</a><span>    change formsIdeal [a] = equationIdeal a.2</span></span>
+<span class="line" id="L850"><a class="ln" href="#L850">850</a><span>    simpa only [List.nil_append,formsIdeal_nil,bot_sup_eq] using formsIdeal_snoc [] a</span></span>
+<span class="line" id="L851"><a class="ln" href="#L851">851</a><span>  <span class="keyword">have</span> hb : formsIdeal [a,b] = ringEquationIdeal q ⊔ ringEquationIdeal r := <span class="keyword">by</span></span></span>
+<span class="line" id="L852"><a class="ln" href="#L852">852</a><span>    change formsIdeal ([a] ++ [b]) = _</span></span>
+<span class="line" id="L853"><a class="ln" href="#L853">853</a><span>    <span class="keyword">rw</span> [formsIdeal_snoc,ha]; rfl</span></span>
+<span class="line" id="L854"><a class="ln" href="#L854">854</a><span>  <span class="keyword">have</span> first := ((RingTheory.Sequence.isRegular_cons_iff (MvPolynomial (Fin 7) K)</span></span>
+<span class="line" id="L855"><a class="ln" href="#L855">855</a><span>    q.val [r.val,s.val]).mp reg).1</span></span>
+<span class="line" id="L856"><a class="ln" href="#L856">856</a><span>  <span class="keyword">have</span> nq : q.val ≠ 0 := fun h =&gt; one_ne_zero (first (show q.val • (1 : MvPolynomial (Fin 7) K) =</span></span>
+<span class="line" id="L857"><a class="ln" href="#L857">857</a><span>    q.val • (0 : MvPolynomial (Fin 7) K) <span class="keyword">by</span> <span class="keyword">rw</span> [h];<span class="keyword">simp</span>))</span></span>
+<span class="line" id="L858"><a class="ln" href="#L858">858</a><span>  refine ⟨firstQuadricCartier q nq,?_,?_⟩</span></span>
+<span class="line" id="L859"><a class="ln" href="#L859">859</a><span>  · <span class="keyword">have</span> ab : RingTheory.Sequence.IsRegular (MvPolynomial (Fin 7) K) [q.val,r.val] :=</span></span>
+<span class="line" id="L860"><a class="ln" href="#L860">860</a><span>      regularPrefix [q.val,r.val] [s.val] reg</span></span>
+<span class="line" id="L861"><a class="ln" href="#L861">861</a><span>    <span class="keyword">exact</span> effectiveAfterPrefix [a] b ab _ ha</span></span>
+<span class="line" id="L862"><a class="ln" href="#L862">862</a><span>  · <span class="keyword">exact</span> effectiveAfterPrefix [a,b] c reg _ hb</span></span>
+<span class="line" id="L863"><a class="ln" href="#L863">863</a><span></span></span>
+<span class="line" id="L864"><a class="ln" href="#L864">864</a><span>private <span class="keyword">theorem</span> cartierTransfer {X Y Z : Scheme.{u}} (I : Z.IdealSheafData)</span></span>
+<span class="line" id="L865"><a class="ln" href="#L865">865</a><span>    (e : X ≅ Y) (f : Y ⟶ Z) (g : X ⟶ Z) (tri : e.hom ≫ f=g) (J : Y.IdealSheafData)</span></span>
+<span class="line" id="L866"><a class="ln" href="#L866">866</a><span>    (hj : I.comap f=J) (hc : Stacks.Divisors.IsEffectiveCartierDivisor J) :</span></span>
+<span class="line" id="L867"><a class="ln" href="#L867">867</a><span>    Stacks.Divisors.IsEffectiveCartierDivisor (I.comap g) := <span class="keyword">by</span></span></span>
+<span class="line" id="L868"><a class="ln" href="#L868">868</a><span>  <span class="keyword">rw</span> [← tri,I.comap_comp e.hom f,hj]</span></span>
+<span class="line" id="L869"><a class="ln" href="#L869">869</a><span>  <span class="keyword">exact</span> Stacks.Divisors.isPullbackDefined_of_flat e.hom J hc</span></span>
+<span class="line" id="L870"><a class="ln" href="#L870">870</a><span></span></span>
+<span class="line" id="L871"><a class="ln" href="#L871">871</a><span>private <span class="keyword">theorem</span> equationPrincipal {R : Type u} [CommRing R] (q : polyGrading R 6 2) :</span></span>
+<span class="line" id="L872"><a class="ln" href="#L872">872</a><span>    Stacks.Divisors.IsLocallyPrincipal (ringEquationIdeal q) := <span class="keyword">by</span></span></span>
+<span class="line" id="L873"><a class="ln" href="#L873">873</a><span>  letI := Stacks.AlgebraicGeometry.ProjTwistDegreeOneCover.isInvertibleModule_twistingSheaf</span></span>
+<span class="line" id="L874"><a class="ln" href="#L874">874</a><span>    (polyGrading R 6) (Stacks.AlgebraicGeometry.ProjTwistRank.degreeOneCover_polyGrading R 6) (2 : ℤ)</span></span>
+<span class="line" id="L875"><a class="ln" href="#L875">875</a><span>  <span class="keyword">exact</span> AlgebraicGeometry.isLocallyPrincipal_zeroScheme _ _ _</span></span>
+<span class="line" id="L876"><a class="ln" href="#L876">876</a><span></span></span>
+<span class="line" id="L877"><a class="ln" href="#L877">877</a><span>private <span class="keyword">theorem</span> relativeNext {R : Type u} [CommRing R] [IsNoetherianRing R]</span></span>
+<span class="line" id="L878"><a class="ln" href="#L878">878</a><span>    (I : (AlgebraicGeometry.Proj (polyGrading R 6)).IdealSheafData) (q : polyGrading R 6 2)</span></span>
+<span class="line" id="L879"><a class="ln" href="#L879">879</a><span>    [Flat (I.subschemeι ≫ projToSpecCoeff R 6)] [LocallyOfFinitePresentation (I.subschemeι ≫ projToSpecCoeff R 6)]</span></span>
+<span class="line" id="L880"><a class="ln" href="#L880">880</a><span>    (fib : ∀ (K : Type u) [Field K] (h : R →+* K), Stacks.Divisors.IsEffectiveCartierDivisor</span></span>
+<span class="line" id="L881"><a class="ln" href="#L881">881</a><span>      ((ringEquationIdeal (mapEquation h q)).comap (I.comap (projModelMap 6 h)).subschemeι)) :</span></span>
+<span class="line" id="L882"><a class="ln" href="#L882">882</a><span>    Stacks.Divisors.IsRelativeEffectiveCartierDivisor (I.subschemeι ≫ projToSpecCoeff R 6)</span></span>
+<span class="line" id="L883"><a class="ln" href="#L883">883</a><span>      ((ringEquationIdeal q).comap I.subschemeι) := <span class="keyword">by</span></span></span>
+<span class="line" id="L884"><a class="ln" href="#L884">884</a><span>  <span class="keyword">let</span> f := I.subschemeι ≫ projToSpecCoeff R 6</span></span>
+<span class="line" id="L885"><a class="ln" href="#L885">885</a><span>  <span class="keyword">let</span> D := (ringEquationIdeal q).comap I.subschemeι</span></span>
+<span class="line" id="L886"><a class="ln" href="#L886">886</a><span>  refine Stacks.Divisors.isRelativeEffectiveCartierDivisor_of_isLocallyPrincipal_of_fibres f D</span></span>
+<span class="line" id="L887"><a class="ln" href="#L887">887</a><span>    (Stacks.Divisors.isLocallyPrincipal_comap I.subschemeι _ (equationPrincipal q)) ?_</span></span>
+<span class="line" id="L888"><a class="ln" href="#L888">888</a><span>  <span class="keyword">intro</span> a</span></span>
+<span class="line" id="L889"><a class="ln" href="#L889">889</a><span>  <span class="keyword">let</span> K := (Spec (.of R)).residueField a</span></span>
+<span class="line" id="L890"><a class="ln" href="#L890">890</a><span>  <span class="keyword">let</span> h : R →+* K := (Spec.preimage ((Spec (.of R)).fromSpecResidueField a)).hom</span></span>
+<span class="line" id="L891"><a class="ln" href="#L891">891</a><span>  <span class="keyword">let</span> J := I.comap (projModelMap 6 h)</span></span>
+<span class="line" id="L892"><a class="ln" href="#L892">892</a><span>  <span class="keyword">have</span> ambient : IsPullback (projModelMap 6 h) (projToSpecCoeff K 6) (projToSpecCoeff R 6)</span></span>
+<span class="line" id="L893"><a class="ln" href="#L893">893</a><span>      ((Spec (.of R)).fromSpecResidueField a) := <span class="keyword">by</span></span></span>
+<span class="line" id="L894"><a class="ln" href="#L894">894</a><span>    <span class="keyword">have</span> e : Spec.map (CommRingCat.ofHom h) = (Spec (.of R)).fromSpecResidueField a := Spec.map_preimage _</span></span>
+<span class="line" id="L895"><a class="ln" href="#L895">895</a><span>    <span class="keyword">exact</span> e ▸ relativeAmbientSquare h</span></span>
+<span class="line" id="L896"><a class="ln" href="#L896">896</a><span>  obtain ⟨w,sq⟩ := GenusFour.Family.squareOfComap (projModelMap 6 h) I J rfl</span></span>
+<span class="line" id="L897"><a class="ln" href="#L897">897</a><span>  <span class="keyword">have</span> outer := sq.paste_vert ambient</span></span>
+<span class="line" id="L898"><a class="ln" href="#L898">898</a><span>  <span class="keyword">have</span> comp : D.comap w = (ringEquationIdeal (mapEquation h q)).comap J.subschemeι := <span class="keyword">by</span></span></span>
+<span class="line" id="L899"><a class="ln" href="#L899">899</a><span>    change ((ringEquationIdeal q).comap I.subschemeι).comap w = _</span></span>
+<span class="line" id="L900"><a class="ln" href="#L900">900</a><span>    <span class="keyword">rw</span> [← Scheme.IdealSheafData.comap_comp,sq.w,Scheme.IdealSheafData.comap_comp,</span></span>
+<span class="line" id="L901"><a class="ln" href="#L901">901</a><span>      comap_ringEquationIdeal h q (mapEquation h q) rfl]</span></span>
+<span class="line" id="L902"><a class="ln" href="#L902">902</a><span>  <span class="keyword">exact</span> cartierTransfer D outer.isoPullback.symm w (f.fiberι a) outer.isoPullback_inv_fst _</span></span>
+<span class="line" id="L903"><a class="ln" href="#L903">903</a><span>    comp (fib K h)</span></span>
+<span class="line" id="L904"><a class="ln" href="#L904">904</a><span></span></span>
+<span class="line" id="L905"><a class="ln" href="#L905">905</a><span>private <span class="keyword">theorem</span> dimensionTransport {X Y : Scheme.{u}} {f g : X ⟶ Y}</span></span>
+<span class="line" id="L906"><a class="ln" href="#L906">906</a><span>    [LocallyOfFiniteType f] [LocallyOfFiniteType g] {n : ℕ} (e : f=g)</span></span>
+<span class="line" id="L907"><a class="ln" href="#L907">907</a><span>    (flat : Flat f) (dim : RelativeDimension f n) : Flat g ∧ RelativeDimension g n := <span class="keyword">by</span></span></span>
+<span class="line" id="L908"><a class="ln" href="#L908">908</a><span>  cases e</span></span>
+<span class="line" id="L909"><a class="ln" href="#L909">909</a><span>  <span class="keyword">exact</span> ⟨flat,dim⟩</span></span>
+<span class="line" id="L910"><a class="ln" href="#L910">910</a><span></span></span>
+<span class="line" id="L911"><a class="ln" href="#L911">911</a><span>private <span class="keyword">theorem</span> relative_step {X Y : Scheme.{u}} (p : X ⟶ Y) [LocallyOfFiniteType p]</span></span>
+<span class="line" id="L912"><a class="ln" href="#L912">912</a><span>    (I J : X.IdealSheafData) (n : ℕ) (dim : RelativeDimension (I.subschemeι ≫ p) (n+1))</span></span>
+<span class="line" id="L913"><a class="ln" href="#L913">913</a><span>    (rel : Stacks.Divisors.IsRelativeEffectiveCartierDivisor (I.subschemeι ≫ p) (J.comap I.subschemeι)) :</span></span>
+<span class="line" id="L914"><a class="ln" href="#L914">914</a><span>    Flat ((I ⊔ J).subschemeι ≫ p) ∧ RelativeDimension ((I ⊔ J).subschemeι ≫ p) n := <span class="keyword">by</span></span></span>
+<span class="line" id="L915"><a class="ln" href="#L915">915</a><span>  <span class="keyword">let</span> D := J.comap I.subschemeι</span></span>
+<span class="line" id="L916"><a class="ln" href="#L916">916</a><span>  <span class="keyword">let</span> i := D.subschemeι ≫ I.subschemeι</span></span>
+<span class="line" id="L917"><a class="ln" href="#L917">917</a><span>  <span class="keyword">have</span> next := relativeDimension_of_isRelativeEffectiveCartierDivisor (I.subschemeι ≫ p) n dim D rel</span></span>
+<span class="line" id="L918"><a class="ln" href="#L918">918</a><span>  letI : Flat (D.subschemeι ≫ I.subschemeι ≫ p) := rel.2</span></span>
+<span class="line" id="L919"><a class="ln" href="#L919">919</a><span>  <span class="keyword">have</span> ker : i.ker = I ⊔ J := <span class="keyword">by</span></span></span>
+<span class="line" id="L920"><a class="ln" href="#L920">920</a><span>    change ((J.comap I.subschemeι).subschemeι ≫ I.subschemeι).ker = _</span></span>
+<span class="line" id="L921"><a class="ln" href="#L921">921</a><span>    <span class="keyword">rw</span> [Scheme.Hom.ker_comp,Scheme.IdealSheafData.ker_subschemeι,Stacks.IdealSheaf.map_comap_of_isClosedImmersion,</span></span>
+<span class="line" id="L922"><a class="ln" href="#L922">922</a><span>      Scheme.IdealSheafData.ker_subschemeι,sup_comm]</span></span>
+<span class="line" id="L923"><a class="ln" href="#L923">923</a><span>  <span class="keyword">have</span> both := ker.trans (Scheme.IdealSheafData.ker_subschemeι (I ⊔ J)).symm</span></span>
+<span class="line" id="L924"><a class="ln" href="#L924">924</a><span>  <span class="keyword">let</span> l := IsClosedImmersion.lift i (I ⊔ J).subschemeι both.le</span></span>
+<span class="line" id="L925"><a class="ln" href="#L925">925</a><span>  letI : IsIso l := IsClosedImmersion.isIso_lift i (I ⊔ J).subschemeι both</span></span>
+<span class="line" id="L926"><a class="ln" href="#L926">926</a><span>  <span class="keyword">have</span> e : l ≫ D.subschemeι ≫ I.subschemeι ≫ p = (I ⊔ J).subschemeι ≫ p := calc</span></span>
+<span class="line" id="L927"><a class="ln" href="#L927">927</a><span>    _ = (l ≫ i) ≫ p := <span class="keyword">by</span> <span class="keyword">simp</span> [i]</span></span>
+<span class="line" id="L928"><a class="ln" href="#L928">928</a><span>    _ = _ := congrArg (fun t =&gt; t ≫ p) (IsClosedImmersion.lift_fac i (I ⊔ J).subschemeι both.le)</span></span>
+<span class="line" id="L929"><a class="ln" href="#L929">929</a><span>  <span class="keyword">exact</span> dimensionTransport e inferInstance (RelativeDimension.comp_isOpenImmersion l _ next)</span></span>
+<span class="line" id="L930"><a class="ln" href="#L930">930</a><span></span></span>
+<span class="line" id="L931"><a class="ln" href="#L931">931</a><span>attribute [local <span class="keyword">instance</span>] tripleProjection_proper tripleProjection_lfp</span></span>
+<span class="line" id="L932"><a class="ln" href="#L932">932</a><span></span></span>
+<span class="line" id="L933"><a class="ln" href="#L933">933</a><span><span class="keyword">theorem</span> flat_relativeDimension_of_regularCoefficient_unit {R : Type u} [CommRing R] [IsNoetherianRing R]</span></span>
+<span class="line" id="L934"><a class="ln" href="#L934">934</a><span>    (q r s : polyGrading R 6 2) (unit : IsUnit (regularCoefficient q.val r.val s.val)) :</span></span>
+<span class="line" id="L935"><a class="ln" href="#L935">935</a><span>    Flat (tripleProjection q r s) ∧ RelativeDimension (tripleProjection q r s) 3 := <span class="keyword">by</span></span></span>
+<span class="line" id="L936"><a class="ln" href="#L936">936</a><span>  <span class="keyword">let</span> p := projToSpecCoeff R 6</span></span>
+<span class="line" id="L937"><a class="ln" href="#L937">937</a><span>  <span class="keyword">let</span> Q := ringEquationIdeal q</span></span>
+<span class="line" id="L938"><a class="ln" href="#L938">938</a><span>  <span class="keyword">let</span> T := ringEquationIdeal r</span></span>
+<span class="line" id="L939"><a class="ln" href="#L939">939</a><span>  <span class="keyword">let</span> U := ringEquationIdeal s</span></span>
+<span class="line" id="L940"><a class="ln" href="#L940">940</a><span>  letI : SmoothOfRelativeDimension 6 p := Stacks.AlgebraicGeometry.ProjPolyChart.smoothOfRelativeDimension_projToSpecCoeff R 6</span></span>
+<span class="line" id="L941"><a class="ln" href="#L941">941</a><span>  letI : Smooth p := SmoothOfRelativeDimension.smooth 6 p</span></span>
+<span class="line" id="L942"><a class="ln" href="#L942">942</a><span>  letI : IsLocallyNoetherian (AlgebraicGeometry.Proj (polyGrading R 6)) := LocallyOfFiniteType.isLocallyNoetherian p</span></span>
+<span class="line" id="L943"><a class="ln" href="#L943">943</a><span>  <span class="keyword">have</span> all {K : Type u} [Field K] (h : R →+* K) := regularFieldCuts</span></span>
+<span class="line" id="L944"><a class="ln" href="#L944">944</a><span>    (mapEquation h q) (mapEquation h r) (mapEquation h s)</span></span>
+<span class="line" id="L945"><a class="ln" href="#L945">945</a><span>    (regularTriple_of_regularCoefficient_ne_zero _ _ _ (<span class="keyword">by</span></span></span>
+<span class="line" id="L946"><a class="ln" href="#L946">946</a><span>      change regularCoefficient (MvPolynomial.map h _) (MvPolynomial.map h _) (MvPolynomial.map h _) ≠ 0</span></span>
+<span class="line" id="L947"><a class="ln" href="#L947">947</a><span>      <span class="keyword">rw</span> [regularCoefficient_map]</span></span>
+<span class="line" id="L948"><a class="ln" href="#L948">948</a><span>      <span class="keyword">exact</span> (unit.map h).ne_zero))</span></span>
+<span class="line" id="L949"><a class="ln" href="#L949">949</a><span>  <span class="keyword">have</span> first : Stacks.Divisors.IsRelativeEffectiveCartierDivisor p Q := <span class="keyword">by</span></span></span>
+<span class="line" id="L950"><a class="ln" href="#L950">950</a><span>    refine Stacks.Divisors.isRelativeEffectiveCartierDivisor_of_isLocallyPrincipal_of_fibres p Q (equationPrincipal q) ?_</span></span>
+<span class="line" id="L951"><a class="ln" href="#L951">951</a><span>    <span class="keyword">intro</span> a</span></span>
+<span class="line" id="L952"><a class="ln" href="#L952">952</a><span>    <span class="keyword">let</span> K := (Spec (.of R)).residueField a</span></span>
+<span class="line" id="L953"><a class="ln" href="#L953">953</a><span>    <span class="keyword">let</span> h : R →+* K := (Spec.preimage ((Spec (.of R)).fromSpecResidueField a)).hom</span></span>
+<span class="line" id="L954"><a class="ln" href="#L954">954</a><span>    <span class="keyword">have</span> ambient : IsPullback (projModelMap 6 h) (projToSpecCoeff K 6) p ((Spec (.of R)).fromSpecResidueField a) := <span class="keyword">by</span></span></span>
+<span class="line" id="L955"><a class="ln" href="#L955">955</a><span>      <span class="keyword">have</span> e : Spec.map (CommRingCat.ofHom h) = (Spec (.of R)).fromSpecResidueField a := Spec.map_preimage _</span></span>
+<span class="line" id="L956"><a class="ln" href="#L956">956</a><span>      <span class="keyword">exact</span> e ▸ relativeAmbientSquare h</span></span>
+<span class="line" id="L957"><a class="ln" href="#L957">957</a><span>    <span class="keyword">exact</span> cartierTransfer Q ambient.isoPullback.symm (projModelMap 6 h) (p.fiberι a)</span></span>
+<span class="line" id="L958"><a class="ln" href="#L958">958</a><span>      ambient.isoPullback_inv_fst _ (comap_ringEquationIdeal h q (mapEquation h q) rfl) (all h).1</span></span>
+<span class="line" id="L959"><a class="ln" href="#L959">959</a><span>  letI : Flat (Q.subschemeι ≫ p) := first.2</span></span>
+<span class="line" id="L960"><a class="ln" href="#L960">960</a><span>  <span class="keyword">have</span> second := relativeNext Q r (fun K _ h =&gt; <span class="keyword">by</span></span></span>
+<span class="line" id="L961"><a class="ln" href="#L961">961</a><span>    change Stacks.Divisors.IsEffectiveCartierDivisor ((ringEquationIdeal (mapEquation h r)).comap</span></span>
+<span class="line" id="L962"><a class="ln" href="#L962">962</a><span>      ((ringEquationIdeal q).comap (projModelMap 6 h)).subschemeι)</span></span>
+<span class="line" id="L963"><a class="ln" href="#L963">963</a><span>    <span class="keyword">rw</span> [comap_ringEquationIdeal h q (mapEquation h q) rfl]</span></span>
+<span class="line" id="L964"><a class="ln" href="#L964">964</a><span>    <span class="keyword">exact</span> (all h).2.1)</span></span>
+<span class="line" id="L965"><a class="ln" href="#L965">965</a><span>  <span class="keyword">have</span> dimP : RelativeDimension p 6 := relativeDimension_of_open_square (𝟙 _) p p (𝟙 _) (<span class="keyword">by</span> <span class="keyword">simp</span>)</span></span>
+<span class="line" id="L966"><a class="ln" href="#L966">966</a><span>    (fun x =&gt; fiberDimensionAt_eq_of_smoothOfRelativeDimension p 6 x)</span></span>
+<span class="line" id="L967"><a class="ln" href="#L967">967</a><span>  <span class="keyword">have</span> dimQ := relativeDimension_of_isRelativeEffectiveCartierDivisor p 5 dimP Q first</span></span>
+<span class="line" id="L968"><a class="ln" href="#L968">968</a><span>  obtain ⟨flat2,dim2⟩ := relative_step p Q T 4 dimQ second</span></span>
+<span class="line" id="L969"><a class="ln" href="#L969">969</a><span>  letI : Flat ((Q ⊔ T).subschemeι ≫ p) := flat2</span></span>
+<span class="line" id="L970"><a class="ln" href="#L970">970</a><span>  <span class="keyword">apply</span> relative_step p (Q ⊔ T) U 3 dim2</span></span>
+<span class="line" id="L971"><a class="ln" href="#L971">971</a><span>  <span class="keyword">apply</span> relativeNext (Q ⊔ T) s</span></span>
+<span class="line" id="L972"><a class="ln" href="#L972">972</a><span>  <span class="keyword">intro</span> K _ h</span></span>
+<span class="line" id="L973"><a class="ln" href="#L973">973</a><span>  change Stacks.Divisors.IsEffectiveCartierDivisor ((ringEquationIdeal (mapEquation h s)).comap</span></span>
+<span class="line" id="L974"><a class="ln" href="#L974">974</a><span>    (((ringEquationIdeal q) ⊔ ringEquationIdeal r).comap (projModelMap 6 h)).subschemeι)</span></span>
+<span class="line" id="L975"><a class="ln" href="#L975">975</a><span>  <span class="keyword">rw</span> [Scheme.IdealSheafData.comap_sup,comap_ringEquationIdeal h q (mapEquation h q) rfl,</span></span>
+<span class="line" id="L976"><a class="ln" href="#L976">976</a><span>    comap_ringEquationIdeal h r (mapEquation h r) rfl]</span></span>
+<span class="line" id="L977"><a class="ln" href="#L977">977</a><span>  <span class="keyword">exact</span> (all h).2.2</span></span>
+<span class="line" id="L978"><a class="ln" href="#L978">978</a><span></span></span>
+<span class="line" id="L979"><a class="ln" href="#L979">979</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L980"><a class="ln" href="#L980">980</a><span><span class="keyword">end</span> FanoThreefolds.PanelE.GenusFive.Family</span></span>
+<span class="line" id="L981"><a class="ln" href="#L981">981</a><span></span></span>
+<span class="line" id="L982"><a class="ln" href="#L982">982</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L983"><a class="ln" href="#L983">983</a><span></span></span>
+<span class="line" id="L984"><a class="ln" href="#L984">984</a><span>section</span></span>
+<span class="line" id="L985"><a class="ln" href="#L985">985</a><span></span></span>
+<span class="line" id="L986"><a class="ln" href="#L986">986</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory CategoryTheory.Limits</span></span>
+<span class="line" id="L987"><a class="ln" href="#L987">987</a><span><span class="keyword">open</span> Stacks.AlgebraicGeometry.ProjPolyChart (polyGrading projToSpecCoeff)</span></span>
+<span class="line" id="L988"><a class="ln" href="#L988">988</a><span></span></span>
+<span class="line" id="L989"><a class="ln" href="#L989">989</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelE.GenusFive.Family</span></span>
+<span class="line" id="L990"><a class="ln" href="#L990">990</a><span>universe u</span></span>
+<span class="line" id="L991"><a class="ln" href="#L991">991</a><span>attribute [local <span class="keyword">instance</span>] MvPolynomial.gradedAlgebra tripleProjection_proper tripleProjection_lfp</span></span>
+<span class="line" id="L992"><a class="ln" href="#L992">992</a><span><span class="keyword">noncomputable</span> section</span></span>
+<span class="line" id="L993"><a class="ln" href="#L993">993</a><span></span></span>
+<span class="line" id="L994"><a class="ln" href="#L994">994</a><span><span class="keyword">theorem</span> smoothDimension_good {R : Type u} [CommRing R] [IsNoetherianRing R]</span></span>
+<span class="line" id="L995"><a class="ln" href="#L995">995</a><span>    (q r s : polyGrading R 6 2) (unit : IsUnit (regularCoefficient q.val r.val s.val)) :</span></span>
+<span class="line" id="L996"><a class="ln" href="#L996">996</a><span>    <span class="keyword">let</span> f := tripleProjection q r s</span></span>
+<span class="line" id="L997"><a class="ln" href="#L997">997</a><span>    SmoothOfRelativeDimension 3 (f ∣_ SexticParameters.fullSmoothOpen f) := <span class="keyword">by</span></span></span>
+<span class="line" id="L998"><a class="ln" href="#L998">998</a><span>  <span class="keyword">intro</span> f</span></span>
+<span class="line" id="L999"><a class="ln" href="#L999">999</a><span>  <span class="keyword">let</span> U := SexticParameters.fullSmoothOpen f</span></span>
+<span class="line" id="L1000"><a class="ln" href="#L1000">1000</a><span>  <span class="keyword">have</span> dim := (flat_relativeDimension_of_regularCoefficient_unit q r s unit).2</span></span>
+<span class="line" id="L1001"><a class="ln" href="#L1001">1001</a><span>  <span class="keyword">have</span> loc := Scheme.Hom.smoothLocus_eq_preimage_of_isPullback</span></span>
+<span class="line" id="L1002"><a class="ln" href="#L1002">1002</a><span>    (isPullback_morphismRestrict f U).flip (Or.inr (inferInstance : Flat U.ι))</span></span>
+<span class="line" id="L1003"><a class="ln" href="#L1003">1003</a><span>  letI : Smooth (f ∣_ U) := <span class="keyword">by</span></span></span>
+<span class="line" id="L1004"><a class="ln" href="#L1004">1004</a><span>    <span class="keyword">rw</span> [← Scheme.Hom.smoothLocus_eq_top_iff,loc]</span></span>
+<span class="line" id="L1005"><a class="ln" href="#L1005">1005</a><span>    <span class="keyword">apply</span> top_le_iff.mp</span></span>
+<span class="line" id="L1006"><a class="ln" href="#L1006">1006</a><span>    <span class="keyword">intro</span> x _</span></span>
+<span class="line" id="L1007"><a class="ln" href="#L1007">1007</a><span>    change x.1 ∈ f.smoothLocus</span></span>
+<span class="line" id="L1008"><a class="ln" href="#L1008">1008</a><span>    by_contra h</span></span>
+<span class="line" id="L1009"><a class="ln" href="#L1009">1009</a><span>    <span class="keyword">exact</span> x.2 ⟨x.1,h,rfl⟩</span></span>
+<span class="line" id="L1010"><a class="ln" href="#L1010">1010</a><span>  <span class="keyword">apply</span> Stacks.Smooth.smoothOfRelativeDimension_of_fiberDimensionAt_eq (f ∣_ U) 3</span></span>
+<span class="line" id="L1011"><a class="ln" href="#L1011">1011</a><span>  <span class="keyword">intro</span> z</span></span>
+<span class="line" id="L1012"><a class="ln" href="#L1012">1012</a><span>  <span class="keyword">rw</span> [fiberDimensionAt_eq_of_open_square (f ⁻¹ᵁ U).ι f (f ∣_ U) U.ι (morphismRestrict_ι f U).symm z]</span></span>
+<span class="line" id="L1013"><a class="ln" href="#L1013">1013</a><span>  <span class="keyword">exact</span> topologicalKrullDimAt_fiber_eq_of_relativeDimension f ⊤ 3</span></span>
+<span class="line" id="L1014"><a class="ln" href="#L1014">1014</a><span>    (RelativeDimension.comp_isOpenImmersion (⊤ : (ambientTriple q r s).subscheme.Opens).ι f dim) _ trivial</span></span>
+<span class="line" id="L1015"><a class="ln" href="#L1015">1015</a><span></span></span>
+<span class="line" id="L1016"><a class="ln" href="#L1016">1016</a><span></span></span>
+<span class="line" id="L1017"><a class="ln" href="#L1017">1017</a><span><span class="keyword">variable</span> (k : Type u) [Field k]</span></span>
+<span class="line" id="L1018"><a class="ln" href="#L1018">1018</a><span></span></span>
+<span class="line" id="L1019"><a class="ln" href="#L1019">1019</a><span><span class="keyword">def</span> denominator : Coeff k :=</span></span>
+<span class="line" id="L1020"><a class="ln" href="#L1020">1020</a><span>  regularCoefficient (universalForm k 0).val (universalForm k 1).val (universalForm k 2).val</span></span>
+<span class="line" id="L1021"><a class="ln" href="#L1021">1021</a><span><span class="keyword">abbrev</span> ChartRing := Localization.Away (denominator k)</span></span>
+<span class="line" id="L1022"><a class="ln" href="#L1022">1022</a><span><span class="keyword">abbrev</span> chartMap : Spec (.of (ChartRing k)) ⟶ Space k :=</span></span>
+<span class="line" id="L1023"><a class="ln" href="#L1023">1023</a><span>  Spec.map (CommRingCat.ofHom (algebraMap (Coeff k) (ChartRing k)))</span></span>
+<span class="line" id="L1024"><a class="ln" href="#L1024">1024</a><span><span class="keyword">abbrev</span> chartEquation (i : Fin 3) := mapEquation (algebraMap (Coeff k) (ChartRing k)) (universalForm k i)</span></span>
+<span class="line" id="L1025"><a class="ln" href="#L1025">1025</a><span><span class="keyword">abbrev</span> chartProjection := tripleProjection (chartEquation k 0) (chartEquation k 1) (chartEquation k 2)</span></span>
+<span class="line" id="L1026"><a class="ln" href="#L1026">1026</a><span><span class="keyword">abbrev</span> chartSmoothOpen := SexticParameters.fullSmoothOpen (chartProjection k)</span></span>
+<span class="line" id="L1027"><a class="ln" href="#L1027">1027</a><span></span></span>
+<span class="line" id="L1028"><a class="ln" href="#L1028">1028</a><span><span class="keyword">def</span> goodOpen : (Space k).Opens := ((chartSmoothOpen k).ι ≫ chartMap k).opensRange</span></span>
+<span class="line" id="L1029"><a class="ln" href="#L1029">1029</a><span></span></span>
+<span class="line" id="L1030"><a class="ln" href="#L1030">1030</a><span><span class="keyword">theorem</span> chartUnit : IsUnit (regularCoefficient (chartEquation k 0).val (chartEquation k 1).val (chartEquation k 2).val) := <span class="keyword">by</span></span></span>
+<span class="line" id="L1031"><a class="ln" href="#L1031">1031</a><span>  change IsUnit (regularCoefficient (MvPolynomial.map _ _) (MvPolynomial.map _ _) (MvPolynomial.map _ _))</span></span>
+<span class="line" id="L1032"><a class="ln" href="#L1032">1032</a><span>  <span class="keyword">rw</span> [regularCoefficient_map]</span></span>
+<span class="line" id="L1033"><a class="ln" href="#L1033">1033</a><span>  <span class="keyword">exact</span> IsLocalization.Away.algebraMap_isUnit (denominator k)</span></span>
+<span class="line" id="L1034"><a class="ln" href="#L1034">1034</a><span></span></span>
+<span class="line" id="L1035"><a class="ln" href="#L1035">1035</a><span><span class="keyword">theorem</span> goodOpen_relativeSmooth :</span></span>
+<span class="line" id="L1036"><a class="ln" href="#L1036">1036</a><span>    SmoothOfRelativeDimension 3 (familyMap k ∣_ goodOpen k) := <span class="keyword">by</span></span></span>
+<span class="line" id="L1037"><a class="ln" href="#L1037">1037</a><span>  <span class="keyword">let</span> α := chartMap k</span></span>
+<span class="line" id="L1038"><a class="ln" href="#L1038">1038</a><span>  <span class="keyword">let</span> f := familyMap k</span></span>
+<span class="line" id="L1039"><a class="ln" href="#L1039">1039</a><span>  <span class="keyword">let</span> h := chartProjection k</span></span>
+<span class="line" id="L1040"><a class="ln" href="#L1040">1040</a><span>  <span class="keyword">let</span> V := chartSmoothOpen k</span></span>
+<span class="line" id="L1041"><a class="ln" href="#L1041">1041</a><span>  obtain ⟨v,sq⟩ := tripleBaseChange (algebraMap (Coeff k) (ChartRing k))</span></span>
+<span class="line" id="L1042"><a class="ln" href="#L1042">1042</a><span>    (universalForm k 0) (universalForm k 1) (universalForm k 2) (chartEquation k 0) (chartEquation k 1) (chartEquation k 2) rfl rfl rfl</span></span>
+<span class="line" id="L1043"><a class="ln" href="#L1043">1043</a><span>  <span class="keyword">have</span> s : IsPullback ((h ⁻¹ᵁ V).ι ≫ v) (h ∣_ V) f (V.ι ≫ α) :=</span></span>
+<span class="line" id="L1044"><a class="ln" href="#L1044">1044</a><span>    (isPullback_morphismRestrict h V).flip.paste_horiz sq</span></span>
+<span class="line" id="L1045"><a class="ln" href="#L1045">1045</a><span>  <span class="keyword">let</span> P : MorphismProperty Scheme.{u} := @SmoothOfRelativeDimension 3</span></span>
+<span class="line" id="L1046"><a class="ln" href="#L1046">1046</a><span>  <span class="keyword">have</span> localSmooth : P (h ∣_ V) :=</span></span>
+<span class="line" id="L1047"><a class="ln" href="#L1047">1047</a><span>    smoothDimension_good _ _ _ (chartUnit k)</span></span>
+<span class="line" id="L1048"><a class="ln" href="#L1048">1048</a><span>  <span class="keyword">have</span> pulled : P (pullback.snd f (V.ι ≫ α)) := <span class="keyword">by</span></span></span>
+<span class="line" id="L1049"><a class="ln" href="#L1049">1049</a><span>    <span class="keyword">have</span> transported : P (s.isoPullback.inv ≫ (h ∣_ V)) :=</span></span>
+<span class="line" id="L1050"><a class="ln" href="#L1050">1050</a><span>      (P.cancel_left_of_respectsIso s.isoPullback.inv (h ∣_ V)).mpr localSmooth</span></span>
+<span class="line" id="L1051"><a class="ln" href="#L1051">1051</a><span>    <span class="keyword">exact</span> (congrArg (fun m : pullback f (V.ι ≫ α) ⟶ _ =&gt; P m)</span></span>
+<span class="line" id="L1052"><a class="ln" href="#L1052">1052</a><span>      s.isoPullback_inv_snd).mp transported</span></span>
+<span class="line" id="L1053"><a class="ln" href="#L1053">1053</a><span>  <span class="keyword">exact</span> (P.arrow_mk_iso_iff (morphismRestrictOpensRange f (V.ι ≫ α))).mpr pulled</span></span>
+<span class="line" id="L1054"><a class="ln" href="#L1054">1054</a><span></span></span>
+<span class="line" id="L1055"><a class="ln" href="#L1055">1055</a><span><span class="keyword">variable</span> {K : Type u} [Field K] [Algebra k K]</span></span>
+<span class="line" id="L1056"><a class="ln" href="#L1056">1056</a><span></span></span>
+<span class="line" id="L1057"><a class="ln" href="#L1057">1057</a><span><span class="keyword">theorem</span> specialized_denominator (q r s : polyGrading K 6 2) :</span></span>
+<span class="line" id="L1058"><a class="ln" href="#L1058">1058</a><span>    specialize k q r s (denominator k) = regularCoefficient q.val r.val s.val := <span class="keyword">by</span></span></span>
+<span class="line" id="L1059"><a class="ln" href="#L1059">1059</a><span>  obtain ⟨a,b,c⟩ := specialize_forms k q r s</span></span>
+<span class="line" id="L1060"><a class="ln" href="#L1060">1060</a><span>  unfold denominator</span></span>
+<span class="line" id="L1061"><a class="ln" href="#L1061">1061</a><span>  <span class="keyword">rw</span> [← regularCoefficient_map,a,b,c]</span></span>
+<span class="line" id="L1062"><a class="ln" href="#L1062">1062</a><span></span></span>
+<span class="line" id="L1063"><a class="ln" href="#L1063">1063</a><span>private <span class="keyword">theorem</span> unitOfMem (q r s : polyGrading K 6 2)</span></span>
+<span class="line" id="L1064"><a class="ln" href="#L1064">1064</a><span>    (mem : point k q r s (IsLocalRing.closedPoint K) ∈ goodOpen k) :</span></span>
+<span class="line" id="L1065"><a class="ln" href="#L1065">1065</a><span>    IsUnit (specialize k q r s (denominator k)) := <span class="keyword">by</span></span></span>
+<span class="line" id="L1066"><a class="ln" href="#L1066">1066</a><span>  obtain ⟨y,hy⟩ := mem</span></span>
+<span class="line" id="L1067"><a class="ln" href="#L1067">1067</a><span>  <span class="keyword">have</span> inz : point k q r s (IsLocalRing.closedPoint K) ∈ (chartMap k).opensRange :=</span></span>
+<span class="line" id="L1068"><a class="ln" href="#L1068">1068</a><span>    ⟨(chartSmoothOpen k).ι y,hy⟩</span></span>
+<span class="line" id="L1069"><a class="ln" href="#L1069">1069</a><span>  change point k q r s (IsLocalRing.closedPoint K) ∈</span></span>
+<span class="line" id="L1070"><a class="ln" href="#L1070">1070</a><span>    (Spec.map (CommRingCat.ofHom (algebraMap (Coeff k) (ChartRing k)))).opensRange at inz</span></span>
+<span class="line" id="L1071"><a class="ln" href="#L1071">1071</a><span>  <span class="keyword">rw</span> [Scheme.Hom.opensRange_localizationAway (R := .of (Coeff k)) (denominator k)] at inz</span></span>
+<span class="line" id="L1072"><a class="ln" href="#L1072">1072</a><span>  change specialize k q r s (denominator k) ∉ IsLocalRing.maximalIdeal K at inz</span></span>
+<span class="line" id="L1073"><a class="ln" href="#L1073">1073</a><span>  <span class="keyword">exact</span> isUnit_iff_ne_zero.mpr (<span class="keyword">by</span> simpa only [IsLocalRing.maximalIdeal_eq_bot, Ideal.mem_bot] using inz)</span></span>
+<span class="line" id="L1074"><a class="ln" href="#L1074">1074</a><span></span></span>
+<span class="line" id="L1075"><a class="ln" href="#L1075">1075</a><span>/<span class="comment">-- On the resultant chart, the projective family&#x27;s parameter open checks smoothness</span></span></span>
+<span class="line" id="L1076"><a class="ln" href="#L1076">1076</a><span>of the actual intersection, even if the original projective quadric was singular. -/</span></span>
+<span class="line" id="L1077"><a class="ln" href="#L1077">1077</a><span><span class="keyword">theorem</span> point_mem_iff (q r s : polyGrading K 6 2)</span></span>
+<span class="line" id="L1078"><a class="ln" href="#L1078">1078</a><span>    (unit : IsUnit (specialize k q r s (denominator k))) :</span></span>
+<span class="line" id="L1079"><a class="ln" href="#L1079">1079</a><span>    point k q r s (IsLocalRing.closedPoint K) ∈ goodOpen k ↔ Smooth (tripleProjection q r s) := <span class="keyword">by</span></span></span>
+<span class="line" id="L1080"><a class="ln" href="#L1080">1080</a><span>  <span class="keyword">let</span> θ : ChartRing k →+* K := IsLocalization.Away.lift (denominator k) unit</span></span>
+<span class="line" id="L1081"><a class="ln" href="#L1081">1081</a><span>  <span class="keyword">let</span> a := Spec.map (CommRingCat.ofHom θ)</span></span>
+<span class="line" id="L1082"><a class="ln" href="#L1082">1082</a><span>  <span class="keyword">let</span> α := chartMap k</span></span>
+<span class="line" id="L1083"><a class="ln" href="#L1083">1083</a><span>  <span class="keyword">let</span> V := chartSmoothOpen k</span></span>
+<span class="line" id="L1084"><a class="ln" href="#L1084">1084</a><span>  <span class="keyword">have</span> comp : θ.comp (algebraMap (Coeff k) (ChartRing k)) = specialize k q r s :=</span></span>
+<span class="line" id="L1085"><a class="ln" href="#L1085">1085</a><span>    IsLocalization.Away.lift_comp (denominator k) unit</span></span>
+<span class="line" id="L1086"><a class="ln" href="#L1086">1086</a><span>  <span class="keyword">have</span> tri : a ≫ α = point k q r s := <span class="keyword">by</span></span></span>
+<span class="line" id="L1087"><a class="ln" href="#L1087">1087</a><span>    change Spec.map _ ≫ Spec.map _ = _</span></span>
+<span class="line" id="L1088"><a class="ln" href="#L1088">1088</a><span>    <span class="keyword">rw</span> [← Spec.map_comp]</span></span>
+<span class="line" id="L1089"><a class="ln" href="#L1089">1089</a><span>    <span class="keyword">exact</span> congrArg (fun h : Coeff k →+* K =&gt; Spec.map (CommRingCat.ofHom h)) comp</span></span>
+<span class="line" id="L1090"><a class="ln" href="#L1090">1090</a><span>  <span class="keyword">have</span> eqs := specialize_forms k q r s</span></span>
+<span class="line" id="L1091"><a class="ln" href="#L1091">1091</a><span>  <span class="keyword">have</span> ma : MvPolynomial.map θ (chartEquation k 0).val = q.val := <span class="keyword">by</span></span></span>
+<span class="line" id="L1092"><a class="ln" href="#L1092">1092</a><span>    change MvPolynomial.map θ (MvPolynomial.map _ _) = _</span></span>
+<span class="line" id="L1093"><a class="ln" href="#L1093">1093</a><span>    <span class="keyword">rw</span> [MvPolynomial.map_map,comp,eqs.1]</span></span>
+<span class="line" id="L1094"><a class="ln" href="#L1094">1094</a><span>  <span class="keyword">have</span> mb : MvPolynomial.map θ (chartEquation k 1).val = r.val := <span class="keyword">by</span></span></span>
+<span class="line" id="L1095"><a class="ln" href="#L1095">1095</a><span>    change MvPolynomial.map θ (MvPolynomial.map _ _) = _</span></span>
+<span class="line" id="L1096"><a class="ln" href="#L1096">1096</a><span>    <span class="keyword">rw</span> [MvPolynomial.map_map,comp,eqs.2.1]</span></span>
+<span class="line" id="L1097"><a class="ln" href="#L1097">1097</a><span>  <span class="keyword">have</span> mc : MvPolynomial.map θ (chartEquation k 2).val = s.val := <span class="keyword">by</span></span></span>
+<span class="line" id="L1098"><a class="ln" href="#L1098">1098</a><span>    change MvPolynomial.map θ (MvPolynomial.map _ _) = _</span></span>
+<span class="line" id="L1099"><a class="ln" href="#L1099">1099</a><span>    <span class="keyword">rw</span> [MvPolynomial.map_map,comp,eqs.2.2]</span></span>
+<span class="line" id="L1100"><a class="ln" href="#L1100">1100</a><span>  obtain ⟨t,sq⟩ := tripleBaseChange θ (chartEquation k 0) (chartEquation k 1) (chartEquation k 2) q r s ma mb mc</span></span>
+<span class="line" id="L1101"><a class="ln" href="#L1101">1101</a><span>  letI : Flat (chartProjection k) := (flat_relativeDimension_of_regularCoefficient_unit _ _ _ (chartUnit k)).1</span></span>
+<span class="line" id="L1102"><a class="ln" href="#L1102">1102</a><span>  <span class="keyword">have</span> loc := SexticParameters.smoothOpen_field_fibre (chartProjection k) a t (tripleProjection q r s) sq</span></span>
+<span class="line" id="L1103"><a class="ln" href="#L1103">1103</a><span>  <span class="keyword">rw</span> [← loc, ← tri]</span></span>
+<span class="line" id="L1104"><a class="ln" href="#L1104">1104</a><span>  change α (a (IsLocalRing.closedPoint K)) ∈ Set.range (fun z : V =&gt; α (V.ι z)) ↔ _</span></span>
+<span class="line" id="L1105"><a class="ln" href="#L1105">1105</a><span>  constructor</span></span>
+<span class="line" id="L1106"><a class="ln" href="#L1106">1106</a><span>  · rintro ⟨z,hz⟩</span></span>
+<span class="line" id="L1107"><a class="ln" href="#L1107">1107</a><span>    <span class="keyword">have</span> eq := α.isOpenEmbedding.injective hz</span></span>
+<span class="line" id="L1108"><a class="ln" href="#L1108">1108</a><span>    <span class="keyword">exact</span> eq ▸ z.property</span></span>
+<span class="line" id="L1109"><a class="ln" href="#L1109">1109</a><span>  · <span class="keyword">intro</span> hx</span></span>
+<span class="line" id="L1110"><a class="ln" href="#L1110">1110</a><span>    <span class="keyword">exact</span> ⟨⟨a (IsLocalRing.closedPoint K),hx⟩,rfl⟩</span></span>
+<span class="line" id="L1111"><a class="ln" href="#L1111">1111</a><span></span></span>
+<span class="line" id="L1112"><a class="ln" href="#L1112">1112</a><span></span></span>
+<span class="line" id="L1113"><a class="ln" href="#L1113">1113</a><span><span class="keyword">theorem</span> regularTriple_of_mem_goodOpen (q r s : polyGrading K 6 2)</span></span>
+<span class="line" id="L1114"><a class="ln" href="#L1114">1114</a><span>    (hm : point k q r s (IsLocalRing.closedPoint K) ∈ goodOpen k) : RegularTriple q r s := <span class="keyword">by</span></span></span>
+<span class="line" id="L1115"><a class="ln" href="#L1115">1115</a><span>  <span class="keyword">have</span> h := unitOfMem k q r s hm</span></span>
+<span class="line" id="L1116"><a class="ln" href="#L1116">1116</a><span>  <span class="keyword">exact</span> regularTriple_of_regularCoefficient_ne_zero q r s ((specialized_denominator k q r s) ▸ h.ne_zero)</span></span>
+<span class="line" id="L1117"><a class="ln" href="#L1117">1117</a><span></span></span>
+<span class="line" id="L1118"><a class="ln" href="#L1118">1118</a><span><span class="keyword">theorem</span> smooth_of_mem_goodOpen (q r s : polyGrading K 6 2)</span></span>
+<span class="line" id="L1119"><a class="ln" href="#L1119">1119</a><span>    (hm : point k q r s (IsLocalRing.closedPoint K) ∈ goodOpen k) : Smooth (tripleProjection q r s) :=</span></span>
+<span class="line" id="L1120"><a class="ln" href="#L1120">1120</a><span>  (point_mem_iff k q r s (unitOfMem k q r s hm)).mp hm</span></span>
+<span class="line" id="L1121"><a class="ln" href="#L1121">1121</a><span></span></span>
+<span class="line" id="L1122"><a class="ln" href="#L1122">1122</a><span><span class="keyword">theorem</span> example_mem_goodOpen [CharZero k] :</span></span>
+<span class="line" id="L1123"><a class="ln" href="#L1123">1123</a><span>    point k (exampleForm k 0) (exampleForm k 1) (exampleForm k 2) (IsLocalRing.closedPoint k) ∈ goodOpen k := <span class="keyword">by</span></span></span>
+<span class="line" id="L1124"><a class="ln" href="#L1124">1124</a><span>  <span class="keyword">have</span> unit : IsUnit (specialize k (exampleForm k 0) (exampleForm k 1) (exampleForm k 2) (denominator k)) := <span class="keyword">by</span></span></span>
+<span class="line" id="L1125"><a class="ln" href="#L1125">1125</a><span>    <span class="keyword">rw</span> [specialized_denominator]</span></span>
+<span class="line" id="L1126"><a class="ln" href="#L1126">1126</a><span>    <span class="keyword">exact</span> isUnit_iff_ne_zero.mpr (example_regularCoefficient_ne_zero k)</span></span>
+<span class="line" id="L1127"><a class="ln" href="#L1127">1127</a><span>  <span class="keyword">exact</span> (point_mem_iff k _ _ _ unit).mpr (example_smooth k)</span></span>
+<span class="line" id="L1128"><a class="ln" href="#L1128">1128</a><span></span></span>
+<span class="line" id="L1129"><a class="ln" href="#L1129">1129</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L1130"><a class="ln" href="#L1130">1130</a><span><span class="keyword">end</span> FanoThreefolds.PanelE.GenusFive.Family</span></span>
+<span class="line" id="L1131"><a class="ln" href="#L1131">1131</a><span></span></span>
+<span class="line" id="L1132"><a class="ln" href="#L1132">1132</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L1133"><a class="ln" href="#L1133">1133</a><span></span></span></code></pre></main></body></html>
