@@ -3,9 +3,9 @@ window.FANO_GRAPH = {
   "meta": {
     "title": "The rank-one Fano proof map",
     "scope": "A curated mathematical roadmap toward the 17 deformation families of smooth complex Fano threefolds with numerical Picard number one.",
-    "snapshot": "2026-12-07T08:26:35.779455+00:00 · accepted source snapshot",
-    "checkpoint": "e3c5ec36ee0fe2db68a94e2b68e230a95827957f",
-    "updatedAt": "2026-12-07T08:26:35.779455+00:00",
+    "snapshot": "2026-12-07T12:26:22Z · accepted source snapshot",
+    "checkpoint": "9418efe4ecd7c08eaa96e2543cafc26425220020",
+    "updatedAt": "2026-12-07T12:26:22Z",
     "fieldScope": "Final classification over ℂ. Many verified local algebraic theorems hold over algebraically closed fields of characteristic zero at arbitrary Lean universe u; the regular-pair cancellation and chart theorem hold over any field.",
     "versionPins": {
       "Lean": "v4.35.0",
@@ -48,9 +48,10 @@ window.FANO_GRAPH = {
       "The unconditional anticanonical theorem is verified at df9946e. Five new paired suites check 185 distinct declarations and 22 expanded examples; retained dated inventories cover 775 declarations. Uniform fourfold H1 vanishing is not claimed; genus bounds, remaining intrinsic recognition and deformation classification remain open.",
       "Intrinsic genus-three quartic-or-double-quadric recognition is verified at 837564d. Remaining intrinsic recognition claims concern higher genera; the full deformation classification remains open.",
       "Intrinsic genus-four complete quadric-cubic recognition is verified at aa67afb, allowing singular containing quadrics. Higher-genus recognition, genus bounds and the full deformation classification remain open.",
-      "Intrinsic genus-five complete three-quadric recognition is verified at e3c5ec3. All three recognition goals in genera three, four and five have passed their public and independent direct checks. Genus bounds, higher-genus recognition and the full deformation classification remain open."
+      "Intrinsic genus-five complete three-quadric recognition is verified at e3c5ec3. All three recognition goals in genera three, four and five have passed their public and independent direct checks. Genus bounds, higher-genus recognition and the full deformation classification remain open.",
+      "Smooth polarized K3 sections are verified at 9418efe. Extra K3 Picard and Brill–Noether conditions and the Mukai-bundle route remain open."
     ],
-    "mainCheckpoint": "Unconditional anticanonical generation and map, plus full genus-three/four/five recognition verified; genus bounds, higher-genus recognition and deformation classification remain open.",
+    "mainCheckpoint": "Smooth polarized anticanonical K3 sections, unconditional anticanonical generation/map and low-genus intrinsic recognition are verified. Graded-ring presentations, genus bounds, higher-genus and deformation classification remain open.",
     "bookPdfPages": 117,
     "bookPdfSha256": "ed8bf4110870891220f33b78522dfda593a39d0e51427e34ddf8c9b86c9378f1"
   },
@@ -83,7 +84,7 @@ window.FANO_GRAPH = {
       "id": "E",
       "title": "The ten index-one genera",
       "bookPage": 104,
-      "description": "Unconditional anticanonical generation and the complete embedding-or-degree-two-map alternative are verified over the original field. The full genus-two package, supplied genus-three models and quartic family, and supplied genus-four/five complete intersections with nonempty smooth families are verified. Intrinsic genus-three recognition, including its smooth double-quadric alternative, is also verified. Full intrinsic genus-four quadric-cubic recognition is also verified. Full intrinsic genus-five three-quadric recognition is also verified. Genus bounds, higher-genus recognition and deformation certificates remain open."
+      "description": "Unconditional anticanonical generation and the complete embedding-or-degree-two-map alternative are verified over the original field. The full genus-two package, supplied genus-three models and quartic family, and supplied genus-four/five complete intersections with nonempty smooth families are verified. Intrinsic genus-three recognition, including its smooth double-quadric alternative, is also verified. Full intrinsic genus-four quadric-cubic recognition is also verified. Full intrinsic genus-five three-quadric recognition is also verified. Genus bounds, higher-genus recognition and deformation certificates remain open. Smooth polarized anticanonical K3 sections are also verified; the additional Picard/Brill–Noether inputs for Mukai bundles remain open."
     },
     {
       "id": "F",
@@ -3410,36 +3411,33 @@ window.FANO_GRAPH = {
     {
       "id": "k3-sections",
       "title": "K3 anticanonical sections",
-      "statement": "Construct and control suitable smooth anticanonical K3 sections in the cases required by the chosen high-genus proof.",
+      "statement": "Every smooth projective rank-one exact-index-one Fano threefold over its original algebraically closed characteristic-zero field admits a smooth integral anticanonical K3 section with its actual ample restricted polarization.",
       "hypotheses": [
-        "X is a smooth projective integral threefold over an algebraically closed field k of characteristic zero.",
-        "Statements are intended at arbitrary Lean universe u unless this node explicitly restricts to ℂ.",
-        "The conventional numerical Picard number ρ(X) is one.",
-        "Pic(X)=ℤ[H], with H primitive and ample; −K_X = rH.",
-        "r=1; additional section conditions are to be derived, not assumed without proof.",
-        "X is Fano: its actual anticanonical invertible sheaf ω_X⁻¹ is ample."
+        "The original field k is algebraically closed of characteristic zero, at arbitrary Lean universe.",
+        "X is a smooth projective integral threefold with numerical Picard number one.",
+        "The actual anticanonical invertible sheaf A is ample and has exact integral index one."
       ],
-      "conclusion": "Construct and control suitable smooth anticanonical K3 sections in the cases required by the chosen high-genus proof.",
-      "status": "planned",
-      "origin": "unassigned",
+      "conclusion": "Every smooth projective rank-one exact-index-one Fano threefold over its original algebraically closed characteristic-zero field admits a smooth integral anticanonical K3 section with its actual ample restricted polarization.",
+      "status": "verified",
+      "origin": "project",
       "panels": [
         "E"
       ],
       "family": "index1",
-      "details": "Prove smoothness, trivial canonical bundle, H¹(O)=0, polarization and the exact Picard/Brill–Noether conditions used downstream.",
-      "leanDeclarations": [],
+      "details": "Constructs a nonzero regular section of the actual anticanonical sheaf. Its zero scheme is smooth and integral of dimension two. The actual second relative differential forms are isomorphic to the structure sheaf and H¹(O)=0. The restricted anticanonical line is ample, its self-intersection equals A³ on the original threefold, and H⁰(X,A) → H⁰(S,A|S) is surjective. All assertions are over the original field at arbitrary universe. The construction uses the verified low-genus polarized models and the general anticanonical map, then Bertini, adjunction and cohomology.",
+      "leanDeclarations": [
+        "FanoThreefolds.PanelE.API20261207.k3SectionsStatement_proved"
+      ],
       "evidence": [
         {
-          "label": "Project source and documentation records retained locally.",
-          "kind": "source"
-        },
-        {
-          "label": "Bayer–Kuznetsov–Macrì, Mukai bundles on Fano threefolds",
-          "url": "https://arxiv.org/abs/2402.07154",
-          "kind": "literature"
+          "kind": "verification",
+          "label": "Accepted source 9418efe: original-field arbitrary-universe target, independent expansion, public import, standard-three-axiom audits and separate direct Lean replay passed."
         }
       ],
-      "caveats": [],
+      "caveats": [
+        "This is an existence theorem for a suitable member; it does not assert that every anticanonical member is smooth.",
+        "No Picard-rank-one or Brill–Noether assertion about the K3 surface is proved here. Additional conditions needed for the open Mukai-bundle route remain separate obligations."
+      ],
       "dependencies": [
         "anticanonical-map"
       ],
@@ -3464,7 +3462,7 @@ window.FANO_GRAPH = {
         "E"
       ],
       "family": "index1",
-      "details": "Literature target in the local roadmap. “Planned” means no matching verified local endpoint is recorded; it does not assert that the result is absent from all Lean libraries.",
+      "details": "Literature target in the local roadmap. “Planned” means no matching verified local endpoint is recorded; it does not assert that the result is absent from all Lean libraries. Smooth polarized anticanonical K3 sections are now available. Additional Picard/Brill–Noether inputs and the construction and extension of the required Mukai bundles remain open.",
       "leanDeclarations": [],
       "evidence": [
         {
@@ -3477,7 +3475,9 @@ window.FANO_GRAPH = {
           "kind": "literature"
         }
       ],
-      "caveats": [],
+      "caveats": [
+        "The verified K3-section theorem supplies no K3 Picard-rank-one or Brill–Noether conclusion."
+      ],
       "dependencies": [
         "k3-sections"
       ],
