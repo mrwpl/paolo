@@ -3,9 +3,9 @@ window.FANO_GRAPH = {
   "meta": {
     "title": "The rank-one Fano proof map",
     "scope": "A curated mathematical roadmap toward the 17 deformation families of smooth complex Fano threefolds with numerical Picard number one.",
-    "snapshot": "2026-12-07T06:05:26.079695+00:00 · accepted source snapshot",
-    "checkpoint": "aa67afbc54d5bf72c0950d79890e90125f9178ad",
-    "updatedAt": "2026-12-07T06:05:26.079695+00:00",
+    "snapshot": "2026-12-07T08:26:35.779455+00:00 · accepted source snapshot",
+    "checkpoint": "e3c5ec36ee0fe2db68a94e2b68e230a95827957f",
+    "updatedAt": "2026-12-07T08:26:35.779455+00:00",
     "fieldScope": "Final classification over ℂ. Many verified local algebraic theorems hold over algebraically closed fields of characteristic zero at arbitrary Lean universe u; the regular-pair cancellation and chart theorem hold over any field.",
     "versionPins": {
       "Lean": "v4.35.0",
@@ -46,10 +46,11 @@ window.FANO_GRAPH = {
       "The earlier 2 December three-card handback verifies both supplied genus-three invariant packages and the nonempty smooth quartic coefficient open, plus unconditional genus-two original-stalk generation and its finite flat rank-two complete map to polynomial P³. General generation, the general degree-one embedding, sextic-branch genus-two recognition, genus bounds and deformation classification remain open. Across three public audits, 247 distinct declarations including 153 theorems have matching standard-only normal/direct axiom lists; all 266 local public/audit closure hashes match the accepted checkpoint. This is historical evidence; the unconditional anticanonical theorem and intervening model results are recorded in the current snapshot.",
       "The 3 December genus-two delivery verifies nonzero sextic multiplication, smooth branch and original-field polarized recognition; all supplied smooth sextic-double-solid invariants; and a nonempty affine 84-coefficient open with Fermat point and actual branch-fibre comparisons. Public build, six named/expanded type checks and separate direct audit have 98 matching standard-only axiom lists. General generation, other intrinsic model branches and deformation equivalence remain open. This is historical evidence; the unconditional anticanonical theorem and intervening model results are recorded in the current snapshot.",
       "The unconditional anticanonical theorem is verified at df9946e. Five new paired suites check 185 distinct declarations and 22 expanded examples; retained dated inventories cover 775 declarations. Uniform fourfold H1 vanishing is not claimed; genus bounds, remaining intrinsic recognition and deformation classification remain open.",
-      "Intrinsic genus-three quartic-or-double-quadric recognition is verified at 837564d. Remaining intrinsic recognition claims concern genera five and above; the full deformation classification remains open.",
-      "Intrinsic genus-four complete quadric-cubic recognition is verified at aa67afb, allowing singular containing quadrics. Genus-five and higher recognition, genus bounds and the full deformation classification remain open."
+      "Intrinsic genus-three quartic-or-double-quadric recognition is verified at 837564d. Remaining intrinsic recognition claims concern higher genera; the full deformation classification remains open.",
+      "Intrinsic genus-four complete quadric-cubic recognition is verified at aa67afb, allowing singular containing quadrics. Higher-genus recognition, genus bounds and the full deformation classification remain open.",
+      "Intrinsic genus-five complete three-quadric recognition is verified at e3c5ec3. All three recognition goals in genera three, four and five have passed their public and independent direct checks. Genus bounds, higher-genus recognition and the full deformation classification remain open."
     ],
-    "mainCheckpoint": "Unconditional anticanonical generation and map, full genus-three recognition and full genus-four quadric-cubic recognition verified; genus-five recognition remains open.",
+    "mainCheckpoint": "Unconditional anticanonical generation and map, plus full genus-three/four/five recognition verified; genus bounds, higher-genus recognition and deformation classification remain open.",
     "bookPdfPages": 117,
     "bookPdfSha256": "55c8e89012d278f25cdb19e0f9e35f6f3a620176b1fa013557d10843c3ae98e7"
   },
@@ -82,7 +83,7 @@ window.FANO_GRAPH = {
       "id": "E",
       "title": "The ten index-one genera",
       "bookPage": 104,
-      "description": "Unconditional anticanonical generation and the complete embedding-or-degree-two-map alternative are verified over the original field. The full genus-two package, supplied genus-three models and quartic family, and supplied genus-four/five complete intersections with nonempty smooth families are verified. Intrinsic genus-three recognition, including its smooth double-quadric alternative, is also verified. Full intrinsic genus-four quadric-cubic recognition is also verified. Genus bounds, intrinsic genus-five and higher recognition, and deformation certificates remain open."
+      "description": "Unconditional anticanonical generation and the complete embedding-or-degree-two-map alternative are verified over the original field. The full genus-two package, supplied genus-three models and quartic family, and supplied genus-four/five complete intersections with nonempty smooth families are verified. Intrinsic genus-three recognition, including its smooth double-quadric alternative, is also verified. Full intrinsic genus-four quadric-cubic recognition is also verified. Full intrinsic genus-five three-quadric recognition is also verified. Genus bounds, higher-genus recognition and deformation certificates remain open."
     },
     {
       "id": "F",
@@ -3847,7 +3848,7 @@ window.FANO_GRAPH = {
       ],
       "caveats": [
         "Both quartic and double-quadric presentations are included in this one recognition theorem; this is not a claim of two distinct deformation-family labels.",
-        "This theorem does not settle the remaining genus bounds, genus-five recognition or the full seventeen-family deformation classification."
+        "This theorem does not settle the remaining genus bounds, higher-genus recognition or the full seventeen-family deformation classification."
       ],
       "dependencies": [
         "low-genus-rings",
@@ -3981,7 +3982,7 @@ window.FANO_GRAPH = {
       ],
       "caveats": [
         "The containing quadric is allowed to be singular. The regular sequence defines the full ideal, and its intersection is smooth because it is the original smooth threefold.",
-        "Genus-five recognition and the higher-genus and full deformation classifications remain open."
+        "Higher-genus recognition and the full deformation classification remain open."
       ],
       "dependencies": [
         "low-genus-rings"
@@ -4093,7 +4094,7 @@ window.FANO_GRAPH = {
     {
       "id": "g5-recognition",
       "title": "g=5: recognise every Fano",
-      "statement": "Every smooth complex rank-one index-one Fano of genus 5 is isomorphic as a polarized variety to a smooth complete intersection of three quadrics in ℙ⁶.",
+      "statement": "Every smooth projective integral rank-one exact-index-one Fano threefold of genus five, over its original algebraically closed characteristic-zero field, has a complete anticanonical embedding as a smooth scheme-theoretic intersection of three quadrics in ℙ⁶.",
       "hypotheses": [
         "X is a smooth projective integral threefold over an algebraically closed field k of characteristic zero.",
         "Statements are intended at arbitrary Lean universe u unless this node explicitly restricts to ℂ.",
@@ -4102,32 +4103,27 @@ window.FANO_GRAPH = {
         "r=1; g=5.",
         "X is Fano: its actual anticanonical invertible sheaf ω_X⁻¹ is ample."
       ],
-      "conclusion": "Every smooth complex rank-one index-one Fano of genus 5 is isomorphic as a polarized variety to a smooth complete intersection of three quadrics in ℙ⁶.",
-      "status": "planned",
-      "origin": "unassigned",
+      "conclusion": "Every smooth projective integral rank-one exact-index-one Fano threefold of genus five, over its original algebraically closed characteristic-zero field, has a complete anticanonical embedding as a smooth scheme-theoretic intersection of three quadrics in ℙ⁶.",
+      "status": "verified",
+      "origin": "project",
       "panels": [
         "E"
       ],
       "family": "index1",
-      "details": "Universal recognition for the numerical branch, not just construction of examples or a general member.",
-      "leanDeclarations": [],
+      "details": "Verified at arbitrary Lean universe from numerical Picard number one, exact integral index one and anticanonical cube eight. The actual complete anticanonical system is a closed immersion over the supplied field, with the correct hyperplane pullback and bijective pullback on complete linear sections. Three quadrics form a regular sequence and generate the entire scheme-theoretic image ideal. The degree-two alternative is excluded using a smooth rational point of its actual putative image, first-jet rank, centered equations and homogenization to a prohibited two-product quadratic relation. On the embedding branch the full ideal is identified by a high-twist Euler comparison. Individual quadrics and intermediate cuts may be singular. No embedding, ring-generation or regular-cut conclusion is assumed.",
+      "leanDeclarations": [
+        "FanoThreefolds.PanelE.LowGenus.genusFiveRecognitionStatement_proved"
+      ],
       "evidence": [
         {
-          "label": "Project source and documentation records retained locally.",
-          "kind": "source"
-        },
-        {
-          "label": "Iskovskikh–Prokhorov, Fano Varieties (1999)",
-          "url": "https://link.springer.com/book/9783540614685",
-          "kind": "literature"
-        },
-        {
-          "label": "Bayer–Kuznetsov–Macrì, Mukai models of Fano varieties",
-          "url": "https://arxiv.org/abs/2501.16157",
-          "kind": "literature"
+          "kind": "verification",
+          "label": "7 December 2026, accepted checkpoint e3c5ec3: public import, named and independently expanded arbitrary-universe statements, matching standard-three-axiom inventories and separate direct Lean replay passed."
         }
       ],
-      "caveats": [],
+      "caveats": [
+        "Individual quadrics and intermediate intersections are allowed to be singular. The resulting regular intersection is smooth because it is identified with the original smooth threefold.",
+        "Genus bounds, higher-genus recognition and the full deformation classification remain open."
+      ],
       "dependencies": [
         "low-genus-rings"
       ],
