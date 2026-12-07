@@ -1,0 +1,604 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FanoThreefolds/PanelBMarkedExceptional.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/FanoThreefolds/PanelBMarkedExceptional.lean">Raw source</a></p><h1>FanoThreefolds/PanelBMarkedExceptional.lean</h1><p class="checkpoint">Accepted checkpoint e3c5ec36ee0fe2db68a94e2b68e230a95827957f</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> FanoThreefolds.PanelBRestartBoundHexagon</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span><span class="keyword">import</span> DelPezzo.CubicLinesPicard</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span><span class="keyword">import</span> DelPezzo.ExceptionalClass</span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span><span class="keyword">import</span> FanoThreefolds.PanelBUnmarkedExceptional</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.Morphisms.Fibres.BertiniChartFunctionField</span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.Divisors.WeilDivisorClass.OpenRestriction</span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span><span class="keyword">import</span> Mathlib.GroupTheory.MonoidLocalization.UniqueFactorization</span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span><span class="keyword">import</span> Mathlib.RingTheory.Polynomial.UniqueFactorization</span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span><span class="keyword">import</span> Mathlib.Tactic</span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.Variety.Curve.InvertibleDegreeFieldExtension</span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.Scheme.Glueing.ProjectiveLineChartMorphisms</span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span></span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span>section</span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory</span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span><span class="keyword">open</span> DelPezzo</span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span><span class="keyword">open</span> Stacks.AlgebraicGeometry.ProjPolyChart (projToSpecCoeff)</span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span></span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span>universe u</span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span></span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelB.DegreeBound.HighDegree</span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span></span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span>private <span class="keyword">def</span> coordinates : PlaneClass ≃ ℤ × (Fin 3 → ℤ) <span class="keyword">where</span></span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span>  toFun x := (x.degree, ![x.m₀, x.m₁, x.m₂])</span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span>  invFun x := ⟨x.1,x.2 0,x.2 1,x.2 2⟩</span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span>  left_inv x := <span class="keyword">by</span> cases x; rfl</span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span>  right_inv x := <span class="keyword">by</span></span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span>    <span class="keyword">apply</span> Prod.ext</span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span>    · rfl</span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span>    · funext i</span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span>      fin_cases i &lt;;&gt; rfl</span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span></span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span>/<span class="comment">-- Three ordinary blowup coordinates on a genuine del Pezzo of degree six. -/</span></span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span><span class="keyword">theorem</span> three_coordinates {k : Type u} [Field k] [IsAlgClosed k] [CharZero k]</span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span>    {S : Scheme.{u}} (s : S ⟶ Spec (.of k)) (hS : IsSmoothProjectiveIntegralSurface s)</span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span>    (ha : IntrinsicAnticanonicalAmple s) (h6 : CanonicalSquareIs s 6) :</span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>    CubicPicard.HasCoordinates s hS 3 := <span class="keyword">by</span></span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span>  classical</span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span>  letI : IsProjectiveVariety k s := hS.1</span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span>  letI : MMP.Mori.IsVariety k s := hS.1.toIsVariety</span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>  letI : Smooth s := hS.2.1</span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>  letI : IsLocallyNoetherian S := LocallyOfFiniteType.isLocallyNoetherian s</span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span>  letI : IsNormal S := isNormal_of_isRegular S (isRegular_of_smooth_over_field s)</span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span>  letI : CompactSpace S := QuasiCompact.compactSpace_of_compactSpace s</span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span>  <span class="keyword">have</span> nonquadric : ¬IsSplitQuadricOver s := fun q =&gt; <span class="keyword">by</span></span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span>    <span class="keyword">have</span> eq := canonicalSquareIs_unique s h6 (classification_of_split_quadric s hS q).2</span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span>    omega</span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span>  obtain ⟨T,model⟩ := classification_plane_model_of_not_split s hS ha nonquadric</span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span>  <span class="keyword">have</span> card : T.card = 3 := <span class="keyword">by</span></span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span>    <span class="keyword">have</span> eq := canonicalSquareIs_unique s h6 (classification_of_plane_model s hS T model).2</span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span>    omega</span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span>  obtain ⟨_, _, points, e, baseTriangle⟩ := model</span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span>  <span class="keyword">let</span> closed := OrdinaryCentres.closed_finset T points</span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span>  <span class="keyword">let</span> t := blowUpToBase (OrdinaryCentres.finiteIdeal T closed) ≫ projToSpecCoeff k 2</span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span>  <span class="keyword">let</span> surface := OrdinaryCentres.finiteBlowup_isSurface _ (polynomialPlane_isSmoothProjectiveIntegralSurface k) T closed points</span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span>  <span class="keyword">exact</span> card ▸ CubicPicard.coordinates_of_iso s t hS surface e baseTriangle</span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span>    (CubicPicard.coordinates_plane_finite k T closed points)</span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span></span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span><span class="keyword">noncomputable</span> <span class="keyword">abbrev</span> geometricLineClass {k : Type u} [Field k] {S : Scheme.{u}}</span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span>    (s : S ⟶ Spec (.of k)) (hS : IsSmoothProjectiveIntegralSurface s)</span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span>    (P : MMP.Mori.PrimeDivisor S) : Stacks.Picard.ofScheme S := <span class="keyword">by</span></span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span>  letI : IsProjectiveVariety k s := hS.1</span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span>  letI : Smooth s := hS.2.1</span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span>  letI : IsLocallyNoetherian S := LocallyOfFiniteType.isLocallyNoetherian s</span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span>  letI : IsNormal S := isNormal_of_isRegular S (isRegular_of_smooth_over_field s)</span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span>  letI : CompactSpace S := QuasiCompact.compactSpace_of_compactSpace s</span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span>  <span class="keyword">exact</span> surfaceDivisorClass s ((MMP.Mori.isSmoothScheme_iff s).2 hS.2.1) (Finsupp.single P 1)</span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span></span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span>/<span class="comment">-- The subtype of actual exceptional primes, with the regular ambient</span></span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span>instances furnished <span class="keyword">by</span> the supplied surface, at arbitrary universe. -/</span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span><span class="keyword">abbrev</span> ExceptionalPrimes {k : Type u} [Field k] {S : Scheme.{u}}</span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span>    (s : S ⟶ Spec (.of k)) (hS : IsSmoothProjectiveIntegralSurface s) := <span class="keyword">by</span></span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span>  letI : IsProjectiveVariety k s := hS.1</span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span>  letI : Smooth s := hS.2.1</span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span>  letI : IsLocallyNoetherian S := LocallyOfFiniteType.isLocallyNoetherian s</span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span>  letI : IsNormal S := isNormal_of_isRegular S (isRegular_of_smooth_over_field s)</span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span>  <span class="keyword">exact</span> {P : MMP.Mori.PrimeDivisor S // MMP.Mori.IsMinusOneCurve s P}</span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span></span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span>private <span class="keyword">theorem</span> coord_pair (x y : PlaneClass) :</span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span>    (coordinates x).1 * (coordinates y).1 -</span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span>      ∑ i : Fin 3, (coordinates x).2 i * (coordinates y).2 i = pairing x y := <span class="keyword">by</span></span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span>  <span class="keyword">simp</span> [coordinates, pairing, Fin.sum_univ_succ]</span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span>  &lt;;&gt; ring</span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span></span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span>/<span class="comment">-- Enumeration of the six actual exceptional prime divisors, preserving their</span></span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span>entire pairwise intersection graph in the given geometric surface. -/</span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span><span class="keyword">theorem</span> degree_six_geometric_lines {k : Type u} [Field k] [IsAlgClosed k] [CharZero k]</span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span>    {S : Scheme.{u}} (s : S ⟶ Spec (.of k)) (hS : IsSmoothProjectiveIntegralSurface s)</span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span>    (ha : IntrinsicAnticanonicalAmple s) (h6 : CanonicalSquareIs s 6) :</span></span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a><span>    ∃ e : Fin 6 ≃ ExceptionalPrimes s hS,</span></span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a><span>      ∀ i j, CubicPicard.form s hS (geometricLineClass s hS (e i).val)</span></span>
+<span class="line" id="L91"><a class="ln" href="#L91">91</a><span>          (geometricLineClass s hS (e j).val) = pairing (exceptional i) (exceptional j) := <span class="keyword">by</span></span></span>
+<span class="line" id="L92"><a class="ln" href="#L92">92</a><span>  classical</span></span>
+<span class="line" id="L93"><a class="ln" href="#L93">93</a><span>  letI : IsProjectiveVariety k s := hS.1</span></span>
+<span class="line" id="L94"><a class="ln" href="#L94">94</a><span>  letI : MMP.Mori.IsVariety k s := hS.1.toIsVariety</span></span>
+<span class="line" id="L95"><a class="ln" href="#L95">95</a><span>  letI : Smooth s := hS.2.1</span></span>
+<span class="line" id="L96"><a class="ln" href="#L96">96</a><span>  letI : IsLocallyNoetherian S := LocallyOfFiniteType.isLocallyNoetherian s</span></span>
+<span class="line" id="L97"><a class="ln" href="#L97">97</a><span>  letI : IsNormal S := isNormal_of_isRegular S (isRegular_of_smooth_over_field s)</span></span>
+<span class="line" id="L98"><a class="ln" href="#L98">98</a><span>  letI : CompactSpace S := QuasiCompact.compactSpace_of_compactSpace s</span></span>
+<span class="line" id="L99"><a class="ln" href="#L99">99</a><span>  <span class="keyword">let</span> P := ExceptionalPrimes s hS</span></span>
+<span class="line" id="L100"><a class="ln" href="#L100">100</a><span>  <span class="keyword">let</span> c (C : MMP.Mori.PrimeDivisor S) := geometricLineClass s hS C</span></span>
+<span class="line" id="L101"><a class="ln" href="#L101">101</a><span>  <span class="keyword">let</span> b := CubicPicard.form s hS</span></span>
+<span class="line" id="L102"><a class="ln" href="#L102">102</a><span>  <span class="keyword">let</span> K := CubicPicard.canonical s hS</span></span>
+<span class="line" id="L103"><a class="ln" href="#L103">103</a><span>  <span class="keyword">have</span> criterion (D : Stacks.Picard.ofScheme S) :</span></span>
+<span class="line" id="L104"><a class="ln" href="#L104">104</a><span>      ((∃ C, c C = D ∧ MMP.Mori.IsMinusOneCurve s C) ↔ b D D = -1 ∧ b K D = -1) ∧</span></span>
+<span class="line" id="L105"><a class="ln" href="#L105">105</a><span>       ∀ E F, c E = D → MMP.Mori.IsMinusOneCurve s E → c F = D → F = E :=</span></span>
+<span class="line" id="L106"><a class="ln" href="#L106">106</a><span>    exceptionalClassStatement_proved k S s hS ((surface_anticanonical_iff_intrinsic s hS).2 ha) D</span></span>
+<span class="line" id="L107"><a class="ln" href="#L107">107</a><span>  obtain ⟨f,hf,hK⟩ := three_coordinates s hS ha h6</span></span>
+<span class="line" id="L108"><a class="ln" href="#L108">108</a><span>  <span class="keyword">let</span> g := coordinates.trans f.toEquiv</span></span>
+<span class="line" id="L109"><a class="ln" href="#L109">109</a><span>  <span class="keyword">have</span> gpair (x y : PlaneClass) : b (g x) (g y) = pairing x y :=</span></span>
+<span class="line" id="L110"><a class="ln" href="#L110">110</a><span>    (hf (coordinates x) (coordinates y)).trans (coord_pair x y)</span></span>
+<span class="line" id="L111"><a class="ln" href="#L111">111</a><span>  <span class="keyword">have</span> gK (x : PlaneClass) : b K (g x) = -pairing anti x := <span class="keyword">by</span></span></span>
+<span class="line" id="L112"><a class="ln" href="#L112">112</a><span>    change CubicPicard.form s hS (CubicPicard.canonical s hS) (f (coordinates x)) = _</span></span>
+<span class="line" id="L113"><a class="ln" href="#L113">113</a><span>    <span class="keyword">rw</span> [← hK, hf]</span></span>
+<span class="line" id="L114"><a class="ln" href="#L114">114</a><span>    <span class="keyword">simp</span> [coordinates, pairing, anti, Fin.sum_univ_succ]</span></span>
+<span class="line" id="L115"><a class="ln" href="#L115">115</a><span>    &lt;;&gt; ring</span></span>
+<span class="line" id="L116"><a class="ln" href="#L116">116</a><span>  <span class="keyword">have</span> existsPrime (i : Fin 6) : ∃ C, c C = g (exceptional i) ∧ MMP.Mori.IsMinusOneCurve s C := <span class="keyword">by</span></span></span>
+<span class="line" id="L117"><a class="ln" href="#L117">117</a><span>    <span class="keyword">apply</span> (criterion _).1.mpr</span></span>
+<span class="line" id="L118"><a class="ln" href="#L118">118</a><span>    <span class="keyword">exact</span> ⟨(gpair _ _).trans (numerical_data i).1,</span></span>
+<span class="line" id="L119"><a class="ln" href="#L119">119</a><span>      (gK _).trans (congrArg Neg.neg (numerical_data i).2)⟩</span></span>
+<span class="line" id="L120"><a class="ln" href="#L120">120</a><span>  choose line cl minus using existsPrime</span></span>
+<span class="line" id="L121"><a class="ln" href="#L121">121</a><span>  <span class="keyword">let</span> l (i : Fin 6) : P := ⟨line i,minus i⟩</span></span>
+<span class="line" id="L122"><a class="ln" href="#L122">122</a><span>  <span class="keyword">have</span> linj : Function.Injective l := <span class="keyword">by</span></span></span>
+<span class="line" id="L123"><a class="ln" href="#L123">123</a><span>    <span class="keyword">intro</span> i j h</span></span>
+<span class="line" id="L124"><a class="ln" href="#L124">124</a><span>    <span class="keyword">exact</span> distinct_classes (g.injective ((cl i).symm.trans</span></span>
+<span class="line" id="L125"><a class="ln" href="#L125">125</a><span>      ((congrArg (fun w : P =&gt; c w.val) h).trans (cl j))))</span></span>
+<span class="line" id="L126"><a class="ln" href="#L126">126</a><span>  <span class="keyword">have</span> lsur : Function.Surjective l := <span class="keyword">by</span></span></span>
+<span class="line" id="L127"><a class="ln" href="#L127">127</a><span>    <span class="keyword">intro</span> E</span></span>
+<span class="line" id="L128"><a class="ln" href="#L128">128</a><span>    <span class="keyword">let</span> x := g.symm (c E.val)</span></span>
+<span class="line" id="L129"><a class="ln" href="#L129">129</a><span>    <span class="keyword">have</span> gx : g x = c E.val := g.apply_symm_apply _</span></span>
+<span class="line" id="L130"><a class="ln" href="#L130">130</a><span>    obtain ⟨sq,deg⟩ := (criterion _).1.mp ⟨E.val,gx.symm,E.property⟩</span></span>
+<span class="line" id="L131"><a class="ln" href="#L131">131</a><span>    <span class="keyword">have</span> roots : pairing x x = -1 ∧ pairing anti x = 1 := <span class="keyword">by</span></span></span>
+<span class="line" id="L132"><a class="ln" href="#L132">132</a><span>      <span class="keyword">rw</span> [gpair] at sq</span></span>
+<span class="line" id="L133"><a class="ln" href="#L133">133</a><span>      <span class="keyword">rw</span> [gK] at deg</span></span>
+<span class="line" id="L134"><a class="ln" href="#L134">134</a><span>      <span class="keyword">exact</span> ⟨sq,<span class="keyword">by</span> omega⟩</span></span>
+<span class="line" id="L135"><a class="ln" href="#L135">135</a><span>    obtain ⟨i,hi⟩ := (classification x).mp roots</span></span>
+<span class="line" id="L136"><a class="ln" href="#L136">136</a><span>    <span class="keyword">have</span> classEq : c (line i) = c E.val := (cl i).trans ((congrArg g hi.symm).trans gx)</span></span>
+<span class="line" id="L137"><a class="ln" href="#L137">137</a><span>    <span class="keyword">exact</span> ⟨i,Subtype.ext ((criterion _).2 E.val (line i) rfl E.property classEq)⟩</span></span>
+<span class="line" id="L138"><a class="ln" href="#L138">138</a><span>  refine ⟨Equiv.ofBijective l ⟨linj,lsur⟩,fun i j =&gt; ?_⟩</span></span>
+<span class="line" id="L139"><a class="ln" href="#L139">139</a><span>  change b (c (line i)) (c (line j)) = _</span></span>
+<span class="line" id="L140"><a class="ln" href="#L140">140</a><span>  <span class="keyword">rw</span> [cl i,cl j,gpair]</span></span>
+<span class="line" id="L141"><a class="ln" href="#L141">141</a><span></span></span>
+<span class="line" id="L142"><a class="ln" href="#L142">142</a><span><span class="keyword">end</span> FanoThreefolds.PanelB.DegreeBound.HighDegree</span></span>
+<span class="line" id="L143"><a class="ln" href="#L143">143</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L144"><a class="ln" href="#L144">144</a><span></span></span>
+<span class="line" id="L145"><a class="ln" href="#L145">145</a><span>section</span></span>
+<span class="line" id="L146"><a class="ln" href="#L146">146</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory DelPezzo</span></span>
+<span class="line" id="L147"><a class="ln" href="#L147">147</a><span></span></span>
+<span class="line" id="L148"><a class="ln" href="#L148">148</a><span>universe u</span></span>
+<span class="line" id="L149"><a class="ln" href="#L149">149</a><span></span></span>
+<span class="line" id="L150"><a class="ln" href="#L150">150</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelB.DegreeBound.HighDegree</span></span>
+<span class="line" id="L151"><a class="ln" href="#L151">151</a><span></span></span>
+<span class="line" id="L152"><a class="ln" href="#L152">152</a><span>/<span class="comment">-- This predicate uses only the actual integral intersection numbers of prime curves.</span></span></span>
+<span class="line" id="L153"><a class="ln" href="#L153">153</a><span>It is invariant under reindexing the complete intersection graph. -/</span></span>
+<span class="line" id="L154"><a class="ln" href="#L154">154</a><span><span class="keyword">def</span> OppositeInGraph {P : Type*} (b : P → P → ℤ) (E F : P) : Prop :=</span></span>
+<span class="line" id="L155"><a class="ln" href="#L155">155</a><span>  E ≠ F ∧ b E F = 0 ∧ ∀ T : P, b E T = 1 → b F T ≠ 1</span></span>
+<span class="line" id="L156"><a class="ln" href="#L156">156</a><span></span></span>
+<span class="line" id="L157"><a class="ln" href="#L157">157</a><span>private <span class="keyword">theorem</span> opposite_equiv {P Q : Type*} (b : P → P → ℤ) (c : Q → Q → ℤ)</span></span>
+<span class="line" id="L158"><a class="ln" href="#L158">158</a><span>    (e : P ≃ Q) (iso : ∀ x y, c (e x) (e y) = b x y) (x y : P) :</span></span>
+<span class="line" id="L159"><a class="ln" href="#L159">159</a><span>    OppositeInGraph c (e x) (e y) ↔ OppositeInGraph b x y := <span class="keyword">by</span></span></span>
+<span class="line" id="L160"><a class="ln" href="#L160">160</a><span>  constructor</span></span>
+<span class="line" id="L161"><a class="ln" href="#L161">161</a><span>  · rintro ⟨ne,zero,adj⟩</span></span>
+<span class="line" id="L162"><a class="ln" href="#L162">162</a><span>    refine ⟨fun h =&gt; ne (congrArg e h), (iso x y).symm.trans zero, fun z hx hy =&gt; ?_⟩</span></span>
+<span class="line" id="L163"><a class="ln" href="#L163">163</a><span>    <span class="keyword">exact</span> adj (e z) ((iso x z).trans hx) ((iso y z).trans hy)</span></span>
+<span class="line" id="L164"><a class="ln" href="#L164">164</a><span>  · rintro ⟨ne,zero,adj⟩</span></span>
+<span class="line" id="L165"><a class="ln" href="#L165">165</a><span>    refine ⟨fun h =&gt; ne (e.injective h), (iso x y).trans zero, ?_⟩</span></span>
+<span class="line" id="L166"><a class="ln" href="#L166">166</a><span>    <span class="keyword">intro</span> z</span></span>
+<span class="line" id="L167"><a class="ln" href="#L167">167</a><span>    obtain ⟨z,rfl⟩ := e.surjective z</span></span>
+<span class="line" id="L168"><a class="ln" href="#L168">168</a><span>    <span class="keyword">intro</span> hx hy</span></span>
+<span class="line" id="L169"><a class="ln" href="#L169">169</a><span>    <span class="keyword">exact</span> adj z ((iso x z).symm.trans hx) ((iso y z).symm.trans hy)</span></span>
+<span class="line" id="L170"><a class="ln" href="#L170">170</a><span></span></span>
+<span class="line" id="L171"><a class="ln" href="#L171">171</a><span>/<span class="comment">-- For every marked exceptional prime on a degree-six del Pezzo over the</span></span></span>
+<span class="line" id="L172"><a class="ln" href="#L172">172</a><span>algebraically closed field, there is exactly one *actual* opposite prime. -/</span></span>
+<span class="line" id="L173"><a class="ln" href="#L173">173</a><span><span class="keyword">theorem</span> existsUnique_opposite_line {k : Type u} [Field k] [IsAlgClosed k] [CharZero k]</span></span>
+<span class="line" id="L174"><a class="ln" href="#L174">174</a><span>    {S : Scheme.{u}} (s : S ⟶ Spec (.of k)) (hS : IsSmoothProjectiveIntegralSurface s)</span></span>
+<span class="line" id="L175"><a class="ln" href="#L175">175</a><span>    (ha : IntrinsicAnticanonicalAmple s) (h6 : CanonicalSquareIs s 6) :</span></span>
+<span class="line" id="L176"><a class="ln" href="#L176">176</a><span>    <span class="keyword">let</span> P := ExceptionalPrimes s hS</span></span>
+<span class="line" id="L177"><a class="ln" href="#L177">177</a><span>    <span class="keyword">let</span> b (E F : P) := CubicPicard.form s hS (geometricLineClass s hS E.val)</span></span>
+<span class="line" id="L178"><a class="ln" href="#L178">178</a><span>      (geometricLineClass s hS F.val)</span></span>
+<span class="line" id="L179"><a class="ln" href="#L179">179</a><span>    ∀ E : P, ∃! F : P, OppositeInGraph b E F := <span class="keyword">by</span></span></span>
+<span class="line" id="L180"><a class="ln" href="#L180">180</a><span>  <span class="keyword">let</span> P := ExceptionalPrimes s hS</span></span>
+<span class="line" id="L181"><a class="ln" href="#L181">181</a><span>  <span class="keyword">let</span> b (E F : P) := CubicPicard.form s hS (geometricLineClass s hS E.val)</span></span>
+<span class="line" id="L182"><a class="ln" href="#L182">182</a><span>    (geometricLineClass s hS F.val)</span></span>
+<span class="line" id="L183"><a class="ln" href="#L183">183</a><span>  obtain ⟨e,pair⟩ := degree_six_geometric_lines s hS ha h6</span></span>
+<span class="line" id="L184"><a class="ln" href="#L184">184</a><span>  <span class="keyword">have</span> test (i j : Fin 6) : OppositeInGraph b (e i) (e j) ↔ IsOpposite i j :=</span></span>
+<span class="line" id="L185"><a class="ln" href="#L185">185</a><span>    opposite_equiv (fun i j =&gt; pairing (exceptional i) (exceptional j)) b e pair i j</span></span>
+<span class="line" id="L186"><a class="ln" href="#L186">186</a><span>  change ∀ E : P, ∃! F : P, OppositeInGraph b E F</span></span>
+<span class="line" id="L187"><a class="ln" href="#L187">187</a><span>  <span class="keyword">intro</span> E</span></span>
+<span class="line" id="L188"><a class="ln" href="#L188">188</a><span>  obtain ⟨i,rfl⟩ := e.surjective E</span></span>
+<span class="line" id="L189"><a class="ln" href="#L189">189</a><span>  obtain ⟨j,hj,unique⟩ := unique_opposite i</span></span>
+<span class="line" id="L190"><a class="ln" href="#L190">190</a><span>  refine ⟨e j,(test i j).mpr hj,?_⟩</span></span>
+<span class="line" id="L191"><a class="ln" href="#L191">191</a><span>  <span class="keyword">intro</span> F</span></span>
+<span class="line" id="L192"><a class="ln" href="#L192">192</a><span>  obtain ⟨v,rfl⟩ := e.surjective F</span></span>
+<span class="line" id="L193"><a class="ln" href="#L193">193</a><span>  <span class="keyword">exact</span> fun h =&gt; congrArg e (unique v ((test i v).mp h))</span></span>
+<span class="line" id="L194"><a class="ln" href="#L194">194</a><span></span></span>
+<span class="line" id="L195"><a class="ln" href="#L195">195</a><span>/<span class="comment">-- Every isometry fixing the marked prime fixes its unique opposite, with</span></span></span>
+<span class="line" id="L196"><a class="ln" href="#L196">196</a><span>no appeal to an ordering of the curves or to geometric monodromy. -/</span></span>
+<span class="line" id="L197"><a class="ln" href="#L197">197</a><span><span class="keyword">theorem</span> fixes_opposite {P : Type*} {b : P → P → ℤ} {E F : P}</span></span>
+<span class="line" id="L198"><a class="ln" href="#L198">198</a><span>    (only : ∃! Q : P, OppositeInGraph b E Q) (hF : OppositeInGraph b E F)</span></span>
+<span class="line" id="L199"><a class="ln" href="#L199">199</a><span>    (σ : Equiv.Perm P) (pair : ∀ x y, b (σ x) (σ y) = b x y) (mark : σ E = E) :</span></span>
+<span class="line" id="L200"><a class="ln" href="#L200">200</a><span>    σ F = F := <span class="keyword">by</span></span></span>
+<span class="line" id="L201"><a class="ln" href="#L201">201</a><span>  <span class="keyword">have</span> transported := (opposite_equiv b b σ pair E F).mpr hF</span></span>
+<span class="line" id="L202"><a class="ln" href="#L202">202</a><span>  <span class="keyword">rw</span> [mark] at transported</span></span>
+<span class="line" id="L203"><a class="ln" href="#L203">203</a><span>  <span class="keyword">exact</span> only.unique transported hF</span></span>
+<span class="line" id="L204"><a class="ln" href="#L204">204</a><span></span></span>
+<span class="line" id="L205"><a class="ln" href="#L205">205</a><span><span class="keyword">end</span> FanoThreefolds.PanelB.DegreeBound.HighDegree</span></span>
+<span class="line" id="L206"><a class="ln" href="#L206">206</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L207"><a class="ln" href="#L207">207</a><span></span></span>
+<span class="line" id="L208"><a class="ln" href="#L208">208</a><span>section</span></span>
+<span class="line" id="L209"><a class="ln" href="#L209">209</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory CategoryTheory.Limits DelPezzo</span></span>
+<span class="line" id="L210"><a class="ln" href="#L210">210</a><span></span></span>
+<span class="line" id="L211"><a class="ln" href="#L211">211</a><span>universe u</span></span>
+<span class="line" id="L212"><a class="ln" href="#L212">212</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelB.DegreeBound.HighDegree</span></span>
+<span class="line" id="L213"><a class="ln" href="#L213">213</a><span></span></span>
+<span class="line" id="L214"><a class="ln" href="#L214">214</a><span>/<span class="comment">-- The numerical exceptional classes, with the full integral intersection predicate. -/</span></span></span>
+<span class="line" id="L215"><a class="ln" href="#L215">215</a><span><span class="keyword">abbrev</span> MinusClasses {V : Type*} (b : V → V → ℤ) (K : V) :=</span></span>
+<span class="line" id="L216"><a class="ln" href="#L216">216</a><span>  {x : V // b x x = -1 ∧ b K x = -1}</span></span>
+<span class="line" id="L217"><a class="ln" href="#L217">217</a><span></span></span>
+<span class="line" id="L218"><a class="ln" href="#L218">218</a><span>/<span class="comment">-- The geometric hexagon singles out an opposite *class*. Its characterization uses the</span></span></span>
+<span class="line" id="L219"><a class="ln" href="#L219">219</a><span>pairing, the canonical <span class="keyword">class</span> and the marked <span class="keyword">class</span> only. -/</span></span>
+<span class="line" id="L220"><a class="ln" href="#L220">220</a><span><span class="keyword">theorem</span> existsUnique_opposite_class {k : Type u} [Field k] [IsAlgClosed k] [CharZero k]</span></span>
+<span class="line" id="L221"><a class="ln" href="#L221">221</a><span>    {S : Scheme.{u}} (s : S ⟶ Spec (.of k)) (surf : IsSmoothProjectiveIntegralSurface s)</span></span>
+<span class="line" id="L222"><a class="ln" href="#L222">222</a><span>    (anti : IntrinsicAnticanonicalAmple s) (d : CanonicalSquareIs s 6) :</span></span>
+<span class="line" id="L223"><a class="ln" href="#L223">223</a><span>    <span class="keyword">let</span> b := CubicPicard.form s surf</span></span>
+<span class="line" id="L224"><a class="ln" href="#L224">224</a><span>    <span class="keyword">let</span> C := MinusClasses (fun x y =&gt; b x y) (CubicPicard.canonical s surf)</span></span>
+<span class="line" id="L225"><a class="ln" href="#L225">225</a><span>    ∀ E : C, ∃! F : C, OppositeInGraph (fun A B : C =&gt; b A.val B.val) E F := <span class="keyword">by</span></span></span>
+<span class="line" id="L226"><a class="ln" href="#L226">226</a><span>  <span class="keyword">intro</span> b C E</span></span>
+<span class="line" id="L227"><a class="ln" href="#L227">227</a><span>  letI : IsProjectiveVariety k s := surf.1</span></span>
+<span class="line" id="L228"><a class="ln" href="#L228">228</a><span>  letI : MMP.Mori.IsVariety k s := surf.1.toIsVariety</span></span>
+<span class="line" id="L229"><a class="ln" href="#L229">229</a><span>  letI : Smooth s := surf.2.1</span></span>
+<span class="line" id="L230"><a class="ln" href="#L230">230</a><span>  letI : IsLocallyNoetherian S := LocallyOfFiniteType.isLocallyNoetherian s</span></span>
+<span class="line" id="L231"><a class="ln" href="#L231">231</a><span>  letI : IsNormal S := isNormal_of_isRegular S (isRegular_of_smooth_over_field s)</span></span>
+<span class="line" id="L232"><a class="ln" href="#L232">232</a><span>  letI : CompactSpace S := QuasiCompact.compactSpace_of_compactSpace s</span></span>
+<span class="line" id="L233"><a class="ln" href="#L233">233</a><span>  <span class="keyword">let</span> P := ExceptionalPrimes s surf</span></span>
+<span class="line" id="L234"><a class="ln" href="#L234">234</a><span>  <span class="keyword">let</span> c (p : P) := geometricLineClass s surf p.val</span></span>
+<span class="line" id="L235"><a class="ln" href="#L235">235</a><span>  <span class="keyword">let</span> crit := exceptionalClassStatement_proved k S s surf ((surface_anticanonical_iff_intrinsic s surf).2 anti)</span></span>
+<span class="line" id="L236"><a class="ln" href="#L236">236</a><span>  <span class="keyword">let</span> toClass (p : P) : C := ⟨c p,(crit (c p)).1.mp ⟨p.val,rfl,p.property⟩⟩</span></span>
+<span class="line" id="L237"><a class="ln" href="#L237">237</a><span>  <span class="keyword">have</span> inj : Function.Injective toClass := <span class="keyword">by</span></span></span>
+<span class="line" id="L238"><a class="ln" href="#L238">238</a><span>    <span class="keyword">intro</span> p q h</span></span>
+<span class="line" id="L239"><a class="ln" href="#L239">239</a><span>    <span class="keyword">apply</span> Subtype.ext</span></span>
+<span class="line" id="L240"><a class="ln" href="#L240">240</a><span>    <span class="keyword">exact</span> (crit (c q)).2 q.val p.val rfl q.property (congrArg Subtype.val h)</span></span>
+<span class="line" id="L241"><a class="ln" href="#L241">241</a><span>  <span class="keyword">have</span> sur : Function.Surjective toClass := <span class="keyword">by</span></span></span>
+<span class="line" id="L242"><a class="ln" href="#L242">242</a><span>    rintro ⟨z,hz⟩</span></span>
+<span class="line" id="L243"><a class="ln" href="#L243">243</a><span>    obtain ⟨p,eqp,minus⟩ := (crit z).1.mpr hz</span></span>
+<span class="line" id="L244"><a class="ln" href="#L244">244</a><span>    <span class="keyword">exact</span> ⟨⟨p,minus⟩,Subtype.ext eqp⟩</span></span>
+<span class="line" id="L245"><a class="ln" href="#L245">245</a><span>  <span class="keyword">let</span> e := Equiv.ofBijective toClass ⟨inj,sur⟩</span></span>
+<span class="line" id="L246"><a class="ln" href="#L246">246</a><span>  <span class="keyword">let</span> pairC := fun a b&#x27; : C =&gt; b a.val b&#x27;.val</span></span>
+<span class="line" id="L247"><a class="ln" href="#L247">247</a><span>  <span class="keyword">let</span> pairP := fun a b&#x27; : P =&gt; b (c a) (c b&#x27;)</span></span>
+<span class="line" id="L248"><a class="ln" href="#L248">248</a><span>  <span class="keyword">have</span> comp (a b&#x27; : P) : OppositeInGraph pairC (e a) (e b&#x27;) ↔ OppositeInGraph pairP a b&#x27; := <span class="keyword">by</span></span></span>
+<span class="line" id="L249"><a class="ln" href="#L249">249</a><span>    constructor</span></span>
+<span class="line" id="L250"><a class="ln" href="#L250">250</a><span>    · rintro ⟨ne,orth,adj⟩</span></span>
+<span class="line" id="L251"><a class="ln" href="#L251">251</a><span>      <span class="keyword">exact</span> ⟨fun eqn =&gt; ne (congrArg e eqn),orth,fun z h₁ h₂ =&gt; adj (e z) h₁ h₂⟩</span></span>
+<span class="line" id="L252"><a class="ln" href="#L252">252</a><span>    · rintro ⟨ne,orth,adj⟩</span></span>
+<span class="line" id="L253"><a class="ln" href="#L253">253</a><span>      refine ⟨fun eqn =&gt; ne (e.injective eqn),orth,?_⟩</span></span>
+<span class="line" id="L254"><a class="ln" href="#L254">254</a><span>      <span class="keyword">intro</span> z</span></span>
+<span class="line" id="L255"><a class="ln" href="#L255">255</a><span>      obtain ⟨v,rfl⟩ := e.surjective z</span></span>
+<span class="line" id="L256"><a class="ln" href="#L256">256</a><span>      <span class="keyword">exact</span> adj v</span></span>
+<span class="line" id="L257"><a class="ln" href="#L257">257</a><span>  obtain ⟨p,rfl⟩ := e.surjective E</span></span>
+<span class="line" id="L258"><a class="ln" href="#L258">258</a><span>  obtain ⟨v,hv,only⟩ := existsUnique_opposite_line s surf anti d p</span></span>
+<span class="line" id="L259"><a class="ln" href="#L259">259</a><span>  refine ⟨e v,(comp p v).mpr hv,?_⟩</span></span>
+<span class="line" id="L260"><a class="ln" href="#L260">260</a><span>  <span class="keyword">intro</span> y</span></span>
+<span class="line" id="L261"><a class="ln" href="#L261">261</a><span>  obtain ⟨w,rfl⟩ := e.surjective y</span></span>
+<span class="line" id="L262"><a class="ln" href="#L262">262</a><span>  <span class="keyword">exact</span> fun hw =&gt; congrArg e (only w ((comp p w).mp hw))</span></span>
+<span class="line" id="L263"><a class="ln" href="#L263">263</a><span></span></span>
+<span class="line" id="L264"><a class="ln" href="#L264">264</a><span>/<span class="comment">-- A semilinear Picard isometry fixing the canonical class and the marked</span></span></span>
+<span class="line" id="L265"><a class="ln" href="#L265">265</a><span>integral <span class="keyword">class</span> fixes the distinguished opposite. -/</span></span>
+<span class="line" id="L266"><a class="ln" href="#L266">266</a><span><span class="keyword">theorem</span> opposite_class_fixed {V : Type*} (b : V → V → ℤ) (K : V)</span></span>
+<span class="line" id="L267"><a class="ln" href="#L267">267</a><span>    (E F : MinusClasses b K)</span></span>
+<span class="line" id="L268"><a class="ln" href="#L268">268</a><span>    (only : ∃! Q, OppositeInGraph (fun A B : MinusClasses b K =&gt; b A.val B.val) E Q)</span></span>
+<span class="line" id="L269"><a class="ln" href="#L269">269</a><span>    (hF : OppositeInGraph (fun A B : MinusClasses b K =&gt; b A.val B.val) E F)</span></span>
+<span class="line" id="L270"><a class="ln" href="#L270">270</a><span>    (e : V ≃ V) (iso : ∀ x y, b (e x) (e y) = b x y) (can : e K = K) (mark : e E.val = E.val) :</span></span>
+<span class="line" id="L271"><a class="ln" href="#L271">271</a><span>    e F.val = F.val := <span class="keyword">by</span></span></span>
+<span class="line" id="L272"><a class="ln" href="#L272">272</a><span>  <span class="keyword">have</span> test (x : V) : (b (e x) (e x) = -1 ∧ b K (e x) = -1) ↔ (b x x = -1 ∧ b K x = -1) := <span class="keyword">by</span></span></span>
+<span class="line" id="L273"><a class="ln" href="#L273">273</a><span>    <span class="keyword">have</span> kx : b K (e x) = b K x :=</span></span>
+<span class="line" id="L274"><a class="ln" href="#L274">274</a><span>      (congrArg (fun v =&gt; b v (e x)) can).symm.trans (iso K x)</span></span>
+<span class="line" id="L275"><a class="ln" href="#L275">275</a><span>    <span class="keyword">rw</span> [iso x x,kx]</span></span>
+<span class="line" id="L276"><a class="ln" href="#L276">276</a><span>  <span class="keyword">let</span> perm := e.subtypeEquiv (p := fun x =&gt; b x x = -1 ∧ b K x = -1)</span></span>
+<span class="line" id="L277"><a class="ln" href="#L277">277</a><span>    (q := fun x =&gt; b x x = -1 ∧ b K x = -1) (fun x =&gt; (test x).symm)</span></span>
+<span class="line" id="L278"><a class="ln" href="#L278">278</a><span>  <span class="keyword">have</span> fixed := fixes_opposite only hF perm (fun x y =&gt; iso x.val y.val) (Subtype.ext mark)</span></span>
+<span class="line" id="L279"><a class="ln" href="#L279">279</a><span>  <span class="keyword">exact</span> congrArg Subtype.val fixed</span></span>
+<span class="line" id="L280"><a class="ln" href="#L280">280</a><span></span></span>
+<span class="line" id="L281"><a class="ln" href="#L281">281</a><span><span class="keyword">end</span> FanoThreefolds.PanelB.DegreeBound.HighDegree</span></span>
+<span class="line" id="L282"><a class="ln" href="#L282">282</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L283"><a class="ln" href="#L283">283</a><span></span></span>
+<span class="line" id="L284"><a class="ln" href="#L284">284</a><span>section</span></span>
+<span class="line" id="L285"><a class="ln" href="#L285">285</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory</span></span>
+<span class="line" id="L286"><a class="ln" href="#L286">286</a><span></span></span>
+<span class="line" id="L287"><a class="ln" href="#L287">287</a><span>universe u</span></span>
+<span class="line" id="L288"><a class="ln" href="#L288">288</a><span></span></span>
+<span class="line" id="L289"><a class="ln" href="#L289">289</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelB.DegreeBound</span></span>
+<span class="line" id="L290"><a class="ln" href="#L290">290</a><span></span></span>
+<span class="line" id="L291"><a class="ln" href="#L291">291</a><span>/<span class="comment">-- On the affine complement of the fixed hyperplane, one coefficient eliminates</span></span></span>
+<span class="line" id="L292"><a class="ln" href="#L292">292</a><span>from the <span class="keyword">exact</span> universal linear equation. Localizing at the generic parameter</span></span>
+<span class="line" id="L293"><a class="ln" href="#L293">293</a><span>preserves factoriality of this chart. -/</span></span>
+<span class="line" id="L294"><a class="ln" href="#L294">294</a><span><span class="keyword">theorem</span> factorial_generic_member_chart {R : Type u} [CommRing R] [IsDomain R]</span></span>
+<span class="line" id="L295"><a class="ln" href="#L295">295</a><span>    [UniqueFactorizationMonoid R] {n : ℕ} (g : Fin (n+1) → R) (h : IsUnit (g 0))</span></span>
+<span class="line" id="L296"><a class="ln" href="#L296">296</a><span>    (S : Submonoid (MvPolynomial (Fin (n+1)) R ⧸ Ideal.span {Algebra.universalLinearForm g}))</span></span>
+<span class="line" id="L297"><a class="ln" href="#L297">297</a><span>    (B : Type*) [CommRing B]</span></span>
+<span class="line" id="L298"><a class="ln" href="#L298">298</a><span>    [Algebra (MvPolynomial (Fin (n+1)) R ⧸ Ideal.span {Algebra.universalLinearForm g}) B]</span></span>
+<span class="line" id="L299"><a class="ln" href="#L299">299</a><span>    [IsLocalization S B] :</span></span>
+<span class="line" id="L300"><a class="ln" href="#L300">300</a><span>    UniqueFactorizationMonoid B := <span class="keyword">by</span></span></span>
+<span class="line" id="L301"><a class="ln" href="#L301">301</a><span>  obtain ⟨v, hv⟩ := h</span></span>
+<span class="line" id="L302"><a class="ln" href="#L302">302</a><span>  <span class="keyword">have</span> inv : (↑v⁻¹ : R) * g 0 = 1 := <span class="keyword">by</span> <span class="keyword">rw</span> [← hv]; <span class="keyword">exact</span> v.inv_mul</span></span>
+<span class="line" id="L303"><a class="ln" href="#L303">303</a><span>  <span class="keyword">let</span> e := Algebra.quotientSpanUniversalLinearFormEquiv g inv</span></span>
+<span class="line" id="L304"><a class="ln" href="#L304">304</a><span>  letI := Algebra.isDomain_quotient_span_universalLinearForm g inv</span></span>
+<span class="line" id="L305"><a class="ln" href="#L305">305</a><span>  letI := e.toRingEquiv.symm.toMulEquiv.uniqueFactorizationMonoid</span></span>
+<span class="line" id="L306"><a class="ln" href="#L306">306</a><span>    (inferInstance : UniqueFactorizationMonoid (MvPolynomial (Fin n) R))</span></span>
+<span class="line" id="L307"><a class="ln" href="#L307">307</a><span>  <span class="keyword">exact</span> UniqueFactorizationMonoid.of_isLocalization S B</span></span>
+<span class="line" id="L308"><a class="ln" href="#L308">308</a><span></span></span>
+<span class="line" id="L309"><a class="ln" href="#L309">309</a><span>private <span class="keyword">noncomputable</span> <span class="keyword">abbrev</span> WeilPrime {S : Scheme.{u}} [IsNoetherian S] [IsIntegral S]</span></span>
+<span class="line" id="L310"><a class="ln" href="#L310">310</a><span>    (P : PrimeDivisor S) : weilDivisorClassGroup S :=</span></span>
+<span class="line" id="L311"><a class="ln" href="#L311">311</a><span>  ((OpenWeilRestriction.primeWeil P : WeilDivisor S) : weilDivisorClassGroup S)</span></span>
+<span class="line" id="L312"><a class="ln" href="#L312">312</a><span></span></span>
+<span class="line" id="L313"><a class="ln" href="#L313">313</a><span>/<span class="comment">-- The two boundary primes of the factorial affine chart generate the full</span></span></span>
+<span class="line" id="L314"><a class="ln" href="#L314">314</a><span><span class="keyword">class</span> group of the generic member. This applies over its actual function field. -/</span></span>
+<span class="line" id="L315"><a class="ln" href="#L315">315</a><span><span class="keyword">theorem</span> classes_of_marked_boundary {U S : Scheme.{u}} [IsNoetherian U] [IsNoetherian S]</span></span>
+<span class="line" id="L316"><a class="ln" href="#L316">316</a><span>    [IsIntegral U] [IsIntegral S] (j : U ⟶ S) [IsOpenImmersion j] [IsDominant j]</span></span>
+<span class="line" id="L317"><a class="ln" href="#L317">317</a><span>    [Subsingleton (weilDivisorClassGroup U)] (E R : PrimeDivisor S) (ne : E ≠ R)</span></span>
+<span class="line" id="L318"><a class="ln" href="#L318">318</a><span>    (boundary : ∀ Z : PrimeDivisor S, Z.genericPoint ∉ Set.range j.base ↔ Z = E ∨ Z = R)</span></span>
+<span class="line" id="L319"><a class="ln" href="#L319">319</a><span>    (x : weilDivisorClassGroup S) :</span></span>
+<span class="line" id="L320"><a class="ln" href="#L320">320</a><span>    ∃ a b : ℤ, a • WeilPrime E + b • WeilPrime R = x := <span class="keyword">by</span></span></span>
+<span class="line" id="L321"><a class="ln" href="#L321">321</a><span>  classical</span></span>
+<span class="line" id="L322"><a class="ln" href="#L322">322</a><span>  <span class="keyword">let</span> Z : Bool → PrimeDivisor S := fun b =&gt; if b then R else E</span></span>
+<span class="line" id="L323"><a class="ln" href="#L323">323</a><span>  <span class="keyword">have</span> inj : Function.Injective Z := <span class="keyword">by</span></span></span>
+<span class="line" id="L324"><a class="ln" href="#L324">324</a><span>    <span class="keyword">intro</span> a b h</span></span>
+<span class="line" id="L325"><a class="ln" href="#L325">325</a><span>    cases a &lt;;&gt; cases b &lt;;&gt; simp_all [Z, ne, ne.symm]</span></span>
+<span class="line" id="L326"><a class="ln" href="#L326">326</a><span>  <span class="keyword">have</span> excluded (P : PrimeDivisor S) :</span></span>
+<span class="line" id="L327"><a class="ln" href="#L327">327</a><span>      P ∉ Set.range (OpenWeilRestriction.primeDivisorMap j) ↔ P ∈ Set.range Z := <span class="keyword">by</span></span></span>
+<span class="line" id="L328"><a class="ln" href="#L328">328</a><span>    <span class="keyword">rw</span> [OpenWeilRestriction.mem_range_primeDivisorMap_iff, boundary]</span></span>
+<span class="line" id="L329"><a class="ln" href="#L329">329</a><span>    constructor</span></span>
+<span class="line" id="L330"><a class="ln" href="#L330">330</a><span>    · rintro (rfl | rfl)</span></span>
+<span class="line" id="L331"><a class="ln" href="#L331">331</a><span>      · <span class="keyword">exact</span> ⟨false,rfl⟩</span></span>
+<span class="line" id="L332"><a class="ln" href="#L332">332</a><span>      · <span class="keyword">exact</span> ⟨true,rfl⟩</span></span>
+<span class="line" id="L333"><a class="ln" href="#L333">333</a><span>    · rintro ⟨b, rfl⟩</span></span>
+<span class="line" id="L334"><a class="ln" href="#L334">334</a><span>      cases b &lt;;&gt; <span class="keyword">simp</span> [Z]</span></span>
+<span class="line" id="L335"><a class="ln" href="#L335">335</a><span>  <span class="keyword">have</span> ker := OpenWeilRestriction.ker_restrictClass j Z inj excluded</span></span>
+<span class="line" id="L336"><a class="ln" href="#L336">336</a><span>  <span class="keyword">have</span> mem : x ∈ (OpenWeilRestriction.restrictClass j).ker :=</span></span>
+<span class="line" id="L337"><a class="ln" href="#L337">337</a><span>    AddMonoidHom.mem_ker.mpr (Subsingleton.elim _ _)</span></span>
+<span class="line" id="L338"><a class="ln" href="#L338">338</a><span>  <span class="keyword">rw</span> [ker] at mem</span></span>
+<span class="line" id="L339"><a class="ln" href="#L339">339</a><span>  <span class="keyword">have</span> range : Set.range (fun b =&gt; WeilPrime (Z b)) = {WeilPrime E, WeilPrime R} := <span class="keyword">by</span></span></span>
+<span class="line" id="L340"><a class="ln" href="#L340">340</a><span>    ext w</span></span>
+<span class="line" id="L341"><a class="ln" href="#L341">341</a><span>    constructor</span></span>
+<span class="line" id="L342"><a class="ln" href="#L342">342</a><span>    · rintro ⟨b,rfl⟩</span></span>
+<span class="line" id="L343"><a class="ln" href="#L343">343</a><span>      cases b &lt;;&gt; <span class="keyword">simp</span> [Z]</span></span>
+<span class="line" id="L344"><a class="ln" href="#L344">344</a><span>    · rintro (rfl | h)</span></span>
+<span class="line" id="L345"><a class="ln" href="#L345">345</a><span>      · <span class="keyword">exact</span> ⟨false,rfl⟩</span></span>
+<span class="line" id="L346"><a class="ln" href="#L346">346</a><span>      · obtain rfl := Set.mem_singleton_iff.1 h</span></span>
+<span class="line" id="L347"><a class="ln" href="#L347">347</a><span>        <span class="keyword">exact</span> ⟨true,rfl⟩</span></span>
+<span class="line" id="L348"><a class="ln" href="#L348">348</a><span>  change x ∈ AddSubgroup.closure (Set.range fun b =&gt; WeilPrime (Z b)) at mem</span></span>
+<span class="line" id="L349"><a class="ln" href="#L349">349</a><span>  <span class="keyword">rw</span> [range] at mem</span></span>
+<span class="line" id="L350"><a class="ln" href="#L350">350</a><span>  <span class="keyword">exact</span> AddSubgroup.mem_closure_pair.1 mem</span></span>
+<span class="line" id="L351"><a class="ln" href="#L351">351</a><span></span></span>
+<span class="line" id="L352"><a class="ln" href="#L352">352</a><span>/<span class="comment">-- The opposite line of a marked exceptional hexagon cannot lie in the</span></span></span>
+<span class="line" id="L353"><a class="ln" href="#L353">353</a><span>integral divisor lattice generated <span class="keyword">by</span> the anticanonical and marked classes. -/</span></span>
+<span class="line" id="L354"><a class="ln" href="#L354">354</a><span><span class="keyword">theorem</span> opposite_line_outside_lattice {P : Type*} [AddCommGroup P]</span></span>
+<span class="line" id="L355"><a class="ln" href="#L355">355</a><span>    (H E F : P) (hdeg edeg : P →+ ℤ)</span></span>
+<span class="line" id="L356"><a class="ln" href="#L356">356</a><span>    (hH : hdeg H = 6) (hE : hdeg E = 1) (hF : hdeg F = 1)</span></span>
+<span class="line" id="L357"><a class="ln" href="#L357">357</a><span>    (eH : edeg H = 1) (eE : edeg E = -1) (eF : edeg F = 0) :</span></span>
+<span class="line" id="L358"><a class="ln" href="#L358">358</a><span>    ¬ ∃ a b : ℤ, a • H + b • E = F := <span class="keyword">by</span></span></span>
+<span class="line" id="L359"><a class="ln" href="#L359">359</a><span>  rintro ⟨a,b,h⟩</span></span>
+<span class="line" id="L360"><a class="ln" href="#L360">360</a><span>  <span class="keyword">have</span> u := congrArg hdeg h</span></span>
+<span class="line" id="L361"><a class="ln" href="#L361">361</a><span>  <span class="keyword">have</span> v := congrArg edeg h</span></span>
+<span class="line" id="L362"><a class="ln" href="#L362">362</a><span>  <span class="keyword">simp</span> only [map_add, map_zsmul, zsmul_eq_mul, hH, hE, hF, eH, eE, eF] at u v</span></span>
+<span class="line" id="L363"><a class="ln" href="#L363">363</a><span>  omega</span></span>
+<span class="line" id="L364"><a class="ln" href="#L364">364</a><span></span></span>
+<span class="line" id="L365"><a class="ln" href="#L365">365</a><span><span class="keyword">end</span> FanoThreefolds.PanelB.DegreeBound</span></span>
+<span class="line" id="L366"><a class="ln" href="#L366">366</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L367"><a class="ln" href="#L367">367</a><span></span></span>
+<span class="line" id="L368"><a class="ln" href="#L368">368</a><span>section</span></span>
+<span class="line" id="L369"><a class="ln" href="#L369">369</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory CategoryTheory.Limits DelPezzo Stacks.Divisors</span></span>
+<span class="line" id="L370"><a class="ln" href="#L370">370</a><span></span></span>
+<span class="line" id="L371"><a class="ln" href="#L371">371</a><span>universe u</span></span>
+<span class="line" id="L372"><a class="ln" href="#L372">372</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelB.DegreeBound.HighDegree</span></span>
+<span class="line" id="L373"><a class="ln" href="#L373">373</a><span></span></span>
+<span class="line" id="L374"><a class="ln" href="#L374">374</a><span>set_option maxHeartbeats 800000</span></span>
+<span class="line" id="L375"><a class="ln" href="#L375">375</a><span></span></span>
+<span class="line" id="L376"><a class="ln" href="#L376">376</a><span>/<span class="comment">-- Over the perfect parameter field a degree-six del Pezzo carrying a</span></span></span>
+<span class="line" id="L377"><a class="ln" href="#L377">377</a><span>descending marked exceptional <span class="keyword">class</span> cannot <span class="keyword">have</span> its Picard group generated <span class="keyword">by</span> the</span></span>
+<span class="line" id="L378"><a class="ln" href="#L378">378</a><span>anticanonical and marked classes. The opposite descends as a reduced Cartier divisor. -/</span></span>
+<span class="line" id="L379"><a class="ln" href="#L379">379</a><span><span class="keyword">theorem</span> degree_six_marked_obstruction (k K : Type u) [Field k] [PerfectField k] [Field K]</span></span>
+<span class="line" id="L380"><a class="ln" href="#L380">380</a><span>    [Algebra k K] [IsGalois k K] [IsAlgClosed K] [CharZero K] {Y : Scheme.{u}}</span></span>
+<span class="line" id="L381"><a class="ln" href="#L381">381</a><span>    (s : Y ⟶ Spec (.of k)) (H M : Y.picardGroup)</span></span>
+<span class="line" id="L382"><a class="ln" href="#L382">382</a><span>    (surf : IsSmoothProjectiveIntegralSurface (pullback.snd s (specMapAlgebraMap k K)))</span></span>
+<span class="line" id="L383"><a class="ln" href="#L383">383</a><span>    (anti : IntrinsicAnticanonicalAmple (pullback.snd s (specMapAlgebraMap k K)))</span></span>
+<span class="line" id="L384"><a class="ln" href="#L384">384</a><span>    (degree : CanonicalSquareIs (pullback.snd s (specMapAlgebraMap k K)) 6)</span></span>
+<span class="line" id="L385"><a class="ln" href="#L385">385</a><span>    (polar : Stacks.Picard.schemePullbackClassHom (pullback.fst s (specMapAlgebraMap k K)) H =</span></span>
+<span class="line" id="L386"><a class="ln" href="#L386">386</a><span>      -CubicPicard.canonical (pullback.snd s (specMapAlgebraMap k K)) surf)</span></span>
+<span class="line" id="L387"><a class="ln" href="#L387">387</a><span>    (marked : <span class="keyword">let</span> f := Stacks.Picard.schemePullbackClassHom (pullback.fst s (specMapAlgebraMap k K))</span></span>
+<span class="line" id="L388"><a class="ln" href="#L388">388</a><span>      <span class="keyword">let</span> b := CubicPicard.form (pullback.snd s (specMapAlgebraMap k K)) surf</span></span>
+<span class="line" id="L389"><a class="ln" href="#L389">389</a><span>      b (f M) (f M) = -1 ∧ b (f H) (f M) = 1) :</span></span>
+<span class="line" id="L390"><a class="ln" href="#L390">390</a><span>    ¬ ∀ x : Y.picardGroup, ∃ a b : ℤ, x = a • H + b • M := <span class="keyword">by</span></span></span>
+<span class="line" id="L391"><a class="ln" href="#L391">391</a><span>  classical</span></span>
+<span class="line" id="L392"><a class="ln" href="#L392">392</a><span>  <span class="keyword">let</span> τ := specMapAlgebraMap k K</span></span>
+<span class="line" id="L393"><a class="ln" href="#L393">393</a><span>  <span class="keyword">let</span> S := pullback s τ</span></span>
+<span class="line" id="L394"><a class="ln" href="#L394">394</a><span>  <span class="keyword">let</span> q := pullback.fst s τ</span></span>
+<span class="line" id="L395"><a class="ln" href="#L395">395</a><span>  <span class="keyword">let</span> t := pullback.snd s τ</span></span>
+<span class="line" id="L396"><a class="ln" href="#L396">396</a><span>  <span class="keyword">let</span> B := CubicPicard.form t surf</span></span>
+<span class="line" id="L397"><a class="ln" href="#L397">397</a><span>  <span class="keyword">let</span> ω := CubicPicard.canonical t surf</span></span>
+<span class="line" id="L398"><a class="ln" href="#L398">398</a><span>  <span class="keyword">let</span> f := Stacks.Picard.schemePullbackClassHom q</span></span>
+<span class="line" id="L399"><a class="ln" href="#L399">399</a><span>  letI : IsProjectiveVariety K t := surf.1</span></span>
+<span class="line" id="L400"><a class="ln" href="#L400">400</a><span>  letI : IsIntegral S := surf.1.toIsVariety.toIsIntegral</span></span>
+<span class="line" id="L401"><a class="ln" href="#L401">401</a><span>  change f H = -ω at polar</span></span>
+<span class="line" id="L402"><a class="ln" href="#L402">402</a><span>  change B (f M) (f M) = -1 ∧ B (f H) (f M) = 1 at marked</span></span>
+<span class="line" id="L403"><a class="ln" href="#L403">403</a><span>  <span class="keyword">have</span> mkdeg : B ω (f M) = -1 := <span class="keyword">by</span></span></span>
+<span class="line" id="L404"><a class="ln" href="#L404">404</a><span>    <span class="keyword">have</span> hx := marked.2</span></span>
+<span class="line" id="L405"><a class="ln" href="#L405">405</a><span>    <span class="keyword">rw</span> [polar,map_neg] at hx</span></span>
+<span class="line" id="L406"><a class="ln" href="#L406">406</a><span>    change -(B ω (f M)) = 1 at hx</span></span>
+<span class="line" id="L407"><a class="ln" href="#L407">407</a><span>    omega</span></span>
+<span class="line" id="L408"><a class="ln" href="#L408">408</a><span>  <span class="keyword">let</span> C := MinusClasses (fun x y =&gt; B x y) ω</span></span>
+<span class="line" id="L409"><a class="ln" href="#L409">409</a><span>  <span class="keyword">let</span> E : C := ⟨f M,marked.1,mkdeg⟩</span></span>
+<span class="line" id="L410"><a class="ln" href="#L410">410</a><span>  <span class="keyword">have</span> only := existsUnique_opposite_class t surf anti degree E</span></span>
+<span class="line" id="L411"><a class="ln" href="#L411">411</a><span>  obtain ⟨F,hF⟩ := only.exists</span></span>
+<span class="line" id="L412"><a class="ln" href="#L412">412</a><span>  obtain ⟨J,cJ,iJ,idJ,fixedIdeal⟩ :=</span></span>
+<span class="line" id="L413"><a class="ln" href="#L413">413</a><span>    exceptional_ideal_of_fixed_class t surf anti F.val F.property.1 F.property.2</span></span>
+<span class="line" id="L414"><a class="ln" href="#L414">414</a><span>  letI : IsEffectiveCartierDivisor J := cJ</span></span>
+<span class="line" id="L415"><a class="ln" href="#L415">415</a><span>  letI : IsIntegral J.subscheme := iJ</span></span>
+<span class="line" id="L416"><a class="ln" href="#L416">416</a><span>  <span class="keyword">have</span> stable (σ : K ≃ₐ[k] K) :</span></span>
+<span class="line" id="L417"><a class="ln" href="#L417">417</a><span>      (galoisBaseChangeMap k K Y s σ) ⁻¹&#x27; (J.support : Set S) = (J.support : Set S) := <span class="keyword">by</span></span></span>
+<span class="line" id="L418"><a class="ln" href="#L418">418</a><span>    <span class="keyword">let</span> a := galoisBaseChangeMap k K Y s σ</span></span>
+<span class="line" id="L419"><a class="ln" href="#L419">419</a><span>    letI : IsIso a := isIso_galoisBaseChangeMap k K Y s σ</span></span>
+<span class="line" id="L420"><a class="ln" href="#L420">420</a><span>    <span class="keyword">let</span> A := Stacks.Picard.schemePullbackClassHom a</span></span>
+<span class="line" id="L421"><a class="ln" href="#L421">421</a><span>    <span class="keyword">let</span> P : S.picardGroup ≃ S.picardGroup :=</span></span>
+<span class="line" id="L422"><a class="ln" href="#L422">422</a><span>      { toFun := A</span></span>
+<span class="line" id="L423"><a class="ln" href="#L423">423</a><span>        invFun := Stacks.Picard.schemePullbackClassHom (inv a)</span></span>
+<span class="line" id="L424"><a class="ln" href="#L424">424</a><span>        left_inv := fun x =&gt; (Stacks.Picard.schemePullbackClass_comp (inv a) a x).trans (<span class="keyword">by</span></span></span>
+<span class="line" id="L425"><a class="ln" href="#L425">425</a><span>          <span class="keyword">rw</span> [IsIso.inv_hom_id,Stacks.Picard.schemePullbackClass_id])</span></span>
+<span class="line" id="L426"><a class="ln" href="#L426">426</a><span>        right_inv := fun x =&gt; (Stacks.Picard.schemePullbackClass_comp a (inv a) x).trans (<span class="keyword">by</span></span></span>
+<span class="line" id="L427"><a class="ln" href="#L427">427</a><span>          <span class="keyword">rw</span> [IsIso.hom_inv_id,Stacks.Picard.schemePullbackClass_id]) }</span></span>
+<span class="line" id="L428"><a class="ln" href="#L428">428</a><span>    <span class="keyword">have</span> fix (v : Y.picardGroup) : P (f v) = f v :=</span></span>
+<span class="line" id="L429"><a class="ln" href="#L429">429</a><span>      (Stacks.Picard.schemePullbackClass_comp a q v).trans</span></span>
+<span class="line" id="L430"><a class="ln" href="#L430">430</a><span>        (congrArg (fun g =&gt; Stacks.Picard.schemePullbackClass g v) (galoisBaseChangeMap_fst k K Y s σ))</span></span>
+<span class="line" id="L431"><a class="ln" href="#L431">431</a><span>    <span class="keyword">have</span> can : P ω = ω := <span class="keyword">by</span></span></span>
+<span class="line" id="L432"><a class="ln" href="#L432">432</a><span>      <span class="keyword">have</span> h := fix H</span></span>
+<span class="line" id="L433"><a class="ln" href="#L433">433</a><span>      change A (f H) = f H at h</span></span>
+<span class="line" id="L434"><a class="ln" href="#L434">434</a><span>      <span class="keyword">rw</span> [polar,map_neg] at h</span></span>
+<span class="line" id="L435"><a class="ln" href="#L435">435</a><span>      <span class="keyword">exact</span> neg_injective h</span></span>
+<span class="line" id="L436"><a class="ln" href="#L436">436</a><span>    <span class="keyword">have</span> isometry (x y : S.picardGroup) : B (P x) (P y) = B x y := <span class="keyword">by</span></span></span>
+<span class="line" id="L437"><a class="ln" href="#L437">437</a><span>      letI : Algebra K K := σ.toRingEquiv.toRingHom.toAlgebra</span></span>
+<span class="line" id="L438"><a class="ln" href="#L438">438</a><span>      letI : IsIso (specMapAlgebraMap K K) := <span class="keyword">by</span></span></span>
+<span class="line" id="L439"><a class="ln" href="#L439">439</a><span>        change IsIso (Spec.map σ.toRingEquiv.toCommRingCatIso.hom)</span></span>
+<span class="line" id="L440"><a class="ln" href="#L440">440</a><span>        infer_instance</span></span>
+<span class="line" id="L441"><a class="ln" href="#L441">441</a><span>      <span class="keyword">exact</span> picardForm_semilinear_pullback K K t t (asIso a) (galoisBaseChangeMap_snd k K Y s σ)</span></span>
+<span class="line" id="L442"><a class="ln" href="#L442">442</a><span>        surf.2.2 surf.2.2 x y</span></span>
+<span class="line" id="L443"><a class="ln" href="#L443">443</a><span>    <span class="keyword">exact</span> fixedIdeal a (opposite_class_fixed (fun x y =&gt; B x y) ω E F only hF P isometry can (fix M))</span></span>
+<span class="line" id="L444"><a class="ln" href="#L444">444</a><span>  obtain ⟨x,hx⟩ := invariant_cartier_class_in_image k K s J stable</span></span>
+<span class="line" id="L445"><a class="ln" href="#L445">445</a><span>  <span class="keyword">have</span> fX : f x = F.val := hx.trans idJ</span></span>
+<span class="line" id="L446"><a class="ln" href="#L446">446</a><span>  <span class="keyword">have</span> hp : B (f H) (f H) = 6 := <span class="keyword">by</span></span></span>
+<span class="line" id="L447"><a class="ln" href="#L447">447</a><span>    <span class="keyword">have</span> same : B (-ω) (-ω) = B ω ω :=</span></span>
+<span class="line" id="L448"><a class="ln" href="#L448">448</a><span>      (congrArg (fun l : S.picardGroup →+ ℤ =&gt; l (-ω)) (map_neg B ω)).trans</span></span>
+<span class="line" id="L449"><a class="ln" href="#L449">449</a><span>        ((congrArg (fun z : ℤ =&gt; -z) (map_neg (B ω) ω)).trans (neg_neg _))</span></span>
+<span class="line" id="L450"><a class="ln" href="#L450">450</a><span>    <span class="keyword">rw</span> [polar,same]</span></span>
+<span class="line" id="L451"><a class="ln" href="#L451">451</a><span>    obtain ⟨e,num,kform⟩ := three_coordinates t surf anti degree</span></span>
+<span class="line" id="L452"><a class="ln" href="#L452">452</a><span>    change CubicPicard.form t surf (CubicPicard.canonical t surf) (CubicPicard.canonical t surf) = 6</span></span>
+<span class="line" id="L453"><a class="ln" href="#L453">453</a><span>    <span class="keyword">rw</span> [← kform,num]</span></span>
+<span class="line" id="L454"><a class="ln" href="#L454">454</a><span>    norm_num [Fin.sum_univ_succ]</span></span>
+<span class="line" id="L455"><a class="ln" href="#L455">455</a><span>  <span class="keyword">have</span> fdeg : B (f H) F.val = 1 := <span class="keyword">by</span></span></span>
+<span class="line" id="L456"><a class="ln" href="#L456">456</a><span>    calc</span></span>
+<span class="line" id="L457"><a class="ln" href="#L457">457</a><span>      B (f H) F.val = B (-ω) F.val := congrArg (fun z =&gt; B z F.val) polar</span></span>
+<span class="line" id="L458"><a class="ln" href="#L458">458</a><span>      _ = -(B ω F.val) := congrArg (fun l : S.picardGroup →+ ℤ =&gt; l F.val) (map_neg B ω)</span></span>
+<span class="line" id="L459"><a class="ln" href="#L459">459</a><span>      _ = 1 := (congrArg (fun n : ℤ =&gt; -n) (show B ω F.val = -1 from F.property.2)).trans (<span class="keyword">by</span> decide)</span></span>
+<span class="line" id="L460"><a class="ln" href="#L460">460</a><span>  <span class="keyword">have</span> eh : B (f M) (f H) = 1 := (surfacePicardForm_comm t surf.2.2.le _ _).trans marked.2</span></span>
+<span class="line" id="L461"><a class="ln" href="#L461">461</a><span>  <span class="keyword">intro</span> all</span></span>
+<span class="line" id="L462"><a class="ln" href="#L462">462</a><span>  obtain ⟨n,m,eq⟩ := all x</span></span>
+<span class="line" id="L463"><a class="ln" href="#L463">463</a><span>  <span class="keyword">apply</span> opposite_line_outside_lattice (f H) (f M) F.val (B (f H)) (B (f M))</span></span>
+<span class="line" id="L464"><a class="ln" href="#L464">464</a><span>    hp marked.2 fdeg eh marked.1 hF.2.1</span></span>
+<span class="line" id="L465"><a class="ln" href="#L465">465</a><span>  refine ⟨n,m,?_⟩</span></span>
+<span class="line" id="L466"><a class="ln" href="#L466">466</a><span>  <span class="keyword">rw</span> [← fX,eq,map_add,map_zsmul,map_zsmul]</span></span>
+<span class="line" id="L467"><a class="ln" href="#L467">467</a><span></span></span>
+<span class="line" id="L468"><a class="ln" href="#L468">468</a><span><span class="keyword">end</span> FanoThreefolds.PanelB.DegreeBound.HighDegree</span></span>
+<span class="line" id="L469"><a class="ln" href="#L469">469</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L470"><a class="ln" href="#L470">470</a><span></span></span>
+<span class="line" id="L471"><a class="ln" href="#L471">471</a><span>section</span></span>
+<span class="line" id="L472"><a class="ln" href="#L472">472</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory CategoryTheory.Limits TopologicalSpace DelPezzo Stacks.Divisors</span></span>
+<span class="line" id="L473"><a class="ln" href="#L473">473</a><span></span></span>
+<span class="line" id="L474"><a class="ln" href="#L474">474</a><span>universe u</span></span>
+<span class="line" id="L475"><a class="ln" href="#L475">475</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelB.DegreeBound.HighDegree</span></span>
+<span class="line" id="L476"><a class="ln" href="#L476">476</a><span></span></span>
+<span class="line" id="L477"><a class="ln" href="#L477">477</a><span>/<span class="comment">-- A Cartier curve cuts the actual two-dimensional Picard pairing down to the</span></span></span>
+<span class="line" id="L478"><a class="ln" href="#L478">478</a><span>degree of the restricted line bundle. The curve can be singular. -/</span></span>
+<span class="line" id="L479"><a class="ln" href="#L479">479</a><span><span class="keyword">theorem</span> pairing_with_cartier_curve {k : Type u} [Field k] {S : Scheme.{u}}</span></span>
+<span class="line" id="L480"><a class="ln" href="#L480">480</a><span>    (s : S ⟶ Spec (.of k)) (surf : IsSmoothProjectiveIntegralSurface s)</span></span>
+<span class="line" id="L481"><a class="ln" href="#L481">481</a><span>    (E : S.IdealSheafData) [IsEffectiveCartierDivisor E]</span></span>
+<span class="line" id="L482"><a class="ln" href="#L482">482</a><span>    (hd : topologicalKrullDim E.subscheme ≤ 1) (N : S.Modules)</span></span>
+<span class="line" id="L483"><a class="ln" href="#L483">483</a><span>    [n : SheafOfModules.IsInvertible S.presheaf S.ringCatSheaf.2 N] :</span></span>
+<span class="line" id="L484"><a class="ln" href="#L484">484</a><span>    letI : IsProper s := isProper_of_isProjectiveMorphism s surf.1.isProjective</span></span>
+<span class="line" id="L485"><a class="ln" href="#L485">485</a><span>    CubicPicard.form s surf (S.picardClass N n) (picardClass E) =</span></span>
+<span class="line" id="L486"><a class="ln" href="#L486">486</a><span>      MMP.Mori.degreeOn k s E.subschemeι hd N := <span class="keyword">by</span></span></span>
+<span class="line" id="L487"><a class="ln" href="#L487">487</a><span>  letI : IsProper s := isProper_of_isProjectiveMorphism s surf.1.isProjective</span></span>
+<span class="line" id="L488"><a class="ln" href="#L488">488</a><span>  <span class="keyword">let</span> T : S.Modules := invertibleSheaf E</span></span>
+<span class="line" id="L489"><a class="ln" href="#L489">489</a><span>  letI hT : SheafOfModules.IsInvertible S.presheaf S.ringCatSheaf.2 T :=</span></span>
+<span class="line" id="L490"><a class="ln" href="#L490">490</a><span>    isInvertible_invertibleSheaf_picard E</span></span>
+<span class="line" id="L491"><a class="ln" href="#L491">491</a><span>  letI := DelPezzo.invertible_pair T N</span></span>
+<span class="line" id="L492"><a class="ln" href="#L492">492</a><span>  change surfacePicardForm s surf.2.2.le (S.picardClass N n) (S.picardClass T hT) = _</span></span>
+<span class="line" id="L493"><a class="ln" href="#L493">493</a><span>  refine (surfacePicardForm_comm s surf.2.2.le (S.picardClass N n) (S.picardClass T hT)).trans</span></span>
+<span class="line" id="L494"><a class="ln" href="#L494">494</a><span>    ((surfacePicardForm_picardClass s surf.2.2.le T N).trans ?_)</span></span>
+<span class="line" id="L495"><a class="ln" href="#L495">495</a><span>  unfold surfacePair</span></span>
+<span class="line" id="L496"><a class="ln" href="#L496">496</a><span>  <span class="keyword">rw</span> [intersectionNumber_eq_of_isEffectiveCartierDivisor k s (𝟙 S) 1 surf.2.2.le</span></span>
+<span class="line" id="L497"><a class="ln" href="#L497">497</a><span>    ![T,N] E hd ((Scheme.Modules.pullbackId S).app T)]</span></span>
+<span class="line" id="L498"><a class="ln" href="#L498">498</a><span>  <span class="keyword">simp</span> only [Category.comp_id]</span></span>
+<span class="line" id="L499"><a class="ln" href="#L499">499</a><span>  <span class="keyword">rw</span> [intersectionNumber_congr_family k s E.subschemeι 1 hd</span></span>
+<span class="line" id="L500"><a class="ln" href="#L500">500</a><span>    (show (fun i : Fin 1 =&gt; ![T,N] i.succ) = fun _ =&gt; N from funext fun i =&gt; <span class="keyword">by</span> fin_cases i; rfl)]</span></span>
+<span class="line" id="L501"><a class="ln" href="#L501">501</a><span>  <span class="keyword">exact</span> intersectionNumber_one_eq_invertibleCurveDegree k s E.subschemeι hd N</span></span>
+<span class="line" id="L502"><a class="ln" href="#L502">502</a><span></span></span>
+<span class="line" id="L503"><a class="ln" href="#L503">503</a><span>/<span class="comment">-- The degree of an original polarization on a constant marked curve is unchanged</span></span></span>
+<span class="line" id="L504"><a class="ln" href="#L504">504</a><span>when the two ambient surfaces themselves are different members of a pencil. Only</span></span>
+<span class="line" id="L505"><a class="ln" href="#L505">505</a><span>the cartesian square on the *curves* is used. -/</span></span>
+<span class="line" id="L506"><a class="ln" href="#L506">506</a><span><span class="keyword">theorem</span> marked_pairing_field_extension {k L : Type u} [Field k] [Field L] [Algebra k L]</span></span>
+<span class="line" id="L507"><a class="ln" href="#L507">507</a><span>    {S Y X : Scheme.{u}} (s : S ⟶ Spec (.of k)) (q : Y ⟶ Spec (.of L))</span></span>
+<span class="line" id="L508"><a class="ln" href="#L508">508</a><span>    (surf : IsSmoothProjectiveIntegralSurface s) (surf&#x27; : IsSmoothProjectiveIntegralSurface q)</span></span>
+<span class="line" id="L509"><a class="ln" href="#L509">509</a><span>    (r : S ⟶ X) (r&#x27; : Y ⟶ X) (H : X.Modules)</span></span>
+<span class="line" id="L510"><a class="ln" href="#L510">510</a><span>    [hH : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 H]</span></span>
+<span class="line" id="L511"><a class="ln" href="#L511">511</a><span>    (E : S.IdealSheafData) (E&#x27; : Y.IdealSheafData) [IsEffectiveCartierDivisor E]</span></span>
+<span class="line" id="L512"><a class="ln" href="#L512">512</a><span>    [IsEffectiveCartierDivisor E&#x27;] (hd : topologicalKrullDim E.subscheme ≤ 1)</span></span>
+<span class="line" id="L513"><a class="ln" href="#L513">513</a><span>    (b : E&#x27;.subscheme ⟶ E.subscheme) (tri : b ≫ E.subschemeι ≫ r = E&#x27;.subschemeι ≫ r&#x27;)</span></span>
+<span class="line" id="L514"><a class="ln" href="#L514">514</a><span>    (pb : IsPullback b (E&#x27;.subschemeι ≫ q) (E.subschemeι ≫ s) (specMapAlgebraMap k L)) :</span></span>
+<span class="line" id="L515"><a class="ln" href="#L515">515</a><span>    CubicPicard.form q surf&#x27; (Stacks.Picard.schemePullbackClassHom r&#x27; (X.picardClass H hH)) (picardClass E&#x27;) =</span></span>
+<span class="line" id="L516"><a class="ln" href="#L516">516</a><span>      CubicPicard.form s surf (Stacks.Picard.schemePullbackClassHom r (X.picardClass H hH)) (picardClass E) := <span class="keyword">by</span></span></span>
+<span class="line" id="L517"><a class="ln" href="#L517">517</a><span>  letI : IsProper s := isProper_of_isProjectiveMorphism s surf.1.isProjective</span></span>
+<span class="line" id="L518"><a class="ln" href="#L518">518</a><span>  letI : IsProper q := isProper_of_isProjectiveMorphism q surf&#x27;.1.isProjective</span></span>
+<span class="line" id="L519"><a class="ln" href="#L519">519</a><span>  <span class="keyword">have</span> d&#x27; := (topologicalKrullDim_baseChange k L b (E&#x27;.subschemeι ≫ q) (E.subschemeι ≫ s) pb).trans_le hd</span></span>
+<span class="line" id="L520"><a class="ln" href="#L520">520</a><span>  <span class="keyword">let</span> V := (Scheme.Modules.pullback r).obj H</span></span>
+<span class="line" id="L521"><a class="ln" href="#L521">521</a><span>  <span class="keyword">let</span> W := (Scheme.Modules.pullback r&#x27;).obj H</span></span>
+<span class="line" id="L522"><a class="ln" href="#L522">522</a><span>  <span class="keyword">let</span> ve := (Scheme.Modules.pullback E.subschemeι).obj V</span></span>
+<span class="line" id="L523"><a class="ln" href="#L523">523</a><span>  <span class="keyword">let</span> we := (Scheme.Modules.pullback E&#x27;.subschemeι).obj W</span></span>
+<span class="line" id="L524"><a class="ln" href="#L524">524</a><span>  <span class="keyword">have</span> eqr := CubicPicard.pullbackClass_of_iso r H V hH inferInstance (Iso.refl _)</span></span>
+<span class="line" id="L525"><a class="ln" href="#L525">525</a><span>  <span class="keyword">have</span> eqr&#x27; := CubicPicard.pullbackClass_of_iso r&#x27; H W hH inferInstance (Iso.refl _)</span></span>
+<span class="line" id="L526"><a class="ln" href="#L526">526</a><span>  <span class="keyword">rw</span> [eqr,eqr&#x27;,pairing_with_cartier_curve s surf E hd V,pairing_with_cartier_curve q surf&#x27; E&#x27; d&#x27; W]</span></span>
+<span class="line" id="L527"><a class="ln" href="#L527">527</a><span>  <span class="keyword">have</span> e : we ≅ (Scheme.Modules.pullback b).obj ve :=</span></span>
+<span class="line" id="L528"><a class="ln" href="#L528">528</a><span>    (Scheme.Modules.pullbackComp E&#x27;.subschemeι r&#x27;).app H ≪≫</span></span>
+<span class="line" id="L529"><a class="ln" href="#L529">529</a><span>    (Scheme.Modules.pullbackCongr tri.symm).app H ≪≫</span></span>
+<span class="line" id="L530"><a class="ln" href="#L530">530</a><span>    ((Scheme.Modules.pullbackComp b (E.subschemeι ≫ r)).app H).symm ≪≫</span></span>
+<span class="line" id="L531"><a class="ln" href="#L531">531</a><span>    (Scheme.Modules.pullback b).mapIso ((Scheme.Modules.pullbackComp E.subschemeι r).app H).symm</span></span>
+<span class="line" id="L532"><a class="ln" href="#L532">532</a><span>  <span class="keyword">exact</span> (invertibleCurveDegree_eq_of_iso L (E&#x27;.subschemeι ≫ q) d&#x27; e).trans</span></span>
+<span class="line" id="L533"><a class="ln" href="#L533">533</a><span>    (invertibleCurveDegree_baseChange_field k L b (E&#x27;.subschemeι ≫ q) (E.subschemeι ≫ s) pb hd ve)</span></span>
+<span class="line" id="L534"><a class="ln" href="#L534">534</a><span></span></span>
+<span class="line" id="L535"><a class="ln" href="#L535">535</a><span>/<span class="comment">-- A specified original-field isomorphism of a marked curve with the actual projective</span></span></span>
+<span class="line" id="L536"><a class="ln" href="#L536">536</a><span>line gives an isomorphism over the extended field of the specified cartesian curve. -/</span></span>
+<span class="line" id="L537"><a class="ln" href="#L537">537</a><span><span class="keyword">theorem</span> marked_projective_line_field_extension {k L : Type u} [Field k] [Field L] [Algebra k L]</span></span>
+<span class="line" id="L538"><a class="ln" href="#L538">538</a><span>    {C C&#x27; : Scheme.{u}} (s : C ⟶ Spec (.of k)) (t : C&#x27; ⟶ Spec (.of L))</span></span>
+<span class="line" id="L539"><a class="ln" href="#L539">539</a><span>    (b : C&#x27; ⟶ C) (pb : IsPullback b t s (specMapAlgebraMap k L))</span></span>
+<span class="line" id="L540"><a class="ln" href="#L540">540</a><span>    (e : projectiveLine k ≅ C) (et : e.hom ≫ s = projectiveLine k ↘ Spec (.of k)) :</span></span>
+<span class="line" id="L541"><a class="ln" href="#L541">541</a><span>    ∃ a : projectiveLine L ≅ C&#x27;, a.hom ≫ t = projectiveLine L ↘ Spec (.of L) := <span class="keyword">by</span></span></span>
+<span class="line" id="L542"><a class="ln" href="#L542">542</a><span>  <span class="keyword">let</span> f := algebraMap k L</span></span>
+<span class="line" id="L543"><a class="ln" href="#L543">543</a><span>  <span class="keyword">have</span> line : IsPullback (projectiveLineMap f ≫ e.hom) (projectiveLine L ↘ Spec (.of L))</span></span>
+<span class="line" id="L544"><a class="ln" href="#L544">544</a><span>      s (specMapAlgebraMap k L) :=</span></span>
+<span class="line" id="L545"><a class="ln" href="#L545">545</a><span>    (isPullback_projectiveLineMap f).of_iso (Iso.refl _) e (Iso.refl _) (Iso.refl _)</span></span>
+<span class="line" id="L546"><a class="ln" href="#L546">546</a><span>      (<span class="keyword">by</span> <span class="keyword">simp</span>) (<span class="keyword">by</span> <span class="keyword">simp</span>) (<span class="keyword">by</span> simpa using et.symm) (<span class="keyword">by</span> <span class="keyword">simp</span>)</span></span>
+<span class="line" id="L547"><a class="ln" href="#L547">547</a><span>  refine ⟨line.isoPullback ≪≫ pb.isoPullback.symm,?_⟩</span></span>
+<span class="line" id="L548"><a class="ln" href="#L548">548</a><span>  <span class="keyword">simp</span> only [Iso.trans_hom,Iso.symm_hom,Category.assoc,pb.isoPullback_inv_snd,line.isoPullback_hom_snd]</span></span>
+<span class="line" id="L549"><a class="ln" href="#L549">549</a><span></span></span>
+<span class="line" id="L550"><a class="ln" href="#L550">550</a><span>/<span class="comment">-- Arithmetic adjunction turns the degree-one *actual rational Cartier curve* into</span></span></span>
+<span class="line" id="L551"><a class="ln" href="#L551">551</a><span>a curve of self-intersection minus one. -/</span></span>
+<span class="line" id="L552"><a class="ln" href="#L552">552</a><span><span class="keyword">theorem</span> marked_square_of_rational {k : Type u} [Field k] [IsAlgClosed k] [CharZero k]</span></span>
+<span class="line" id="L553"><a class="ln" href="#L553">553</a><span>    {S : Scheme.{u}} (s : S ⟶ Spec (.of k)) (surf : IsSmoothProjectiveIntegralSurface s)</span></span>
+<span class="line" id="L554"><a class="ln" href="#L554">554</a><span>    (anti : IntrinsicAnticanonicalAmple s) (E : S.IdealSheafData)</span></span>
+<span class="line" id="L555"><a class="ln" href="#L555">555</a><span>    [ec : IsEffectiveCartierDivisor E] [IsIntegral E.subscheme]</span></span>
+<span class="line" id="L556"><a class="ln" href="#L556">556</a><span>    (degree : CubicPicard.form s surf (-CubicPicard.canonical s surf) (picardClass E) = 1)</span></span>
+<span class="line" id="L557"><a class="ln" href="#L557">557</a><span>    (line : ∃ e : projectiveLine k ≅ E.subscheme,</span></span>
+<span class="line" id="L558"><a class="ln" href="#L558">558</a><span>      e.hom ≫ E.subschemeι ≫ s = projectiveLine k ↘ Spec (.of k)) :</span></span>
+<span class="line" id="L559"><a class="ln" href="#L559">559</a><span>    CubicPicard.form s surf (picardClass E) (picardClass E) = -1 := <span class="keyword">by</span></span></span>
+<span class="line" id="L560"><a class="ln" href="#L560">560</a><span>  letI : IsProjectiveVariety k s := surf.1</span></span>
+<span class="line" id="L561"><a class="ln" href="#L561">561</a><span>  letI : MMP.Mori.IsVariety k s := surf.1.toIsVariety</span></span>
+<span class="line" id="L562"><a class="ln" href="#L562">562</a><span>  letI : IsIntegral S := surf.1.toIsVariety.toIsIntegral</span></span>
+<span class="line" id="L563"><a class="ln" href="#L563">563</a><span>  letI : IsProper s := isProper_of_isProjectiveMorphism s surf.1.isProjective</span></span>
+<span class="line" id="L564"><a class="ln" href="#L564">564</a><span>  letI : Smooth s := surf.2.1</span></span>
+<span class="line" id="L565"><a class="ln" href="#L565">565</a><span>  letI : IsLocallyNoetherian S := LocallyOfFiniteType.isLocallyNoetherian s</span></span>
+<span class="line" id="L566"><a class="ln" href="#L566">566</a><span>  letI : IsNormal S := isNormal_of_isRegular S (isRegular_of_smooth_over_field s)</span></span>
+<span class="line" id="L567"><a class="ln" href="#L567">567</a><span>  letI : CompactSpace S := QuasiCompact.compactSpace_of_compactSpace s</span></span>
+<span class="line" id="L568"><a class="ln" href="#L568">568</a><span>  <span class="keyword">let</span> P := PrimeDivisor.ofEffectiveCartier E ec</span></span>
+<span class="line" id="L569"><a class="ln" href="#L569">569</a><span>  <span class="keyword">let</span> D : MMP.Mori.Divisor S := Finsupp.single P 1</span></span>
+<span class="line" id="L570"><a class="ln" href="#L570">570</a><span>  <span class="keyword">let</span> sm := (MMP.Mori.isSmoothScheme_iff s).2 surf.2.1</span></span>
+<span class="line" id="L571"><a class="ln" href="#L571">571</a><span>  <span class="keyword">let</span> cD := MMP.Threefold.Resolution.isCartier_of_isSmoothScheme sm D</span></span>
+<span class="line" id="L572"><a class="ln" href="#L572">572</a><span>  <span class="keyword">have</span> cl : picardClass E = surfaceDivisorClass s sm D := <span class="keyword">by</span></span></span>
+<span class="line" id="L573"><a class="ln" href="#L573">573</a><span>    obtain ⟨e⟩ := MMP.Threefold.Resolution.nonempty_divisorialSheaf_single_iso_invertibleSheaf&#x27; P ec cD</span></span>
+<span class="line" id="L574"><a class="ln" href="#L574">574</a><span>    <span class="keyword">exact</span> (Scheme.picardClass_eq_iff S _ _ _ _).2 ⟨e.symm⟩</span></span>
+<span class="line" id="L575"><a class="ln" href="#L575">575</a><span>  <span class="keyword">let</span> am := (surface_anticanonical_iff_intrinsic s surf).2 anti</span></span>
+<span class="line" id="L576"><a class="ln" href="#L576">576</a><span>  <span class="keyword">let</span> A : CastelnuovoSurface k := ⟨S,s,surf,</span></span>
+<span class="line" id="L577"><a class="ln" href="#L577">577</a><span>    (cohomologyStatement_proved k S s surf am).1 1 (<span class="keyword">by</span> decide), bicanonicalVanishingStatement_proved k S s surf am⟩</span></span>
+<span class="line" id="L578"><a class="ln" href="#L578">578</a><span>  obtain ⟨K,hK,_,_⟩ := am</span></span>
+<span class="line" id="L579"><a class="ln" href="#L579">579</a><span>  <span class="keyword">have</span> canon : surfaceDivisorClass s sm K = CubicPicard.canonical s surf :=</span></span>
+<span class="line" id="L580"><a class="ln" href="#L580">580</a><span>    surfaceDivisorClass_canonical s sm surf.2.2 hK</span></span>
+<span class="line" id="L581"><a class="ln" href="#L581">581</a><span>  <span class="keyword">have</span> curve := MMP.Flips.isCurveIn_idealSheaf_of_topologicalKrullDim_eq_two surf.1.toIsVariety surf.2.2 P</span></span>
+<span class="line" id="L582"><a class="ln" href="#L582">582</a><span>  obtain ⟨e,he⟩ := line</span></span>
+<span class="line" id="L583"><a class="ln" href="#L583">583</a><span>  letI : IsIso e.hom := e.isIso_hom</span></span>
+<span class="line" id="L584"><a class="ln" href="#L584">584</a><span>  <span class="keyword">have</span> rat : MMP.Mori.IsSmoothRationalCurve s P.idealSheaf := <span class="keyword">by</span></span></span>
+<span class="line" id="L585"><a class="ln" href="#L585">585</a><span>    change MMP.Mori.IsSmoothRationalCurve s E</span></span>
+<span class="line" id="L586"><a class="ln" href="#L586">586</a><span>    <span class="keyword">exact</span> ⟨⟨curve,inferInstance,e.hom,he,(inferInstance : IsFinite e.hom),</span></span>
+<span class="line" id="L587"><a class="ln" href="#L587">587</a><span>      MMP.Mori.isBirationalMorphism_of_isIso e.hom⟩,e,he⟩</span></span>
+<span class="line" id="L588"><a class="ln" href="#L588">588</a><span>  <span class="keyword">have</span> adj := (A.prime_adjunction_projectiveLine_iff K hK P).2.mpr rat</span></span>
+<span class="line" id="L589"><a class="ln" href="#L589">589</a><span>  <span class="keyword">have</span> mix : A.primeDegree K P = CubicPicard.form s surf (CubicPicard.canonical s surf) (picardClass E) := calc</span></span>
+<span class="line" id="L590"><a class="ln" href="#L590">590</a><span>    _ = A.divisorPair D K := (A.divisorPair_single_eq_primeDegree P K).symm</span></span>
+<span class="line" id="L591"><a class="ln" href="#L591">591</a><span>    _ = A.divisorPair K D := A.divisorPair_comm _ _</span></span>
+<span class="line" id="L592"><a class="ln" href="#L592">592</a><span>    _ = CubicPicard.form s surf (surfaceDivisorClass s sm K) (surfaceDivisorClass s sm D) :=</span></span>
+<span class="line" id="L593"><a class="ln" href="#L593">593</a><span>      (A.surfacePicardForm_divisors K D).symm</span></span>
+<span class="line" id="L594"><a class="ln" href="#L594">594</a><span>    _ = _ := <span class="keyword">by</span> <span class="keyword">rw</span> [canon,← cl]</span></span>
+<span class="line" id="L595"><a class="ln" href="#L595">595</a><span>  <span class="keyword">have</span> w := degree</span></span>
+<span class="line" id="L596"><a class="ln" href="#L596">596</a><span>  <span class="keyword">rw</span> [map_neg] at w</span></span>
+<span class="line" id="L597"><a class="ln" href="#L597">597</a><span>  change -(CubicPicard.form s surf (CubicPicard.canonical s surf) (picardClass E)) = 1 at w</span></span>
+<span class="line" id="L598"><a class="ln" href="#L598">598</a><span>  <span class="keyword">rw</span> [cl,A.surfacePicardForm_divisors,A.divisorPair_single_eq_primeDegree]</span></span>
+<span class="line" id="L599"><a class="ln" href="#L599">599</a><span>  change A.primeDegree K P + A.primeDegree D P = -2 at adj</span></span>
+<span class="line" id="L600"><a class="ln" href="#L600">600</a><span>  omega</span></span>
+<span class="line" id="L601"><a class="ln" href="#L601">601</a><span></span></span>
+<span class="line" id="L602"><a class="ln" href="#L602">602</a><span><span class="keyword">end</span> FanoThreefolds.PanelB.DegreeBound.HighDegree</span></span>
+<span class="line" id="L603"><a class="ln" href="#L603">603</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L604"><a class="ln" href="#L604">604</a><span></span></span></code></pre></main></body></html>

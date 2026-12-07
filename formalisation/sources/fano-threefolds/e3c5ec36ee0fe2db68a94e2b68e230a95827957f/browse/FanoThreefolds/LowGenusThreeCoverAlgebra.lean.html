@@ -1,0 +1,122 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FanoThreefolds/LowGenusThreeCoverAlgebra.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/FanoThreefolds/LowGenusThreeCoverAlgebra.lean">Raw source</a></p><h1>FanoThreefolds/LowGenusThreeCoverAlgebra.lean</h1><p class="checkpoint">Accepted checkpoint e3c5ec36ee0fe2db68a94e2b68e230a95827957f</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> FanoThreefolds.LowGenusThreeQuadraticAlgebra</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span><span class="keyword">import</span> FanoThreefolds.PanelEDoubleQuadricGeometry</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span><span class="keyword">import</span> FanoThreefolds.DoubleCoverAlgebraTrace</span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span></span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite</span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span><span class="keyword">open</span> Stacks.AlgebraicGeometry.ProjPolyChart (polyGrading projToSpecCoeff)</span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span><span class="keyword">open</span> Stacks.AlgebraicGeometry.ReflexiveModules</span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span></span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span>universe u</span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span>attribute [local <span class="keyword">instance</span>] MvPolynomial.gradedAlgebra</span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span></span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span><span class="keyword">namespace</span> FanoThreefolds.LowGenus</span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span><span class="keyword">open</span> PanelE</span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span>attribute [local <span class="keyword">instance</span>] doubleQuadricCyclicInvertible</span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span></span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span>private <span class="keyword">theorem</span> quadricPairing_surjective {k : Type u} [Field k] {Q : Scheme.{u}}</span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span>    (i : Q ⟶ AlgebraicGeometry.Proj (polyGrading k 4)) :</span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span>    Function.Surjective (doubleQuadricPairing i) := <span class="keyword">by</span></span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span>  <span class="keyword">intro</span> σ</span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span>  <span class="keyword">let</span> L := restrictedTwist i 4</span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span>  <span class="keyword">let</span> e := doubleQuadricSquareDualIso i</span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span>  obtain ⟨b,hb⟩ := exists_globalSection_of_dualFunctional L (e.inv ≫ σ)</span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span>  refine ⟨b, ?_⟩</span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span>  change e.hom ≫ dualEvalHom L b = σ</span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span>  <span class="keyword">rw</span> [hb]</span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span>  <span class="keyword">exact</span> e.hom_inv_id_assoc σ</span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span></span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span>private <span class="keyword">theorem</span> zeroQuartic_product {k : Type u} [Field k] {Q : Scheme.{u}}</span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span>    (i : Q ⟶ AlgebraicGeometry.Proj (polyGrading k 4)) (U : Q.Opens)</span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span>    (x y : Γ(restrictedTwist i (-2),U)) :</span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span>    <span class="keyword">let</span> D := MMP.Mori.cyclicCoverSituation (restrictedTwist i (-2))</span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span>    <span class="keyword">let</span> h := (D.symmetricPieceIsoTensorPower 1).inv.val.app (op U)</span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span>    (doubleQuadricPairing i 0).val.app (op U) ((D.symmetricAlgebra.mul 1 1).app (op U) (h x) (h y)) = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span>  <span class="keyword">let</span> L := restrictedTwist i 4</span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span>  <span class="keyword">let</span> D := MMP.Mori.cyclicCoverSituation (restrictedTwist i (-2))</span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>  <span class="keyword">let</span> h := (D.symmetricPieceIsoTensorPower 1).inv.val.app (op U)</span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span>  <span class="keyword">let</span> t := (doubleQuadricSquareDualIso i).hom.val.app (op U)</span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span>    ((D.symmetricAlgebra.mul 1 1).app (op U) (h x) (h y))</span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span>  <span class="keyword">let</span> r := L.presheaf.map (homOfLE (le_top : U ≤ ⊤)).op</span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>  change dualEvalLinearMap L t (r 0) = 0</span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>  <span class="keyword">exact</span> (congrArg (dualEvalLinearMap L t) r.hom.map_zero).trans (dualEvalLinearMap L t).map_zero</span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span></span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span>set_option maxRecDepth 4096 in</span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span>/<span class="comment">-- The actual trace kernel and multiplication of the supplied map give its nonzero quartic branch</span></span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span>section and its sheaf-of-algebras description, including the non-étale fibres. -/</span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span><span class="keyword">theorem</span> quarticBranchAlgebraOfKernel {k : Type u} [Field k] [CharZero k] {Q X : Scheme.{u}}</span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span>    [IsIntegral Q] [IsNormal Q] [IsIntegral X] (i : Q ⟶ AlgebraicGeometry.Proj (polyGrading k 4))</span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span>    (π : X ⟶ Q) [IsDominant π] [IsFinite π] [Stacks.Morphisms.IsFiniteLocallyFreeOfRank π 2]</span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span>    (kernelIso : Nonempty (kernel (doubleCoverTrace (i ≫ projToSpecCoeff k 4) π) ≅</span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span>      restrictedTwist i (-2))) :</span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span>    ∃ b : Γ(restrictedTwist i 4,⊤), b ≠ 0 ∧ HasDoubleQuadricAlgebra i π b := <span class="keyword">by</span></span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span>  classical</span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span>  <span class="keyword">let</span> q := i ≫ projToSpecCoeff k 4</span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span>  <span class="keyword">let</span> τ := doubleCoverTrace q π</span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span>  obtain ⟨e⟩ := kernelIso</span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span>  <span class="keyword">let</span> N := restrictedTwist i (-2)</span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span>  <span class="keyword">let</span> O := doubleCoverStructure Q</span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span>  <span class="keyword">let</span> odd : N ⟶ (Scheme.Modules.pushforward π).obj (doubleCoverStructure X) := e.inv ≫ kernel.ι τ</span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span>  <span class="keyword">let</span> rt := doubleCoverTrace_retracts q π</span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span>  <span class="keyword">let</span> B := doubleCoverKernelSplitting π τ rt ≪≫</span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span>    biprod.mapIso (C := Q.Modules) (Iso.refl O) e</span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span>  <span class="keyword">have</span> evenId : biprod.inl ≫ B.inv = doubleCoverUnitHom π := <span class="keyword">by</span></span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span>    <span class="keyword">simp</span> [B] &lt;;&gt; <span class="keyword">exact</span> doubleCoverKernelSplitting_even π τ rt</span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span>  <span class="keyword">have</span> oddId : biprod.inr ≫ B.inv = odd := <span class="keyword">by</span></span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span>    <span class="keyword">simp</span> [B,odd,Category.assoc] &lt;;&gt; <span class="keyword">exact</span> doubleCoverKernelSplitting_odd π τ rt</span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span>  <span class="keyword">have</span> kerEq : odd ≫ τ = (0 : N ⟶ O) :=</span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span>    (Category.assoc e.inv (kernel.ι τ) τ).trans &lt;|</span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span>      (congrArg (fun f : kernel τ ⟶ O =&gt; e.inv ≫ f) (kernel.condition τ)).trans (comp_zero (f := e.inv))</span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span>  obtain ⟨m,square⟩ := quadraticOdd_squareEvaluation π N odd</span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span>  obtain ⟨b,pairing⟩ := quadricPairing_surjective i (m ≫ τ)</span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span>  <span class="keyword">let</span> D := MMP.Mori.cyclicCoverSituation N</span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span>  <span class="keyword">have</span> product (U : Q.Opens) (x y : Γ(N,U)) :</span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span>      <span class="keyword">let</span> h := (D.symmetricPieceIsoTensorPower 1).inv.val.app (op U)</span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span>      doubleCoverSectionFunction π odd U x * doubleCoverSectionFunction π odd U y =</span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span>        π.app U ((doubleQuadricPairing i b).val.app (op U)</span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span>          ((D.symmetricAlgebra.mul 1 1).app (op U) (h x) (h y))) := <span class="keyword">by</span></span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span>    <span class="keyword">have</span> tr (a : Γ(N,U)) : τ.val.app (op U) (doubleCoverSectionFunction π odd U a) = 0 :=</span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span>      congrArg (fun f : N ⟶ O =&gt; (f.val.app (op U) a : Γ(Q,U))) kerEq</span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span>    refine (doubleCoverTrace_kernel_product q π U _ _ (tr x) (tr y)).trans &lt;|</span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span>      congrArg (π.app U).hom ?_</span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span>    <span class="keyword">rw</span> [pairing]</span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span>    <span class="keyword">exact</span> congrArg (τ.val.app (op U)) (square U x y).symm</span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span>  <span class="keyword">have</span> nonzero : b ≠ 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span>    <span class="keyword">intro</span> hb</span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span>    <span class="keyword">let</span> z := genericPoint Q</span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span>    obtain ⟨V,hz,_,⟨v⟩⟩ :=</span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span>      exists_affineOpen_dualBasisOne_of_isInvertible N z (show z ∈ (⊤ : Q.Opens) from trivial)</span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span>    letI : Nonempty (V.1 : Q.Opens) := ⟨⟨z,hz⟩⟩</span></span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a><span>    <span class="keyword">let</span> x := dualBasisSection N v</span></span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a><span>    <span class="keyword">let</span> t : Γ(X,π ⁻¹ᵁ V.1) := doubleCoverSectionFunction π odd V.1 x</span></span>
+<span class="line" id="L91"><a class="ln" href="#L91">91</a><span>    <span class="keyword">let</span> w := (D.symmetricPieceIsoTensorPower 1).inv.val.app (op V.1) x</span></span>
+<span class="line" id="L92"><a class="ln" href="#L92">92</a><span>    <span class="keyword">let</span> a : Γ(Q,V.1) := (doubleQuadricPairing i 0).val.app (op V.1)</span></span>
+<span class="line" id="L93"><a class="ln" href="#L93">93</a><span>      ((D.symmetricAlgebra.mul 1 1).app (op V.1) w w)</span></span>
+<span class="line" id="L94"><a class="ln" href="#L94">94</a><span>    <span class="keyword">have</span> ha : a = 0 := zeroQuartic_product i V.1 x x</span></span>
+<span class="line" id="L95"><a class="ln" href="#L95">95</a><span>    <span class="keyword">have</span> hp : t * t = (π.app V.1).hom a := <span class="keyword">by</span></span></span>
+<span class="line" id="L96"><a class="ln" href="#L96">96</a><span>      simpa only [hb] using product V.1 x x</span></span>
+<span class="line" id="L97"><a class="ln" href="#L97">97</a><span>    <span class="keyword">have</span> hp0 : (π.app V.1).hom a = 0 :=</span></span>
+<span class="line" id="L98"><a class="ln" href="#L98">98</a><span>      (congrArg (π.app V.1).hom ha).trans (π.app V.1).hom.map_zero</span></span>
+<span class="line" id="L99"><a class="ln" href="#L99">99</a><span>    <span class="keyword">have</span> ht2 : t ^ 2 = 0 := (pow_two t).trans (hp.trans hp0)</span></span>
+<span class="line" id="L100"><a class="ln" href="#L100">100</a><span>    <span class="keyword">have</span> ht : t = 0 := (show IsNilpotent t from ⟨2,ht2⟩).eq_zero</span></span>
+<span class="line" id="L101"><a class="ln" href="#L101">101</a><span>    <span class="keyword">let</span> pr : (Scheme.Modules.pushforward π).obj (doubleCoverStructure X) ⟶ N :=</span></span>
+<span class="line" id="L102"><a class="ln" href="#L102">102</a><span>      B.hom ≫ (biprod.snd : O ⊞ N ⟶ N)</span></span>
+<span class="line" id="L103"><a class="ln" href="#L103">103</a><span>    <span class="keyword">have</span> retractOdd : odd ≫ pr = 𝟙 N := <span class="keyword">by</span></span></span>
+<span class="line" id="L104"><a class="ln" href="#L104">104</a><span>      <span class="keyword">rw</span> [← oddId]</span></span>
+<span class="line" id="L105"><a class="ln" href="#L105">105</a><span>      <span class="keyword">simp</span> [pr, Category.assoc]</span></span>
+<span class="line" id="L106"><a class="ln" href="#L106">106</a><span>      <span class="keyword">exact</span> biprod.inr_snd (C := Q.Modules) (X := O) (Y := N)</span></span>
+<span class="line" id="L107"><a class="ln" href="#L107">107</a><span>    <span class="keyword">have</span> recover : pr.val.app (op V.1) t = x :=</span></span>
+<span class="line" id="L108"><a class="ln" href="#L108">108</a><span>      congrArg (fun g : N ⟶ N =&gt; (g.val.app (op V.1) x : Γ(N,V.1))) retractOdd</span></span>
+<span class="line" id="L109"><a class="ln" href="#L109">109</a><span>    <span class="keyword">have</span> hx : x = 0 := recover.symm.trans &lt;|</span></span>
+<span class="line" id="L110"><a class="ln" href="#L110">110</a><span>      (congrArg (fun z : Γ(X,π ⁻¹ᵁ V.1) =&gt; (pr.val.app (op V.1) z : Γ(N,V.1))) ht).trans</span></span>
+<span class="line" id="L111"><a class="ln" href="#L111">111</a><span>        (pr.val.app (op V.1)).hom.map_zero</span></span>
+<span class="line" id="L112"><a class="ln" href="#L112">112</a><span>    <span class="keyword">have</span> hv : dualEvalLinearMap N (dualBasisCoord N v) x = (1 : Γ(Q,V.1)) := evalAt_dualBasisSection v</span></span>
+<span class="line" id="L113"><a class="ln" href="#L113">113</a><span>    <span class="keyword">rw</span> [hx,map_zero] at hv</span></span>
+<span class="line" id="L114"><a class="ln" href="#L114">114</a><span>    <span class="keyword">exact</span> zero_ne_one hv</span></span>
+<span class="line" id="L115"><a class="ln" href="#L115">115</a><span>  refine ⟨b,nonzero,?_⟩</span></span>
+<span class="line" id="L116"><a class="ln" href="#L116">116</a><span>  change Nonempty (Stacks.AffineAlgebraEquivalence.pushforwardAlgebra π ≅</span></span>
+<span class="line" id="L117"><a class="ln" href="#L117">117</a><span>    MMP.Mori.cyclicCoverAlgebra N 2 (doubleQuadricPairing i b))</span></span>
+<span class="line" id="L118"><a class="ln" href="#L118">118</a><span>  <span class="keyword">apply</span> cyclicAlgebra_of_oddProduct π N (doubleQuadricPairing i b) odd B evenId oddId</span></span>
+<span class="line" id="L119"><a class="ln" href="#L119">119</a><span>  <span class="keyword">intro</span> U x y</span></span>
+<span class="line" id="L120"><a class="ln" href="#L120">120</a><span>  <span class="keyword">exact</span> product U x y</span></span>
+<span class="line" id="L121"><a class="ln" href="#L121">121</a><span></span></span>
+<span class="line" id="L122"><a class="ln" href="#L122">122</a><span><span class="keyword">end</span> FanoThreefolds.LowGenus</span></span></code></pre></main></body></html>
