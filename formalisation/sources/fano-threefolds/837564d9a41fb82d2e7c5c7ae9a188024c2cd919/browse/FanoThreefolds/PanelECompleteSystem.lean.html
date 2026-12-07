@@ -1,0 +1,181 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FanoThreefolds/PanelECompleteSystem.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/FanoThreefolds/PanelECompleteSystem.lean">Raw source</a></p><h1>FanoThreefolds/PanelECompleteSystem.lean</h1><p class="checkpoint">Accepted checkpoint 837564d9a41fb82d2e7c5c7ae9a188024c2cd919</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> FanoThreefolds.PanelEQuartic</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.Constructions.ProjDegreeOneRepresents</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.NonvanishingPullback.GlobalSections</span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.AmplePowers.Basic</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span><span class="keyword">import</span> FanoThreefolds.PanelEGenus</span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span><span class="keyword">import</span> FanoThreefolds.PanelEBoundaryTarget</span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span><span class="keyword">import</span> FanoThreefolds.DoubleSolidGenerationFinite</span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span><span class="keyword">import</span> FanoThreefolds.DegreeOneSectionRingCohomology</span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span></span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory Opposite</span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span><span class="keyword">open</span> Stacks.AlgebraicGeometry.ProjPolyChart (polyGrading projToSpecCoeff)</span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span><span class="keyword">open</span> Stacks.AlgebraicGeometry.ProjBaseChange (polynomialComparison)</span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span><span class="keyword">open</span> AlgebraicGeometry.ProjectiveSpectrum.Proj (twistingSheaf)</span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span><span class="keyword">open</span> Stacks.AmpleProjectiveImmersion (projectiveSpaceTwistingSheaf)</span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span><span class="keyword">open</span> Stacks.ProjectiveSpaceModuli (projectiveSpaceCoordSection)</span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span><span class="keyword">open</span> Stacks.ProjectiveSpace.Cohomology</span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span></span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span>universe u</span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelE</span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span>attribute [local <span class="keyword">instance</span>] MvPolynomial.gradedAlgebra</span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span></span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span>/<span class="comment">-- Surjectivity of section pullback for a composite implies surjectivity of its first factor</span></span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span>on the pulled-back sheaf. -/</span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span>private <span class="keyword">theorem</span> surjective_first {X Y Z : Scheme.{u}} (f : X ⟶ Y) (g : Y ⟶ Z) (L : Z.Modules)</span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span>    (sur : Function.Surjective (pullbackGlobalSections (f ≫ g) L)) :</span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span>    Function.Surjective (pullbackGlobalSections f ((Scheme.Modules.pullback g).obj L)) := <span class="keyword">by</span></span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span>  <span class="keyword">let</span> e := (Scheme.Modules.pullbackComp f g).app L</span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span>  <span class="keyword">intro</span> y</span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span>  obtain ⟨z, hz⟩ := sur (e.hom.app ⊤ y)</span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span>  <span class="keyword">exact</span> ⟨pullbackGlobalSections g L z, Scheme.Modules.hom_app_injective e (op ⊤)</span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span>    ((ConcreteCategory.congr_hom (pullbackGlobalSections_comp_hom f g L) z).trans hz)⟩</span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span></span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span>/<span class="comment">-- The finite morphism defined by the full section space of a generated ample line bundle. -/</span></span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span><span class="keyword">theorem</span> finiteCompleteMapOfGeneration {k : Type u} [Field k] {X : Scheme.{u}}</span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span>    (s : X ⟶ Spec (.of k)) [IsProper s] (A : X.Modules) [Stacks.Ample.IsInvertibleModule X A]</span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>    (ample : Scheme.Modules.IsAmple X A) (m : ℕ)</span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span>    (count : Module.finrank k (globalSectionsOverField k s A) = m + 1)</span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span>    (generated : Stacks.ProjectiveFromSections.GeneratesStalks (id : Γ(A, ⊤) → Γ(A, ⊤))) :</span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span>    ∃ j : X ⟶ AlgebraicGeometry.Proj (polyGrading k m), IsFinite j ∧ j ≫ projToSpecCoeff k m = s ∧</span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>      Nonempty ((Scheme.Modules.pullback j).obj (twistingSheaf (polyGrading k m) 1) ≅ A) ∧</span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>      Function.Bijective (pullbackSectionTop j (twistingSheaf (polyGrading k m) 1)) := <span class="keyword">by</span></span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span>  classical</span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span>  <span class="keyword">let</span> S := Spec (.of k)</span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span>  letI : Module k Γ(A, ⊤) := Module.compHom _ (baseRingMap s)</span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span>  letI := moduleFinite_sections_of_isProper s A</span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span>  <span class="keyword">have</span> rank : Module.finrank k Γ(A, ⊤) = m + 1 := <span class="keyword">by</span></span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span>    unfold globalSectionsOverField at count</span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span>    <span class="keyword">rw</span> [appLE_top_top_eq_appTop] at count</span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span>    <span class="keyword">exact</span> count</span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span>  <span class="keyword">let</span> b := Module.finBasisOfFinrankEq k Γ(A, ⊤) rank</span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span>  <span class="keyword">have</span> spans (x : Γ(A, ⊤)) :</span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span>      x ∈ Submodule.span k (Set.range fun i : ULift.{u} (Fin (m + 1)) =&gt; b i.down) :=</span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span>    Submodule.span_mono (<span class="keyword">by</span> rintro _ ⟨i, rfl⟩; <span class="keyword">exact</span> ⟨ULift.up i, rfl⟩) (b.mem_span x)</span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span>  <span class="keyword">have</span> gens : Stacks.ProjectiveFromSections.GeneratesStalks (fun i : Fin (m + 1) =&gt; b i) := <span class="keyword">by</span></span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span>    <span class="keyword">rw</span> [← Stacks.ProjectiveFromSections.generatesStalks_ulift_iff]</span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span>    <span class="keyword">exact</span> generatesStalks_of_span_eq_top s A _ spans generated</span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span>  <span class="keyword">let</span> φ := Stacks.ProjectiveFromSections.toProjectiveSpaceOver (fun i : Fin (m + 1) =&gt; b i) gens s</span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span>  <span class="keyword">let</span> M := projectiveSpaceTwistingSheaf m S</span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span>  <span class="keyword">have</span> hφ : φ ≫ Stacks.Tag01VT.projectiveSpaceHom m S = s :=</span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span>    Stacks.ProjectiveFromSections.toProjectiveSpaceOver_fst _ gens s</span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span>  obtain ⟨e, he⟩ := Stacks.ProjectiveSpaceModuli.exists_iso_pullback_toProjectiveSpaceOver</span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span>    (fun i : Fin (m + 1) =&gt; b i) gens s</span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span>  <span class="keyword">let</span> T := fun i : ULift.{u} (Fin (m + 1)) =&gt; projectiveSpaceCoordSection m S i.down</span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span>  <span class="keyword">have</span> pin (i : ULift.{u} (Fin (m + 1))) : e.hom.app ⊤ (pullbackSectionTop φ M (T i)) = b i.down := <span class="keyword">by</span></span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span>    <span class="keyword">rw</span> [← pullbackGlobalSections_eq_pullbackSectionTop]</span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span>    <span class="keyword">exact</span> he i.down</span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span>  <span class="keyword">have</span> surφ : Function.Surjective (pullbackGlobalSections φ M) := <span class="keyword">by</span></span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span>    <span class="keyword">intro</span> x</span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span>    obtain ⟨v,hv⟩ := exists_eq_pullbackSectionTop_of_span s _ φ hφ M e T _ pin spans (e.hom.app ⊤ x)</span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span>    <span class="keyword">exact</span> ⟨v, (pullbackGlobalSections_eq_pullbackSectionTop φ M v).trans</span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span>      (Scheme.Modules.hom_app_injective e (op ⊤) hv)⟩</span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span>  <span class="keyword">let</span> P := AlgebraicGeometry.Proj (polyGrading k m)</span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span>  <span class="keyword">let</span> p := projToSpecCoeff k m</span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span>  <span class="keyword">let</span> L : P.Modules := twistingSheaf (polyGrading k m) 1</span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span>  <span class="keyword">let</span> c := (polynomialComparison k m).iso</span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span>  <span class="keyword">let</span> j := φ ≫ c.hom</span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span>  <span class="keyword">let</span> cmp : (Scheme.Modules.pullback c.inv).obj M ≅ L :=</span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span>    (Scheme.Modules.pullbackCongr (Stacks.ProjectiveCohomology.polynomialComparison_iso_inv k m)).app _ ≪≫</span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span>      Stacks.ProjectiveCohomology.pullbackProjModelIsoHomTwistOverIso k m 1</span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span>  <span class="keyword">have</span> fac : j ≫ c.inv = φ := <span class="keyword">by</span> <span class="keyword">simp</span> [j]</span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span>  <span class="keyword">have</span> tri : j ≫ p = s := (Category.assoc _ _ _).trans</span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span>    ((congrArg (φ ≫ ·) (Stacks.ProjectiveSpaceChartRatio.polynomialComparison_iso_hom_comp_projToSpecCoeff k m)).trans hφ)</span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span>  <span class="keyword">let</span> pol : (Scheme.Modules.pullback j).obj L ≅ A :=</span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span>    (Scheme.Modules.pullback j).mapIso cmp.symm ≪≫ (Scheme.Modules.pullbackComp j c.inv).app _ ≪≫</span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span>      (Scheme.Modules.pullbackCongr fac).app _ ≪≫ e</span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span>  letI : IsProper p := Stacks.ProjCoherentCohomologyFinite.isProper_projToSpecCoeff k m</span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span>  letI : P.IsSeparated := ⟨<span class="keyword">by</span> <span class="keyword">rw</span> [← Limits.terminal.comp_from p]; infer_instance⟩</span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span>  letI : IsLocallyNoetherian P := LocallyOfFiniteType.isLocallyNoetherian p</span></span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a><span>  letI : IsProper (j ≫ p) := <span class="keyword">by</span> <span class="keyword">rw</span> [tri]; infer_instance</span></span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a><span>  letI : IsProper j := IsProper.of_comp j p</span></span>
+<span class="line" id="L91"><a class="ln" href="#L91">91</a><span>  letI : Stacks.Ample.IsInvertibleModule P L :=</span></span>
+<span class="line" id="L92"><a class="ln" href="#L92">92</a><span>    Stacks.AlgebraicGeometry.ProjTwistDegreeOneCover.isInvertibleModule_twistingSheaf</span></span>
+<span class="line" id="L93"><a class="ln" href="#L93">93</a><span>      (polyGrading k m) (Stacks.AlgebraicGeometry.ProjTwistRank.degreeOneCover_polyGrading k m) 1</span></span>
+<span class="line" id="L94"><a class="ln" href="#L94">94</a><span>  letI : Stacks.Ample.IsInvertibleModule X ((Scheme.Modules.pullback j).obj L) := isInvertible_pullbackObj j L</span></span>
+<span class="line" id="L95"><a class="ln" href="#L95">95</a><span>  <span class="keyword">have</span> finite : IsFinite j := isFinite_of_isAmple_tensorPowModule j A</span></span>
+<span class="line" id="L96"><a class="ln" href="#L96">96</a><span>    ((Stacks.PowerFamilyBridge.modulesIsAmple_iff_isAmple X A).1 ample) L 1 (<span class="keyword">by</span> decide)</span></span>
+<span class="line" id="L97"><a class="ln" href="#L97">97</a><span>    (pol ≪≫ (Stacks.Ample.tensorPowModuleOneIso X A).symm)</span></span>
+<span class="line" id="L98"><a class="ln" href="#L98">98</a><span>  refine ⟨j, finite, tri, ⟨pol⟩, ?_⟩</span></span>
+<span class="line" id="L99"><a class="ln" href="#L99">99</a><span>  <span class="keyword">let</span> r := recognitionRestriction p L j</span></span>
+<span class="line" id="L100"><a class="ln" href="#L100">100</a><span>  <span class="keyword">have</span> sur : Function.Surjective r := <span class="keyword">by</span></span></span>
+<span class="line" id="L101"><a class="ln" href="#L101">101</a><span>    <span class="keyword">have</span> h := DegreeOneResume.restrictionSurjectiveOfIso j cmp (surjective_first j c.inv M (fac.symm ▸ surφ))</span></span>
+<span class="line" id="L102"><a class="ln" href="#L102">102</a><span>    <span class="keyword">intro</span> y</span></span>
+<span class="line" id="L103"><a class="ln" href="#L103">103</a><span>    obtain ⟨x,hx⟩ := h y</span></span>
+<span class="line" id="L104"><a class="ln" href="#L104">104</a><span>    <span class="keyword">exact</span> ⟨x, (pullbackGlobalSections_eq_pullbackSectionTop j L x).symm.trans hx⟩</span></span>
+<span class="line" id="L105"><a class="ln" href="#L105">105</a><span>  <span class="keyword">have</span> sourceRank : Module.finrank k (globalSectionsOverField k p L) = m + 1 := <span class="keyword">by</span></span></span>
+<span class="line" id="L106"><a class="ln" href="#L106">106</a><span>    refine (finrank_globalSectionsOverField k p L).trans</span></span>
+<span class="line" id="L107"><a class="ln" href="#L107">107</a><span>      ((cohomologyOverFieldIsoRestrictScalarsCoeffScalar k m L 0).toLinearEquiv.finrank_eq.trans ?_)</span></span>
+<span class="line" id="L108"><a class="ln" href="#L108">108</a><span>    change Module.finrank k (twistCohomology k m 1 0) = m + 1</span></span>
+<span class="line" id="L109"><a class="ln" href="#L109">109</a><span>    <span class="keyword">rw</span> [(twistCohomologyIsoHomogeneous k m 1 (<span class="keyword">by</span> decide)).toLinearEquiv.finrank_eq,</span></span>
+<span class="line" id="L110"><a class="ln" href="#L110">110</a><span>      MvPolynomial.finrank_homogeneousSubmodule, Fintype.card_fin]</span></span>
+<span class="line" id="L111"><a class="ln" href="#L111">111</a><span>    <span class="keyword">simp</span></span></span>
+<span class="line" id="L112"><a class="ln" href="#L112">112</a><span>  <span class="keyword">have</span> targetRank : Module.finrank k (globalSectionsOverField k (j ≫ p) ((Scheme.Modules.pullback j).obj L)) = m + 1 := <span class="keyword">by</span></span></span>
+<span class="line" id="L113"><a class="ln" href="#L113">113</a><span>    <span class="keyword">rw</span> [tri]</span></span>
+<span class="line" id="L114"><a class="ln" href="#L114">114</a><span>    <span class="keyword">exact</span> (finrank_globalSectionsOverField k s _).trans ((finrank_cohomologyOverField_eq_of_iso k s pol 0).trans</span></span>
+<span class="line" id="L115"><a class="ln" href="#L115">115</a><span>      ((finrank_globalSectionsOverField k s A).symm.trans count))</span></span>
+<span class="line" id="L116"><a class="ln" href="#L116">116</a><span>  letI := Module.finite_of_finrank_pos (R := k) (M := globalSectionsOverField k p L) (<span class="keyword">by</span> omega)</span></span>
+<span class="line" id="L117"><a class="ln" href="#L117">117</a><span>  letI := Module.finite_of_finrank_pos (R := k) (M := globalSectionsOverField k (j ≫ p) ((Scheme.Modules.pullback j).obj L)) (<span class="keyword">by</span> omega)</span></span>
+<span class="line" id="L118"><a class="ln" href="#L118">118</a><span>  <span class="keyword">exact</span> ⟨(LinearMap.injective_iff_surjective_of_finrank_eq_finrank (f := r)</span></span>
+<span class="line" id="L119"><a class="ln" href="#L119">119</a><span>    (sourceRank.trans targetRank.symm)).mpr sur, sur⟩</span></span>
+<span class="line" id="L120"><a class="ln" href="#L120">120</a><span></span></span>
+<span class="line" id="L121"><a class="ln" href="#L121">121</a><span>/<span class="comment">-- The finite map uses all sections of the original anticanonical sheaf. -/</span></span></span>
+<span class="line" id="L122"><a class="ln" href="#L122">122</a><span><span class="keyword">theorem</span> anticanonicalFiniteMapOfGenerationStatement_proved :</span></span>
+<span class="line" id="L123"><a class="ln" href="#L123">123</a><span>    AnticanonicalFiniteMapOfGenerationStatement.{u} := <span class="keyword">by</span></span></span>
+<span class="line" id="L124"><a class="ln" href="#L124">124</a><span>  refine fun k _ _ _ X s _ _ dim ample rho index generated =&gt; ?_</span></span>
+<span class="line" id="L125"><a class="ln" href="#L125">125</a><span>  <span class="keyword">let</span> A := sheafDual (canonicalBundle s)</span></span>
+<span class="line" id="L126"><a class="ln" href="#L126">126</a><span>  letI : Stacks.Ample.IsInvertibleModule X A := PanelG.threefoldAnticanonicalInvertible s dim</span></span>
+<span class="line" id="L127"><a class="ln" href="#L127">127</a><span>  obtain ⟨_, _, _, g, hg, _, h⟩ := genusNumericsStatement_proved k X s dim ample rho index</span></span>
+<span class="line" id="L128"><a class="ln" href="#L128">128</a><span>  <span class="keyword">let</span> m := (g + 1).toNat</span></span>
+<span class="line" id="L129"><a class="ln" href="#L129">129</a><span>  <span class="keyword">have</span> count : Module.finrank k (globalSectionsOverField k s A) = m + 1 := <span class="keyword">by</span></span></span>
+<span class="line" id="L130"><a class="ln" href="#L130">130</a><span>    change (Module.finrank k (globalSectionsOverField k s A) : ℤ) = g + 2 at h</span></span>
+<span class="line" id="L131"><a class="ln" href="#L131">131</a><span>    dsimp [m]</span></span>
+<span class="line" id="L132"><a class="ln" href="#L132">132</a><span>    omega</span></span>
+<span class="line" id="L133"><a class="ln" href="#L133">133</a><span>  obtain ⟨j, hj⟩ := finiteCompleteMapOfGeneration s A ample m count generated</span></span>
+<span class="line" id="L134"><a class="ln" href="#L134">134</a><span>  <span class="keyword">exact</span> ⟨m, j, count, hj⟩</span></span>
+<span class="line" id="L135"><a class="ln" href="#L135">135</a><span></span></span>
+<span class="line" id="L136"><a class="ln" href="#L136">136</a><span><span class="keyword">open</span> Stacks.AlgebraicGeometry.ProjPolyChart (X_mem_one iSup_basicOpen_X_eq_top)</span></span>
+<span class="line" id="L137"><a class="ln" href="#L137">137</a><span><span class="keyword">open</span> AlgebraicGeometry.ProjectiveSpectrum.Proj (degreeSection)</span></span>
+<span class="line" id="L138"><a class="ln" href="#L138">138</a><span></span></span>
+<span class="line" id="L139"><a class="ln" href="#L139">139</a><span>set_option maxHeartbeats 400000 in</span></span>
+<span class="line" id="L140"><a class="ln" href="#L140">140</a><span>/<span class="comment">-- The anticanonical bundle of a supplied smooth quartic has a five-dimensional space</span></span></span>
+<span class="line" id="L141"><a class="ln" href="#L141">141</a><span>of global sections, whose germs generate every stalk on the original scheme. -/</span></span>
+<span class="line" id="L142"><a class="ln" href="#L142">142</a><span><span class="keyword">theorem</span> smoothQuartic_anticanonicalLinearSystem {k : Type u} [Field k] [IsAlgClosed k] [CharZero k]</span></span>
+<span class="line" id="L143"><a class="ln" href="#L143">143</a><span>    {X : Scheme.{u}} (j : X ⟶ AlgebraicGeometry.Proj (polyGrading k 4)) [IsClosedImmersion j]</span></span>
+<span class="line" id="L144"><a class="ln" href="#L144">144</a><span>    (F : polyGrading k 4 4) (hF : F.val ≠ 0) (ideal : j.ker = quarticAuxiliaryIdeal F)</span></span>
+<span class="line" id="L145"><a class="ln" href="#L145">145</a><span>    (hs : Smooth (j ≫ projToSpecCoeff k 4)) :</span></span>
+<span class="line" id="L146"><a class="ln" href="#L146">146</a><span>    <span class="keyword">let</span> s := j ≫ projToSpecCoeff k 4</span></span>
+<span class="line" id="L147"><a class="ln" href="#L147">147</a><span>    <span class="keyword">let</span> A := sheafDual (canonicalBundle s)</span></span>
+<span class="line" id="L148"><a class="ln" href="#L148">148</a><span>    Module.finrank k (globalSectionsOverField k s A) = 5 ∧</span></span>
+<span class="line" id="L149"><a class="ln" href="#L149">149</a><span>      Stacks.ProjectiveFromSections.GeneratesStalks (id : Γ(A, ⊤) → Γ(A, ⊤)) := <span class="keyword">by</span></span></span>
+<span class="line" id="L150"><a class="ln" href="#L150">150</a><span>  <span class="keyword">let</span> s := j ≫ projToSpecCoeff k 4</span></span>
+<span class="line" id="L151"><a class="ln" href="#L151">151</a><span>  <span class="keyword">let</span> A : X.Modules := sheafDual (canonicalBundle s)</span></span>
+<span class="line" id="L152"><a class="ln" href="#L152">152</a><span>  <span class="keyword">let</span> P := AlgebraicGeometry.Proj (polyGrading k 4)</span></span>
+<span class="line" id="L153"><a class="ln" href="#L153">153</a><span>  <span class="keyword">let</span> L : P.Modules := twistingSheaf (polyGrading k 4) 1</span></span>
+<span class="line" id="L154"><a class="ln" href="#L154">154</a><span>  obtain ⟨projective, smooth, _, dim, _, _, _, invA, _, ⟨polar⟩, _, ample, _, volume, _⟩ :=</span></span>
+<span class="line" id="L155"><a class="ln" href="#L155">155</a><span>    smoothQuarticThreefoldStatement_proved k X j F hF ideal hs</span></span>
+<span class="line" id="L156"><a class="ln" href="#L156">156</a><span>  letI : IsProjectiveVariety k s := projective</span></span>
+<span class="line" id="L157"><a class="ln" href="#L157">157</a><span>  letI : Smooth s := smooth</span></span>
+<span class="line" id="L158"><a class="ln" href="#L158">158</a><span>  letI : Stacks.Ample.IsInvertibleModule X A := invA</span></span>
+<span class="line" id="L159"><a class="ln" href="#L159">159</a><span>  <span class="keyword">have</span> formula := anticanonicalVolume_eq_twice_sections_sub_six s dim A (Iso.refl A) ample</span></span>
+<span class="line" id="L160"><a class="ln" href="#L160">160</a><span>  <span class="keyword">have</span> cube : selfIntersectionNumber k s (𝟙 X) 3 dim.le A = 4 := volume</span></span>
+<span class="line" id="L161"><a class="ln" href="#L161">161</a><span>  <span class="keyword">rw</span> [cube] at formula</span></span>
+<span class="line" id="L162"><a class="ln" href="#L162">162</a><span>  change Module.finrank k (globalSectionsOverField k s A) = 5 ∧ _</span></span>
+<span class="line" id="L163"><a class="ln" href="#L163">163</a><span>  refine ⟨<span class="keyword">by</span> omega, ?_⟩</span></span>
+<span class="line" id="L164"><a class="ln" href="#L164">164</a><span>  <span class="keyword">apply</span> generatesStalks_of_forall_exists_mem_nonvanishingLocus A id</span></span>
+<span class="line" id="L165"><a class="ln" href="#L165">165</a><span>  <span class="keyword">intro</span> x</span></span>
+<span class="line" id="L166"><a class="ln" href="#L166">166</a><span>  obtain ⟨i, hi⟩ := TopologicalSpace.Opens.mem_iSup.mp</span></span>
+<span class="line" id="L167"><a class="ln" href="#L167">167</a><span>    (show j x ∈ ⨆ i : Fin 5, AlgebraicGeometry.Proj.basicOpen (polyGrading k 4) (MvPolynomial.X i)</span></span>
+<span class="line" id="L168"><a class="ln" href="#L168">168</a><span>      from (iSup_basicOpen_X_eq_top k 4).ge (Set.mem_univ _))</span></span>
+<span class="line" id="L169"><a class="ln" href="#L169">169</a><span>  <span class="keyword">let</span> c : polyGrading k 4 1 := ⟨MvPolynomial.X i, X_mem_one k 4 i⟩</span></span>
+<span class="line" id="L170"><a class="ln" href="#L170">170</a><span>  <span class="keyword">let</span> t : Γ(L, ⊤) := degreeSection (polyGrading k 4) 1 c</span></span>
+<span class="line" id="L171"><a class="ln" href="#L171">171</a><span>  <span class="keyword">let</span> v : Γ((Scheme.Modules.pullback j).obj L, ⊤) := pullbackGlobalSections j L t</span></span>
+<span class="line" id="L172"><a class="ln" href="#L172">172</a><span>  <span class="keyword">have</span> hx : j x ∈ Stacks.Ample.nonvanishingLocus (X := P) L t :=</span></span>
+<span class="line" id="L173"><a class="ln" href="#L173">173</a><span>    (Stacks.AlgebraicGeometry.ProjDegreeOneRepresents.nonvanishingLocus_degreeSection_eq_basicOpen</span></span>
+<span class="line" id="L174"><a class="ln" href="#L174">174</a><span>      (polyGrading k 4) (MvPolynomial.adjoin_homogeneousSubmodule_one_eq_top (Fin 5) k)</span></span>
+<span class="line" id="L175"><a class="ln" href="#L175">175</a><span>      (d := 1) Nat.one_pos 1 c).ge hi</span></span>
+<span class="line" id="L176"><a class="ln" href="#L176">176</a><span>  <span class="keyword">have</span> hv : x ∈ Stacks.Ample.nonvanishingLocus ((Scheme.Modules.pullback j).obj L) v :=</span></span>
+<span class="line" id="L177"><a class="ln" href="#L177">177</a><span>    (Stacks.NonvanishingPullback.preimage_nonvanishingLocus_pullbackGlobalSections j L t).le hx</span></span>
+<span class="line" id="L178"><a class="ln" href="#L178">178</a><span>  <span class="keyword">let</span> e : (Scheme.Modules.pullback j).obj L ≅ A := polar.symm</span></span>
+<span class="line" id="L179"><a class="ln" href="#L179">179</a><span>  <span class="keyword">exact</span> ⟨e.hom.app ⊤ v, (Stacks.Ample.nonvanishingLocus_congr e v).ge hv⟩</span></span>
+<span class="line" id="L180"><a class="ln" href="#L180">180</a><span></span></span>
+<span class="line" id="L181"><a class="ln" href="#L181">181</a><span><span class="keyword">end</span> FanoThreefolds.PanelE</span></span></code></pre></main></body></html>
