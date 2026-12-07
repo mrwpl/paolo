@@ -3,9 +3,9 @@ window.FANO_GRAPH = {
   "meta": {
     "title": "The rank-one Fano proof map",
     "scope": "A curated mathematical roadmap toward the 17 deformation families of smooth complex Fano threefolds with numerical Picard number one.",
-    "snapshot": "2026-12-07T19:21:30Z · accepted source snapshot",
-    "checkpoint": "917b89b6a1bc8b75f69d34f423d6a3e223e3d5d8",
-    "updatedAt": "2026-12-07T19:21:30Z",
+    "snapshot": "2026-12-07T23:48:25Z · accepted source snapshot",
+    "checkpoint": "7e1ccac38caa8095da5cf5352138bf4d28ae5ec6",
+    "updatedAt": "2026-12-07T23:48:25Z",
     "fieldScope": "Final classification over ℂ. Many verified local algebraic theorems hold over algebraically closed fields of characteristic zero at arbitrary Lean universe u; the regular-pair cancellation and chart theorem hold over any field.",
     "versionPins": {
       "Lean": "v4.35.0",
@@ -50,54 +50,55 @@ window.FANO_GRAPH = {
       "Intrinsic genus-four complete quadric-cubic recognition is verified at aa67afb, allowing singular containing quadrics. Higher-genus recognition, genus bounds and the full deformation classification remain open.",
       "Intrinsic genus-five complete three-quadric recognition is verified at e3c5ec3. All three recognition goals in genera three, four and five have passed their public and independent direct checks. Genus bounds, higher-genus recognition and the full deformation classification remain open.",
       "Smooth polarized K3 sections are verified at 9418efe. Extra K3 Picard and Brill–Noether conditions and the Mukai-bundle route remain open.",
-      "Low-genus actual graded-ring presentations are verified at 917b89b. General Fano vanishing, genus bounds, higher-genus recognition and deformation certificates remain separate."
+      "Low-genus actual graded-ring presentations are verified at 917b89b. General Fano structure-sheaf vanishing is now verified without Picard-rank or index assumptions; genus bounds, higher-genus recognition and deformation certificates remain separate.",
+      "The general Fano vanishing endpoint passed public-root and independently expanded checks at 7e1ccac; no fresh downloaded-source build or separately implemented kernel check is claimed."
     ],
-    "mainCheckpoint": "Full anticanonical section rings in genera two through five, smooth polarized K3 sections, unconditional anticanonical generation/map and low-genus intrinsic recognition are verified. Genus bounds, higher-genus models and deformation classification remain open.",
-    "bookPdfPages": 122,
-    "bookPdfSha256": "106f3649501ffaee1ef5ce3918e1281dd21bf83a0c66832e309b75ea0bdb8f67"
+    "mainCheckpoint": "General Fano structure-sheaf vanishing, full low-genus section rings, smooth polarized K3 sections, unconditional anticanonical generation/map and low-genus intrinsic recognition are verified. Genus bounds, higher-genus models and deformation classification remain open.",
+    "bookPdfPages": 123,
+    "bookPdfSha256": "cc2a1a5a241087e0cb3e6325cdd5f6e6a81485980fa150578771834bbb46bf34"
   },
   "panels": [
     {
       "id": "A",
       "title": "Whole rank-one classification",
-      "bookPage": 104,
+      "bookPage": 105,
       "description": "Overview: every arrow runs from a supporting result toward the result it helps prove. The final goal is exactly 17 deformation families."
     },
     {
       "id": "B",
       "title": "The five index-two models",
-      "bookPage": 105,
+      "bookPage": 106,
       "description": "All 27 index-two boxes are verified: the five intrinsic recognition cases, primitive degree bound, integral Picard reduction, supplied-model invariants in degrees one through five, and the recorded existence results. The weighted-sextic and Grassmannian-section coefficient opens are actual nonempty parameter loci. Connectedness and deformation-family certificates remain separate."
     },
     {
       "id": "C",
       "title": "Degree four: intrinsic recognition",
-      "bookPage": 107,
+      "bookPage": 108,
       "description": "Completed intrinsic degree-four route: remove fixed divisors, use actual regular curves and length-two tests, embed by the complete system, and identify the full two-quadric image ideal."
     },
     {
       "id": "D",
       "title": "Degree four: supplied construction",
-      "bookPage": 108,
+      "bookPage": 109,
       "description": "Completed supplied-model route: actual Cartier cuts, geometry, adjunction, numerical and Picard invariants; an explicit smooth nonempty model exists. The first quadric may be singular. Deformation-family claims remain open."
     },
     {
       "id": "E",
       "title": "The ten index-one genera",
-      "bookPage": 109,
+      "bookPage": 110,
       "description": "Unconditional anticanonical generation and the complete embedding-or-degree-two-map alternative are verified over the original field. The full genus-two package, supplied genus-three models and quartic family, and supplied genus-four/five complete intersections with nonempty smooth families are verified. Intrinsic genus-three recognition, including its smooth double-quadric alternative, is also verified. Full intrinsic genus-four quadric-cubic recognition is also verified. Full intrinsic genus-five three-quadric recognition is also verified. Genus bounds, higher-genus recognition and deformation certificates remain open. Smooth polarized anticanonical K3 sections are also verified; the additional Picard/Brill–Noether inputs for Mukai bundles remain open. Full actual anticanonical section rings in genera two through five are now verified, including both genus-three alternatives."
     },
     {
       "id": "F",
       "title": "Existence, exhaustion and deformation classes",
-      "bookPage": 111,
+      "bookPage": 112,
       "description": "Close the gap between model theorems and the theorem that there are exactly seventeen deformation families."
     },
     {
       "id": "G",
       "title": "Shared inputs and high-index cases",
       "bookPage": 72,
-      "description": "Rank-one and high-index packages, linear kernel/finite-avoidance interfaces and regular-cut adjunction/intersection interfaces are verified under their exact hypotheses. Broader reusable packages and remaining model-specific applications retain their separate status."
+      "description": "Rank-one and high-index packages, linear kernel/finite-avoidance interfaces and regular-cut adjunction/intersection interfaces are verified under their exact hypotheses. Broader reusable packages and remaining model-specific applications retain their separate status. General Fano structure-sheaf vanishing is now verified, without Picard-rank or exact-index assumptions."
     },
     {
       "id": "H",
@@ -704,34 +705,33 @@ window.FANO_GRAPH = {
     {
       "id": "fano-vanishing",
       "title": "General Fano structure-sheaf vanishing",
-      "statement": "For a smooth complex Fano threefold, H^i(X,O_X)=0 for every i>0.",
+      "statement": "For every smooth projective integral Fano threefold over its original algebraically closed characteristic-zero field, H^q(X,O_X)=0 for every q>0, without any Picard-rank or exact-index assumption.",
       "hypotheses": [
-        "X is a smooth projective integral threefold over an algebraically closed field k of characteristic zero.",
-        "Statements are intended at arbitrary Lean universe u unless this node explicitly restricts to ℂ.",
-        "The conventional numerical Picard number ρ(X) is one.",
-        "X is Fano: its actual anticanonical invertible sheaf ω_X⁻¹ is ample."
+        "The original field k is algebraically closed of characteristic zero, at arbitrary Lean universe.",
+        "X is a smooth projective integral threefold over k.",
+        "The actual anticanonical invertible sheaf, dual to the third relative differential forms, is ample."
       ],
-      "conclusion": "For a smooth complex Fano threefold, H^i(X,O_X)=0 for every i>0.",
-      "status": "planned",
-      "origin": "unassigned",
+      "conclusion": "For every smooth projective integral Fano threefold over its original algebraically closed characteristic-zero field, H^q(X,O_X)=0 for every q>0, without any Picard-rank or exact-index assumption.",
+      "status": "verified",
+      "origin": "project",
       "panels": [
         "G"
       ],
       "family": "shared",
-      "details": "Needed in the general Picard and anticanonical reductions. Scoped half-anticanonical uses already exist; this box requests the general classification interface.",
-      "leanDeclarations": [],
+      "details": "The proof uses the established anticanonical-power cohomology vanishing theorem at exponent zero, then transports through the canonical zeroth-tensor-power isomorphism to the actual structure sheaf. The supporting canonical-twist theorem combines negative-ample vanishing and Serre duality over the same field. No rank-one, integral Picard-generator, exact-index, complete-map-generation or model hypothesis enters the endpoint.",
+      "leanDeclarations": [
+        "FanoThreefolds.PanelG.API20261207.fanoStructureSheafVanishingStatement_proved"
+      ],
       "evidence": [
         {
-          "label": "Project source and documentation records retained locally.",
-          "kind": "source"
-        },
-        {
-          "label": "Iskovskikh–Prokhorov, Fano Varieties (1999)",
-          "url": "https://link.springer.com/book/9783540614685",
-          "kind": "literature"
+          "kind": "verification",
+          "label": "Accepted source 7e1ccac: frozen fresh local replay, public-root import, named and independently expanded arbitrary-universe audit, and separate direct Lean replay; matching transitive axioms exactly propext, Classical.choice and Quot.sound."
         }
       ],
-      "caveats": [],
+      "caveats": [
+        "This cohomology theorem alone does not prove Picard torsion-freeness, higher-rank Fano classification, genus bounds or deformation-family certificates.",
+        "It reuses the scoped pinned vanishing and duality inputs; no new proof or independent semantic audit of the entire upstream vanishing library is claimed."
+      ],
       "dependencies": [
         "ample-negative"
       ],
