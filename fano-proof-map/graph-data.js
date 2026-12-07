@@ -52,7 +52,7 @@ window.FANO_GRAPH = {
     ],
     "mainCheckpoint": "Unconditional anticanonical generation and map, plus full genus-three/four/five recognition verified; genus bounds, higher-genus recognition and deformation classification remain open.",
     "bookPdfPages": 117,
-    "bookPdfSha256": "55c8e89012d278f25cdb19e0f9e35f6f3a620176b1fa013557d10843c3ae98e7"
+    "bookPdfSha256": "ed8bf4110870891220f33b78522dfda593a39d0e51427e34ddf8c9b86c9378f1"
   },
   "panels": [
     {
