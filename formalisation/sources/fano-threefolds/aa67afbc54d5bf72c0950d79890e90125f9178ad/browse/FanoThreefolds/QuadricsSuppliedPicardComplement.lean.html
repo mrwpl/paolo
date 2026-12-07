@@ -1,0 +1,324 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FanoThreefolds/QuadricsSuppliedPicardComplement.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/FanoThreefolds/QuadricsSuppliedPicardComplement.lean">Raw source</a></p><h1>FanoThreefolds/QuadricsSuppliedPicardComplement.lean</h1><p class="checkpoint">Accepted checkpoint aa67afbc54d5bf72c0950d79890e90125f9178ad</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> FanoThreefolds.CubicPicardAdic</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span><span class="keyword">import</span> FanoThreefolds.QuadricsSuppliedFirst</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span><span class="keyword">import</span> FanoThreefolds.QuadricsConstructionSections</span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span><span class="keyword">import</span> FanoThreefolds.CubicPicardAlgebraization</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.Divisors.ZeroSchemeNonvanishingLocus</span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.Morphisms.AmpleNonvanishingUniversallyClosed</span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span><span class="keyword">import</span> Mathlib.AlgebraicGeometry.Morphisms.QuasiFinite</span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span></span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span>section</span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span></span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite</span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span><span class="keyword">open</span> Stacks.Cohomology.ModuleComparison</span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span><span class="keyword">open</span> Stacks.Picard (ofScheme picardRepresentative)</span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span><span class="keyword">open</span> Stacks.Coherent (IdealPowerStageModules idealPowerStageSucc)</span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span>universe u</span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span><span class="keyword">namespace</span> FanoThreefolds</span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span></span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span>attribute [local implicit_reducible] TopCat.Sheaf structureSheafRing SheafOfModules.toSheaf</span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span>attribute [local <span class="keyword">instance</span>] Stacks.Thickenings.hasExtAbelianSheaf</span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span></span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span>/<span class="comment">-- Vanishing of the three intermediate derived section groups of every</span></span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span>invertible sheaf on an ambient scheme. -/</span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span><span class="keyword">def</span> PicardIntermediateVanishing (P : Scheme.{u}) : Prop :=</span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span>  ∀ L : P.Modules, Stacks.SheafOfModules.IsInvertible P.presheaf P.ringCatIsSheaf L →</span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span>    ∀ q : ℕ, 1 ≤ q → q ≤ 3 → IsZero (((Stacks.Cohomology.sectionsFunctor P ⊤).rightDerived q).obj L)</span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span></span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span>/<span class="comment">-- The two obstruction groups of an effective Cartier divisor vanish under</span></span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span>intermediate vanishing in the ambient scheme. This applies also to its multiples. -/</span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span><span class="keyword">theorem</span> quadrics_cartier_structure_vanishes {P : Scheme.{u}}</span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span>    (h : PicardIntermediateVanishing P) (D : P.IdealSheafData)</span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span>    (hd : Stacks.Divisors.IsEffectiveCartierDivisor D) (q : ℕ) (hq : 1 ≤ q) (hq&#x27; : q ≤ 2) :</span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span>    IsZero (Hgroup D.subscheme.ringCatSheaf ⊤ q (_root_.SheafOfModules.unit D.subscheme.ringCatSheaf)) := <span class="keyword">by</span></span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span>  <span class="keyword">let</span> I := Stacks.ClosedImmersion.idealSheaf D.subschemeι.toLRSHom.toShHom</span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span>  <span class="keyword">let</span> O := _root_.SheafOfModules.unit P.ringCatSheaf</span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span>  <span class="keyword">have</span> hI := Stacks.SheafOfModules.IsInvertible.ofAlgebraicGeometry P.presheaf P.ringCatIsSheaf I hd</span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>  <span class="keyword">have</span> hO := Stacks.SheafOfModules.IsInvertible.ofAlgebraicGeometry P.presheaf P.ringCatIsSheaf O</span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span>    (Stacks.Ample.isInvertibleModule_unit P)</span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span>  <span class="keyword">apply</span> (Stacks.Cohomology.ClosedImmersion.isZero_hgroup_iff_pushforward D.subschemeι _ q).2</span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span>  <span class="keyword">apply</span> (isZero_rightDerived_evaluation_iff_isZero_hgroup P.ringCatSheaf ⊤ q _).1</span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>  <span class="keyword">let</span> i := D.subschemeι</span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>  <span class="keyword">let</span> g := _root_.SheafOfModules.unitToPushforwardObjUnit</span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span>    (RingedSpaceModuleAdjunction.structureSheafHom i.toLRSHom.toShHom)</span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span>  <span class="keyword">let</span> S₀ : ShortComplex (_root_.SheafOfModules.{u} (structureSheafRing P.toSheafedSpace)) :=</span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span>    ShortComplex.mk (kernel.ι g) g (kernel.condition g)</span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span>  <span class="keyword">let</span> S : ShortComplex P.Modules := S₀</span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span>  <span class="keyword">have</span> seq : S.ShortExact := Stacks.Cohomology.AmpleH1.shortExact_idealSheaf i</span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span>  <span class="keyword">exact</span> Stacks.Cohomology.RightDerivedDelta.isZero_rightDerived_X₃ seq</span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span>    (Stacks.Cohomology.sectionsFunctor P ⊤) q</span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span>    (h O hO q hq (<span class="keyword">by</span> omega)) (h I hI (q+1) (<span class="keyword">by</span> omega) (<span class="keyword">by</span> omega))</span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span></span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span>/<span class="comment">-- Every invertible class on the divisor lifts to a compatible system of actual</span></span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span>coherent finite locally free modules on all its infinitesimal neighbourhoods. -/</span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span><span class="keyword">theorem</span> quadrics_picard_lift_tower {P : Scheme.{u}} [IsLocallyNoetherian P]</span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span>    (h : PicardIntermediateVanishing P) (D : P.IdealSheafData)</span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span>    (hd : Stacks.Divisors.IsEffectiveCartierDivisor D) (c₀ : ofScheme (D ^ (0 + 1)).subscheme) :</span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span>    ∃ M : IdealPowerStageModules D, (∀ n, Scheme.Modules.IsFiniteLocallyFree (M.obj n)) ∧</span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span>      Nonempty (M.obj 0 ≅ (picardRepresentative _ c₀).obj) := <span class="keyword">by</span></span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span>  <span class="keyword">let</span> tower := idealPowerThickeningTower D</span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span>  <span class="keyword">have</span> obstruction (n : ℕ) := thickening_picard_obstruction_zero (tower.hom n) (tower.isFirstOrderThickening n)</span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span>    (quadrics_cartier_structure_vanishes h _ (Stacks.Divisors.isEffectiveCartierDivisor_pow hd _) 1 (<span class="keyword">by</span> decide) (<span class="keyword">by</span> decide))</span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span>    (quadrics_cartier_structure_vanishes h _ (Stacks.Divisors.isEffectiveCartierDivisor_pow hd _) 2 (<span class="keyword">by</span> decide) (<span class="keyword">by</span> decide))</span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span>  obtain ⟨c, hzero, compatible⟩ := Stacks.PuncturedSpectrumPicard.exists_isCompatiblePullback tower obstruction c₀</span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span>  subst c₀</span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span>  <span class="keyword">let</span> line (n : ℕ) : (D ^ (n+1)).subscheme.Modules := (picardRepresentative _ (c n)).obj</span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span>  <span class="keyword">have</span> inv (n : ℕ) := (picardRepresentative _ (c n)).property</span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span>  <span class="keyword">have</span> iso (n : ℕ) : Nonempty ((Scheme.Modules.pullback (idealPowerStageSucc D n)).obj (line (n+1)) ≅ line n) :=</span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span>    (Stacks.SheafOfModules.picardClass_eq_iff _ _ _ _</span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span>      (Stacks.RingedSpace.modulePullback_isInvertible_of (idealPowerStageSucc D n).toLRSHom.toShHom _</span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span>        (inv (n+1))) (inv n)).1</span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span>      ((compatible n).trans (Stacks.Picard.classOf_picardRepresentative _ (c n)).symm)</span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span>  <span class="keyword">let</span> M : IdealPowerStageModules D := {</span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span>    obj := line</span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span>    isCoherent n := @Stacks.AlgebraicGeometry.CoherenceCriteria.isCoherent_of_isInvertible</span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span>      (D ^ (n+1)).subscheme (isLocallyNoetherian_of_isClosedImmersion (D ^ (n+1)).subschemeι)</span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span>      (line n) (inv n)</span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span>    transitionIso n := (iso n).some }</span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span>  refine ⟨M, ?_, ⟨Iso.refl _⟩⟩</span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span>  <span class="keyword">intro</span> n</span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span>  <span class="keyword">let</span> Y := (D ^ (n+1)).subscheme</span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span>  letI : AlgebraicGeometry.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 (line n) :=</span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span>    (Stacks.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ _).1 (inv n)</span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span>  letI : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u,u,u} (line n) 1 :=</span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span>    AlgebraicGeometry.SheafOfModules.isFiniteLocallyFreeOfRank_one_of_isInvertible Y (line n)</span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span>  <span class="keyword">exact</span> (Scheme.Modules.isFiniteLocallyFree_iff _).2</span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span>    (AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.isFiniteLocallyFree (line n) 1)</span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span></span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span><span class="keyword">end</span> FanoThreefolds</span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span></span></span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a><span></span></span>
+<span class="line" id="L91"><a class="ln" href="#L91">91</a><span>section</span></span>
+<span class="line" id="L92"><a class="ln" href="#L92">92</a><span></span></span>
+<span class="line" id="L93"><a class="ln" href="#L93">93</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite</span></span>
+<span class="line" id="L94"><a class="ln" href="#L94">94</a><span><span class="keyword">open</span> Stacks.AlgebraicGeometry.ProjPolyChart (polyGrading projToSpecCoeff)</span></span>
+<span class="line" id="L95"><a class="ln" href="#L95">95</a><span><span class="keyword">open</span> AlgebraicGeometry.ProjectiveSpectrum.Proj (twistingSheaf degreeSection)</span></span>
+<span class="line" id="L96"><a class="ln" href="#L96">96</a><span><span class="keyword">open</span> Stacks.ProjectiveSpace.Cohomology</span></span>
+<span class="line" id="L97"><a class="ln" href="#L97">97</a><span><span class="keyword">open</span> Stacks.Picard (ofScheme schemePullbackClass pullbackClass_classOf)</span></span>
+<span class="line" id="L98"><a class="ln" href="#L98">98</a><span>universe u</span></span>
+<span class="line" id="L99"><a class="ln" href="#L99">99</a><span>attribute [local <span class="keyword">instance</span>] MvPolynomial.gradedAlgebra</span></span>
+<span class="line" id="L100"><a class="ln" href="#L100">100</a><span>attribute [local <span class="keyword">instance</span>] Stacks.ProjCoherentCohomologyFinite.isProper_projToSpecCoeff</span></span>
+<span class="line" id="L101"><a class="ln" href="#L101">101</a><span></span></span>
+<span class="line" id="L102"><a class="ln" href="#L102">102</a><span><span class="keyword">namespace</span> FanoThreefolds</span></span>
+<span class="line" id="L103"><a class="ln" href="#L103">103</a><span></span></span>
+<span class="line" id="L104"><a class="ln" href="#L104">104</a><span>attribute [local <span class="keyword">instance</span>] recognitionDivisorInvertible</span></span>
+<span class="line" id="L105"><a class="ln" href="#L105">105</a><span></span></span>
+<span class="line" id="L106"><a class="ln" href="#L106">106</a><span><span class="keyword">theorem</span> quadrics_five_serre_factorial (k : Type u) [Field k] :</span></span>
+<span class="line" id="L107"><a class="ln" href="#L107">107</a><span>    <span class="keyword">let</span> P := AlgebraicGeometry.Proj (polyGrading k 5)</span></span>
+<span class="line" id="L108"><a class="ln" href="#L108">108</a><span>    letI : IsLocallyNoetherian P := LocallyOfFiniteType.isLocallyNoetherian (projToSpecCoeff k 5)</span></span>
+<span class="line" id="L109"><a class="ln" href="#L109">109</a><span>    (∀ n, HasPropertySk P n) ∧ topologicalKrullDim P = 5 ∧</span></span>
+<span class="line" id="L110"><a class="ln" href="#L110">110</a><span>      ∀ x : P, UniqueFactorizationMonoid (P.presheaf.stalk x) := <span class="keyword">by</span></span></span>
+<span class="line" id="L111"><a class="ln" href="#L111">111</a><span>  <span class="keyword">let</span> P := AlgebraicGeometry.Proj (polyGrading k 5)</span></span>
+<span class="line" id="L112"><a class="ln" href="#L112">112</a><span>  letI : IsLocallyNoetherian P := LocallyOfFiniteType.isLocallyNoetherian (projToSpecCoeff k 5)</span></span>
+<span class="line" id="L113"><a class="ln" href="#L113">113</a><span>  <span class="keyword">have</span> reg (x : P) : IsRegularLocalRing (P.presheaf.stalk x) :=</span></span>
+<span class="line" id="L114"><a class="ln" href="#L114">114</a><span>    Stacks.AlgebraicGeometry.ProjPolyChart.isRegularLocalRing_stalk_proj k 5 x</span></span>
+<span class="line" id="L115"><a class="ln" href="#L115">115</a><span>  <span class="keyword">have</span> cm : IsCohenMacaulay P := <span class="keyword">by</span></span></span>
+<span class="line" id="L116"><a class="ln" href="#L116">116</a><span>    <span class="keyword">apply</span> ((isCohenMacaulay_tfae_stalk P).out 1 2).2</span></span>
+<span class="line" id="L117"><a class="ln" href="#L117">117</a><span>    refine ⟨inferInstance, fun x =&gt; ?_⟩</span></span>
+<span class="line" id="L118"><a class="ln" href="#L118">118</a><span>    letI := reg x</span></span>
+<span class="line" id="L119"><a class="ln" href="#L119">119</a><span>    <span class="keyword">exact</span> ⟨inferInstance, IsRegularLocalRing.isCohenMacaulayLocalRing _⟩</span></span>
+<span class="line" id="L120"><a class="ln" href="#L120">120</a><span>  refine ⟨(isCohenMacaulay_iff_forall_hasPropertySk P).1 cm,</span></span>
+<span class="line" id="L121"><a class="ln" href="#L121">121</a><span>    (Stacks.ProjectiveSpace.topologicalKrullDim_proj k (Fin 6)).trans (<span class="keyword">by</span> norm_num), ?_⟩</span></span>
+<span class="line" id="L122"><a class="ln" href="#L122">122</a><span>  <span class="keyword">intro</span> x</span></span>
+<span class="line" id="L123"><a class="ln" href="#L123">123</a><span>  letI := reg x</span></span>
+<span class="line" id="L124"><a class="ln" href="#L124">124</a><span>  <span class="keyword">exact</span> IsRegularLocalRing.uniqueFactorizationMonoid _</span></span>
+<span class="line" id="L125"><a class="ln" href="#L125">125</a><span></span></span>
+<span class="line" id="L126"><a class="ln" href="#L126">126</a><span><span class="keyword">theorem</span> quadrics_twistTwo_ample (k : Type u) [Field k] :</span></span>
+<span class="line" id="L127"><a class="ln" href="#L127">127</a><span>    <span class="keyword">let</span> P := AlgebraicGeometry.Proj (polyGrading k 5)</span></span>
+<span class="line" id="L128"><a class="ln" href="#L128">128</a><span>    letI := Stacks.AlgebraicGeometry.ProjTwistDegreeOneCover.isInvertibleModule_twistingSheaf</span></span>
+<span class="line" id="L129"><a class="ln" href="#L129">129</a><span>      (polyGrading k 5) (Stacks.AlgebraicGeometry.ProjTwistRank.degreeOneCover_polyGrading k 5) (2 : ℤ)</span></span>
+<span class="line" id="L130"><a class="ln" href="#L130">130</a><span>    Scheme.Modules.IsAmple P (twistingSheaf (polyGrading k 5) (2 : ℤ)) := <span class="keyword">by</span></span></span>
+<span class="line" id="L131"><a class="ln" href="#L131">131</a><span>  <span class="keyword">let</span> P := AlgebraicGeometry.Proj (polyGrading k 5)</span></span>
+<span class="line" id="L132"><a class="ln" href="#L132">132</a><span>  <span class="keyword">let</span> T : ℤ → P.Modules := twistingSheaf (polyGrading k 5)</span></span>
+<span class="line" id="L133"><a class="ln" href="#L133">133</a><span>  <span class="keyword">let</span> cover := Stacks.AlgebraicGeometry.ProjTwistRank.degreeOneCover_polyGrading k 5</span></span>
+<span class="line" id="L134"><a class="ln" href="#L134">134</a><span>  letI (n : ℤ) : Stacks.Ample.IsInvertibleModule P (T n) :=</span></span>
+<span class="line" id="L135"><a class="ln" href="#L135">135</a><span>    Stacks.AlgebraicGeometry.ProjTwistDegreeOneCover.isInvertibleModule_twistingSheaf (polyGrading k 5) cover n</span></span>
+<span class="line" id="L136"><a class="ln" href="#L136">136</a><span>  obtain ⟨e⟩ := Stacks.AlgebraicGeometry.ProjTwistDegreeOneCover.nonempty_tensorPowModule_iso_twistingSheaf</span></span>
+<span class="line" id="L137"><a class="ln" href="#L137">137</a><span>    (polyGrading k 5) cover 2</span></span>
+<span class="line" id="L138"><a class="ln" href="#L138">138</a><span>  <span class="keyword">let</span> pow := Stacks.Ample.tensorPowModule P (T 1) 2</span></span>
+<span class="line" id="L139"><a class="ln" href="#L139">139</a><span>  letI : Stacks.Ample.IsInvertibleModule P pow := Stacks.Ample.isInvertibleModule_tensorPowModule P (T 1) 2</span></span>
+<span class="line" id="L140"><a class="ln" href="#L140">140</a><span>  <span class="keyword">have</span> pos := Stacks.AmplePositivePower.isAmple_tensorPowModule_of_isAmple (X := P)</span></span>
+<span class="line" id="L141"><a class="ln" href="#L141">141</a><span>    (T 1) 2 (<span class="keyword">by</span> decide) (Stacks.ProjectiveSpace.isAmple_twistingSheaf_one k 5)</span></span>
+<span class="line" id="L142"><a class="ln" href="#L142">142</a><span>  <span class="keyword">exact</span> Scheme.Modules.isAmple_of_iso e ((Stacks.PowerFamilyBridge.modulesIsAmple_iff_isAmple P pow).2 pos)</span></span>
+<span class="line" id="L143"><a class="ln" href="#L143">143</a><span></span></span>
+<span class="line" id="L144"><a class="ln" href="#L144">144</a><span><span class="keyword">theorem</span> quadrics_first_divisor_ample {k : Type u} [Field k] (F : polyGrading k 5 2) (hF : F.val ≠ 0) :</span></span>
+<span class="line" id="L145"><a class="ln" href="#L145">145</a><span>    letI := quadrics_first_cartier F hF</span></span>
+<span class="line" id="L146"><a class="ln" href="#L146">146</a><span>    Scheme.Modules.IsAmple _ (Stacks.Divisors.divisorSheaf (quadricIdeal k F)) := <span class="keyword">by</span></span></span>
+<span class="line" id="L147"><a class="ln" href="#L147">147</a><span>  <span class="keyword">let</span> P := AlgebraicGeometry.Proj (polyGrading k 5)</span></span>
+<span class="line" id="L148"><a class="ln" href="#L148">148</a><span>  <span class="keyword">let</span> L : P.Modules := twistingSheaf (polyGrading k 5) 2</span></span>
+<span class="line" id="L149"><a class="ln" href="#L149">149</a><span>  letI : Stacks.Ample.IsInvertibleModule P L := Stacks.AlgebraicGeometry.ProjTwistDegreeOneCover.isInvertibleModule_twistingSheaf</span></span>
+<span class="line" id="L150"><a class="ln" href="#L150">150</a><span>    (polyGrading k 5) (Stacks.AlgebraicGeometry.ProjTwistRank.degreeOneCover_polyGrading k 5) 2</span></span>
+<span class="line" id="L151"><a class="ln" href="#L151">151</a><span>  letI : IsIntegral P := Stacks.AlgebraicGeometry.ProjPolyChart.isIntegral_proj k 5</span></span>
+<span class="line" id="L152"><a class="ln" href="#L152">152</a><span>  letI := quadrics_first_cartier F hF</span></span>
+<span class="line" id="L153"><a class="ln" href="#L153">153</a><span>  <span class="keyword">let</span> g := degreeSection (polyGrading k 5) 2 F</span></span>
+<span class="line" id="L154"><a class="ln" href="#L154">154</a><span>  <span class="keyword">let</span> t := Stacks.PresheafOfModules.sectionOfTop L.val g</span></span>
+<span class="line" id="L155"><a class="ln" href="#L155">155</a><span>  <span class="keyword">have</span> ht : t.eval (op ⊤) = g := Stacks.PresheafOfModules.sectionOfTop_val_top _ _</span></span>
+<span class="line" id="L156"><a class="ln" href="#L156">156</a><span>  <span class="keyword">have</span> reg := isRegularSection_of_eval_top_ne_zero (X := P) L t (ht.trans_ne (degreeSection_ne_zero k 5 2 F hF))</span></span>
+<span class="line" id="L157"><a class="ln" href="#L157">157</a><span>  <span class="keyword">have</span> eqD : zeroScheme P L (t.eval (op ⊤)) = quadricIdeal k F := congrArg (zeroScheme P L) ht</span></span>
+<span class="line" id="L158"><a class="ln" href="#L158">158</a><span>  <span class="keyword">exact</span> Scheme.Modules.isAmple_of_iso (invertibleSheafIsoZeroSchemeOfIsRegularSection L t reg ≪≫</span></span>
+<span class="line" id="L159"><a class="ln" href="#L159">159</a><span>    eqToIso (congrArg Stacks.Divisors.divisorSheaf eqD)) (quadrics_twistTwo_ample k)</span></span>
+<span class="line" id="L160"><a class="ln" href="#L160">160</a><span></span></span>
+<span class="line" id="L161"><a class="ln" href="#L161">161</a><span><span class="keyword">theorem</span> quadrics_second_divisor_ample {k : Type u} [Field k] (F G : polyGrading k 5 2)</span></span>
+<span class="line" id="L162"><a class="ln" href="#L162">162</a><span>    (reg : IsRegularQuadricPair F G) :</span></span>
+<span class="line" id="L163"><a class="ln" href="#L163">163</a><span>    <span class="keyword">let</span> Q := quadricIdeal k F</span></span>
+<span class="line" id="L164"><a class="ln" href="#L164">164</a><span>    <span class="keyword">let</span> D := (quadricIdeal k G).comap Q.subschemeι</span></span>
+<span class="line" id="L165"><a class="ln" href="#L165">165</a><span>    letI := quadrics_second_cartier F G reg</span></span>
+<span class="line" id="L166"><a class="ln" href="#L166">166</a><span>    Scheme.Modules.IsAmple Q.subscheme (Stacks.Divisors.divisorSheaf D) := <span class="keyword">by</span></span></span>
+<span class="line" id="L167"><a class="ln" href="#L167">167</a><span>  <span class="keyword">intro</span> Q D</span></span>
+<span class="line" id="L168"><a class="ln" href="#L168">168</a><span>  <span class="keyword">let</span> i := Q.subschemeι</span></span>
+<span class="line" id="L169"><a class="ln" href="#L169">169</a><span>  <span class="keyword">let</span> P := AlgebraicGeometry.Proj (polyGrading k 5)</span></span>
+<span class="line" id="L170"><a class="ln" href="#L170">170</a><span>  <span class="keyword">let</span> T : P.Modules := twistingSheaf (polyGrading k 5) 2</span></span>
+<span class="line" id="L171"><a class="ln" href="#L171">171</a><span>  <span class="keyword">let</span> L := quadricsTwist i 2</span></span>
+<span class="line" id="L172"><a class="ln" href="#L172">172</a><span>  letI : Stacks.Ample.IsInvertibleModule P T := Stacks.AlgebraicGeometry.ProjTwistDegreeOneCover.isInvertibleModule_twistingSheaf</span></span>
+<span class="line" id="L173"><a class="ln" href="#L173">173</a><span>    (polyGrading k 5) (Stacks.AlgebraicGeometry.ProjTwistRank.degreeOneCover_polyGrading k 5) 2</span></span>
+<span class="line" id="L174"><a class="ln" href="#L174">174</a><span>  letI : Stacks.Ample.IsInvertibleModule Q.subscheme L := isInvertible_pullbackObj i T</span></span>
+<span class="line" id="L175"><a class="ln" href="#L175">175</a><span>  letI : Stacks.Divisors.IsEffectiveCartierDivisor D := quadrics_second_cartier F G reg</span></span>
+<span class="line" id="L176"><a class="ln" href="#L176">176</a><span>  <span class="keyword">let</span> t := quadricsSecondSection F G</span></span>
+<span class="line" id="L177"><a class="ln" href="#L177">177</a><span>  <span class="keyword">let</span> g := degreeSection (polyGrading k 5) 2 G</span></span>
+<span class="line" id="L178"><a class="ln" href="#L178">178</a><span>  <span class="keyword">have</span> ht : t.eval (op ⊤) = pullbackGlobalSections i T g := Stacks.SheafOfModules.sectionsOfTop_eval_top L _</span></span>
+<span class="line" id="L179"><a class="ln" href="#L179">179</a><span>  <span class="keyword">have</span> eqD : zeroScheme Q.subscheme L (t.eval (op ⊤)) = D :=</span></span>
+<span class="line" id="L180"><a class="ln" href="#L180">180</a><span>    (congrArg (zeroScheme Q.subscheme L) ht).trans (Stacks.Divisors.zeroScheme_pullback i T g)</span></span>
+<span class="line" id="L181"><a class="ln" href="#L181">181</a><span>  <span class="keyword">exact</span> Scheme.Modules.isAmple_of_iso</span></span>
+<span class="line" id="L182"><a class="ln" href="#L182">182</a><span>    (invertibleSheafIsoZeroSchemeOfIsRegularSection L t (quadrics_second_regular F G reg) ≪≫</span></span>
+<span class="line" id="L183"><a class="ln" href="#L183">183</a><span>      eqToIso (congrArg Stacks.Divisors.divisorSheaf eqD))</span></span>
+<span class="line" id="L184"><a class="ln" href="#L184">184</a><span>    (Scheme.Modules.isAmple_modulePullback_of_isClosedImmersion i T (quadrics_twistTwo_ample k))</span></span>
+<span class="line" id="L185"><a class="ln" href="#L185">185</a><span></span></span>
+<span class="line" id="L186"><a class="ln" href="#L186">186</a><span>/<span class="comment">-- All invertible classes on an arbitrary quadric fourfold extend to polynomial five-space. -/</span></span></span>
+<span class="line" id="L187"><a class="ln" href="#L187">187</a><span><span class="keyword">theorem</span> quadrics_first_picard_surjective {k : Type u} [Field k] (F : polyGrading k 5 2)</span></span>
+<span class="line" id="L188"><a class="ln" href="#L188">188</a><span>    (hF : F.val ≠ 0) : Function.Surjective (schemePullbackClass (quadricIdeal k F).subschemeι) := <span class="keyword">by</span></span></span>
+<span class="line" id="L189"><a class="ln" href="#L189">189</a><span>  <span class="keyword">let</span> P := AlgebraicGeometry.Proj (polyGrading k 5)</span></span>
+<span class="line" id="L190"><a class="ln" href="#L190">190</a><span>  <span class="keyword">let</span> p := projToSpecCoeff k 5</span></span>
+<span class="line" id="L191"><a class="ln" href="#L191">191</a><span>  <span class="keyword">let</span> Q := quadricIdeal k F</span></span>
+<span class="line" id="L192"><a class="ln" href="#L192">192</a><span>  letI : IsIntegral P := Stacks.AlgebraicGeometry.ProjPolyChart.isIntegral_proj k 5</span></span>
+<span class="line" id="L193"><a class="ln" href="#L193">193</a><span>  letI : IsProper p := Stacks.ProjCoherentCohomologyFinite.isProper_projToSpecCoeff k 5</span></span>
+<span class="line" id="L194"><a class="ln" href="#L194">194</a><span>  letI : IsVariety k p := IsVariety.mk</span></span>
+<span class="line" id="L195"><a class="ln" href="#L195">195</a><span>  letI : IsProperVariety k p := IsProperVariety.mk</span></span>
+<span class="line" id="L196"><a class="ln" href="#L196">196</a><span>  letI : IsLocallyNoetherian P := LocallyOfFiniteType.isLocallyNoetherian p</span></span>
+<span class="line" id="L197"><a class="ln" href="#L197">197</a><span>  letI : CompactSpace P := (quasiCompact_iff_compactSpace p).1 inferInstance</span></span>
+<span class="line" id="L198"><a class="ln" href="#L198">198</a><span>  letI : IsNoetherian P := ⟨⟩</span></span>
+<span class="line" id="L199"><a class="ln" href="#L199">199</a><span>  letI hQ : Stacks.Divisors.IsEffectiveCartierDivisor Q := quadrics_first_cartier F hF</span></span>
+<span class="line" id="L200"><a class="ln" href="#L200">200</a><span>  obtain ⟨hS, hdim, fact⟩ := quadrics_five_serre_factorial k</span></span>
+<span class="line" id="L201"><a class="ln" href="#L201">201</a><span>  <span class="keyword">have</span> van : PicardIntermediateVanishing P := <span class="keyword">by</span></span></span>
+<span class="line" id="L202"><a class="ln" href="#L202">202</a><span>    <span class="keyword">intro</span> L hL q q₁ q₃</span></span>
+<span class="line" id="L203"><a class="ln" href="#L203">203</a><span>    obtain ⟨n, ⟨e⟩⟩ := Stacks.PicardUFD.exists_iso_twistingSheaf_general k 5 L hL</span></span>
+<span class="line" id="L204"><a class="ln" href="#L204">204</a><span>    <span class="keyword">exact</span> (isZero_rightDerived_sections_twistingSheaf k 5 q n (isZero_twistCohomology k 5 n q (<span class="keyword">by</span> omega))).of_iso</span></span>
+<span class="line" id="L205"><a class="ln" href="#L205">205</a><span>      (((Stacks.Cohomology.sectionsFunctor P ⊤).rightDerived q).mapIso e)</span></span>
+<span class="line" id="L206"><a class="ln" href="#L206">206</a><span>  <span class="keyword">have</span> hs : Function.Surjective (schemePullbackClass (Q ^ (0+1)).subschemeι) := <span class="keyword">by</span></span></span>
+<span class="line" id="L207"><a class="ln" href="#L207">207</a><span>    <span class="keyword">intro</span> c</span></span>
+<span class="line" id="L208"><a class="ln" href="#L208">208</a><span>    obtain ⟨M, hM, h₀⟩ := quadrics_picard_lift_tower van Q hQ c</span></span>
+<span class="line" id="L209"><a class="ln" href="#L209">209</a><span>    <span class="keyword">exact</span> exists_ambient_picardClass_of_idealPowerStageModules p Q (quadrics_first_divisor_ample F hF)</span></span>
+<span class="line" id="L210"><a class="ln" href="#L210">210</a><span>      (hS 3) (<span class="keyword">by</span> <span class="keyword">rw</span> [hdim]; norm_num) fact c M hM h₀</span></span>
+<span class="line" id="L211"><a class="ln" href="#L211">211</a><span>  <span class="keyword">exact</span> (congrArg (fun I : P.IdealSheafData =&gt; Function.Surjective (schemePullbackClass I.subschemeι))</span></span>
+<span class="line" id="L212"><a class="ln" href="#L212">212</a><span>    (pow_one Q)).mp hs</span></span>
+<span class="line" id="L213"><a class="ln" href="#L213">213</a><span></span></span>
+<span class="line" id="L214"><a class="ln" href="#L214">214</a><span>/<span class="comment">-- All invertible sheaves on the first quadric inherit intermediate vanishing</span></span></span>
+<span class="line" id="L215"><a class="ln" href="#L215">215</a><span>from the hypersurface sequence, including when the quadric is singular. -/</span></span>
+<span class="line" id="L216"><a class="ln" href="#L216">216</a><span><span class="keyword">theorem</span> quadrics_first_picard_vanishing {k : Type u} [Field k] (F : polyGrading k 5 2)</span></span>
+<span class="line" id="L217"><a class="ln" href="#L217">217</a><span>    (hF : F.val ≠ 0) : PicardIntermediateVanishing (quadricIdeal k F).subscheme := <span class="keyword">by</span></span></span>
+<span class="line" id="L218"><a class="ln" href="#L218">218</a><span>  <span class="keyword">let</span> P := AlgebraicGeometry.Proj (polyGrading k 5)</span></span>
+<span class="line" id="L219"><a class="ln" href="#L219">219</a><span>  <span class="keyword">let</span> Q := quadricIdeal k F</span></span>
+<span class="line" id="L220"><a class="ln" href="#L220">220</a><span>  <span class="keyword">let</span> i := Q.subschemeι</span></span>
+<span class="line" id="L221"><a class="ln" href="#L221">221</a><span>  <span class="keyword">intro</span> L hL q q₁ q₃</span></span>
+<span class="line" id="L222"><a class="ln" href="#L222">222</a><span>  obtain ⟨c,hc⟩ := quadrics_first_picard_surjective F hF (Q.subscheme.picardClass L hL)</span></span>
+<span class="line" id="L223"><a class="ln" href="#L223">223</a><span>  obtain ⟨M,hM,rfl⟩ := Stacks.SheafOfModules.exists_picardClass_eq P.presheaf P.ringCatIsSheaf c</span></span>
+<span class="line" id="L224"><a class="ln" href="#L224">224</a><span>  obtain ⟨n,⟨e⟩⟩ := Stacks.PicardUFD.exists_iso_twistingSheaf_general k 5 M hM</span></span>
+<span class="line" id="L225"><a class="ln" href="#L225">225</a><span>  <span class="keyword">let</span> hpb := Stacks.RingedSpace.modulePullback_isInvertible_of i.toLRSHom.toShHom M hM</span></span>
+<span class="line" id="L226"><a class="ln" href="#L226">226</a><span>  <span class="keyword">have</span> eq := (pullbackClass_classOf i.toLRSHom.toShHom M hM).symm.trans hc</span></span>
+<span class="line" id="L227"><a class="ln" href="#L227">227</a><span>  obtain ⟨f⟩ := (Stacks.SheafOfModules.picardClass_eq_iff _ _ _ _ hpb hL).1 eq</span></span>
+<span class="line" id="L228"><a class="ln" href="#L228">228</a><span>  <span class="keyword">let</span> iso : L ≅ quadricsTwist i n := f.symm ≪≫ (Scheme.Modules.pullback i).mapIso e</span></span>
+<span class="line" id="L229"><a class="ln" href="#L229">229</a><span>  <span class="keyword">have</span> hz := quadrics_first_twist_vanishes F hF n q (Or.inr ⟨<span class="keyword">by</span> omega, q₃⟩)</span></span>
+<span class="line" id="L230"><a class="ln" href="#L230">230</a><span>  <span class="keyword">have</span> subs := ModuleCat.subsingleton_of_isZero hz</span></span>
+<span class="line" id="L231"><a class="ln" href="#L231">231</a><span>  <span class="keyword">have</span> hv : IsZero (((Stacks.Cohomology.sectionsFunctor Q.subscheme ⊤).rightDerived q).obj</span></span>
+<span class="line" id="L232"><a class="ln" href="#L232">232</a><span>      (quadricsTwist i n)) := @ModuleCat.isZero_of_subsingleton _ _ _ subs</span></span>
+<span class="line" id="L233"><a class="ln" href="#L233">233</a><span>  <span class="keyword">exact</span> hv.of_iso (((Stacks.Cohomology.sectionsFunctor Q.subscheme ⊤).rightDerived q).mapIso iso)</span></span>
+<span class="line" id="L234"><a class="ln" href="#L234">234</a><span></span></span>
+<span class="line" id="L235"><a class="ln" href="#L235">235</a><span><span class="keyword">end</span> FanoThreefolds</span></span>
+<span class="line" id="L236"><a class="ln" href="#L236">236</a><span></span></span>
+<span class="line" id="L237"><a class="ln" href="#L237">237</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L238"><a class="ln" href="#L238">238</a><span></span></span>
+<span class="line" id="L239"><a class="ln" href="#L239">239</a><span>section</span></span>
+<span class="line" id="L240"><a class="ln" href="#L240">240</a><span></span></span>
+<span class="line" id="L241"><a class="ln" href="#L241">241</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory TopologicalSpace</span></span>
+<span class="line" id="L242"><a class="ln" href="#L242">242</a><span><span class="keyword">open</span> Stacks.AlgebraicGeometry.ProjPolyChart (polyGrading projToSpecCoeff)</span></span>
+<span class="line" id="L243"><a class="ln" href="#L243">243</a><span><span class="keyword">open</span> AlgebraicGeometry.ProjectiveSpectrum.Proj (twistingSheaf degreeSection)</span></span>
+<span class="line" id="L244"><a class="ln" href="#L244">244</a><span>universe u</span></span>
+<span class="line" id="L245"><a class="ln" href="#L245">245</a><span>attribute [local <span class="keyword">instance</span>] MvPolynomial.gradedAlgebra</span></span>
+<span class="line" id="L246"><a class="ln" href="#L246">246</a><span></span></span>
+<span class="line" id="L247"><a class="ln" href="#L247">247</a><span><span class="keyword">namespace</span> FanoThreefolds</span></span>
+<span class="line" id="L248"><a class="ln" href="#L248">248</a><span></span></span>
+<span class="line" id="L249"><a class="ln" href="#L249">249</a><span>attribute [local <span class="keyword">instance</span>] recognitionDivisorInvertible</span></span>
+<span class="line" id="L250"><a class="ln" href="#L250">250</a><span></span></span>
+<span class="line" id="L251"><a class="ln" href="#L251">251</a><span>private <span class="keyword">theorem</span> artinian_of_finite_over_field {k : Type u} [Field k] {T : Scheme.{u}}</span></span>
+<span class="line" id="L252"><a class="ln" href="#L252">252</a><span>    (f : T ⟶ Spec (.of k)) [IsFinite f] : IsLocallyArtinian T := <span class="keyword">by</span></span></span>
+<span class="line" id="L253"><a class="ln" href="#L253">253</a><span>  letI : IsLocallyArtinian (Spec (.of k)) := Scheme.isLocallyArtinianScheme_Spec.mpr inferInstance</span></span>
+<span class="line" id="L254"><a class="ln" href="#L254">254</a><span>  letI : LocallyQuasiFinite f := inferInstance</span></span>
+<span class="line" id="L255"><a class="ln" href="#L255">255</a><span>  <span class="keyword">exact</span> IsLocallyArtinian.of_locallyQuasiFinite f</span></span>
+<span class="line" id="L256"><a class="ln" href="#L256">256</a><span></span></span>
+<span class="line" id="L257"><a class="ln" href="#L257">257</a><span>/<span class="comment">-- A closed subset of a proper scheme over a field contained in an affine open</span></span></span>
+<span class="line" id="L258"><a class="ln" href="#L258">258</a><span>is a finite set of ordinary closed points. -/</span></span>
+<span class="line" id="L259"><a class="ln" href="#L259">259</a><span><span class="keyword">theorem</span> quadrics_finite_closed_of_affine {k : Type u} [Field k] {Y : Scheme.{u}}</span></span>
+<span class="line" id="L260"><a class="ln" href="#L260">260</a><span>    (q : Y ⟶ Spec (.of k)) [IsProper q] (Z : Closeds Y) (V : Y.Opens)</span></span>
+<span class="line" id="L261"><a class="ln" href="#L261">261</a><span>    (hV : IsAffineOpen V) (le : (Z : Set Y) ⊆ V) :</span></span>
+<span class="line" id="L262"><a class="ln" href="#L262">262</a><span>    (Z : Set Y).Finite ∧ ∀ x ∈ (Z : Set Y), IsClosed ({x} : Set Y) := <span class="keyword">by</span></span></span>
+<span class="line" id="L263"><a class="ln" href="#L263">263</a><span>  <span class="keyword">let</span> I : Y.IdealSheafData := Scheme.IdealSheafData.vanishingIdeal Z</span></span>
+<span class="line" id="L264"><a class="ln" href="#L264">264</a><span>  <span class="keyword">let</span> i := I.subschemeι</span></span>
+<span class="line" id="L265"><a class="ln" href="#L265">265</a><span>  <span class="keyword">have</span> range : Set.range i = (Z : Set Y) := <span class="keyword">by</span></span></span>
+<span class="line" id="L266"><a class="ln" href="#L266">266</a><span>    <span class="keyword">rw</span> [Scheme.IdealSheafData.range_subschemeι, Scheme.IdealSheafData.coe_support_vanishingIdeal]</span></span>
+<span class="line" id="L267"><a class="ln" href="#L267">267</a><span>  <span class="keyword">have</span> whole : i ⁻¹ᵁ V = ⊤ := top_le_iff.mp fun y _ =&gt; le (range ▸ Set.mem_range_self y)</span></span>
+<span class="line" id="L268"><a class="ln" href="#L268">268</a><span>  <span class="keyword">have</span> aff : IsAffineOpen (i ⁻¹ᵁ V) := hV.preimage i</span></span>
+<span class="line" id="L269"><a class="ln" href="#L269">269</a><span>  <span class="keyword">rw</span> [whole] at aff</span></span>
+<span class="line" id="L270"><a class="ln" href="#L270">270</a><span>  letI : IsAffine (⊤ : I.subscheme.Opens).toScheme := aff</span></span>
+<span class="line" id="L271"><a class="ln" href="#L271">271</a><span>  letI : IsAffine I.subscheme := IsAffine.of_isIso I.subscheme.topIso.inv</span></span>
+<span class="line" id="L272"><a class="ln" href="#L272">272</a><span>  letI : IsFinite (i ≫ q) :=</span></span>
+<span class="line" id="L273"><a class="ln" href="#L273">273</a><span>    (IsFinite.iff_isProper_and_isAffineHom (f := i ≫ q)).2 ⟨inferInstance, inferInstance⟩</span></span>
+<span class="line" id="L274"><a class="ln" href="#L274">274</a><span>  letI : IsLocallyArtinian I.subscheme := artinian_of_finite_over_field (i ≫ q)</span></span>
+<span class="line" id="L275"><a class="ln" href="#L275">275</a><span>  letI : DiscreteTopology I.subscheme := IsLocallyArtinian.discreteTopology</span></span>
+<span class="line" id="L276"><a class="ln" href="#L276">276</a><span>  letI : CompactSpace I.subscheme := (quasiCompact_iff_compactSpace (i ≫ q)).1 inferInstance</span></span>
+<span class="line" id="L277"><a class="ln" href="#L277">277</a><span>  letI : Finite I.subscheme := finite_of_compact_of_discrete</span></span>
+<span class="line" id="L278"><a class="ln" href="#L278">278</a><span>  refine ⟨range ▸ Set.finite_range i, ?_⟩</span></span>
+<span class="line" id="L279"><a class="ln" href="#L279">279</a><span>  <span class="keyword">intro</span> x hx</span></span>
+<span class="line" id="L280"><a class="ln" href="#L280">280</a><span>  obtain ⟨y,rfl⟩ := range.symm ▸ hx</span></span>
+<span class="line" id="L281"><a class="ln" href="#L281">281</a><span>  simpa only [Set.image_singleton] using i.isClosedEmbedding.isClosedMap ({y} : Set I.subscheme) isClosed_singleton</span></span>
+<span class="line" id="L282"><a class="ln" href="#L282">282</a><span></span></span>
+<span class="line" id="L283"><a class="ln" href="#L283">283</a><span>/<span class="comment">-- Every open neighbourhood of the intersection in the first quadric misses only</span></span></span>
+<span class="line" id="L284"><a class="ln" href="#L284">284</a><span>finitely many closed points, since the complement is proper and contained in the</span></span>
+<span class="line" id="L285"><a class="ln" href="#L285">285</a><span>affine nonvanishing <span class="keyword">open</span> of the restricted second quadratic equation. -/</span></span>
+<span class="line" id="L286"><a class="ln" href="#L286">286</a><span><span class="keyword">theorem</span> quadrics_second_neighbourhood_complement {k : Type u} [Field k] (F G : polyGrading k 5 2)</span></span>
+<span class="line" id="L287"><a class="ln" href="#L287">287</a><span>    (U : (quadricIdeal k F).subscheme.Opens)</span></span>
+<span class="line" id="L288"><a class="ln" href="#L288">288</a><span>    (hU : (((quadricIdeal k G).comap (quadricIdeal k F).subschemeι).support :</span></span>
+<span class="line" id="L289"><a class="ln" href="#L289">289</a><span>      Set (quadricIdeal k F).subscheme) ⊆ (U : Set (quadricIdeal k F).subscheme)) :</span></span>
+<span class="line" id="L290"><a class="ln" href="#L290">290</a><span>    ((U : Set (quadricIdeal k F).subscheme)ᶜ).Finite ∧</span></span>
+<span class="line" id="L291"><a class="ln" href="#L291">291</a><span>      ∀ x ∉ U, IsClosed ({x} : Set (quadricIdeal k F).subscheme) := <span class="keyword">by</span></span></span>
+<span class="line" id="L292"><a class="ln" href="#L292">292</a><span>  <span class="keyword">let</span> Q := quadricIdeal k F</span></span>
+<span class="line" id="L293"><a class="ln" href="#L293">293</a><span>  <span class="keyword">let</span> i := Q.subschemeι</span></span>
+<span class="line" id="L294"><a class="ln" href="#L294">294</a><span>  <span class="keyword">let</span> p := projToSpecCoeff k 5</span></span>
+<span class="line" id="L295"><a class="ln" href="#L295">295</a><span>  <span class="keyword">let</span> P := AlgebraicGeometry.Proj (polyGrading k 5)</span></span>
+<span class="line" id="L296"><a class="ln" href="#L296">296</a><span>  <span class="keyword">let</span> T : P.Modules := twistingSheaf (polyGrading k 5) 2</span></span>
+<span class="line" id="L297"><a class="ln" href="#L297">297</a><span>  <span class="keyword">let</span> L := quadricsTwist i 2</span></span>
+<span class="line" id="L298"><a class="ln" href="#L298">298</a><span>  letI : IsProper p := Stacks.ProjCoherentCohomologyFinite.isProper_projToSpecCoeff k 5</span></span>
+<span class="line" id="L299"><a class="ln" href="#L299">299</a><span>  letI : IsProper (i ≫ p) := inferInstance</span></span>
+<span class="line" id="L300"><a class="ln" href="#L300">300</a><span>  letI : Stacks.Ample.IsInvertibleModule P T := Stacks.AlgebraicGeometry.ProjTwistDegreeOneCover.isInvertibleModule_twistingSheaf</span></span>
+<span class="line" id="L301"><a class="ln" href="#L301">301</a><span>    (polyGrading k 5) (Stacks.AlgebraicGeometry.ProjTwistRank.degreeOneCover_polyGrading k 5) 2</span></span>
+<span class="line" id="L302"><a class="ln" href="#L302">302</a><span>  letI : Stacks.Ample.IsInvertibleModule Q.subscheme L := isInvertible_pullbackObj i T</span></span>
+<span class="line" id="L303"><a class="ln" href="#L303">303</a><span>  <span class="keyword">let</span> t := pullbackGlobalSections i T (degreeSection (polyGrading k 5) 2 G)</span></span>
+<span class="line" id="L304"><a class="ln" href="#L304">304</a><span>  <span class="keyword">let</span> V := Stacks.NonvanishingOpen.nonvanishingOpen Q.subscheme L t</span></span>
+<span class="line" id="L305"><a class="ln" href="#L305">305</a><span>  <span class="keyword">let</span> Z : Closeds Q.subscheme := ⟨(U : Set Q.subscheme)ᶜ, U.isOpen.isClosed_compl⟩</span></span>
+<span class="line" id="L306"><a class="ln" href="#L306">306</a><span>  <span class="keyword">have</span> ample := Scheme.Modules.isAmple_modulePullback_of_isClosedImmersion i T (quadrics_twistTwo_ample k)</span></span>
+<span class="line" id="L307"><a class="ln" href="#L307">307</a><span>  <span class="keyword">have</span> hV : IsAffineOpen V :=</span></span>
+<span class="line" id="L308"><a class="ln" href="#L308">308</a><span>    Stacks.AmpleNonvanishingUniversallyClosed.isAffineOpen_nonvanishingOpen_of_isAmple L</span></span>
+<span class="line" id="L309"><a class="ln" href="#L309">309</a><span>      ((Stacks.PowerFamilyBridge.modulesIsAmple_iff_isAmple Q.subscheme L).1 ample)</span></span>
+<span class="line" id="L310"><a class="ln" href="#L310">310</a><span>      (Stacks.SectionRingProjMorphism.ToSpecZero.universallyClosed_toSpecΓ (i ≫ p)) t</span></span>
+<span class="line" id="L311"><a class="ln" href="#L311">311</a><span>  <span class="keyword">have</span> eqD : zeroScheme Q.subscheme L t = (quadricIdeal k G).comap i :=</span></span>
+<span class="line" id="L312"><a class="ln" href="#L312">312</a><span>    Stacks.Divisors.zeroScheme_pullback i T (degreeSection (polyGrading k 5) 2 G)</span></span>
+<span class="line" id="L313"><a class="ln" href="#L313">313</a><span>  refine quadrics_finite_closed_of_affine (i ≫ p) Z V hV ?_</span></span>
+<span class="line" id="L314"><a class="ln" href="#L314">314</a><span>  <span class="keyword">intro</span> x hx</span></span>
+<span class="line" id="L315"><a class="ln" href="#L315">315</a><span>  <span class="keyword">apply</span> (mem_nonvanishingLocus_iff_notMem_supportSet_zeroScheme L t x).2</span></span>
+<span class="line" id="L316"><a class="ln" href="#L316">316</a><span>  <span class="keyword">intro</span> hz</span></span>
+<span class="line" id="L317"><a class="ln" href="#L317">317</a><span>  <span class="keyword">apply</span> hx</span></span>
+<span class="line" id="L318"><a class="ln" href="#L318">318</a><span>  <span class="keyword">apply</span> hU</span></span>
+<span class="line" id="L319"><a class="ln" href="#L319">319</a><span>  <span class="keyword">rw</span> [← eqD]</span></span>
+<span class="line" id="L320"><a class="ln" href="#L320">320</a><span>  <span class="keyword">exact</span> Scheme.IdealSheafData.mem_supportSet_iff_mem_support.mp hz</span></span>
+<span class="line" id="L321"><a class="ln" href="#L321">321</a><span></span></span>
+<span class="line" id="L322"><a class="ln" href="#L322">322</a><span><span class="keyword">end</span> FanoThreefolds</span></span>
+<span class="line" id="L323"><a class="ln" href="#L323">323</a><span></span></span>
+<span class="line" id="L324"><a class="ln" href="#L324">324</a><span><span class="keyword">end</span></span></span></code></pre></main></body></html>
