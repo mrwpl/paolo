@@ -46,12 +46,12 @@ window.FANO_GRAPH = {
       "The earlier 2 December three-card handback verifies both supplied genus-three invariant packages and the nonempty smooth quartic coefficient open, plus unconditional genus-two original-stalk generation and its finite flat rank-two complete map to polynomial P³. General generation, the general degree-one embedding, sextic-branch genus-two recognition, genus bounds and deformation classification remain open. Across three public audits, 247 distinct declarations including 153 theorems have matching standard-only normal/direct axiom lists; all 266 local public/audit closure hashes match the accepted checkpoint. This is historical evidence; the unconditional anticanonical theorem and intervening model results are recorded in the current snapshot.",
       "The 3 December genus-two delivery verifies nonzero sextic multiplication, smooth branch and original-field polarized recognition; all supplied smooth sextic-double-solid invariants; and a nonempty affine 84-coefficient open with Fermat point and actual branch-fibre comparisons. Public build, six named/expanded type checks and separate direct audit have 98 matching standard-only axiom lists. General generation, other intrinsic model branches and deformation equivalence remain open. This is historical evidence; the unconditional anticanonical theorem and intervening model results are recorded in the current snapshot.",
       "The unconditional anticanonical theorem is verified at df9946e. Five new paired suites check 185 distinct declarations and 22 expanded examples; retained dated inventories cover 775 declarations. Uniform fourfold H1 vanishing is not claimed; genus bounds, remaining intrinsic recognition and deformation classification remain open.",
-      "Intrinsic genus-three quartic-or-double-quadric recognition is verified at 837564d. Remaining intrinsic recognition claims concern genera four and above; the full deformation classification remains open.",
+      "Intrinsic genus-three quartic-or-double-quadric recognition is verified at 837564d. Remaining intrinsic recognition claims concern genera five and above; the full deformation classification remains open.",
       "Intrinsic genus-four complete quadric-cubic recognition is verified at aa67afb, allowing singular containing quadrics. Genus-five and higher recognition, genus bounds and the full deformation classification remain open."
     ],
-    "mainCheckpoint": "Genus-five supplied models and coefficient family verified; general anticanonical map remains partial",
-    "bookPdfPages": 104,
-    "bookPdfSha256": "5ec56e4d37e1781c971080d63baf43f5e3fcb772d0bf7d3a357d22abde48a9f6"
+    "mainCheckpoint": "Unconditional anticanonical generation and map, full genus-three recognition and full genus-four quadric-cubic recognition verified; genus-five recognition remains open.",
+    "bookPdfPages": 117,
+    "bookPdfSha256": "55c8e89012d278f25cdb19e0f9e35f6f3a620176b1fa013557d10843c3ae98e7"
   },
   "panels": [
     {
@@ -3847,7 +3847,7 @@ window.FANO_GRAPH = {
       ],
       "caveats": [
         "Both quartic and double-quadric presentations are included in this one recognition theorem; this is not a claim of two distinct deformation-family labels.",
-        "This theorem does not settle the remaining genus bounds, genus-four/five recognition or the full seventeen-family deformation classification."
+        "This theorem does not settle the remaining genus bounds, genus-five recognition or the full seventeen-family deformation classification."
       ],
       "dependencies": [
         "low-genus-rings",
