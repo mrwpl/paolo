@@ -1,0 +1,16 @@
+import MMP.AlgebraicGeometry.Resolution.Surface.MinimalResolutionCanonicalNef
+import MMP.AlgebraicGeometry.MMP.Threefold.CurveNegativity
+import StacksFrontier.AlgebraicGeometry.DeRham.Complex.BaseChange
+import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.InvertibleDualEvaluation
+import StacksFrontier.AlgebraicGeometry.InvertibleDual.Evaluation
+
+/-! Selected public inputs only; this module does not prove the target. -/
+#check MMP.Threefold.isIntersectionNumber_canonical_add_eq_neg_two_mul_eulerCharacteristic
+#check MMP.Mori.arithmeticGenus_nonneg_and_eq_zero_iff
+#check MMP.Mori.intersectionNumber_projection_and_surface_curve
+#check MMP.Threefold.Mori.degreeOn_cartierSheaf_pos_of_isAmple
+#check MMP.Mori.exists_isCanonicalDivisor_of_isSmoothScheme
+#check MMP.Flips.isCurveIn_idealSheaf_of_topologicalKrullDim_eq_two
+#check MMP.Mori.QDivisor.intersectionNumber_toQDivisor
+#check AlgebraicGeometry.Scheme.Hom.isIso_relativeDifferentialFormsMap_of_etale
+#check Stacks.SheafOfModules.Invertible.tensorInverseIsoDualSheaf
