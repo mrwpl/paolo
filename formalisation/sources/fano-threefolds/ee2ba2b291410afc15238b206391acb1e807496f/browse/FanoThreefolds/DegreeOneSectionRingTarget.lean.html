@@ -1,0 +1,141 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FanoThreefolds/DegreeOneSectionRingTarget.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/FanoThreefolds/DegreeOneSectionRingTarget.lean">Raw source</a></p><h1>FanoThreefolds/DegreeOneSectionRingTarget.lean</h1><p class="checkpoint">Accepted checkpoint ee2ba2b291410afc15238b206391acb1e807496f</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> FanoThreefolds.RecognitionSectionsMember</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.Curves.GenusOne.SectionRingData</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.Constructions.ProjChartPullbackCotensorator</span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.Constructions.ProjTripleClassifyingMorphism</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.Constructions.GeneratingSectionsRestrict</span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span></span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory MonoidalCategory Opposite</span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span><span class="keyword">open</span> AlgebraicGeometry.GenusOne (gradingK gradingKEquivSections)</span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span><span class="keyword">open</span> Stacks.GradedSections (sectionRing)</span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span><span class="keyword">open</span> Stacks.AlgebraicGeometry.ProjChartRatioPullback (pullSection)</span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span>universe u</span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span></span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span>attribute [local <span class="keyword">instance</span>] Stacks.SheafOfModules.monoidalCategoryPresheafOfModules</span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span>  Stacks.SheafOfModules.symmetricCategoryPresheafOfModules Stacks.SheafInternalHom.isMonoidal_localIso</span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span>  Stacks.SheafInternalHom.isLocalization_sheafify Stacks.SheafInternalHom.monoidalCategory</span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span>  Stacks.SheafInternalHom.sheafifyMonoidal Stacks.SheafInternalHom.braidedCategory</span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span>  Stacks.SheafInternalHom.schemeMonoidalCategory Stacks.SectionRingGeometric.schemeBraidedCategory</span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span>  Stacks.SectionRingGeometric.schemePreadditive Stacks.SectionRingGeometric.schemeTensorRightAdditive</span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span>  Stacks.AlgebraicGeometry.ProjectiveSpaceGeneratingSections.sectionAlgebra</span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span>  Stacks.AlgebraicGeometry.ProjectiveSpaceGeneratingSections.globalSectionsModule</span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span>  FanoThreefolds.recognitionDivisorInvertible</span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span></span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelB.DegreeOne</span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span></span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span>/<span class="comment">-- Frozen, literal geometric action and homogeneous principal-kernel conditions.</span></span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span>The map is required to be pullback on every actual tensor-power section. -/</span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span><span class="keyword">def</span> ExactGeometricRestriction {k : Type u} [Field k] {X Y : Scheme.{u}}</span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span>    [X.Over (Spec (.of k))] [Y.Over (Spec (.of k))]</span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span>    (i : Y ⟶ X) (L : X.Modules) [Stacks.Ample.IsInvertibleModule X L]</span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span>    (N : Y.Modules) [Stacks.Ample.IsInvertibleModule Y N]</span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span>    (e : (Scheme.Modules.pullback i).obj L ≅ N) : Prop :=</span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span>  ∃ (φ : sectionRing L →ₐ[k] sectionRing N) (r : sectionRing L),</span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span>    r ∈ gradingK L k 1 ∧ r ≠ 0 ∧ φ r = 0 ∧</span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span>    (∀ n (a : gradingK L k n),</span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span>      φ a.1 = ((gradingKEquivSections N k n).symm</span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>        ((Stacks.AmplePullbackPart1.natTensorPowCongr e n).hom.app ⊤</span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span>          (pullSection i L n (gradingKEquivSections L k n a)))).1) ∧</span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span>    (∀ n a, a ∈ gradingK L k n → φ a ∈ gradingK N k n) ∧</span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span>    (∀ n b, b ∈ gradingK N k n → ∃ a ∈ gradingK L k n, φ a = b) ∧</span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>    (∀ n a, a ∈ gradingK L k n → r * a = 0 → a = 0) ∧</span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>    (∀ a, a ∈ gradingK L k 0 → φ a = 0 → a = 0) ∧</span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span>    (∀ n a, a ∈ gradingK L k (n + 1) → φ a = 0 →</span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span>      ∃ b ∈ gradingK L k n, a = r * b)</span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span></span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span>/<span class="comment">-- Two genuine section-ring restrictions on an integral degree-one regular pair,</span></span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span>over the original field and for the supplied actual polarization. -/</span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span><span class="keyword">def</span> SectionRingStatement : Prop :=</span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span>  ∀ (k : Type u) [Field k] [IsAlgClosed k] [CharZero k] (X : Scheme.{u})</span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span>    (s : X ⟶ Spec (.of k)) [IsProjectiveVariety k s] [Smooth s]</span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span>    (hd : topologicalKrullDim X = 3) (H : X.Modules) [Stacks.Ample.IsInvertibleModule X H],</span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span>    Scheme.Modules.IsAmple X H → Nonempty (sheafDual (canonicalBundle s) ≅ H ⊗ H) →</span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span>    selfIntersectionNumber k s (𝟙 X) 3 hd.le H = 1 →</span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span>    letI : X.Over (Spec (.of k)) := ⟨s⟩</span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span>    ∃ t : H.sections, t.eval (op ⊤) ≠ 0 ∧</span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span>      IsRegularSection X.sheaf.obj X.ringCatSheaf.property t ∧</span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span>      <span class="keyword">let</span> D := zeroScheme X H (t.eval (op ⊤))</span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span>      <span class="keyword">let</span> i := D.subschemeι</span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span>      letI : D.subscheme.Over (Spec (.of k)) := ⟨i ≫ s⟩</span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span>      <span class="keyword">let</span> G := (Scheme.Modules.pullback i).obj H</span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span>      letI := isInvertible_pullbackObj i H</span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span>      IsIntegral D.subscheme ∧ ∃ z : G.sections, z.eval (op ⊤) ≠ 0 ∧</span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span>        IsRegularSection D.subscheme.sheaf.obj D.subscheme.ringCatSheaf.property z ∧</span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span>        (∃ b : Γ(H, ⊤), pullbackGlobalSections i H b = z.eval (op ⊤)) ∧</span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span>        <span class="keyword">let</span> C := zeroScheme D.subscheme G (z.eval (op ⊤))</span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span>        <span class="keyword">let</span> j := C.subschemeι</span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span>        <span class="keyword">let</span> q := j ≫ i ≫ s</span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span>        letI : C.subscheme.Over (Spec (.of k)) := ⟨q⟩</span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span>        <span class="keyword">let</span> N := (Scheme.Modules.pullback j).obj G</span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span>        letI := isInvertible_pullbackObj j G</span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span>        IsIntegral C.subscheme ∧ ∃ dim : topologicalKrullDim C.subscheme = 1,</span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span>          Module.finrank k (cohomologyOverField k q</span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span>            (SheafOfModules.unit C.subscheme.ringCatSheaf) 0) = 1 ∧</span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span>          genus q = 1 ∧ invertibleCurveDegree k q dim.le N = 1 ∧</span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span>          ExactGeometricRestriction (k := k) i H G (Iso.refl G) ∧</span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span>          ExactGeometricRestriction (k := k) j G N (Iso.refl N)</span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span></span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span><span class="keyword">end</span> FanoThreefolds.PanelB.DegreeOne</span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span></span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span></span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelBAudit</span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span></span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span>/<span class="comment">-- Independent expansion retaining the relative third differential forms, literal</span></span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span>section algebras, actual pullback in every degree and both principal kernels. -/</span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span><span class="keyword">def</span> ExpandedDegreeOneSectionRing : Prop :=</span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span>  ∀ (K : Type u) [Field K] [IsAlgClosed K] [CharZero K] (Y : Scheme.{u})</span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span>    (f : Y ⟶ Spec (.of K)) [IsProjectiveVariety K f] [Smooth f]</span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span>    (dimY : topologicalKrullDim Y = 3) (L : Y.Modules) [Stacks.Ample.IsInvertibleModule Y L],</span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span>    Scheme.Modules.IsAmple Y L → Nonempty ((show Y.Modules from</span></span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a><span>      Stacks.SheafOfModules.dualSheaf Y.presheaf Y.ringCatSheaf.2</span></span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a><span>        (Scheme.Hom.relativeDifferentialForms f 3)) ≅ (show Y.Modules from L ⊗ L)) →</span></span>
+<span class="line" id="L91"><a class="ln" href="#L91">91</a><span>    selfIntersectionNumber K f (𝟙 Y) 3 dimY.le L = 1 →</span></span>
+<span class="line" id="L92"><a class="ln" href="#L92">92</a><span>    letI : Y.Over (Spec (.of K)) := ⟨f⟩</span></span>
+<span class="line" id="L93"><a class="ln" href="#L93">93</a><span>    ∃ firstSection : L.sections, firstSection.eval (op ⊤) ≠ 0 ∧</span></span>
+<span class="line" id="L94"><a class="ln" href="#L94">94</a><span>      IsRegularSection Y.sheaf.obj Y.ringCatSheaf.property firstSection ∧</span></span>
+<span class="line" id="L95"><a class="ln" href="#L95">95</a><span>      <span class="keyword">let</span> firstIdeal := zeroScheme Y L (firstSection.eval (op ⊤))</span></span>
+<span class="line" id="L96"><a class="ln" href="#L96">96</a><span>      <span class="keyword">let</span> firstInclusion := firstIdeal.subschemeι</span></span>
+<span class="line" id="L97"><a class="ln" href="#L97">97</a><span>      letI : firstIdeal.subscheme.Over (Spec (.of K)) := ⟨firstInclusion ≫ f⟩</span></span>
+<span class="line" id="L98"><a class="ln" href="#L98">98</a><span>      <span class="keyword">let</span> surfaceLine := (Scheme.Modules.pullback firstInclusion).obj L</span></span>
+<span class="line" id="L99"><a class="ln" href="#L99">99</a><span>      letI := isInvertible_pullbackObj firstInclusion L</span></span>
+<span class="line" id="L100"><a class="ln" href="#L100">100</a><span>      IsIntegral firstIdeal.subscheme ∧ ∃ secondSection : surfaceLine.sections, secondSection.eval (op ⊤) ≠ 0 ∧</span></span>
+<span class="line" id="L101"><a class="ln" href="#L101">101</a><span>        IsRegularSection firstIdeal.subscheme.sheaf.obj firstIdeal.subscheme.ringCatSheaf.property secondSection ∧</span></span>
+<span class="line" id="L102"><a class="ln" href="#L102">102</a><span>        (∃ liftedSection : Γ(L, ⊤), pullbackGlobalSections firstInclusion L liftedSection = secondSection.eval (op ⊤)) ∧</span></span>
+<span class="line" id="L103"><a class="ln" href="#L103">103</a><span>        <span class="keyword">let</span> curveIdeal := zeroScheme firstIdeal.subscheme surfaceLine (secondSection.eval (op ⊤))</span></span>
+<span class="line" id="L104"><a class="ln" href="#L104">104</a><span>        <span class="keyword">let</span> curveInclusion := curveIdeal.subschemeι</span></span>
+<span class="line" id="L105"><a class="ln" href="#L105">105</a><span>        <span class="keyword">let</span> curveToField := curveInclusion ≫ firstInclusion ≫ f</span></span>
+<span class="line" id="L106"><a class="ln" href="#L106">106</a><span>        letI : curveIdeal.subscheme.Over (Spec (.of K)) := ⟨curveToField⟩</span></span>
+<span class="line" id="L107"><a class="ln" href="#L107">107</a><span>        <span class="keyword">let</span> curveLine := (Scheme.Modules.pullback curveInclusion).obj surfaceLine</span></span>
+<span class="line" id="L108"><a class="ln" href="#L108">108</a><span>        letI := isInvertible_pullbackObj curveInclusion surfaceLine</span></span>
+<span class="line" id="L109"><a class="ln" href="#L109">109</a><span>        IsIntegral curveIdeal.subscheme ∧ ∃ curveDimension : topologicalKrullDim curveIdeal.subscheme = 1,</span></span>
+<span class="line" id="L110"><a class="ln" href="#L110">110</a><span>          Module.finrank K (cohomologyOverField K curveToField</span></span>
+<span class="line" id="L111"><a class="ln" href="#L111">111</a><span>            (SheafOfModules.unit curveIdeal.subscheme.ringCatSheaf) 0) = 1 ∧</span></span>
+<span class="line" id="L112"><a class="ln" href="#L112">112</a><span>          genus curveToField = 1 ∧ invertibleCurveDegree K curveToField curveDimension.le curveLine = 1 ∧</span></span>
+<span class="line" id="L113"><a class="ln" href="#L113">113</a><span>          (∃ (restrictionToSurface : sectionRing L →ₐ[K] sectionRing surfaceLine) (surfaceKernel : sectionRing L),</span></span>
+<span class="line" id="L114"><a class="ln" href="#L114">114</a><span>              surfaceKernel ∈ gradingK L K 1 ∧ surfaceKernel ≠ 0 ∧ restrictionToSurface surfaceKernel = 0 ∧</span></span>
+<span class="line" id="L115"><a class="ln" href="#L115">115</a><span>              (∀ n (a : gradingK L K n),</span></span>
+<span class="line" id="L116"><a class="ln" href="#L116">116</a><span>                restrictionToSurface a.1 = ((gradingKEquivSections surfaceLine K n).symm</span></span>
+<span class="line" id="L117"><a class="ln" href="#L117">117</a><span>                  ((Stacks.AmplePullbackPart1.natTensorPowCongr (Iso.refl surfaceLine) n).hom.app ⊤</span></span>
+<span class="line" id="L118"><a class="ln" href="#L118">118</a><span>                    (pullSection firstInclusion L n (gradingKEquivSections L K n a)))).1) ∧</span></span>
+<span class="line" id="L119"><a class="ln" href="#L119">119</a><span>              (∀ n a, a ∈ gradingK L K n → restrictionToSurface a ∈ gradingK surfaceLine K n) ∧</span></span>
+<span class="line" id="L120"><a class="ln" href="#L120">120</a><span>              (∀ n b, b ∈ gradingK surfaceLine K n → ∃ a ∈ gradingK L K n, restrictionToSurface a = b) ∧</span></span>
+<span class="line" id="L121"><a class="ln" href="#L121">121</a><span>              (∀ n a, a ∈ gradingK L K n → surfaceKernel * a = 0 → a = 0) ∧</span></span>
+<span class="line" id="L122"><a class="ln" href="#L122">122</a><span>              (∀ a, a ∈ gradingK L K 0 → restrictionToSurface a = 0 → a = 0) ∧</span></span>
+<span class="line" id="L123"><a class="ln" href="#L123">123</a><span>              (∀ n a, a ∈ gradingK L K (n + 1) → restrictionToSurface a = 0 →</span></span>
+<span class="line" id="L124"><a class="ln" href="#L124">124</a><span>                ∃ b ∈ gradingK L K n, a = surfaceKernel * b)) ∧</span></span>
+<span class="line" id="L125"><a class="ln" href="#L125">125</a><span>          (∃ (restrictionToCurve : sectionRing surfaceLine →ₐ[K] sectionRing curveLine) (curveKernel : sectionRing surfaceLine),</span></span>
+<span class="line" id="L126"><a class="ln" href="#L126">126</a><span>              curveKernel ∈ gradingK surfaceLine K 1 ∧ curveKernel ≠ 0 ∧ restrictionToCurve curveKernel = 0 ∧</span></span>
+<span class="line" id="L127"><a class="ln" href="#L127">127</a><span>              (∀ n (a : gradingK surfaceLine K n),</span></span>
+<span class="line" id="L128"><a class="ln" href="#L128">128</a><span>                restrictionToCurve a.1 = ((gradingKEquivSections curveLine K n).symm</span></span>
+<span class="line" id="L129"><a class="ln" href="#L129">129</a><span>                  ((Stacks.AmplePullbackPart1.natTensorPowCongr (Iso.refl curveLine) n).hom.app ⊤</span></span>
+<span class="line" id="L130"><a class="ln" href="#L130">130</a><span>                    (pullSection curveInclusion surfaceLine n (gradingKEquivSections surfaceLine K n a)))).1) ∧</span></span>
+<span class="line" id="L131"><a class="ln" href="#L131">131</a><span>              (∀ n a, a ∈ gradingK surfaceLine K n → restrictionToCurve a ∈ gradingK curveLine K n) ∧</span></span>
+<span class="line" id="L132"><a class="ln" href="#L132">132</a><span>              (∀ n b, b ∈ gradingK curveLine K n → ∃ a ∈ gradingK surfaceLine K n, restrictionToCurve a = b) ∧</span></span>
+<span class="line" id="L133"><a class="ln" href="#L133">133</a><span>              (∀ n a, a ∈ gradingK surfaceLine K n → curveKernel * a = 0 → a = 0) ∧</span></span>
+<span class="line" id="L134"><a class="ln" href="#L134">134</a><span>              (∀ a, a ∈ gradingK surfaceLine K 0 → restrictionToCurve a = 0 → a = 0) ∧</span></span>
+<span class="line" id="L135"><a class="ln" href="#L135">135</a><span>              (∀ n a, a ∈ gradingK surfaceLine K (n + 1) → restrictionToCurve a = 0 →</span></span>
+<span class="line" id="L136"><a class="ln" href="#L136">136</a><span>                ∃ b ∈ gradingK surfaceLine K n, a = curveKernel * b))</span></span>
+<span class="line" id="L137"><a class="ln" href="#L137">137</a><span></span></span>
+<span class="line" id="L138"><a class="ln" href="#L138">138</a><span>set_option maxRecDepth 12000 in</span></span>
+<span class="line" id="L139"><a class="ln" href="#L139">139</a><span>example : PanelB.DegreeOne.SectionRingStatement.{u} = ExpandedDegreeOneSectionRing.{u} := rfl</span></span>
+<span class="line" id="L140"><a class="ln" href="#L140">140</a><span></span></span>
+<span class="line" id="L141"><a class="ln" href="#L141">141</a><span><span class="keyword">end</span> FanoThreefolds.PanelBAudit</span></span></code></pre></main></body></html>
