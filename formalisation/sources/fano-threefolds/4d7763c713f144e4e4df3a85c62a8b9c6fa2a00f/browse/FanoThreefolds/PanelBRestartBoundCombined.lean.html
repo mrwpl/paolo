@@ -1,0 +1,544 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FanoThreefolds/PanelBRestartBoundCombined.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/FanoThreefolds/PanelBRestartBoundCombined.lean">Raw source</a></p><h1>FanoThreefolds/PanelBRestartBoundCombined.lean</h1><p class="checkpoint">Accepted checkpoint 4d7763c713f144e4e4df3a85c62a8b9c6fa2a00f</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> FanoThreefolds.CubicIndex</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.AmplePositivePower.Basic</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.Variety.NumericalIntersections.Positivity</span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span><span class="keyword">import</span> FanoThreefolds.QuadricsNumerics</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span><span class="keyword">import</span> FanoThreefolds.CubicNumericalPicard</span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span><span class="keyword">import</span> Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup</span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span><span class="keyword">import</span> MMP.AlgebraicGeometry.Intersection.EulerPolynomialGenericRank</span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span><span class="keyword">import</span> FanoThreefolds.IntrinsicFixedDivisors</span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span><span class="keyword">import</span> MMP.AlgebraicGeometry.Positivity.NakaiMoishezonKleiman</span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span><span class="keyword">import</span> Mathlib.Algebra.Polynomial.Roots</span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span><span class="keyword">import</span> FanoThreefolds.PanelBRemainingProposals</span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span></span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span>section BoundRootsScope</span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span></span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory MonoidalCategory</span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span><span class="keyword">open</span> Stacks.Ample (tensorPowModule tensorPowModuleAddIso tensorPowModuleOneIso)</span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span><span class="keyword">open</span> Stacks.SheafOfModules (schemeTensor schemeTensorPower)</span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span></span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span>universe u</span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span></span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelB.DegreeBound</span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span></span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span>@[instance_reducible] <span class="keyword">noncomputable</span> local <span class="keyword">instance</span> boundMonoidal (X : Scheme.{u}) :</span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span>    MonoidalCategory X.Modules :=</span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span>  Stacks.SheafOfModules.sheafTensorMonoidal X.sheaf.obj X.ringCatSheaf.property</span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span></span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span>private <span class="keyword">theorem</span> lineOfInv (X : Scheme.{u}) (H : X.Modules) [Stacks.Ample.IsInvertibleModule X H] :</span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span>    Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatIsSheaf H :=</span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span>  (Stacks.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ _).2 inferInstance</span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span></span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span>/<span class="comment">-- Match the actual powers in the positive-power ampleness theorem with the</span></span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span>additive integer action on the integral Picard group, including negative exponents. -/</span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span><span class="keyword">theorem</span> amplePower_picardClass {X : Scheme.{u}} (H : X.Modules)</span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span>    [Stacks.Ample.IsInvertibleModule X H] (r : ℤ) :</span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span>    X.picardClass (tensorPowModule X H r) (lineOfInv X _) =</span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>      r • X.picardClass H (lineOfInv X H) := <span class="keyword">by</span></span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span>  <span class="keyword">let</span> P := tensorPowModule X H</span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span>  <span class="keyword">let</span> c (n : ℤ) := X.picardClass (P n) (lineOfInv X (P n))</span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span>  <span class="keyword">have</span> hadd (a b : ℤ) : c (a + b) = c a + c b := <span class="keyword">by</span></span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>    <span class="keyword">exact</span> ((X.picardClass_eq_iff (P (a+b)) (schemeTensor X (P a) (P b)) _ _).2</span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>      ⟨(tensorPowModuleAddIso X H a b).symm⟩).trans</span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span>        (Stacks.SheafOfModules.picardClass_schemeTensor X _ _ (lineOfInv X _) (lineOfInv X _))</span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span>  <span class="keyword">let</span> f : ℤ →+ X.picardGroup := AddMonoidHom.mk&#x27; c hadd</span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span>  <span class="keyword">have</span> h1 : f 1 = X.picardClass H (lineOfInv X H) :=</span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span>    (X.picardClass_eq_iff (P 1) H _ _).2 ⟨tensorPowModuleOneIso X H⟩</span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span>  change f r = _</span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span>  calc</span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span>    f r = f (r • (1 : ℤ)) := congrArg f (<span class="keyword">by</span> <span class="keyword">simp</span>)</span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span>    _ = r • f 1 := map_zsmul f r (1 : ℤ)</span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span>    _ = _ := congrArg (fun x : X.picardGroup =&gt; r • x) h1</span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span></span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span><span class="keyword">theorem</span> ample_of_positive_picard_root {X : Scheme.{u}} (A H : X.Modules)</span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span>    [Stacks.Ample.IsInvertibleModule X A] [Stacks.Ample.IsInvertibleModule X H]</span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span>    (a : Scheme.Modules.IsAmple X A) (r : ℤ) (hr : 0 &lt; r)</span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span>    (root : X.picardClass A (lineOfInv X A) = r • X.picardClass H (lineOfInv X H)) :</span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span>    Scheme.Modules.IsAmple X H := <span class="keyword">by</span></span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span>  lift r to ℕ using hr.le</span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span>  <span class="keyword">have</span> h : 1 ≤ r := <span class="keyword">by</span> exact_mod_cast hr</span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span>  obtain ⟨e⟩ := (X.picardClass_eq_iff A (tensorPowModule X H (r : ℤ)) _ _).1</span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span>    (root.trans (amplePower_picardClass H _).symm)</span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span>  refine (Stacks.PowerFamilyBridge.modulesIsAmple_iff_isAmple X H).2</span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span>    ((Stacks.AmplePositivePower.isAmple_iff_isAmple_tensorPowModule H r h).2 ?_)</span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span>  <span class="keyword">exact</span> (Stacks.PowerFamilyBridge.modulesIsAmple_iff_isAmple X _).1</span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span>    (Scheme.Modules.isAmple_of_iso e a)</span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span></span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span><span class="keyword">theorem</span> tensor_square_of_picard_root {X : Scheme.{u}} (A H : X.Modules)</span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span>    (a : Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatIsSheaf A)</span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span>    (h : Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatIsSheaf H)</span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span>    (eq : X.picardClass A a = (2 : ℤ) • X.picardClass H h) :</span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span>    Nonempty (A ≅ H ⊗ H) := <span class="keyword">by</span></span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span>  <span class="keyword">apply</span> (X.picardClass_eq_iff A (schemeTensor X H H) a</span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span>    (Stacks.SheafOfModules.isInvertible_schemeTensor X H H h h)).1</span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span>  <span class="keyword">exact</span> eq.trans ((two_zsmul _).trans</span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span>    (Stacks.SheafOfModules.picardClass_schemeTensor X H H h h).symm)</span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span></span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span>/<span class="comment">-- From literal divisibility by two in the integral Picard group one obtains</span></span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span>an ample square root as an actual invertible sheaf. This argument applies even</span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span>when no numerical Picard-number hypothesis is available. -/</span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span><span class="keyword">theorem</span> exists_actual_ample_square_root {X : Scheme.{u}} (A : X.Modules)</span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span>    [Stacks.Ample.IsInvertibleModule X A]</span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span>    (a : Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatIsSheaf A)</span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span>    (ample : Scheme.Modules.IsAmple X A)</span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span>    (div : ∃ l : X.picardGroup, X.picardClass A a = (2 : ℤ) • l) :</span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span>    ∃ (H : X.Modules) (h : Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatIsSheaf H)</span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span>      (i : Stacks.Ample.IsInvertibleModule X H), letI := i</span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span>      Scheme.Modules.IsAmple X H ∧ Nonempty (A ≅ H ⊗ H) := <span class="keyword">by</span></span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span>  obtain ⟨l,hl⟩ := div</span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span>  obtain ⟨H,h,rfl⟩ := Stacks.SheafOfModules.exists_picardClass_eq X.presheaf X.ringCatIsSheaf l</span></span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a><span>  letI i : Stacks.Ample.IsInvertibleModule X H :=</span></span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a><span>    (Stacks.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ _).1 h</span></span>
+<span class="line" id="L91"><a class="ln" href="#L91">91</a><span>  <span class="keyword">exact</span> ⟨H,h,i,ample_of_positive_picard_root A H ample 2 (<span class="keyword">by</span> decide) hl,</span></span>
+<span class="line" id="L92"><a class="ln" href="#L92">92</a><span>    tensor_square_of_picard_root A H a h hl⟩</span></span>
+<span class="line" id="L93"><a class="ln" href="#L93">93</a><span></span></span>
+<span class="line" id="L94"><a class="ln" href="#L94">94</a><span>/<span class="comment">-- Positivity and the section formula give the degree lower bound and</span></span></span>
+<span class="line" id="L95"><a class="ln" href="#L95">95</a><span>the conventional Delta-genus for every smooth polarized index-two threefold. -/</span></span>
+<span class="line" id="L96"><a class="ln" href="#L96">96</a><span><span class="keyword">theorem</span> lower_bound_and_delta {k : Type u} [Field k] [IsAlgClosed k] [CharZero k]</span></span>
+<span class="line" id="L97"><a class="ln" href="#L97">97</a><span>    {X : Scheme.{u}} (s : X ⟶ Spec (.of k)) [IsProjectiveVariety k s] [Smooth s]</span></span>
+<span class="line" id="L98"><a class="ln" href="#L98">98</a><span>    (hd : topologicalKrullDim X = 3) (H : X.Modules) [Stacks.Ample.IsInvertibleModule X H]</span></span>
+<span class="line" id="L99"><a class="ln" href="#L99">99</a><span>    (ample : Scheme.Modules.IsAmple X H) (sq : Nonempty (sheafDual (canonicalBundle s) ≅ H ⊗ H)) :</span></span>
+<span class="line" id="L100"><a class="ln" href="#L100">100</a><span>    <span class="keyword">let</span> d := selfIntersectionNumber k s (𝟙 X) 3 hd.le H</span></span>
+<span class="line" id="L101"><a class="ln" href="#L101">101</a><span>    1 ≤ d ∧ 3 + d - (Module.finrank k (globalSectionsOverField k s H) : ℤ) = 1 := <span class="keyword">by</span></span></span>
+<span class="line" id="L102"><a class="ln" href="#L102">102</a><span>  <span class="keyword">have</span> pos := selfIntersectionNumber_pos k s (𝟙 X) 3 hd H ample</span></span>
+<span class="line" id="L103"><a class="ln" href="#L103">103</a><span>  <span class="keyword">have</span> count := indexTwoSectionCount s hd H ample sq</span></span>
+<span class="line" id="L104"><a class="ln" href="#L104">104</a><span>  dsimp only</span></span>
+<span class="line" id="L105"><a class="ln" href="#L105">105</a><span>  constructor &lt;;&gt; omega</span></span>
+<span class="line" id="L106"><a class="ln" href="#L106">106</a><span></span></span>
+<span class="line" id="L107"><a class="ln" href="#L107">107</a><span><span class="keyword">end</span> FanoThreefolds.PanelB.DegreeBound</span></span>
+<span class="line" id="L108"><a class="ln" href="#L108">108</a><span><span class="keyword">end</span> BoundRootsScope</span></span>
+<span class="line" id="L109"><a class="ln" href="#L109">109</a><span></span></span>
+<span class="line" id="L110"><a class="ln" href="#L110">110</a><span>section BoundDegreesScope</span></span>
+<span class="line" id="L111"><a class="ln" href="#L111">111</a><span></span></span>
+<span class="line" id="L112"><a class="ln" href="#L112">112</a><span><span class="keyword">open</span> CategoryTheory AlgebraicGeometry</span></span>
+<span class="line" id="L113"><a class="ln" href="#L113">113</a><span><span class="keyword">open</span> MMP.Mori (ProperCurve OneCycle NumericalCurveClasses)</span></span>
+<span class="line" id="L114"><a class="ln" href="#L114">114</a><span></span></span>
+<span class="line" id="L115"><a class="ln" href="#L115">115</a><span>universe u</span></span>
+<span class="line" id="L116"><a class="ln" href="#L116">116</a><span></span></span>
+<span class="line" id="L117"><a class="ln" href="#L117">117</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelB.DegreeBound</span></span>
+<span class="line" id="L118"><a class="ln" href="#L118">118</a><span></span></span>
+<span class="line" id="L119"><a class="ln" href="#L119">119</a><span><span class="keyword">variable</span> {k : Type u} [Field k] {X : Scheme.{u}} (s : X ⟶ Spec (.of k)) [IsProper s]</span></span>
+<span class="line" id="L120"><a class="ln" href="#L120">120</a><span></span></span>
+<span class="line" id="L121"><a class="ln" href="#L121">121</a><span>/<span class="comment">-- Integer evaluation of an arbitrary Picard class on the actual proper integral curve. -/</span></span></span>
+<span class="line" id="L122"><a class="ln" href="#L122">122</a><span><span class="keyword">noncomputable</span> <span class="keyword">def</span> curvePicardDegree (C : ProperCurve s) : X.picardGroup →+ ℤ :=</span></span>
+<span class="line" id="L123"><a class="ln" href="#L123">123</a><span>  ((picardIntersection k s C.ι 1 C.dim_le).toLinearMap (fun _ =&gt; 0) 0).toAddMonoidHom</span></span>
+<span class="line" id="L124"><a class="ln" href="#L124">124</a><span></span></span>
+<span class="line" id="L125"><a class="ln" href="#L125">125</a><span><span class="keyword">theorem</span> curvePicardDegree_class (C : ProperCurve s) (L : X.Modules)</span></span>
+<span class="line" id="L126"><a class="ln" href="#L126">126</a><span>    [l : Stacks.Ample.IsInvertibleModule X L] :</span></span>
+<span class="line" id="L127"><a class="ln" href="#L127">127</a><span>    curvePicardDegree s C (X.picardClass L l) = C.degree k L := <span class="keyword">by</span></span></span>
+<span class="line" id="L128"><a class="ln" href="#L128">128</a><span>  <span class="keyword">let</span> x := X.picardClass L l</span></span>
+<span class="line" id="L129"><a class="ln" href="#L129">129</a><span>  <span class="keyword">let</span> B := picardIntersection k s C.ι 1 C.dim_le</span></span>
+<span class="line" id="L130"><a class="ln" href="#L130">130</a><span>  <span class="keyword">have</span> same : Function.update (fun _ : Fin 1 =&gt; (0 : X.picardGroup)) 0 x = fun _ =&gt; x := <span class="keyword">by</span></span></span>
+<span class="line" id="L131"><a class="ln" href="#L131">131</a><span>    funext j</span></span>
+<span class="line" id="L132"><a class="ln" href="#L132">132</a><span>    obtain rfl := Subsingleton.elim j (0 : Fin 1)</span></span>
+<span class="line" id="L133"><a class="ln" href="#L133">133</a><span>    <span class="keyword">simp</span></span></span>
+<span class="line" id="L134"><a class="ln" href="#L134">134</a><span>  change B (Function.update (fun _ =&gt; 0) 0 x) = _</span></span>
+<span class="line" id="L135"><a class="ln" href="#L135">135</a><span>  <span class="keyword">rw</span> [same]</span></span>
+<span class="line" id="L136"><a class="ln" href="#L136">136</a><span>  <span class="keyword">exact</span> (picardIntersection_picardClass k s C.ι 1 C.dim_le (fun _ =&gt; L)).trans</span></span>
+<span class="line" id="L137"><a class="ln" href="#L137">137</a><span>    (intersectionNumber_one_eq_invertibleCurveDegree k s C.ι C.dim_le L)</span></span>
+<span class="line" id="L138"><a class="ln" href="#L138">138</a><span></span></span>
+<span class="line" id="L139"><a class="ln" href="#L139">139</a><span>/<span class="comment">-- On a scheme of numerical Picard number one, evaluation on any curve of positive</span></span></span>
+<span class="line" id="L140"><a class="ln" href="#L140">140</a><span>ample degree detects numerical triviality of *every* integral Picard <span class="keyword">class</span>. -/</span></span>
+<span class="line" id="L141"><a class="ln" href="#L141">141</a><span><span class="keyword">theorem</span> degrees_vanish_of_one_curve {A : X.Modules}</span></span>
+<span class="line" id="L142"><a class="ln" href="#L142">142</a><span>    [Stacks.Ample.IsInvertibleModule X A] (amp : Scheme.Modules.IsAmple X A)</span></span>
+<span class="line" id="L143"><a class="ln" href="#L143">143</a><span>    (rho : MMP.Mori.picardNumber s = 1) (C : ProperCurve s)</span></span>
+<span class="line" id="L144"><a class="ln" href="#L144">144</a><span>    (x : X.picardGroup) (h : curvePicardDegree s C x = 0) :</span></span>
+<span class="line" id="L145"><a class="ln" href="#L145">145</a><span>    ∀ D : ProperCurve s, curvePicardDegree s D x = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L146"><a class="ln" href="#L146">146</a><span>  <span class="keyword">let</span> z := OneCycle.numericalClass s (C.cycle ℝ)</span></span>
+<span class="line" id="L147"><a class="ln" href="#L147">147</a><span>  <span class="keyword">have</span> high : 0 &lt; C.degree k A := properCurve_degree_pos_of_ample s A C amp</span></span>
+<span class="line" id="L148"><a class="ln" href="#L148">148</a><span>  <span class="keyword">have</span> zne : z ≠ 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L149"><a class="ln" href="#L149">149</a><span>    <span class="keyword">intro</span> hz</span></span>
+<span class="line" id="L150"><a class="ln" href="#L150">150</a><span>    <span class="keyword">have</span> val : NumericalCurveClasses.degree s A z = (C.degree k A : ℝ) :=</span></span>
+<span class="line" id="L151"><a class="ln" href="#L151">151</a><span>      OneCycle.degree_cycle ℝ A C</span></span>
+<span class="line" id="L152"><a class="ln" href="#L152">152</a><span>    <span class="keyword">rw</span> [hz, map_zero] at val</span></span>
+<span class="line" id="L153"><a class="ln" href="#L153">153</a><span>    <span class="keyword">exact</span> (ne_of_gt high) (<span class="keyword">by</span> exact_mod_cast val.symm)</span></span>
+<span class="line" id="L154"><a class="ln" href="#L154">154</a><span>  <span class="keyword">have</span> rank : Module.rank ℝ (NumericalCurveClasses s) = 1 := Cardinal.toENat_eq_one.mp rho</span></span>
+<span class="line" id="L155"><a class="ln" href="#L155">155</a><span>  <span class="keyword">have</span> dim := Module.rank_eq_one_iff_finrank_eq_one.mp rank</span></span>
+<span class="line" id="L156"><a class="ln" href="#L156">156</a><span>  obtain ⟨L,hL,rfl⟩ := Stacks.SheafOfModules.exists_picardClass_eq X.presheaf X.ringCatIsSheaf x</span></span>
+<span class="line" id="L157"><a class="ln" href="#L157">157</a><span>  letI : Stacks.Ample.IsInvertibleModule X L :=</span></span>
+<span class="line" id="L158"><a class="ln" href="#L158">158</a><span>    (Stacks.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ _).1 hL</span></span>
+<span class="line" id="L159"><a class="ln" href="#L159">159</a><span>  <span class="keyword">have</span> zeroC : C.degree k L = 0 := (curvePicardDegree_class s C L).symm.trans h</span></span>
+<span class="line" id="L160"><a class="ln" href="#L160">160</a><span>  <span class="keyword">have</span> hz : NumericalCurveClasses.degree s L z = 0 :=</span></span>
+<span class="line" id="L161"><a class="ln" href="#L161">161</a><span>    (OneCycle.degree_cycle ℝ L C).trans (<span class="keyword">by</span> exact_mod_cast zeroC)</span></span>
+<span class="line" id="L162"><a class="ln" href="#L162">162</a><span>  <span class="keyword">intro</span> D</span></span>
+<span class="line" id="L163"><a class="ln" href="#L163">163</a><span>  <span class="keyword">have</span> wd := OneCycle.degree_cycle ℝ L D</span></span>
+<span class="line" id="L164"><a class="ln" href="#L164">164</a><span>  obtain ⟨a,ha⟩ := exists_smul_eq_of_finrank_eq_one dim zne (OneCycle.numericalClass s (D.cycle ℝ))</span></span>
+<span class="line" id="L165"><a class="ln" href="#L165">165</a><span>  <span class="keyword">have</span> wzero : NumericalCurveClasses.degree s L (OneCycle.numericalClass s (D.cycle ℝ)) = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L166"><a class="ln" href="#L166">166</a><span>    <span class="keyword">rw</span> [← ha, map_smul, hz, smul_zero]</span></span>
+<span class="line" id="L167"><a class="ln" href="#L167">167</a><span>  <span class="keyword">exact</span> (curvePicardDegree_class s D L).trans (<span class="keyword">by</span></span></span>
+<span class="line" id="L168"><a class="ln" href="#L168">168</a><span>    exact_mod_cast (show (D.degree k L : ℝ) = 0 from wd.symm.trans wzero))</span></span>
+<span class="line" id="L169"><a class="ln" href="#L169">169</a><span></span></span>
+<span class="line" id="L170"><a class="ln" href="#L170">170</a><span>/<span class="comment">-- Once zero numerical line bundles are shown trivial, the actual rank-one</span></span></span>
+<span class="line" id="L171"><a class="ln" href="#L171">171</a><span>Picard group embeds in ℤ <span class="keyword">by</span> the degree on a single proper curve. -/</span></span>
+<span class="line" id="L172"><a class="ln" href="#L172">172</a><span><span class="keyword">theorem</span> curvePicardDegree_injective_of_numerical_kernel {A : X.Modules}</span></span>
+<span class="line" id="L173"><a class="ln" href="#L173">173</a><span>    [Stacks.Ample.IsInvertibleModule X A] (amp : Scheme.Modules.IsAmple X A)</span></span>
+<span class="line" id="L174"><a class="ln" href="#L174">174</a><span>    (rho : MMP.Mori.picardNumber s = 1) (C : ProperCurve s)</span></span>
+<span class="line" id="L175"><a class="ln" href="#L175">175</a><span>    (kernel : ∀ x : X.picardGroup, (∀ D : ProperCurve s, curvePicardDegree s D x = 0) → x = 0) :</span></span>
+<span class="line" id="L176"><a class="ln" href="#L176">176</a><span>    Function.Injective (curvePicardDegree s C) := <span class="keyword">by</span></span></span>
+<span class="line" id="L177"><a class="ln" href="#L177">177</a><span>  <span class="keyword">intro</span> x y xy</span></span>
+<span class="line" id="L178"><a class="ln" href="#L178">178</a><span>  <span class="keyword">apply</span> sub_eq_zero.mp</span></span>
+<span class="line" id="L179"><a class="ln" href="#L179">179</a><span>  <span class="keyword">exact</span> kernel _ (degrees_vanish_of_one_curve s amp rho C _ (<span class="keyword">by</span> <span class="keyword">rw</span> [map_sub, xy, sub_self]))</span></span>
+<span class="line" id="L180"><a class="ln" href="#L180">180</a><span></span></span>
+<span class="line" id="L181"><a class="ln" href="#L181">181</a><span>/<span class="comment">-- A nonzero subgroup of the additive integers has a unique positive orientation.</span></span></span>
+<span class="line" id="L182"><a class="ln" href="#L182">182</a><span>Any element of positive evaluation is a positive multiple of an actual integral basis. -/</span></span>
+<span class="line" id="L183"><a class="ln" href="#L183">183</a><span><span class="keyword">theorem</span> exists_oriented_generator {P : Type*} [AddCommGroup P] (e : P →+ ℤ)</span></span>
+<span class="line" id="L184"><a class="ln" href="#L184">184</a><span>    (inj : Function.Injective e) (x : P) (pos : 0 &lt; e x) :</span></span>
+<span class="line" id="L185"><a class="ln" href="#L185">185</a><span>    ∃ (v : P) (r : ℤ), Function.Bijective (zmultiplesHom P v) ∧ 0 &lt; r ∧ x = r • v := <span class="keyword">by</span></span></span>
+<span class="line" id="L186"><a class="ln" href="#L186">186</a><span>  letI : IsAddCyclic P := isAddCyclic_of_injective e inj</span></span>
+<span class="line" id="L187"><a class="ln" href="#L187">187</a><span>  obtain ⟨v,full⟩ := IsAddCyclic.exists_zsmul_surjective (G := P)</span></span>
+<span class="line" id="L188"><a class="ln" href="#L188">188</a><span>  obtain ⟨r,hr⟩ := full x</span></span>
+<span class="line" id="L189"><a class="ln" href="#L189">189</a><span>  <span class="keyword">have</span> val : r * e v = e x := <span class="keyword">by</span></span></span>
+<span class="line" id="L190"><a class="ln" href="#L190">190</a><span>    simpa only [map_zsmul, zsmul_eq_mul, Int.cast_id] using congrArg e hr</span></span>
+<span class="line" id="L191"><a class="ln" href="#L191">191</a><span>  <span class="keyword">have</span> nz : e v ≠ 0 := <span class="keyword">by</span> <span class="keyword">intro</span> zero; <span class="keyword">rw</span> [zero,mul_zero] at val; omega</span></span>
+<span class="line" id="L192"><a class="ln" href="#L192">192</a><span>  <span class="keyword">have</span> mul_inj (a : P) (ha : e a ≠ 0) : Function.Injective (zmultiplesHom P a) := <span class="keyword">by</span></span></span>
+<span class="line" id="L193"><a class="ln" href="#L193">193</a><span>    <span class="keyword">intro</span> i j hij</span></span>
+<span class="line" id="L194"><a class="ln" href="#L194">194</a><span>    change i • a = j • a at hij</span></span>
+<span class="line" id="L195"><a class="ln" href="#L195">195</a><span>    <span class="keyword">have</span> eq : i * e a = j * e a := <span class="keyword">by</span></span></span>
+<span class="line" id="L196"><a class="ln" href="#L196">196</a><span>      simpa only [map_zsmul, zsmul_eq_mul, Int.cast_id] using congrArg e hij</span></span>
+<span class="line" id="L197"><a class="ln" href="#L197">197</a><span>    <span class="keyword">exact</span> mul_right_cancel₀ ha eq</span></span>
+<span class="line" id="L198"><a class="ln" href="#L198">198</a><span>  by_cases h : 0 &lt; r</span></span>
+<span class="line" id="L199"><a class="ln" href="#L199">199</a><span>  · <span class="keyword">exact</span> ⟨v,r,⟨mul_inj v nz,full⟩,h,hr.symm⟩</span></span>
+<span class="line" id="L200"><a class="ln" href="#L200">200</a><span>  · <span class="keyword">have</span> nr : r ≠ 0 := <span class="keyword">by</span> <span class="keyword">intro</span> zero; <span class="keyword">rw</span> [zero,zero_mul] at val; omega</span></span>
+<span class="line" id="L201"><a class="ln" href="#L201">201</a><span>    <span class="keyword">have</span> allneg : Function.Surjective (zmultiplesHom P (-v)) := <span class="keyword">by</span></span></span>
+<span class="line" id="L202"><a class="ln" href="#L202">202</a><span>      <span class="keyword">intro</span> y</span></span>
+<span class="line" id="L203"><a class="ln" href="#L203">203</a><span>      obtain ⟨b,hb⟩ := full y</span></span>
+<span class="line" id="L204"><a class="ln" href="#L204">204</a><span>      <span class="keyword">exact</span> ⟨-b, <span class="keyword">by</span> change (-b) • (-v) = y; simpa using hb⟩</span></span>
+<span class="line" id="L205"><a class="ln" href="#L205">205</a><span>    <span class="keyword">exact</span> ⟨-v,-r,⟨mul_inj _ (<span class="keyword">by</span> simpa using nz),allneg⟩,<span class="keyword">by</span> omega, <span class="keyword">by</span> simpa using hr.symm⟩</span></span>
+<span class="line" id="L206"><a class="ln" href="#L206">206</a><span></span></span>
+<span class="line" id="L207"><a class="ln" href="#L207">207</a><span><span class="keyword">end</span> FanoThreefolds.PanelB.DegreeBound</span></span>
+<span class="line" id="L208"><a class="ln" href="#L208">208</a><span><span class="keyword">end</span> BoundDegreesScope</span></span>
+<span class="line" id="L209"><a class="ln" href="#L209">209</a><span></span></span>
+<span class="line" id="L210"><a class="ln" href="#L210">210</a><span>section BoundIntersectionScope</span></span>
+<span class="line" id="L211"><a class="ln" href="#L211">211</a><span></span></span>
+<span class="line" id="L212"><a class="ln" href="#L212">212</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory</span></span>
+<span class="line" id="L213"><a class="ln" href="#L213">213</a><span><span class="keyword">open</span> MMP.Mori (ProperCurve)</span></span>
+<span class="line" id="L214"><a class="ln" href="#L214">214</a><span></span></span>
+<span class="line" id="L215"><a class="ln" href="#L215">215</a><span>universe u</span></span>
+<span class="line" id="L216"><a class="ln" href="#L216">216</a><span></span></span>
+<span class="line" id="L217"><a class="ln" href="#L217">217</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelB.DegreeBound</span></span>
+<span class="line" id="L218"><a class="ln" href="#L218">218</a><span></span></span>
+<span class="line" id="L219"><a class="ln" href="#L219">219</a><span><span class="keyword">variable</span> {k : Type u} [Field k] {X : Scheme.{u}} (s : X ⟶ Spec (.of k)) [IsProper s]</span></span>
+<span class="line" id="L220"><a class="ln" href="#L220">220</a><span></span></span>
+<span class="line" id="L221"><a class="ln" href="#L221">221</a><span>/<span class="comment">-- In the actual integral Picard intersection form, a numerically trivial</span></span></span>
+<span class="line" id="L222"><a class="ln" href="#L222">222</a><span>argument annihilates a mixed intersection in *any* slot. -/</span></span>
+<span class="line" id="L223"><a class="ln" href="#L223">223</a><span><span class="keyword">theorem</span> mixed_zero_of_curve_degrees {Z : Scheme.{u}} (i : Z ⟶ X) [IsClosedImmersion i]</span></span>
+<span class="line" id="L224"><a class="ln" href="#L224">224</a><span>    (n : ℕ) (hd : topologicalKrullDim Z ≤ (n+1 : ℕ)) (q : Fin (n+1) → X.picardGroup)</span></span>
+<span class="line" id="L225"><a class="ln" href="#L225">225</a><span>    (j : Fin (n+1)) (vanishes : ∀ C : ProperCurve s, curvePicardDegree s C (q j) = 0) :</span></span>
+<span class="line" id="L226"><a class="ln" href="#L226">226</a><span>    picardIntersection k s i (n+1) hd q = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L227"><a class="ln" href="#L227">227</a><span>  classical</span></span>
+<span class="line" id="L228"><a class="ln" href="#L228">228</a><span>  <span class="keyword">let</span> σ : Equiv.Perm (Fin (n+1)) := Equiv.swap 0 j</span></span>
+<span class="line" id="L229"><a class="ln" href="#L229">229</a><span>  <span class="keyword">let</span> L (a : Fin (n+1)) : X.Modules := picardRep (q (σ a))</span></span>
+<span class="line" id="L230"><a class="ln" href="#L230">230</a><span>  letI (a : Fin (n+1)) : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L a) :=</span></span>
+<span class="line" id="L231"><a class="ln" href="#L231">231</a><span>    isInvertible_picardRep _</span></span>
+<span class="line" id="L232"><a class="ln" href="#L232">232</a><span>  <span class="keyword">have</span> hz (C : ProperCurve s) : C.degree k (L 0) = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L233"><a class="ln" href="#L233">233</a><span>    <span class="keyword">rw</span> [← curvePicardDegree_class s C (L 0)]</span></span>
+<span class="line" id="L234"><a class="ln" href="#L234">234</a><span>    change curvePicardDegree s C (X.picardClass (picardRep (q (σ 0))) _) = 0</span></span>
+<span class="line" id="L235"><a class="ln" href="#L235">235</a><span>    <span class="keyword">exact</span> (congrArg (curvePicardDegree s C) (picardClass_picardRep (q (σ 0)))).trans</span></span>
+<span class="line" id="L236"><a class="ln" href="#L236">236</a><span>      (<span class="keyword">by</span> simpa [σ] using vanishes C)</span></span>
+<span class="line" id="L237"><a class="ln" href="#L237">237</a><span>  <span class="keyword">have</span> zero := MMP.Mori.sheafIntersectionNumber_eq_zero_of_degree_eq_zero k s i n hd L hz</span></span>
+<span class="line" id="L238"><a class="ln" href="#L238">238</a><span>  <span class="keyword">rw</span> [MMP.Mori.Snapper.sheafIntersectionNumber_eq_intersectionNumber] at zero</span></span>
+<span class="line" id="L239"><a class="ln" href="#L239">239</a><span>  <span class="keyword">exact</span> (intersectionNumber_comp_perm k s i (n+1) hd (fun a =&gt; picardRep (q a)) σ).symm.trans zero</span></span>
+<span class="line" id="L240"><a class="ln" href="#L240">240</a><span></span></span>
+<span class="line" id="L241"><a class="ln" href="#L241">241</a><span>/<span class="comment">-- Adding a numerically trivial Picard class preserves the top degree</span></span></span>
+<span class="line" id="L242"><a class="ln" href="#L242">242</a><span>on every positive-dimensional closed subscheme, including singular ones. -/</span></span>
+<span class="line" id="L243"><a class="ln" href="#L243">243</a><span><span class="keyword">theorem</span> numericalTwist_topIntersection {Z : Scheme.{u}} (i : Z ⟶ X) [IsClosedImmersion i]</span></span>
+<span class="line" id="L244"><a class="ln" href="#L244">244</a><span>    (n : ℕ) (hd : topologicalKrullDim Z ≤ (n+1 : ℕ)) (a l : X.picardGroup)</span></span>
+<span class="line" id="L245"><a class="ln" href="#L245">245</a><span>    (vanishes : ∀ C : ProperCurve s, curvePicardDegree s C l = 0) :</span></span>
+<span class="line" id="L246"><a class="ln" href="#L246">246</a><span>    picardIntersection k s i (n+1) hd (fun _ =&gt; a+l) =</span></span>
+<span class="line" id="L247"><a class="ln" href="#L247">247</a><span>      picardIntersection k s i (n+1) hd (fun _ =&gt; a) := <span class="keyword">by</span></span></span>
+<span class="line" id="L248"><a class="ln" href="#L248">248</a><span>  classical</span></span>
+<span class="line" id="L249"><a class="ln" href="#L249">249</a><span>  <span class="keyword">let</span> B := picardIntersection k s i (n+1) hd</span></span>
+<span class="line" id="L250"><a class="ln" href="#L250">250</a><span>  <span class="keyword">let</span> m : Fin (n+1) → X.picardGroup := fun _ =&gt; l</span></span>
+<span class="line" id="L251"><a class="ln" href="#L251">251</a><span>  <span class="keyword">let</span> p : Fin (n+1) → X.picardGroup := fun _ =&gt; a</span></span>
+<span class="line" id="L252"><a class="ln" href="#L252">252</a><span>  <span class="keyword">have</span> eq : (fun _ : Fin (n+1) =&gt; a+l) = m+p := <span class="keyword">by</span> funext j; <span class="keyword">exact</span> add_comm _ _</span></span>
+<span class="line" id="L253"><a class="ln" href="#L253">253</a><span>  change B _ = B p</span></span>
+<span class="line" id="L254"><a class="ln" href="#L254">254</a><span>  <span class="keyword">rw</span> [eq,B.map_add_univ]</span></span>
+<span class="line" id="L255"><a class="ln" href="#L255">255</a><span>  <span class="keyword">rw</span> [Finset.sum_eq_single (∅ : Finset (Fin (n+1)))]</span></span>
+<span class="line" id="L256"><a class="ln" href="#L256">256</a><span>  · <span class="keyword">simp</span></span></span>
+<span class="line" id="L257"><a class="ln" href="#L257">257</a><span>  · <span class="keyword">intro</span> T _ hn</span></span>
+<span class="line" id="L258"><a class="ln" href="#L258">258</a><span>    obtain ⟨j,hj⟩ := Finset.nonempty_iff_ne_empty.mpr hn</span></span>
+<span class="line" id="L259"><a class="ln" href="#L259">259</a><span>    <span class="keyword">apply</span> mixed_zero_of_curve_degrees s i n hd _ j</span></span>
+<span class="line" id="L260"><a class="ln" href="#L260">260</a><span>    <span class="keyword">intro</span> C</span></span>
+<span class="line" id="L261"><a class="ln" href="#L261">261</a><span>    simpa [Finset.piecewise, hj,m] using vanishes C</span></span>
+<span class="line" id="L262"><a class="ln" href="#L262">262</a><span>  · <span class="keyword">simp</span></span></span>
+<span class="line" id="L263"><a class="ln" href="#L263">263</a><span></span></span>
+<span class="line" id="L264"><a class="ln" href="#L264">264</a><span><span class="keyword">end</span> FanoThreefolds.PanelB.DegreeBound</span></span>
+<span class="line" id="L265"><a class="ln" href="#L265">265</a><span><span class="keyword">end</span> BoundIntersectionScope</span></span>
+<span class="line" id="L266"><a class="ln" href="#L266">266</a><span></span></span>
+<span class="line" id="L267"><a class="ln" href="#L267">267</a><span>section BoundNakaiScope</span></span>
+<span class="line" id="L268"><a class="ln" href="#L268">268</a><span></span></span>
+<span class="line" id="L269"><a class="ln" href="#L269">269</a><span><span class="keyword">open</span> CategoryTheory AlgebraicGeometry Opposite</span></span>
+<span class="line" id="L270"><a class="ln" href="#L270">270</a><span><span class="keyword">open</span> MMP.Mori (ProperCurve)</span></span>
+<span class="line" id="L271"><a class="ln" href="#L271">271</a><span></span></span>
+<span class="line" id="L272"><a class="ln" href="#L272">272</a><span>universe u</span></span>
+<span class="line" id="L273"><a class="ln" href="#L273">273</a><span></span></span>
+<span class="line" id="L274"><a class="ln" href="#L274">274</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelB.DegreeBound</span></span>
+<span class="line" id="L275"><a class="ln" href="#L275">275</a><span></span></span>
+<span class="line" id="L276"><a class="ln" href="#L276">276</a><span><span class="keyword">variable</span> {k : Type u} [Field k] {X : Scheme.{u}} (s : X ⟶ Spec (.of k))</span></span>
+<span class="line" id="L277"><a class="ln" href="#L277">277</a><span></span></span>
+<span class="line" id="L278"><a class="ln" href="#L278">278</a><span>/<span class="comment">-- On a projective variety over the original field, ampleness is unchanged by</span></span></span>
+<span class="line" id="L279"><a class="ln" href="#L279">279</a><span>twisting with an integral Picard <span class="keyword">class</span> of degree zero on all actual curves. -/</span></span>
+<span class="line" id="L280"><a class="ln" href="#L280">280</a><span><span class="keyword">theorem</span> ample_of_curveEquivalent {A L : X.Modules} [ha : Stacks.Ample.IsInvertibleModule X A]</span></span>
+<span class="line" id="L281"><a class="ln" href="#L281">281</a><span>    [hl : Stacks.Ample.IsInvertibleModule X L] [IsProjectiveVariety k s]</span></span>
+<span class="line" id="L282"><a class="ln" href="#L282">282</a><span>    (amp : Scheme.Modules.IsAmple X A)</span></span>
+<span class="line" id="L283"><a class="ln" href="#L283">283</a><span>    (same : ∀ C : ProperCurve s, C.degree k L = C.degree k A) :</span></span>
+<span class="line" id="L284"><a class="ln" href="#L284">284</a><span>    Scheme.Modules.IsAmple X L := <span class="keyword">by</span></span></span>
+<span class="line" id="L285"><a class="ln" href="#L285">285</a><span>  <span class="keyword">apply</span> (Stacks.PowerFamilyBridge.modulesIsAmple_iff_isAmple X L).2</span></span>
+<span class="line" id="L286"><a class="ln" href="#L286">286</a><span>  <span class="keyword">apply</span> MMP.Mori.isAmple_of_sheafSelfIntersectionNumber_pos_of_dim_pos k s</span></span>
+<span class="line" id="L287"><a class="ln" href="#L287">287</a><span>    ((isProjectiveVariety_iff_isProjective k s).1 inferInstance) L</span></span>
+<span class="line" id="L288"><a class="ln" href="#L288">288</a><span>  <span class="keyword">intro</span> Z i _ _ n hd hn</span></span>
+<span class="line" id="L289"><a class="ln" href="#L289">289</a><span>  obtain ⟨n,rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt hn)</span></span>
+<span class="line" id="L290"><a class="ln" href="#L290">290</a><span>  <span class="keyword">let</span> a := X.picardClass A ha</span></span>
+<span class="line" id="L291"><a class="ln" href="#L291">291</a><span>  <span class="keyword">let</span> l := X.picardClass L hl</span></span>
+<span class="line" id="L292"><a class="ln" href="#L292">292</a><span>  <span class="keyword">have</span> num (C : ProperCurve s) : curvePicardDegree s C (l - a) = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L293"><a class="ln" href="#L293">293</a><span>    <span class="keyword">rw</span> [map_sub]</span></span>
+<span class="line" id="L294"><a class="ln" href="#L294">294</a><span>    <span class="keyword">exact</span> sub_eq_zero.mpr ((curvePicardDegree_class s C L).trans</span></span>
+<span class="line" id="L295"><a class="ln" href="#L295">295</a><span>      ((same C).trans (curvePicardDegree_class s C A).symm))</span></span>
+<span class="line" id="L296"><a class="ln" href="#L296">296</a><span>  <span class="keyword">have</span> eqn := numericalTwist_topIntersection s i n hd.le a (l-a) num</span></span>
+<span class="line" id="L297"><a class="ln" href="#L297">297</a><span>  <span class="keyword">rw</span> [show a + (l-a) = l from (add_comm _ _).trans (sub_add_cancel _ _)] at eqn</span></span>
+<span class="line" id="L298"><a class="ln" href="#L298">298</a><span>  change picardIntersection k s i _ _ (fun _ =&gt; X.picardClass L hl) =</span></span>
+<span class="line" id="L299"><a class="ln" href="#L299">299</a><span>    picardIntersection k s i _ _ (fun _ =&gt; X.picardClass A ha) at eqn</span></span>
+<span class="line" id="L300"><a class="ln" href="#L300">300</a><span>  <span class="keyword">have</span> equi : intersectionNumber k s i (n+1) hd.le (fun _ =&gt; L) =</span></span>
+<span class="line" id="L301"><a class="ln" href="#L301">301</a><span>      intersectionNumber k s i (n+1) hd.le (fun _ =&gt; A) :=</span></span>
+<span class="line" id="L302"><a class="ln" href="#L302">302</a><span>    (picardIntersection_picardClass k s i (n+1) hd.le (fun _ =&gt; L)).symm.trans</span></span>
+<span class="line" id="L303"><a class="ln" href="#L303">303</a><span>      (eqn.trans (picardIntersection_picardClass k s i (n+1) hd.le (fun _ =&gt; A)))</span></span>
+<span class="line" id="L304"><a class="ln" href="#L304">304</a><span>  unfold MMP.Mori.sheafSelfIntersectionNumber</span></span>
+<span class="line" id="L305"><a class="ln" href="#L305">305</a><span>  <span class="keyword">rw</span> [MMP.Mori.Snapper.sheafIntersectionNumber_eq_intersectionNumber,equi]</span></span>
+<span class="line" id="L306"><a class="ln" href="#L306">306</a><span>  <span class="keyword">exact</span> selfIntersectionNumber_pos k s i (n+1) hd A amp</span></span>
+<span class="line" id="L307"><a class="ln" href="#L307">307</a><span></span></span>
+<span class="line" id="L308"><a class="ln" href="#L308">308</a><span>/<span class="comment">-- A nonzero section of a numerically trivial line on a proper integral</span></span></span>
+<span class="line" id="L309"><a class="ln" href="#L309">309</a><span>threefold with an ample line trivializes its Picard <span class="keyword">class</span>. The zero-scheme</span></span>
+<span class="line" id="L310"><a class="ln" href="#L310">310</a><span>argument uses intersection with the square of the *actual* ample bundle. -/</span></span>
+<span class="line" id="L311"><a class="ln" href="#L311">311</a><span><span class="keyword">theorem</span> trivial_class_of_section {A L : X.Modules} [IsProper s] [IsIntegral X]</span></span>
+<span class="line" id="L312"><a class="ln" href="#L312">312</a><span>    [ha : Stacks.Ample.IsInvertibleModule X A] [hl : Stacks.Ample.IsInvertibleModule X L]</span></span>
+<span class="line" id="L313"><a class="ln" href="#L313">313</a><span>    (hd : topologicalKrullDim X = 3) (amp : Scheme.Modules.IsAmple X A)</span></span>
+<span class="line" id="L314"><a class="ln" href="#L314">314</a><span>    (zero : ∀ C : ProperCurve s, curvePicardDegree s C (X.picardClass L hl) = 0)</span></span>
+<span class="line" id="L315"><a class="ln" href="#L315">315</a><span>    (v : Γ(L, ⊤)) (nv : v ≠ 0) : X.picardClass L hl = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L316"><a class="ln" href="#L316">316</a><span>  <span class="keyword">let</span> t := Stacks.SheafOfModules.sectionsOfTop L v</span></span>
+<span class="line" id="L317"><a class="ln" href="#L317">317</a><span>  <span class="keyword">have</span> ht : t.eval (op ⊤) = v := Stacks.SheafOfModules.sectionsOfTop_eval_top L v</span></span>
+<span class="line" id="L318"><a class="ln" href="#L318">318</a><span>  <span class="keyword">have</span> reg := isRegularSection_of_eval_top_ne_zero L t (ht.trans_ne nv)</span></span>
+<span class="line" id="L319"><a class="ln" href="#L319">319</a><span>  <span class="keyword">let</span> D := zeroScheme X L (t.eval (op ⊤))</span></span>
+<span class="line" id="L320"><a class="ln" href="#L320">320</a><span>  letI hD : Stacks.Divisors.IsEffectiveCartierDivisor D :=</span></span>
+<span class="line" id="L321"><a class="ln" href="#L321">321</a><span>    (isEffectiveCartierDivisor_zeroScheme_iff_isRegularSection X L t).2 reg</span></span>
+<span class="line" id="L322"><a class="ln" href="#L322">322</a><span>  <span class="keyword">have</span> represented : Stacks.Divisors.picardClass D = X.picardClass L hl :=</span></span>
+<span class="line" id="L323"><a class="ln" href="#L323">323</a><span>    (X.picardClass_eq_iff _ _ _ _).2 ⟨(invertibleSheafIsoZeroSchemeOfIsRegularSection L t reg).symm⟩</span></span>
+<span class="line" id="L324"><a class="ln" href="#L324">324</a><span>  <span class="keyword">have</span> empty : ¬(D.support : Set X).Nonempty := <span class="keyword">by</span></span></span>
+<span class="line" id="L325"><a class="ln" href="#L325">325</a><span>    <span class="keyword">intro</span> nonempty</span></span>
+<span class="line" id="L326"><a class="ln" href="#L326">326</a><span>    <span class="keyword">have</span> pos := fixedDivisor_ampleSquare_positive s hd A amp D nonempty</span></span>
+<span class="line" id="L327"><a class="ln" href="#L327">327</a><span>    <span class="keyword">let</span> q : Fin 3 → X.picardGroup := ![Stacks.Divisors.picardClass D,X.picardClass A ha,X.picardClass A ha]</span></span>
+<span class="line" id="L328"><a class="ln" href="#L328">328</a><span>    <span class="keyword">have</span> vanished := mixed_zero_of_curve_degrees s (𝟙 X) 2 hd.le q 0 (fun C =&gt; <span class="keyword">by</span></span></span>
+<span class="line" id="L329"><a class="ln" href="#L329">329</a><span>      change curvePicardDegree s C (Stacks.Divisors.picardClass D) = 0</span></span>
+<span class="line" id="L330"><a class="ln" href="#L330">330</a><span>      <span class="keyword">rw</span> [represented]</span></span>
+<span class="line" id="L331"><a class="ln" href="#L331">331</a><span>      <span class="keyword">exact</span> zero C)</span></span>
+<span class="line" id="L332"><a class="ln" href="#L332">332</a><span>    <span class="keyword">exact</span> (ne_of_gt pos) vanished</span></span>
+<span class="line" id="L333"><a class="ln" href="#L333">333</a><span>  <span class="keyword">have</span> top : D = ⊤ := (Scheme.IdealSheafData.support_eq_bot_iff D).1</span></span>
+<span class="line" id="L334"><a class="ln" href="#L334">334</a><span>    (SetLike.coe_injective (Set.not_nonempty_iff_eq_empty.mp empty))</span></span>
+<span class="line" id="L335"><a class="ln" href="#L335">335</a><span>  <span class="keyword">exact</span> represented.symm.trans ((Stacks.Divisors.picardClass_congr top).trans Stacks.Divisors.picardClass_top)</span></span>
+<span class="line" id="L336"><a class="ln" href="#L336">336</a><span></span></span>
+<span class="line" id="L337"><a class="ln" href="#L337">337</a><span><span class="keyword">end</span> FanoThreefolds.PanelB.DegreeBound</span></span>
+<span class="line" id="L338"><a class="ln" href="#L338">338</a><span><span class="keyword">end</span> BoundNakaiScope</span></span>
+<span class="line" id="L339"><a class="ln" href="#L339">339</a><span></span></span>
+<span class="line" id="L340"><a class="ln" href="#L340">340</a><span>section BoundKernelScope</span></span>
+<span class="line" id="L341"><a class="ln" href="#L341">341</a><span></span></span>
+<span class="line" id="L342"><a class="ln" href="#L342">342</a><span><span class="keyword">open</span> CategoryTheory AlgebraicGeometry MonoidalCategory</span></span>
+<span class="line" id="L343"><a class="ln" href="#L343">343</a><span><span class="keyword">open</span> MMP.Mori (ProperCurve)</span></span>
+<span class="line" id="L344"><a class="ln" href="#L344">344</a><span><span class="keyword">open</span> Stacks.Ample (tensorPowModule tensorPowModuleZeroIso tensorPowModuleOneIso)</span></span>
+<span class="line" id="L345"><a class="ln" href="#L345">345</a><span><span class="keyword">open</span> Stacks.SheafOfModules (schemeTensor)</span></span>
+<span class="line" id="L346"><a class="ln" href="#L346">346</a><span></span></span>
+<span class="line" id="L347"><a class="ln" href="#L347">347</a><span>universe u</span></span>
+<span class="line" id="L348"><a class="ln" href="#L348">348</a><span></span></span>
+<span class="line" id="L349"><a class="ln" href="#L349">349</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelB.DegreeBound</span></span>
+<span class="line" id="L350"><a class="ln" href="#L350">350</a><span></span></span>
+<span class="line" id="L351"><a class="ln" href="#L351">351</a><span>@[instance_reducible] <span class="keyword">noncomputable</span> local <span class="keyword">instance</span> kernelMonoidal (X : Scheme.{u}) :</span></span>
+<span class="line" id="L352"><a class="ln" href="#L352">352</a><span>    MonoidalCategory X.Modules :=</span></span>
+<span class="line" id="L353"><a class="ln" href="#L353">353</a><span>  Stacks.SheafOfModules.sheafTensorMonoidal X.sheaf.obj X.ringCatSheaf.property</span></span>
+<span class="line" id="L354"><a class="ln" href="#L354">354</a><span></span></span>
+<span class="line" id="L355"><a class="ln" href="#L355">355</a><span><span class="keyword">variable</span> {k : Type u} [Field k] [IsAlgClosed k] [CharZero k] {X : Scheme.{u}}</span></span>
+<span class="line" id="L356"><a class="ln" href="#L356">356</a><span>    (s : X ⟶ Spec (.of k)) [hX : IsProjectiveVariety k s] [Smooth s]</span></span>
+<span class="line" id="L357"><a class="ln" href="#L357">357</a><span>    (hd : topologicalKrullDim X = 3)</span></span>
+<span class="line" id="L358"><a class="ln" href="#L358">358</a><span>    [anti : Stacks.Ample.IsInvertibleModule X (sheafDual (canonicalBundle s))]</span></span>
+<span class="line" id="L359"><a class="ln" href="#L359">359</a><span>    (amp : Scheme.Modules.IsAmple X (sheafDual (canonicalBundle s)))</span></span>
+<span class="line" id="L360"><a class="ln" href="#L360">360</a><span></span></span>
+<span class="line" id="L361"><a class="ln" href="#L361">361</a><span>include hd amp in</span></span>
+<span class="line" id="L362"><a class="ln" href="#L362">362</a><span><span class="keyword">theorem</span> higher_vanishing_for_numerically_trivial (N : X.Modules)</span></span>
+<span class="line" id="L363"><a class="ln" href="#L363">363</a><span>    [hN : Stacks.Ample.IsInvertibleModule X N]</span></span>
+<span class="line" id="L364"><a class="ln" href="#L364">364</a><span>    (triv : ∀ C : ProperCurve s, curvePicardDegree s C (X.picardClass N hN) = 0)</span></span>
+<span class="line" id="L365"><a class="ln" href="#L365">365</a><span>    (q : ℕ) (pos : 0 &lt; q) : Subsingleton (cohomologyOverField k s N q) := <span class="keyword">by</span></span></span>
+<span class="line" id="L366"><a class="ln" href="#L366">366</a><span>  <span class="keyword">let</span> W := canonicalBundle s</span></span>
+<span class="line" id="L367"><a class="ln" href="#L367">367</a><span>  <span class="keyword">let</span> A := sheafDual W</span></span>
+<span class="line" id="L368"><a class="ln" href="#L368">368</a><span>  <span class="keyword">let</span> T := schemeTensor X A N</span></span>
+<span class="line" id="L369"><a class="ln" href="#L369">369</a><span>  letI : MMP.Mori.IsVariety k s := hX.toIsVariety</span></span>
+<span class="line" id="L370"><a class="ln" href="#L370">370</a><span>  letI : SmoothOfRelativeDimension 3 s := MMP.Intersection.smoothOfRelativeDimension_of_isVariety s 3 hd</span></span>
+<span class="line" id="L371"><a class="ln" href="#L371">371</a><span>  letI w : Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatIsSheaf W :=</span></span>
+<span class="line" id="L372"><a class="ln" href="#L372">372</a><span>    (Stacks.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ W).2</span></span>
+<span class="line" id="L373"><a class="ln" href="#L373">373</a><span>      (Stacks.Discriminant.isInvertible_relativeDifferentialForms s 3)</span></span>
+<span class="line" id="L374"><a class="ln" href="#L374">374</a><span>  <span class="keyword">let</span> a := (Stacks.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ A).2 anti</span></span>
+<span class="line" id="L375"><a class="ln" href="#L375">375</a><span>  <span class="keyword">let</span> l := (Stacks.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ N).2 hN</span></span>
+<span class="line" id="L376"><a class="ln" href="#L376">376</a><span>  <span class="keyword">let</span> t := Stacks.SheafOfModules.isInvertible_schemeTensor X A N a l</span></span>
+<span class="line" id="L377"><a class="ln" href="#L377">377</a><span>  letI : Stacks.Ample.IsInvertibleModule X T :=</span></span>
+<span class="line" id="L378"><a class="ln" href="#L378">378</a><span>    (Stacks.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ T).1 t</span></span>
+<span class="line" id="L379"><a class="ln" href="#L379">379</a><span>  <span class="keyword">have</span> twist : X.picardClass T t = X.picardClass A a + X.picardClass N l :=</span></span>
+<span class="line" id="L380"><a class="ln" href="#L380">380</a><span>    Stacks.SheafOfModules.picardClass_schemeTensor X A N a l</span></span>
+<span class="line" id="L381"><a class="ln" href="#L381">381</a><span>  <span class="keyword">have</span> positive : Scheme.Modules.IsAmple X T := <span class="keyword">by</span></span></span>
+<span class="line" id="L382"><a class="ln" href="#L382">382</a><span>    <span class="keyword">apply</span> ample_of_curveEquivalent s amp</span></span>
+<span class="line" id="L383"><a class="ln" href="#L383">383</a><span>    <span class="keyword">intro</span> C</span></span>
+<span class="line" id="L384"><a class="ln" href="#L384">384</a><span>    <span class="keyword">rw</span> [← curvePicardDegree_class s C T, ← curvePicardDegree_class s C A, twist, map_add, triv, add_zero]</span></span>
+<span class="line" id="L385"><a class="ln" href="#L385">385</a><span>  <span class="keyword">let</span> ev : A ⊗ W ≅ 𝟙_ X.Modules :=</span></span>
+<span class="line" id="L386"><a class="ln" href="#L386">386</a><span>    @asIso _ _ _ _ (Stacks.SheafOfModules.evaluation X.presheaf X.ringCatSheaf.2 W)</span></span>
+<span class="line" id="L387"><a class="ln" href="#L387">387</a><span>      (Stacks.SheafOfModules.Invertible.isIso_evaluation X.presheaf X.ringCatSheaf.2 W)</span></span>
+<span class="line" id="L388"><a class="ln" href="#L388">388</a><span>  <span class="keyword">have</span> neg := Stacks.SheafOfModules.picardClass_eq_neg_of_isTrivial_tensorSheaf X A W a w</span></span>
+<span class="line" id="L389"><a class="ln" href="#L389">389</a><span>    (Stacks.SheafOfModules.isInvertible_schemeTensor X A W a w) ⟨ev⟩</span></span>
+<span class="line" id="L390"><a class="ln" href="#L390">390</a><span>  <span class="keyword">let</span> ωT := Stacks.SheafOfModules.isInvertible_schemeTensor X W T w t</span></span>
+<span class="line" id="L391"><a class="ln" href="#L391">391</a><span>  <span class="keyword">have</span> idclass : X.picardClass (schemeTensor X W T) ωT = X.picardClass N l := <span class="keyword">by</span></span></span>
+<span class="line" id="L392"><a class="ln" href="#L392">392</a><span>    <span class="keyword">have</span> neg&#x27; : X.picardClass W w = -X.picardClass A a := neg</span></span>
+<span class="line" id="L393"><a class="ln" href="#L393">393</a><span>    calc</span></span>
+<span class="line" id="L394"><a class="ln" href="#L394">394</a><span>      _ = X.picardClass W w + X.picardClass T t :=</span></span>
+<span class="line" id="L395"><a class="ln" href="#L395">395</a><span>        Stacks.SheafOfModules.picardClass_schemeTensor X W T w t</span></span>
+<span class="line" id="L396"><a class="ln" href="#L396">396</a><span>      _ = X.picardClass N l := <span class="keyword">by</span> <span class="keyword">rw</span> [neg&#x27;,twist,neg_add_cancel_left]</span></span>
+<span class="line" id="L397"><a class="ln" href="#L397">397</a><span>  obtain ⟨iso⟩ := (X.picardClass_eq_iff (schemeTensor X W T) N ωT l).1 idclass</span></span>
+<span class="line" id="L398"><a class="ln" href="#L398">398</a><span>  <span class="keyword">exact</span> recognitionCanonicalTwistVanishing s hd T</span></span>
+<span class="line" id="L399"><a class="ln" href="#L399">399</a><span>    ((Stacks.PowerFamilyBridge.modulesIsAmple_iff_isAmple X T).1 positive) iso q pos</span></span>
+<span class="line" id="L400"><a class="ln" href="#L400">400</a><span></span></span>
+<span class="line" id="L401"><a class="ln" href="#L401">401</a><span>/<span class="comment">-- A polynomial taking just the values zero and one on all integral inputs</span></span></span>
+<span class="line" id="L402"><a class="ln" href="#L402">402</a><span>is constant. Use infinitely many roots of the single polynomial p(p−1). -/</span></span>
+<span class="line" id="L403"><a class="ln" href="#L403">403</a><span>private <span class="keyword">theorem</span> polynomial_one {p : Polynomial ℚ} (zero : p.eval 0 = 1)</span></span>
+<span class="line" id="L404"><a class="ln" href="#L404">404</a><span>    (bits : ∀ n : ℤ, p.eval (n : ℚ) = 0 ∨ p.eval (n : ℚ) = 1) : p = 1 := <span class="keyword">by</span></span></span>
+<span class="line" id="L405"><a class="ln" href="#L405">405</a><span>  <span class="keyword">have</span> vanish : p * (p - 1) = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L406"><a class="ln" href="#L406">406</a><span>    <span class="keyword">apply</span> Polynomial.eq_zero_of_infinite_isRoot</span></span>
+<span class="line" id="L407"><a class="ln" href="#L407">407</a><span>    <span class="keyword">apply</span> Set.infinite_of_injective_forall_mem (f := fun n : ℤ =&gt; (n : ℚ)) Int.cast_injective</span></span>
+<span class="line" id="L408"><a class="ln" href="#L408">408</a><span>    <span class="keyword">intro</span> n</span></span>
+<span class="line" id="L409"><a class="ln" href="#L409">409</a><span>    change (p * (p-1)).eval (n : ℚ) = 0</span></span>
+<span class="line" id="L410"><a class="ln" href="#L410">410</a><span>    rcases bits n with h | h &lt;;&gt; <span class="keyword">simp</span> [h]</span></span>
+<span class="line" id="L411"><a class="ln" href="#L411">411</a><span>  rcases mul_eq_zero.mp vanish with hp | hp</span></span>
+<span class="line" id="L412"><a class="ln" href="#L412">412</a><span>  · <span class="keyword">simp</span> [hp] at zero</span></span>
+<span class="line" id="L413"><a class="ln" href="#L413">413</a><span>  · <span class="keyword">exact</span> sub_eq_zero.mp hp</span></span>
+<span class="line" id="L414"><a class="ln" href="#L414">414</a><span></span></span>
+<span class="line" id="L415"><a class="ln" href="#L415">415</a><span>include hd amp in</span></span>
+<span class="line" id="L416"><a class="ln" href="#L416">416</a><span>/<span class="comment">-- The integral Picard group of a smooth Fano threefold has zero numerical</span></span></span>
+<span class="line" id="L417"><a class="ln" href="#L417">417</a><span>kernel over its original algebraically closed characteristic-zero field. -/</span></span>
+<span class="line" id="L418"><a class="ln" href="#L418">418</a><span><span class="keyword">theorem</span> fano_picard_numerical_kernel (x : X.picardGroup)</span></span>
+<span class="line" id="L419"><a class="ln" href="#L419">419</a><span>    (null : ∀ C : ProperCurve s, curvePicardDegree s C x = 0) : x = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L420"><a class="ln" href="#L420">420</a><span>  classical</span></span>
+<span class="line" id="L421"><a class="ln" href="#L421">421</a><span>  letI : IsIntegral X := (inferInstance : IsVariety k s).toIsIntegral</span></span>
+<span class="line" id="L422"><a class="ln" href="#L422">422</a><span>  obtain ⟨L,hL,rfl⟩ := Stacks.SheafOfModules.exists_picardClass_eq X.presheaf X.ringCatIsSheaf x</span></span>
+<span class="line" id="L423"><a class="ln" href="#L423">423</a><span>  letI inv : Stacks.Ample.IsInvertibleModule X L :=</span></span>
+<span class="line" id="L424"><a class="ln" href="#L424">424</a><span>    (Stacks.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ L).1 hL</span></span>
+<span class="line" id="L425"><a class="ln" href="#L425">425</a><span>  <span class="keyword">let</span> P := tensorPowModule X L</span></span>
+<span class="line" id="L426"><a class="ln" href="#L426">426</a><span>  letI powerInv (n : ℤ) : Stacks.Ample.IsInvertibleModule X (P n) :=</span></span>
+<span class="line" id="L427"><a class="ln" href="#L427">427</a><span>    Stacks.Ample.isInvertibleModule_tensorPowModule X L n</span></span>
+<span class="line" id="L428"><a class="ln" href="#L428">428</a><span>  letI (n : ℤ) : (P n).IsCoherent := SheafOfModules.isCoherent_of_isInvertible k s (P n)</span></span>
+<span class="line" id="L429"><a class="ln" href="#L429">429</a><span>  <span class="keyword">let</span> h (n : ℤ) := Module.finrank k (cohomologyOverField k s (P n) 0)</span></span>
+<span class="line" id="L430"><a class="ln" href="#L430">430</a><span>  <span class="keyword">have</span> num (n : ℤ) (C : ProperCurve s) : curvePicardDegree s C (X.picardClass (P n) (powerInv n)) = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L431"><a class="ln" href="#L431">431</a><span>    calc</span></span>
+<span class="line" id="L432"><a class="ln" href="#L432">432</a><span>      _ = curvePicardDegree s C (n • X.picardClass L hL) :=</span></span>
+<span class="line" id="L433"><a class="ln" href="#L433">433</a><span>        congrArg (curvePicardDegree s C) (amplePower_picardClass L n)</span></span>
+<span class="line" id="L434"><a class="ln" href="#L434">434</a><span>      _ = 0 := (map_zsmul (curvePicardDegree s C) n _).trans</span></span>
+<span class="line" id="L435"><a class="ln" href="#L435">435</a><span>        ((congrArg (fun z : ℤ =&gt; n • z) (null C)).trans (smul_zero _))</span></span>
+<span class="line" id="L436"><a class="ln" href="#L436">436</a><span>  <span class="keyword">have</span> hv (n : ℤ) : eulerCharacteristic k s (P n) = (h n : ℤ) := <span class="keyword">by</span></span></span>
+<span class="line" id="L437"><a class="ln" href="#L437">437</a><span>    simpa only [h, pow_zero, one_mul] using recognitionEulerSingle s (P n) 0</span></span>
+<span class="line" id="L438"><a class="ln" href="#L438">438</a><span>      (fun q hq =&gt; higher_vanishing_for_numerically_trivial s hd amp (P n) (num n) q</span></span>
+<span class="line" id="L439"><a class="ln" href="#L439">439</a><span>        (Nat.pos_of_ne_zero hq))</span></span>
+<span class="line" id="L440"><a class="ln" href="#L440">440</a><span>  <span class="keyword">have</span> hzero : h 0 = 1 :=</span></span>
+<span class="line" id="L441"><a class="ln" href="#L441">441</a><span>    (finrank_cohomologyOverField_eq_of_iso k s (tensorPowModuleZeroIso X L) 0).trans</span></span>
+<span class="line" id="L442"><a class="ln" href="#L442">442</a><span>      (recognitionConstantRank s)</span></span>
+<span class="line" id="L443"><a class="ln" href="#L443">443</a><span>  <span class="keyword">have</span> bit (n : ℤ) : h n = 0 ∨ h n = 1 := <span class="keyword">by</span></span></span>
+<span class="line" id="L444"><a class="ln" href="#L444">444</a><span>    by_cases hh : h n = 0</span></span>
+<span class="line" id="L445"><a class="ln" href="#L445">445</a><span>    · <span class="keyword">exact</span> Or.inl hh</span></span>
+<span class="line" id="L446"><a class="ln" href="#L446">446</a><span>    right</span></span>
+<span class="line" id="L447"><a class="ln" href="#L447">447</a><span>    <span class="keyword">have</span> posr : 0 &lt; Module.finrank k (globalSectionsOverField k s (P n)) := <span class="keyword">by</span></span></span>
+<span class="line" id="L448"><a class="ln" href="#L448">448</a><span>      <span class="keyword">rw</span> [finrank_globalSectionsOverField]</span></span>
+<span class="line" id="L449"><a class="ln" href="#L449">449</a><span>      <span class="keyword">exact</span> Nat.pos_of_ne_zero hh</span></span>
+<span class="line" id="L450"><a class="ln" href="#L450">450</a><span>    letI : Nontrivial (globalSectionsOverField k s (P n)) := Module.nontrivial_of_finrank_pos posr</span></span>
+<span class="line" id="L451"><a class="ln" href="#L451">451</a><span>    obtain ⟨v,hv&#x27;⟩ := exists_ne (0 : globalSectionsOverField k s (P n))</span></span>
+<span class="line" id="L452"><a class="ln" href="#L452">452</a><span>    <span class="keyword">have</span> eq := trivial_class_of_section s hd amp (num n) (v : Γ(P n,⊤)) hv&#x27;</span></span>
+<span class="line" id="L453"><a class="ln" href="#L453">453</a><span>    obtain ⟨e⟩ := (X.picardClass_eq_zero_iff _ _).1 eq</span></span>
+<span class="line" id="L454"><a class="ln" href="#L454">454</a><span>    <span class="keyword">exact</span> (finrank_cohomologyOverField_eq_of_iso k s e 0).trans (recognitionConstantRank s)</span></span>
+<span class="line" id="L455"><a class="ln" href="#L455">455</a><span>  obtain ⟨p,_,values,_⟩ := tensorEulerPolynomialWithDegree s 3 hd L</span></span>
+<span class="line" id="L456"><a class="ln" href="#L456">456</a><span>  <span class="keyword">have</span> sample (j : ℤ) : p.eval (j : ℚ) = (h j : ℚ) := <span class="keyword">by</span></span></span>
+<span class="line" id="L457"><a class="ln" href="#L457">457</a><span>    <span class="keyword">let</span> N := Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.2 L j</span></span>
+<span class="line" id="L458"><a class="ln" href="#L458">458</a><span>    <span class="keyword">let</span> e : N ≅ P j := Stacks.PowerFamilyBridge.tensorPowerModuleIso X L j</span></span>
+<span class="line" id="L459"><a class="ln" href="#L459">459</a><span>    <span class="keyword">let</span> hN : N.IsCoherent := Stacks.AlgebraicGeometry.RelativeSerreVanishing.isCoherent_of_iso</span></span>
+<span class="line" id="L460"><a class="ln" href="#L460">460</a><span>      e.symm (inferInstanceAs (P j).IsCoherent)</span></span>
+<span class="line" id="L461"><a class="ln" href="#L461">461</a><span>    <span class="keyword">have</span> v := (values j).trans (congrArg (fun z : ℤ =&gt; (z : ℚ))</span></span>
+<span class="line" id="L462"><a class="ln" href="#L462">462</a><span>      ((@eulerCharacteristic_eq_of_iso k _ X s _ N (P j)</span></span>
+<span class="line" id="L463"><a class="ln" href="#L463">463</a><span>        hN _ e).trans (hv j)))</span></span>
+<span class="line" id="L464"><a class="ln" href="#L464">464</a><span>    simpa only [Int.cast_natCast] using v</span></span>
+<span class="line" id="L465"><a class="ln" href="#L465">465</a><span>  <span class="keyword">have</span> p_one := polynomial_one (p := p) (<span class="keyword">by</span> simpa [hzero] using sample 0) (fun n =&gt; <span class="keyword">by</span></span></span>
+<span class="line" id="L466"><a class="ln" href="#L466">466</a><span>    <span class="keyword">rw</span> [sample]</span></span>
+<span class="line" id="L467"><a class="ln" href="#L467">467</a><span>    rcases bit n with eq | eq &lt;;&gt; <span class="keyword">simp</span> [eq])</span></span>
+<span class="line" id="L468"><a class="ln" href="#L468">468</a><span>  <span class="keyword">have</span> rankone : h 1 = 1 := <span class="keyword">by</span></span></span>
+<span class="line" id="L469"><a class="ln" href="#L469">469</a><span>    <span class="keyword">have</span> eq := sample 1</span></span>
+<span class="line" id="L470"><a class="ln" href="#L470">470</a><span>    <span class="keyword">rw</span> [p_one] at eq</span></span>
+<span class="line" id="L471"><a class="ln" href="#L471">471</a><span>    simpa using eq.symm</span></span>
+<span class="line" id="L472"><a class="ln" href="#L472">472</a><span>  <span class="keyword">have</span> nonzero : 0 &lt; Module.finrank k (globalSectionsOverField k s L) := <span class="keyword">by</span></span></span>
+<span class="line" id="L473"><a class="ln" href="#L473">473</a><span>    <span class="keyword">have</span> eq : Module.finrank k (globalSectionsOverField k s L) = h 1 :=</span></span>
+<span class="line" id="L474"><a class="ln" href="#L474">474</a><span>      (finrank_globalSectionsOverField k s L).trans</span></span>
+<span class="line" id="L475"><a class="ln" href="#L475">475</a><span>        (finrank_cohomologyOverField_eq_of_iso k s (tensorPowModuleOneIso X L) 0).symm</span></span>
+<span class="line" id="L476"><a class="ln" href="#L476">476</a><span>    <span class="keyword">exact</span> lt_of_lt_of_eq (show 0 &lt; h 1 <span class="keyword">by</span> omega) eq.symm</span></span>
+<span class="line" id="L477"><a class="ln" href="#L477">477</a><span>  letI : Nontrivial (globalSectionsOverField k s L) := Module.nontrivial_of_finrank_pos nonzero</span></span>
+<span class="line" id="L478"><a class="ln" href="#L478">478</a><span>  obtain ⟨v,hv&#x27;⟩ := exists_ne (0 : globalSectionsOverField k s L)</span></span>
+<span class="line" id="L479"><a class="ln" href="#L479">479</a><span>  <span class="keyword">exact</span> trivial_class_of_section s hd amp null (v : Γ(L,⊤)) hv&#x27;</span></span>
+<span class="line" id="L480"><a class="ln" href="#L480">480</a><span></span></span>
+<span class="line" id="L481"><a class="ln" href="#L481">481</a><span><span class="keyword">end</span> FanoThreefolds.PanelB.DegreeBound</span></span>
+<span class="line" id="L482"><a class="ln" href="#L482">482</a><span><span class="keyword">end</span> BoundKernelScope</span></span>
+<span class="line" id="L483"><a class="ln" href="#L483">483</a><span></span></span>
+<span class="line" id="L484"><a class="ln" href="#L484">484</a><span>section BoundGeneratorScope</span></span>
+<span class="line" id="L485"><a class="ln" href="#L485">485</a><span></span></span>
+<span class="line" id="L486"><a class="ln" href="#L486">486</a><span><span class="keyword">open</span> CategoryTheory AlgebraicGeometry MonoidalCategory</span></span>
+<span class="line" id="L487"><a class="ln" href="#L487">487</a><span><span class="keyword">open</span> Stacks.SheafOfModules (schemeTensorPower)</span></span>
+<span class="line" id="L488"><a class="ln" href="#L488">488</a><span></span></span>
+<span class="line" id="L489"><a class="ln" href="#L489">489</a><span>universe u</span></span>
+<span class="line" id="L490"><a class="ln" href="#L490">490</a><span></span></span>
+<span class="line" id="L491"><a class="ln" href="#L491">491</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelB.DegreeBound</span></span>
+<span class="line" id="L492"><a class="ln" href="#L492">492</a><span></span></span>
+<span class="line" id="L493"><a class="ln" href="#L493">493</a><span>/<span class="comment">-- Numerical Picard number one for a smooth Fano threefold gives an actual</span></span></span>
+<span class="line" id="L494"><a class="ln" href="#L494">494</a><span>integral and ample Picard generator over the same field. This proves the</span></span>
+<span class="line" id="L495"><a class="ln" href="#L495">495</a><span>reduction without imposing finite generation or a numerical lattice as input. -/</span></span>
+<span class="line" id="L496"><a class="ln" href="#L496">496</a><span><span class="keyword">theorem</span> rankOneFanoPrimitiveGeneratorStatement_proved :</span></span>
+<span class="line" id="L497"><a class="ln" href="#L497">497</a><span>    RankOneFanoPrimitiveGeneratorStatement.{u} := <span class="keyword">by</span></span></span>
+<span class="line" id="L498"><a class="ln" href="#L498">498</a><span>  <span class="keyword">intro</span> k _ _ _ X s _ _ hd anti amp rho</span></span>
+<span class="line" id="L499"><a class="ln" href="#L499">499</a><span>  letI : IsIntegral X := (inferInstance : IsVariety k s).toIsIntegral</span></span>
+<span class="line" id="L500"><a class="ln" href="#L500">500</a><span>  <span class="keyword">let</span> A := sheafDual (canonicalBundle s)</span></span>
+<span class="line" id="L501"><a class="ln" href="#L501">501</a><span>  <span class="keyword">let</span> a := (Stacks.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ A).2 anti</span></span>
+<span class="line" id="L502"><a class="ln" href="#L502">502</a><span>  obtain ⟨C⟩ := exists_properCurve_of_dim_three s hd</span></span>
+<span class="line" id="L503"><a class="ln" href="#L503">503</a><span>  <span class="keyword">let</span> deg := curvePicardDegree s C</span></span>
+<span class="line" id="L504"><a class="ln" href="#L504">504</a><span>  <span class="keyword">have</span> injective : Function.Injective deg := curvePicardDegree_injective_of_numerical_kernel s</span></span>
+<span class="line" id="L505"><a class="ln" href="#L505">505</a><span>    amp rho C (fano_picard_numerical_kernel s hd amp)</span></span>
+<span class="line" id="L506"><a class="ln" href="#L506">506</a><span>  <span class="keyword">have</span> pos : 0 &lt; deg (X.picardClass A a) := (curvePicardDegree_class s C A).symm ▸</span></span>
+<span class="line" id="L507"><a class="ln" href="#L507">507</a><span>    properCurve_degree_pos_of_ample s A C amp</span></span>
+<span class="line" id="L508"><a class="ln" href="#L508">508</a><span>  obtain ⟨h,r,gen,hr,root⟩ := exists_oriented_generator deg injective (X.picardClass A a) pos</span></span>
+<span class="line" id="L509"><a class="ln" href="#L509">509</a><span>  obtain ⟨H,hH,rfl⟩ := Stacks.SheafOfModules.exists_picardClass_eq X.presheaf X.ringCatIsSheaf h</span></span>
+<span class="line" id="L510"><a class="ln" href="#L510">510</a><span>  letI : Stacks.Ample.IsInvertibleModule X H :=</span></span>
+<span class="line" id="L511"><a class="ln" href="#L511">511</a><span>    (Stacks.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ H).1 hH</span></span>
+<span class="line" id="L512"><a class="ln" href="#L512">512</a><span>  <span class="keyword">exact</span> ⟨H,hH,ample_of_positive_picard_root A H amp r hr root,gen,r,hr,</span></span>
+<span class="line" id="L513"><a class="ln" href="#L513">513</a><span>    (tensorPowerIso_iff_picardClass_eq_zsmul A H a hH r).2 root⟩</span></span>
+<span class="line" id="L514"><a class="ln" href="#L514">514</a><span></span></span>
+<span class="line" id="L515"><a class="ln" href="#L515">515</a><span>/<span class="comment">-- After the explicit geometric upper degree bound, the primitive reduction</span></span></span>
+<span class="line" id="L516"><a class="ln" href="#L516">516</a><span>discharges all other assumptions in the <span class="keyword">exact</span> numerical-exhaustion statement. -/</span></span>
+<span class="line" id="L517"><a class="ln" href="#L517">517</a><span><span class="keyword">theorem</span> rankOneExactIndexTwoAllowedDegrees_of_primitiveBound</span></span>
+<span class="line" id="L518"><a class="ln" href="#L518">518</a><span>    (bound : PrimitiveIndexTwoDegreeBoundStatement.{u}) :</span></span>
+<span class="line" id="L519"><a class="ln" href="#L519">519</a><span>    RankOneExactIndexTwoAllowedDegreesStatement.{u} := <span class="keyword">by</span></span></span>
+<span class="line" id="L520"><a class="ln" href="#L520">520</a><span>  <span class="keyword">intro</span> k _ _ _ X s _ _ hd anti a amp rho index</span></span>
+<span class="line" id="L521"><a class="ln" href="#L521">521</a><span>  <span class="keyword">let</span> A := sheafDual (canonicalBundle s)</span></span>
+<span class="line" id="L522"><a class="ln" href="#L522">522</a><span>  obtain ⟨H,h,amH,gen,r,hr,root⟩ := rankOneFanoPrimitiveGeneratorStatement_proved</span></span>
+<span class="line" id="L523"><a class="ln" href="#L523">523</a><span>    k X s hd amp rho</span></span>
+<span class="line" id="L524"><a class="ln" href="#L524">524</a><span>  letI hi : Stacks.Ample.IsInvertibleModule X H :=</span></span>
+<span class="line" id="L525"><a class="ln" href="#L525">525</a><span>    (Stacks.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ H).1 h</span></span>
+<span class="line" id="L526"><a class="ln" href="#L526">526</a><span>  <span class="keyword">have</span> frac := (tensorPowerIso_iff_picardClass_eq_zsmul A H a h r).1 root</span></span>
+<span class="line" id="L527"><a class="ln" href="#L527">527</a><span>  <span class="keyword">have</span> rle : r ≤ 2 := index.2 ⟨hr,X.picardClass H h,frac⟩</span></span>
+<span class="line" id="L528"><a class="ln" href="#L528">528</a><span>  obtain ⟨l,hl⟩ := index.1.2</span></span>
+<span class="line" id="L529"><a class="ln" href="#L529">529</a><span>  obtain ⟨m,hm⟩ := gen.2 l</span></span>
+<span class="line" id="L530"><a class="ln" href="#L530">530</a><span>  change m • X.picardClass H h = l at hm</span></span>
+<span class="line" id="L531"><a class="ln" href="#L531">531</a><span>  <span class="keyword">have</span> mult : r = 2*m := <span class="keyword">by</span></span></span>
+<span class="line" id="L532"><a class="ln" href="#L532">532</a><span>    <span class="keyword">apply</span> gen.1</span></span>
+<span class="line" id="L533"><a class="ln" href="#L533">533</a><span>    change r • X.picardClass H h = (2*m) • X.picardClass H h</span></span>
+<span class="line" id="L534"><a class="ln" href="#L534">534</a><span>    <span class="keyword">rw</span> [mul_zsmul, hm, ← frac]</span></span>
+<span class="line" id="L535"><a class="ln" href="#L535">535</a><span>    <span class="keyword">exact</span> hl</span></span>
+<span class="line" id="L536"><a class="ln" href="#L536">536</a><span>  <span class="keyword">have</span> r2 : r=2 := <span class="keyword">by</span> omega</span></span>
+<span class="line" id="L537"><a class="ln" href="#L537">537</a><span>  obtain rfl := r2</span></span>
+<span class="line" id="L538"><a class="ln" href="#L538">538</a><span>  <span class="keyword">have</span> square := tensor_square_of_picard_root A H a h frac</span></span>
+<span class="line" id="L539"><a class="ln" href="#L539">539</a><span>  obtain ⟨lo,up⟩ := bound k X s hd H h amH square gen</span></span>
+<span class="line" id="L540"><a class="ln" href="#L540">540</a><span>  refine ⟨H,h,hi,amH,gen,square,?_⟩</span></span>
+<span class="line" id="L541"><a class="ln" href="#L541">541</a><span>  omega</span></span>
+<span class="line" id="L542"><a class="ln" href="#L542">542</a><span></span></span>
+<span class="line" id="L543"><a class="ln" href="#L543">543</a><span><span class="keyword">end</span> FanoThreefolds.PanelB.DegreeBound</span></span>
+<span class="line" id="L544"><a class="ln" href="#L544">544</a><span><span class="keyword">end</span> BoundGeneratorScope</span></span></code></pre></main></body></html>

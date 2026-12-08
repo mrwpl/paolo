@@ -1,0 +1,479 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FanoThreefolds/PanelEGenusThreeImage.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/FanoThreefolds/PanelEGenusThreeImage.lean">Raw source</a></p><h1>FanoThreefolds/PanelEGenusThreeImage.lean</h1><p class="checkpoint">Accepted checkpoint 4d7763c713f144e4e4df3a85c62a8b9c6fa2a00f</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> FanoThreefolds.DoubleSolidCanonical</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span><span class="keyword">import</span> FanoThreefolds.PanelEImageGeometry</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span><span class="keyword">import</span> FanoThreefolds.QuadricsImageIdentification</span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.Morphisms.Dominant.StructureSheafMono</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.FiniteDirectImageCoherent.Basic</span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span><span class="keyword">import</span> FanoThreefolds.PanelEQuartic</span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span><span class="keyword">import</span> FanoThreefolds.PanelEDoubleQuadricTarget</span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span><span class="keyword">import</span> FanoThreefolds.RecognitionGeometryImage</span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span><span class="keyword">import</span> FanoThreefolds.PanelEAssembly</span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span><span class="keyword">import</span> FanoThreefolds.PanelEAnticanonicalSectionCurve</span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span></span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span>section</span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span></span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory CategoryTheory.Limits MonoidalCategory Opposite</span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span><span class="keyword">open</span> Stacks.Ample (tensorPowModule)</span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span><span class="keyword">open</span> Stacks.AlgebraicGeometry.ProjPolyChart (projToSpecCoeff)</span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span></span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span>universe u</span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span></span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelE</span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span></span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span>@[instance_reducible] <span class="keyword">noncomputable</span> local <span class="keyword">instance</span> finiteImageTensor (S : Scheme.{u}) :</span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span>    MonoidalCategory S.Modules :=</span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span>  Stacks.SheafOfModules.sheafTensorMonoidal S.sheaf.obj S.ringCatSheaf.property</span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span></span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span>set_option backward.isDefEq.respectTransparency false</span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span>set_option backward.isDefEq.respectTransparency.types false</span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span></span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span>/<span class="comment">-- A coherent subsheaf with the same eventual Euler characteristics as its ambient</span></span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span>sheaf is the entire sheaf. Serre vanishing gives equality of the dimensions of the</span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span>twisted section spaces, and eventual generation makes the inclusion surjective. -/</span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span><span class="keyword">theorem</span> isIso_of_mono_of_eventual_twistEuler_eq {k : Type u} [Field k] {Y : Scheme.{u}}</span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span>    (p : Y ⟶ Spec (.of k)) [IsProper p] (L : Y.Modules) [Stacks.Ample.IsInvertibleModule Y L]</span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span>    (ample : Scheme.Modules.IsAmple Y L) {F G : Y.Modules} [F.IsCoherent] [G.IsCoherent]</span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span>    (φ : F ⟶ G) [Mono φ] (bound : ℕ) (eqn : ∀ n : ℕ, bound ≤ n →</span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>      <span class="keyword">let</span> E := tensorPowModule Y L (n : ℤ)</span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span>      letI : E.IsCoherent := AlgebraicGeometry.SheafOfModules.isCoherent_of_isInvertible k p E</span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span>      letI : (F ⊗ E : Y.Modules).IsCoherent := AlgebraicGeometry.SheafOfModules.tensorSheaf_isCoherent Y.toRingedSpace F E</span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span>      letI : (G ⊗ E : Y.Modules).IsCoherent := AlgebraicGeometry.SheafOfModules.tensorSheaf_isCoherent Y.toRingedSpace G E</span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>      eulerCharacteristic k p (F ⊗ E) = eulerCharacteristic k p (G ⊗ E)) : IsIso φ := <span class="keyword">by</span></span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>  classical</span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span>  <span class="keyword">have</span> am := Stacks.PowerFamilyBridge.isAmple_of_modulesIsAmple Y L ample</span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span>  obtain ⟨a, gen⟩ := Stacks.AmpleLocalGeneration.isEventuallyGloballyGenerated_of_isAmple L am G</span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span>    (isQuasicoherent_of_isCoherent G) (_root_.SheafOfModules.IsCoherent.isFiniteType (M := G))</span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span>  obtain ⟨b, vanishF⟩ := Stacks.AlgebraicGeometry.ProperAmpleCohomology.exists_isZero_Hgroup_tensorPowTwist p F L am</span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span>  obtain ⟨c, vanishG⟩ := Stacks.AlgebraicGeometry.ProperAmpleCohomology.exists_isZero_Hgroup_tensorPowTwist p G L am</span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span>  <span class="keyword">let</span> n := max bound (max a.toNat (max b c))</span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span>  <span class="keyword">let</span> E := tensorPowModule Y L (n : ℤ)</span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span>  letI : Stacks.Ample.IsInvertibleModule Y E := Stacks.Ample.isInvertibleModule_tensorPowModule Y L _</span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span>  letI : E.IsCoherent := AlgebraicGeometry.SheafOfModules.isCoherent_of_isInvertible k p E</span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span>  <span class="keyword">let</span> T := (Stacks.SheafOfModules.Tensor.sheafTensor Y.sheaf).flip.obj E</span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span>  letI : T.IsEquivalence := Stacks.RelativeVeryAmple.isEquivalence_tensorRightFunctor_of_isInvertibleModule Y E</span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span>  letI : T.ReflectsIsomorphisms := reflectsIsomorphisms_of_full_and_faithful T</span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span>  <span class="keyword">let</span> U := T.obj F</span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span>  <span class="keyword">let</span> V := T.obj G</span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span>  letI : U.IsCoherent := AlgebraicGeometry.SheafOfModules.tensorSheaf_isCoherent Y.toRingedSpace F E</span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span>  letI : V.IsCoherent := AlgebraicGeometry.SheafOfModules.tensorSheaf_isCoherent Y.toRingedSpace G E</span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span>  <span class="keyword">have</span> left := finsum_alternating_finrank_cohomologyOverField_eq_finrank_zero k p U</span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span>    (fun q hq =&gt; (isZero_cohomologyOverField_iff_isZero_hgroup k p U q).2 (vanishF n q (<span class="keyword">by</span> dsimp [n]; omega) hq))</span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span>  <span class="keyword">have</span> right := finsum_alternating_finrank_cohomologyOverField_eq_finrank_zero k p V</span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span>    (fun q hq =&gt; (isZero_cohomologyOverField_iff_isZero_hgroup k p V q).2 (vanishG n q (<span class="keyword">by</span> dsimp [n]; omega) hq))</span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span>  <span class="keyword">have</span> same : eulerCharacteristic k p U = eulerCharacteristic k p V := eqn n (le_max_left _ _)</span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span>  <span class="keyword">have</span> dims : Module.finrank k (globalSectionsOverField k p U) = Module.finrank k (globalSectionsOverField k p V) := <span class="keyword">by</span></span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span>    <span class="keyword">rw</span> [finrank_globalSectionsOverField, finrank_globalSectionsOverField]</span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span>    exact_mod_cast (left.symm.trans (same.trans right))</span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span>  <span class="keyword">let</span> S : Y.Modules ⥤ ModuleCat.{u} k := SheafOfModules.evaluation Y.ringCatSheaf (op (⊤ : Y.Opens)) ⋙</span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span>    ModuleCat.restrictScalars ((Scheme.ΓSpecIso (.of k)).inv ≫ p.appLE ⊤ ⊤ (<span class="keyword">by</span> <span class="keyword">simp</span>)).hom</span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span>  <span class="keyword">let</span> ψ : U ⟶ V := T.map φ</span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span>  letI : Mono ψ := Functor.map_mono T φ</span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span>  letI := recognitionSectionsFinite p U</span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span>  letI := recognitionSectionsFinite p V</span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span>  <span class="keyword">let</span> l : globalSectionsOverField k p U →ₗ[k] globalSectionsOverField k p V := (S.map ψ).hom</span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span>  <span class="keyword">have</span> inj : Function.Injective l := Stacks.AlgebraicGeometry.Modules.injective_app_of_mono ψ ⊤</span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span>  <span class="keyword">have</span> onto := (LinearMap.injective_iff_surjective_of_finrank_eq_finrank (f := l) dims).1 inj</span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span>  obtain ⟨v, _⟩ := gen (n : ℤ) (<span class="keyword">by</span> dsimp [n]; omega)</span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span>  <span class="keyword">let</span> generating : V.GeneratingSections := _root_.SheafOfModules.GeneratingSections.equivOfIso</span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span>    (Stacks.AmplePullbackPart1.tensorIsoTensorModules Y G E) v</span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span>  letI : Epi ψ := epi_of_isGeneratedByGlobalSections_of_surjective ψ ⟨generating⟩</span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span>    (surjective_sectionsMap_of_surjective_app_top ψ onto)</span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span>  letI : IsIso (T.map φ) := isIso_of_mono_of_epi ψ</span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span>  <span class="keyword">exact</span> isIso_of_reflects_iso φ T</span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span></span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span>/<span class="comment">-- A finite schematically dominant map with matching eventual polarized Euler</span></span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span>characteristics is an isomorphism, including when the target may be nonnormal. -/</span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span><span class="keyword">theorem</span> finite_isIso_of_eventual_twistEuler_eq {k : Type u} [Field k] {X Y : Scheme.{u}}</span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span>    (p : Y ⟶ Spec (.of k)) [IsProper p] (f : X ⟶ Y) [IsFinite f] [IsSchemeTheoreticallyDominant f]</span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span>    (L : Y.Modules) [Stacks.Ample.IsInvertibleModule Y L] (ample : Scheme.Modules.IsAmple Y L)</span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span>    (bound : ℕ) (eqn : ∀ n : ℕ, bound ≤ n →</span></span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a><span>      <span class="keyword">let</span> E := tensorPowModule Y L (n : ℤ)</span></span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a><span>      letI : E.IsCoherent := AlgebraicGeometry.SheafOfModules.isCoherent_of_isInvertible k p E</span></span>
+<span class="line" id="L91"><a class="ln" href="#L91">91</a><span>      letI : Stacks.Ample.IsInvertibleModule X ((Scheme.Modules.pullback f).obj E) := isInvertible_pullbackObj f E</span></span>
+<span class="line" id="L92"><a class="ln" href="#L92">92</a><span>      letI : ((Scheme.Modules.pullback f).obj E).IsCoherent :=</span></span>
+<span class="line" id="L93"><a class="ln" href="#L93">93</a><span>        AlgebraicGeometry.SheafOfModules.isCoherent_of_isInvertible k (f ≫ p) _</span></span>
+<span class="line" id="L94"><a class="ln" href="#L94">94</a><span>      eulerCharacteristic k p E = eulerCharacteristic k (f ≫ p) ((Scheme.Modules.pullback f).obj E)) : IsIso f := <span class="keyword">by</span></span></span>
+<span class="line" id="L95"><a class="ln" href="#L95">95</a><span>  classical</span></span>
+<span class="line" id="L96"><a class="ln" href="#L96">96</a><span>  letI : IsLocallyNoetherian Y := LocallyOfFiniteType.isLocallyNoetherian p</span></span>
+<span class="line" id="L97"><a class="ln" href="#L97">97</a><span>  <span class="keyword">let</span> O := _root_.SheafOfModules.unit Y.ringCatSheaf</span></span>
+<span class="line" id="L98"><a class="ln" href="#L98">98</a><span>  <span class="keyword">let</span> OX := _root_.SheafOfModules.unit X.ringCatSheaf</span></span>
+<span class="line" id="L99"><a class="ln" href="#L99">99</a><span>  <span class="keyword">let</span> M := (Scheme.Modules.pushforward f).obj OX</span></span>
+<span class="line" id="L100"><a class="ln" href="#L100">100</a><span>  letI : O.IsCoherent := Stacks.AlgebraicGeometry.CurveEulerBridge.isCoherent_unit k p</span></span>
+<span class="line" id="L101"><a class="ln" href="#L101">101</a><span>  letI : OX.IsCoherent := Stacks.AlgebraicGeometry.CurveEulerBridge.isCoherent_unit k (f ≫ p)</span></span>
+<span class="line" id="L102"><a class="ln" href="#L102">102</a><span>  letI : M.IsCoherent := Stacks.AlgebraicGeometry.FiniteDirectImageCoherent.isCoherent_pushforward_of_isFinite f OX</span></span>
+<span class="line" id="L103"><a class="ln" href="#L103">103</a><span>  <span class="keyword">let</span> φ : O ⟶ M := _root_.SheafOfModules.unitToPushforwardObjUnit f.toRingCatSheafHom</span></span>
+<span class="line" id="L104"><a class="ln" href="#L104">104</a><span>  letI : Mono φ := f.mono_unitToPushforwardObjUnit</span></span>
+<span class="line" id="L105"><a class="ln" href="#L105">105</a><span>  haveI : IsIso φ := <span class="keyword">by</span></span></span>
+<span class="line" id="L106"><a class="ln" href="#L106">106</a><span>    <span class="keyword">apply</span> isIso_of_mono_of_eventual_twistEuler_eq p L ample φ bound</span></span>
+<span class="line" id="L107"><a class="ln" href="#L107">107</a><span>    <span class="keyword">intro</span> n hn</span></span>
+<span class="line" id="L108"><a class="ln" href="#L108">108</a><span>    <span class="keyword">let</span> E := tensorPowModule Y L (n : ℤ)</span></span>
+<span class="line" id="L109"><a class="ln" href="#L109">109</a><span>    <span class="keyword">let</span> V := (Scheme.Modules.pullback f).obj E</span></span>
+<span class="line" id="L110"><a class="ln" href="#L110">110</a><span>    letI : Stacks.Ample.IsInvertibleModule X V := isInvertible_pullbackObj f E</span></span>
+<span class="line" id="L111"><a class="ln" href="#L111">111</a><span>    letI : E.IsCoherent := AlgebraicGeometry.SheafOfModules.isCoherent_of_isInvertible k p E</span></span>
+<span class="line" id="L112"><a class="ln" href="#L112">112</a><span>    letI : V.IsCoherent := AlgebraicGeometry.SheafOfModules.isCoherent_of_isInvertible k (f ≫ p) V</span></span>
+<span class="line" id="L113"><a class="ln" href="#L113">113</a><span>    letI : V.IsQuasicoherent := isQuasicoherent_of_isCoherent V</span></span>
+<span class="line" id="L114"><a class="ln" href="#L114">114</a><span>    letI : Stacks.SheafOfModules.IsInvertible Y.presheaf Y.ringCatIsSheaf E :=</span></span>
+<span class="line" id="L115"><a class="ln" href="#L115">115</a><span>      (Stacks.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ _).2 (<span class="keyword">by</span> infer_instance)</span></span>
+<span class="line" id="L116"><a class="ln" href="#L116">116</a><span>    letI : ((Scheme.Modules.pushforward f).obj V).IsCoherent :=</span></span>
+<span class="line" id="L117"><a class="ln" href="#L117">117</a><span>      Stacks.AlgebraicGeometry.FiniteDirectImageCoherent.isCoherent_pushforward_of_isFinite f V</span></span>
+<span class="line" id="L118"><a class="ln" href="#L118">118</a><span>    letI : (M ⊗ E : Y.Modules).IsCoherent := AlgebraicGeometry.SheafOfModules.tensorSheaf_isCoherent Y.toRingedSpace M E</span></span>
+<span class="line" id="L119"><a class="ln" href="#L119">119</a><span>    letI : (O ⊗ E : Y.Modules).IsCoherent := AlgebraicGeometry.SheafOfModules.tensorSheaf_isCoherent Y.toRingedSpace O E</span></span>
+<span class="line" id="L120"><a class="ln" href="#L120">120</a><span>    <span class="keyword">let</span> e : (Scheme.Modules.pushforward f).obj V ≅ M ⊗ E :=</span></span>
+<span class="line" id="L121"><a class="ln" href="#L121">121</a><span>      (Scheme.Modules.pushforward f).mapIso (λ_ V).symm ≪≫</span></span>
+<span class="line" id="L122"><a class="ln" href="#L122">122</a><span>        (Stacks.ProjectionFormula.pushforwardTensorRightNatIso f E).app OX</span></span>
+<span class="line" id="L123"><a class="ln" href="#L123">123</a><span>    <span class="keyword">exact</span> (eulerCharacteristic_unit_tensorSheaf k p E inferInstance inferInstance).trans</span></span>
+<span class="line" id="L124"><a class="ln" href="#L124">124</a><span>      ((eqn n hn).trans ((eulerCharacteristic_pushforward_of_isAffineHom k f p V</span></span>
+<span class="line" id="L125"><a class="ln" href="#L125">125</a><span>        inferInstance inferInstance).symm.trans (eulerCharacteristic_eq_of_iso k p e)))</span></span>
+<span class="line" id="L126"><a class="ln" href="#L126">126</a><span>  refine (IsZariskiLocalAtTarget.iff_of_openCover (P := .isomorphisms _) Y.affineCover).mpr fun i =&gt; ?_</span></span>
+<span class="line" id="L127"><a class="ln" href="#L127">127</a><span>  <span class="keyword">let</span> U : Y.affineOpens := ⟨_, isAffineOpen_opensRange (Y.affineCover.f i)⟩</span></span>
+<span class="line" id="L128"><a class="ln" href="#L128">128</a><span>  <span class="keyword">have</span> bij : Function.Bijective (f.app U.1) := ConcreteCategory.bijective_of_isIso</span></span>
+<span class="line" id="L129"><a class="ln" href="#L129">129</a><span>    ((SheafOfModules.evaluation Y.ringCatSheaf (op U.1)).map φ)</span></span>
+<span class="line" id="L130"><a class="ln" href="#L130">130</a><span>  letI : IsIso (f.app U.1) := (ConcreteCategory.isIso_iff_bijective _).2 bij</span></span>
+<span class="line" id="L131"><a class="ln" href="#L131">131</a><span>  <span class="keyword">exact</span> ((MorphismProperty.isomorphisms _).arrow_mk_iso_iff</span></span>
+<span class="line" id="L132"><a class="ln" href="#L132">132</a><span>    (morphismRestrictOpensRange f (Y.affineCover.f i))).mp</span></span>
+<span class="line" id="L133"><a class="ln" href="#L133">133</a><span>    ((isIso_morphismRestrict_iff_isIso_app f U.2).2 inferInstance)</span></span>
+<span class="line" id="L134"><a class="ln" href="#L134">134</a><span></span></span>
+<span class="line" id="L135"><a class="ln" href="#L135">135</a><span><span class="keyword">end</span> FanoThreefolds.PanelE</span></span>
+<span class="line" id="L136"><a class="ln" href="#L136">136</a><span></span></span>
+<span class="line" id="L137"><a class="ln" href="#L137">137</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L138"><a class="ln" href="#L138">138</a><span></span></span>
+<span class="line" id="L139"><a class="ln" href="#L139">139</a><span>section</span></span>
+<span class="line" id="L140"><a class="ln" href="#L140">140</a><span></span></span>
+<span class="line" id="L141"><a class="ln" href="#L141">141</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory</span></span>
+<span class="line" id="L142"><a class="ln" href="#L142">142</a><span><span class="keyword">open</span> Stacks.AlgebraicGeometry.ProjPolyChart (polyGrading projToSpecCoeff)</span></span>
+<span class="line" id="L143"><a class="ln" href="#L143">143</a><span></span></span>
+<span class="line" id="L144"><a class="ln" href="#L144">144</a><span>universe u</span></span>
+<span class="line" id="L145"><a class="ln" href="#L145">145</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelE</span></span>
+<span class="line" id="L146"><a class="ln" href="#L146">146</a><span></span></span>
+<span class="line" id="L147"><a class="ln" href="#L147">147</a><span>attribute [local <span class="keyword">instance</span>] MvPolynomial.gradedAlgebra</span></span>
+<span class="line" id="L148"><a class="ln" href="#L148">148</a><span>attribute [local <span class="keyword">instance</span>] Stacks.ProjCoherentCohomologyFinite.isProper_projToSpecCoeff</span></span>
+<span class="line" id="L149"><a class="ln" href="#L149">149</a><span></span></span>
+<span class="line" id="L150"><a class="ln" href="#L150">150</a><span>/<span class="comment">-- Three backward differences of the fourth binomial coefficient leave a linear term. -/</span></span></span>
+<span class="line" id="L151"><a class="ln" href="#L151">151</a><span>private <span class="keyword">theorem</span> chooseFourThirdDifference (d : ℕ) :</span></span>
+<span class="line" id="L152"><a class="ln" href="#L152">152</a><span>    ((d+4).choose 4 : ℤ) - 3 * ((d+3).choose 4 : ℤ) +</span></span>
+<span class="line" id="L153"><a class="ln" href="#L153">153</a><span>      3 * ((d+2).choose 4 : ℤ) - ((d+1).choose 4 : ℤ) = d+1 := <span class="keyword">by</span></span></span>
+<span class="line" id="L154"><a class="ln" href="#L154">154</a><span>  <span class="keyword">have</span> pascal (n r : ℕ) : ((n+1).choose (r+1) : ℤ) =</span></span>
+<span class="line" id="L155"><a class="ln" href="#L155">155</a><span>      (n.choose r : ℤ) + (n.choose (r+1) : ℤ) := <span class="keyword">by</span></span></span>
+<span class="line" id="L156"><a class="ln" href="#L156">156</a><span>    exact_mod_cast Nat.choose_succ_succ n r</span></span>
+<span class="line" id="L157"><a class="ln" href="#L157">157</a><span>  <span class="keyword">have</span> a : ((d+4).choose 4 : ℤ) = ((d+3).choose 3 : ℤ) + ((d+3).choose 4 : ℤ) := pascal (d+3) 3</span></span>
+<span class="line" id="L158"><a class="ln" href="#L158">158</a><span>  <span class="keyword">have</span> b : ((d+3).choose 4 : ℤ) = ((d+2).choose 3 : ℤ) + ((d+2).choose 4 : ℤ) := pascal (d+2) 3</span></span>
+<span class="line" id="L159"><a class="ln" href="#L159">159</a><span>  <span class="keyword">have</span> c : ((d+2).choose 4 : ℤ) = ((d+1).choose 3 : ℤ) + ((d+1).choose 4 : ℤ) := pascal (d+1) 3</span></span>
+<span class="line" id="L160"><a class="ln" href="#L160">160</a><span>  <span class="keyword">have</span> e : ((d+3).choose 3 : ℤ) = ((d+2).choose 2 : ℤ) + ((d+2).choose 3 : ℤ) := pascal (d+2) 2</span></span>
+<span class="line" id="L161"><a class="ln" href="#L161">161</a><span>  <span class="keyword">have</span> f : ((d+2).choose 3 : ℤ) = ((d+1).choose 2 : ℤ) + ((d+1).choose 3 : ℤ) := pascal (d+1) 2</span></span>
+<span class="line" id="L162"><a class="ln" href="#L162">162</a><span>  <span class="keyword">have</span> h : ((d+2).choose 2 : ℤ) = (d : ℤ)+1 + ((d+1).choose 2 : ℤ) := <span class="keyword">by</span></span></span>
+<span class="line" id="L163"><a class="ln" href="#L163">163</a><span>    simpa only [Nat.choose_one_right, Nat.cast_add, Nat.cast_one] using pascal (d+1) 1</span></span>
+<span class="line" id="L164"><a class="ln" href="#L164">164</a><span>  linarith only [a,b,c,e,f,h]</span></span>
+<span class="line" id="L165"><a class="ln" href="#L165">165</a><span></span></span>
+<span class="line" id="L166"><a class="ln" href="#L166">166</a><span>/<span class="comment">-- On the actual equation subscheme of an arbitrary nonzero form in projective</span></span></span>
+<span class="line" id="L167"><a class="ln" href="#L167">167</a><span>four-space, the integral cube of the hyperplane equals its polynomial degree. -/</span></span>
+<span class="line" id="L168"><a class="ln" href="#L168">168</a><span><span class="keyword">theorem</span> equation_hyperplaneCube {k : Type u} [Field k] {d : ℕ} (F : polyGrading k 4 d)</span></span>
+<span class="line" id="L169"><a class="ln" href="#L169">169</a><span>    (nz : F.val ≠ 0) (dim : topologicalKrullDim (fourSpaceEquationIdeal F).subscheme = 3)</span></span>
+<span class="line" id="L170"><a class="ln" href="#L170">170</a><span>    [Stacks.Ample.IsInvertibleModule _ (restrictedTwist (fourSpaceEquationIdeal F).subschemeι 1)] :</span></span>
+<span class="line" id="L171"><a class="ln" href="#L171">171</a><span>    <span class="keyword">let</span> i := (fourSpaceEquationIdeal F).subschemeι</span></span>
+<span class="line" id="L172"><a class="ln" href="#L172">172</a><span>    selfIntersectionNumber k (i ≫ projToSpecCoeff k 4) (𝟙 _) 3 dim.le (restrictedTwist i 1) = d := <span class="keyword">by</span></span></span>
+<span class="line" id="L173"><a class="ln" href="#L173">173</a><span>  <span class="keyword">let</span> D := fourSpaceEquationIdeal F</span></span>
+<span class="line" id="L174"><a class="ln" href="#L174">174</a><span>  <span class="keyword">let</span> i := D.subschemeι</span></span>
+<span class="line" id="L175"><a class="ln" href="#L175">175</a><span>  <span class="keyword">let</span> s := i ≫ projToSpecCoeff k 4</span></span>
+<span class="line" id="L176"><a class="ln" href="#L176">176</a><span>  <span class="keyword">let</span> H := restrictedTwist i 1</span></span>
+<span class="line" id="L177"><a class="ln" href="#L177">177</a><span>  obtain ⟨p, deg, vals, lead⟩ := tensorEulerPolynomialWithDegree s 3 dim H</span></span>
+<span class="line" id="L178"><a class="ln" href="#L178">178</a><span>  <span class="keyword">have</span> nd := Polynomial.natDegree_le_iff_degree_le.mpr deg</span></span>
+<span class="line" id="L179"><a class="ln" href="#L179">179</a><span>  <span class="keyword">have</span> expandP (x : ℚ) :</span></span>
+<span class="line" id="L180"><a class="ln" href="#L180">180</a><span>      p.eval x = p.coeff 0 + p.coeff 1*x + p.coeff 2*x^2 + p.coeff 3*x^3 := <span class="keyword">by</span></span></span>
+<span class="line" id="L181"><a class="ln" href="#L181">181</a><span>    <span class="keyword">rw</span> [Polynomial.eval_eq_sum_range&#x27; (n := 4) (<span class="keyword">by</span> omega : p.natDegree &lt; 4) x]</span></span>
+<span class="line" id="L182"><a class="ln" href="#L182">182</a><span>    <span class="keyword">simp</span> [Finset.sum_range_succ]</span></span>
+<span class="line" id="L183"><a class="ln" href="#L183">183</a><span>  <span class="keyword">have</span> val (n : ℤ) : p.eval (n : ℚ) = (embeddedTwistEuler i n : ℚ) := <span class="keyword">by</span></span></span>
+<span class="line" id="L184"><a class="ln" href="#L184">184</a><span>    <span class="keyword">let</span> N := Stacks.SheafOfModules.Invertible.tensorPower D.subscheme.presheaf D.subscheme.ringCatSheaf.2 H n</span></span>
+<span class="line" id="L185"><a class="ln" href="#L185">185</a><span>    <span class="keyword">let</span> e : N ≅ restrictedTwist i n := Stacks.PowerFamilyBridge.tensorPowerModuleIso D.subscheme H n ≪≫</span></span>
+<span class="line" id="L186"><a class="ln" href="#L186">186</a><span>      (restrictedTwistIsoPolarizationPower i H (Iso.refl _) n).symm</span></span>
+<span class="line" id="L187"><a class="ln" href="#L187">187</a><span>    <span class="keyword">exact</span> (vals n).trans (congrArg (fun z : ℤ =&gt; (z : ℚ)) (@eulerCharacteristic_eq_of_iso</span></span>
+<span class="line" id="L188"><a class="ln" href="#L188">188</a><span>      k _ D.subscheme s _ N (restrictedTwist i n) (SheafOfModules.isCoherent_of_isInvertible k s N)</span></span>
+<span class="line" id="L189"><a class="ln" href="#L189">189</a><span>        (embeddedTwist_coherent i n) e))</span></span>
+<span class="line" id="L190"><a class="ln" href="#L190">190</a><span>  <span class="keyword">have</span> euler (m : ℕ) : embeddedTwistEuler i (-((m+2 : ℕ) : ℤ)) =</span></span>
+<span class="line" id="L191"><a class="ln" href="#L191">191</a><span>      ((m+1).choose 4 : ℤ) - ((d+(m+1)).choose 4 : ℤ) := <span class="keyword">by</span></span></span>
+<span class="line" id="L192"><a class="ln" href="#L192">192</a><span>    change embeddedTwistEuler (fourSpaceEquationIdeal F).subschemeι _ = _</span></span>
+<span class="line" id="L193"><a class="ln" href="#L193">193</a><span>    <span class="keyword">rw</span> [equationTwistEuler_sub F nz, show -((m+2 : ℕ) : ℤ) - (d : ℤ) = -(((d+m)+2 : ℕ) : ℤ) <span class="keyword">by</span> omega,</span></span>
+<span class="line" id="L194"><a class="ln" href="#L194">194</a><span>      fourSpace_inverseTwist_euler k m, fourSpace_inverseTwist_euler k (d+m), Nat.add_assoc]</span></span>
+<span class="line" id="L195"><a class="ln" href="#L195">195</a><span>  <span class="keyword">have</span> sample (m : ℕ) := (expandP ((-((m+2 : ℕ) : ℤ)) : ℚ)).symm.trans</span></span>
+<span class="line" id="L196"><a class="ln" href="#L196">196</a><span>    ((val (-((m+2 : ℕ) : ℤ))).trans (congrArg (fun z : ℤ =&gt; (z : ℚ)) (euler m)))</span></span>
+<span class="line" id="L197"><a class="ln" href="#L197">197</a><span>  <span class="keyword">have</span> a := sample 0</span></span>
+<span class="line" id="L198"><a class="ln" href="#L198">198</a><span>  <span class="keyword">have</span> b := sample 1</span></span>
+<span class="line" id="L199"><a class="ln" href="#L199">199</a><span>  <span class="keyword">have</span> c := sample 2</span></span>
+<span class="line" id="L200"><a class="ln" href="#L200">200</a><span>  <span class="keyword">have</span> e := sample 3</span></span>
+<span class="line" id="L201"><a class="ln" href="#L201">201</a><span>  norm_num [show Nat.choose 1 4 = 0 <span class="keyword">by</span> decide, show Nat.choose 2 4 = 0 <span class="keyword">by</span> decide,</span></span>
+<span class="line" id="L202"><a class="ln" href="#L202">202</a><span>    show Nat.choose 3 4 = 0 <span class="keyword">by</span> decide, show Nat.choose 4 4 = 1 <span class="keyword">by</span> decide] at a b c e</span></span>
+<span class="line" id="L203"><a class="ln" href="#L203">203</a><span>  <span class="keyword">have</span> bin : ((d+4).choose 4 : ℚ) - 3*((d+3).choose 4 : ℚ) +</span></span>
+<span class="line" id="L204"><a class="ln" href="#L204">204</a><span>      3*((d+2).choose 4 : ℚ) - ((d+1).choose 4 : ℚ) = (d : ℚ)+1 := <span class="keyword">by</span></span></span>
+<span class="line" id="L205"><a class="ln" href="#L205">205</a><span>    exact_mod_cast chooseFourThirdDifference d</span></span>
+<span class="line" id="L206"><a class="ln" href="#L206">206</a><span>  <span class="keyword">have</span> cube : (selfIntersectionNumber k s (𝟙 D.subscheme) 3 dim.le H : ℚ) = d := <span class="keyword">by</span></span></span>
+<span class="line" id="L207"><a class="ln" href="#L207">207</a><span>    norm_num [Nat.factorial] at lead</span></span>
+<span class="line" id="L208"><a class="ln" href="#L208">208</a><span>    linarith only [lead, a, b, c, e, bin]</span></span>
+<span class="line" id="L209"><a class="ln" href="#L209">209</a><span>  exact_mod_cast cube</span></span>
+<span class="line" id="L210"><a class="ln" href="#L210">210</a><span></span></span>
+<span class="line" id="L211"><a class="ln" href="#L211">211</a><span>/<span class="comment">-- For an actual integral threefold embedded in polynomial four-space, the</span></span></span>
+<span class="line" id="L212"><a class="ln" href="#L212">212</a><span>numerical cube fixes the degree of a single equation defining its scheme image. -/</span></span>
+<span class="line" id="L213"><a class="ln" href="#L213">213</a><span><span class="keyword">theorem</span> exists_equation_of_embedded_cube {k : Type u} [Field k] {Y : Scheme.{u}} [IsIntegral Y]</span></span>
+<span class="line" id="L214"><a class="ln" href="#L214">214</a><span>    (i : Y ⟶ AlgebraicGeometry.Proj (polyGrading k 4)) [IsClosedImmersion i]</span></span>
+<span class="line" id="L215"><a class="ln" href="#L215">215</a><span>    (dy : topologicalKrullDim Y = 3) (d : ℕ) [Stacks.Ample.IsInvertibleModule Y (restrictedTwist i 1)]</span></span>
+<span class="line" id="L216"><a class="ln" href="#L216">216</a><span>    (cube : selfIntersectionNumber k (i ≫ projToSpecCoeff k 4) (𝟙 _) 3 dy.le (restrictedTwist i 1) = d) :</span></span>
+<span class="line" id="L217"><a class="ln" href="#L217">217</a><span>    ∃ F : polyGrading k 4 d, F.val ≠ 0 ∧ i.ker = fourSpaceEquationIdeal F := <span class="keyword">by</span></span></span>
+<span class="line" id="L218"><a class="ln" href="#L218">218</a><span>  obtain ⟨m, G, nz, ker⟩ := exists_equation_of_embedded_threefold i dy</span></span>
+<span class="line" id="L219"><a class="ln" href="#L219">219</a><span>  obtain ⟨e, tri⟩ := presentation_of_kernel i (fourSpaceEquationIdeal G) ker</span></span>
+<span class="line" id="L220"><a class="ln" href="#L220">220</a><span>  <span class="keyword">let</span> j := (fourSpaceEquationIdeal G).subschemeι</span></span>
+<span class="line" id="L221"><a class="ln" href="#L221">221</a><span>  <span class="keyword">have</span> dim := (IsHomeomorph.topologicalKrullDim_eq _ e.hom.homeomorph.isHomeomorph).symm.trans dy</span></span>
+<span class="line" id="L222"><a class="ln" href="#L222">222</a><span>  letI : Stacks.Ample.IsInvertibleModule _ (restrictedTwist j 1) := doubleQuadricTwistInvertible j 1</span></span>
+<span class="line" id="L223"><a class="ln" href="#L223">223</a><span>  <span class="keyword">have</span> eqm := (hyperplaneCubeOverIso e j i tri dy dim).trans (equation_hyperplaneCube G nz dim)</span></span>
+<span class="line" id="L224"><a class="ln" href="#L224">224</a><span>  <span class="keyword">have</span> eq : m = d := <span class="keyword">by</span> exact_mod_cast eqm.symm.trans cube</span></span>
+<span class="line" id="L225"><a class="ln" href="#L225">225</a><span>  subst m</span></span>
+<span class="line" id="L226"><a class="ln" href="#L226">226</a><span>  <span class="keyword">exact</span> ⟨G, nz, ker⟩</span></span>
+<span class="line" id="L227"><a class="ln" href="#L227">227</a><span></span></span>
+<span class="line" id="L228"><a class="ln" href="#L228">228</a><span><span class="keyword">end</span> FanoThreefolds.PanelE</span></span>
+<span class="line" id="L229"><a class="ln" href="#L229">229</a><span></span></span>
+<span class="line" id="L230"><a class="ln" href="#L230">230</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L231"><a class="ln" href="#L231">231</a><span></span></span>
+<span class="line" id="L232"><a class="ln" href="#L232">232</a><span>section</span></span>
+<span class="line" id="L233"><a class="ln" href="#L233">233</a><span></span></span>
+<span class="line" id="L234"><a class="ln" href="#L234">234</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory</span></span>
+<span class="line" id="L235"><a class="ln" href="#L235">235</a><span><span class="keyword">open</span> Stacks.Ample (tensorPowModule)</span></span>
+<span class="line" id="L236"><a class="ln" href="#L236">236</a><span><span class="keyword">open</span> Stacks.AlgebraicGeometry.ProjPolyChart (polyGrading projToSpecCoeff)</span></span>
+<span class="line" id="L237"><a class="ln" href="#L237">237</a><span><span class="keyword">open</span> AlgebraicGeometry.ProjectiveSpectrum.Proj (twistingSheaf)</span></span>
+<span class="line" id="L238"><a class="ln" href="#L238">238</a><span></span></span>
+<span class="line" id="L239"><a class="ln" href="#L239">239</a><span>universe u</span></span>
+<span class="line" id="L240"><a class="ln" href="#L240">240</a><span></span></span>
+<span class="line" id="L241"><a class="ln" href="#L241">241</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelE</span></span>
+<span class="line" id="L242"><a class="ln" href="#L242">242</a><span></span></span>
+<span class="line" id="L243"><a class="ln" href="#L243">243</a><span>attribute [local <span class="keyword">instance</span>] MvPolynomial.gradedAlgebra recognitionDivisorInvertible</span></span>
+<span class="line" id="L244"><a class="ln" href="#L244">244</a><span>attribute [local <span class="keyword">instance</span>] Stacks.ProjCoherentCohomologyFinite.isProper_projToSpecCoeff</span></span>
+<span class="line" id="L245"><a class="ln" href="#L245">245</a><span></span></span>
+<span class="line" id="L246"><a class="ln" href="#L246">246</a><span>private <span class="keyword">theorem</span> exists_linePowerEulerPolynomial {k : Type u} [Field k] {X : Scheme.{u}}</span></span>
+<span class="line" id="L247"><a class="ln" href="#L247">247</a><span>    (s : X ⟶ Spec (.of k)) [IsProper s] (dim : topologicalKrullDim X = 3)</span></span>
+<span class="line" id="L248"><a class="ln" href="#L248">248</a><span>    (H : X.Modules) [Stacks.Ample.IsInvertibleModule X H] :</span></span>
+<span class="line" id="L249"><a class="ln" href="#L249">249</a><span>    ∃ p : Polynomial ℚ, p.natDegree ≤ 3 ∧ ∀ n : ℤ, p.eval (n : ℚ) = (linePowerEuler s H n : ℚ) := <span class="keyword">by</span></span></span>
+<span class="line" id="L250"><a class="ln" href="#L250">250</a><span>  obtain ⟨p, degree, vals, _⟩ := tensorEulerPolynomialWithDegree s 3 dim H</span></span>
+<span class="line" id="L251"><a class="ln" href="#L251">251</a><span>  refine ⟨p, Polynomial.natDegree_le_iff_degree_le.mpr degree, fun n =&gt; ?_⟩</span></span>
+<span class="line" id="L252"><a class="ln" href="#L252">252</a><span>  <span class="keyword">let</span> N := Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.2 H n</span></span>
+<span class="line" id="L253"><a class="ln" href="#L253">253</a><span>  <span class="keyword">exact</span> (vals n).trans (congrArg (fun z : ℤ =&gt; (z : ℚ)) (@eulerCharacteristic_eq_of_iso</span></span>
+<span class="line" id="L254"><a class="ln" href="#L254">254</a><span>    k _ X s _ N (tensorPowModule X H n) (SheafOfModules.isCoherent_of_isInvertible k s N)</span></span>
+<span class="line" id="L255"><a class="ln" href="#L255">255</a><span>    (SheafOfModules.isCoherent_of_isInvertible k s _) (Stacks.PowerFamilyBridge.tensorPowerModuleIso X H n)))</span></span>
+<span class="line" id="L256"><a class="ln" href="#L256">256</a><span></span></span>
+<span class="line" id="L257"><a class="ln" href="#L257">257</a><span>/<span class="comment">-- The dimension of the first anticanonical section space determines all integral</span></span></span>
+<span class="line" id="L258"><a class="ln" href="#L258">258</a><span>twist Euler characteristics on smooth Fano threefolds over the original field. -/</span></span>
+<span class="line" id="L259"><a class="ln" href="#L259">259</a><span><span class="keyword">theorem</span> anticanonicalEuler_eq_of_sectionRank_eq {k : Type u} [Field k] [IsAlgClosed k] [CharZero k]</span></span>
+<span class="line" id="L260"><a class="ln" href="#L260">260</a><span>    {X Y : Scheme.{u}} (s : X ⟶ Spec (.of k)) (t : Y ⟶ Spec (.of k))</span></span>
+<span class="line" id="L261"><a class="ln" href="#L261">261</a><span>    [IsProjectiveVariety k s] [Smooth s] [IsProjectiveVariety k t] [Smooth t]</span></span>
+<span class="line" id="L262"><a class="ln" href="#L262">262</a><span>    (dx : topologicalKrullDim X = 3) (dy : topologicalKrullDim Y = 3)</span></span>
+<span class="line" id="L263"><a class="ln" href="#L263">263</a><span>    (H : X.Modules) (L : Y.Modules) [Stacks.Ample.IsInvertibleModule X H] [Stacks.Ample.IsInvertibleModule Y L]</span></span>
+<span class="line" id="L264"><a class="ln" href="#L264">264</a><span>    (hx : H ≅ sheafDual (canonicalBundle s)) (hy : L ≅ sheafDual (canonicalBundle t))</span></span>
+<span class="line" id="L265"><a class="ln" href="#L265">265</a><span>    (ax : Scheme.Modules.IsAmple X H) (ay : Scheme.Modules.IsAmple Y L)</span></span>
+<span class="line" id="L266"><a class="ln" href="#L266">266</a><span>    (rank : Module.finrank k (globalSectionsOverField k s H) = Module.finrank k (globalSectionsOverField k t L))</span></span>
+<span class="line" id="L267"><a class="ln" href="#L267">267</a><span>    (n : ℤ) : linePowerEuler s H n = linePowerEuler t L n := <span class="keyword">by</span></span></span>
+<span class="line" id="L268"><a class="ln" href="#L268">268</a><span>  obtain ⟨p, dp, ep⟩ := exists_linePowerEulerPolynomial s dx H</span></span>
+<span class="line" id="L269"><a class="ln" href="#L269">269</a><span>  obtain ⟨q, dq, eq⟩ := exists_linePowerEulerPolynomial t dy L</span></span>
+<span class="line" id="L270"><a class="ln" href="#L270">270</a><span>  obtain ⟨a, b, c, d⟩ := anticanonicalPolarizedEulerFour s dx H hx ax</span></span>
+<span class="line" id="L271"><a class="ln" href="#L271">271</a><span>  obtain ⟨e, f, g, h⟩ := anticanonicalPolarizedEulerFour t dy L hy ay</span></span>
+<span class="line" id="L272"><a class="ln" href="#L272">272</a><span>  <span class="keyword">have</span> agree (m : ℤ) (hm : m = 0 ∨ m = 1 ∨ m = -1 ∨ m = -2) :</span></span>
+<span class="line" id="L273"><a class="ln" href="#L273">273</a><span>      p.eval (m : ℚ) = q.eval (m : ℚ) := <span class="keyword">by</span></span></span>
+<span class="line" id="L274"><a class="ln" href="#L274">274</a><span>    <span class="keyword">rw</span> [ep, eq]</span></span>
+<span class="line" id="L275"><a class="ln" href="#L275">275</a><span>    rcases hm with rfl | rfl | rfl | rfl &lt;;&gt; <span class="keyword">simp</span> only [a,b,c,d,e,f,g,h,rank]</span></span>
+<span class="line" id="L276"><a class="ln" href="#L276">276</a><span>  <span class="keyword">let</span> values : Finset ℚ := {-2,-1,0,1}</span></span>
+<span class="line" id="L277"><a class="ln" href="#L277">277</a><span>  <span class="keyword">have</span> pq : p = q := <span class="keyword">by</span></span></span>
+<span class="line" id="L278"><a class="ln" href="#L278">278</a><span>    <span class="keyword">apply</span> Polynomial.eq_of_natDegree_lt_card_of_eval_eq&#x27; p q values</span></span>
+<span class="line" id="L279"><a class="ln" href="#L279">279</a><span>    · <span class="keyword">intro</span> v hv</span></span>
+<span class="line" id="L280"><a class="ln" href="#L280">280</a><span>      <span class="keyword">simp</span> only [values, Finset.mem_insert, Finset.mem_singleton] at hv</span></span>
+<span class="line" id="L281"><a class="ln" href="#L281">281</a><span>      rcases hv with rfl | rfl | rfl | rfl</span></span>
+<span class="line" id="L282"><a class="ln" href="#L282">282</a><span>      · simpa using agree (-2) (<span class="keyword">by</span> decide)</span></span>
+<span class="line" id="L283"><a class="ln" href="#L283">283</a><span>      · simpa using agree (-1) (<span class="keyword">by</span> decide)</span></span>
+<span class="line" id="L284"><a class="ln" href="#L284">284</a><span>      · simpa using agree 0 (<span class="keyword">by</span> decide)</span></span>
+<span class="line" id="L285"><a class="ln" href="#L285">285</a><span>      · simpa using agree 1 (<span class="keyword">by</span> decide)</span></span>
+<span class="line" id="L286"><a class="ln" href="#L286">286</a><span>    · <span class="keyword">have</span> size : values.card = 4 := <span class="keyword">by</span> decide</span></span>
+<span class="line" id="L287"><a class="ln" href="#L287">287</a><span>      <span class="keyword">rw</span> [size]</span></span>
+<span class="line" id="L288"><a class="ln" href="#L288">288</a><span>      omega</span></span>
+<span class="line" id="L289"><a class="ln" href="#L289">289</a><span>  <span class="keyword">have</span> values_eq := (ep n).symm.trans ((congrArg (fun r : Polynomial ℚ =&gt; r.eval (n : ℚ)) pq).trans (eq n))</span></span>
+<span class="line" id="L290"><a class="ln" href="#L290">290</a><span>  exact_mod_cast values_eq</span></span>
+<span class="line" id="L291"><a class="ln" href="#L291">291</a><span></span></span>
+<span class="line" id="L292"><a class="ln" href="#L292">292</a><span>/<span class="comment">-- Even a singular integral quartic image has the same Hilbert polynomial as a</span></span></span>
+<span class="line" id="L293"><a class="ln" href="#L293">293</a><span>smooth anticanonically polarized threefold with five independent sections. The</span></span>
+<span class="line" id="L294"><a class="ln" href="#L294">294</a><span>hypersurface sequence compares it with the actual smooth Fermat model. -/</span></span>
+<span class="line" id="L295"><a class="ln" href="#L295">295</a><span><span class="keyword">theorem</span> quarticImageEuler_eq {k : Type u} [Field k] [IsAlgClosed k] [CharZero k]</span></span>
+<span class="line" id="L296"><a class="ln" href="#L296">296</a><span>    {X Y : Scheme.{u}} (s : X ⟶ Spec (.of k)) [IsProjectiveVariety k s] [Smooth s]</span></span>
+<span class="line" id="L297"><a class="ln" href="#L297">297</a><span>    (dim : topologicalKrullDim X = 3) (H : X.Modules) [Stacks.Ample.IsInvertibleModule X H]</span></span>
+<span class="line" id="L298"><a class="ln" href="#L298">298</a><span>    (anti : H ≅ sheafDual (canonicalBundle s)) (ample : Scheme.Modules.IsAmple X H)</span></span>
+<span class="line" id="L299"><a class="ln" href="#L299">299</a><span>    (five : Module.finrank k (globalSectionsOverField k s H) = 5)</span></span>
+<span class="line" id="L300"><a class="ln" href="#L300">300</a><span>    (i : Y ⟶ AlgebraicGeometry.Proj (polyGrading k 4)) [IsClosedImmersion i]</span></span>
+<span class="line" id="L301"><a class="ln" href="#L301">301</a><span>    (F : polyGrading k 4 4) (nz : F.val ≠ 0) (ker : i.ker = fourSpaceEquationIdeal F) (n : ℤ) :</span></span>
+<span class="line" id="L302"><a class="ln" href="#L302">302</a><span>    embeddedTwistEuler i n = linePowerEuler s H n := <span class="keyword">by</span></span></span>
+<span class="line" id="L303"><a class="ln" href="#L303">303</a><span>  <span class="keyword">let</span> E := fermatQuarticEquation k</span></span>
+<span class="line" id="L304"><a class="ln" href="#L304">304</a><span>  <span class="keyword">let</span> a := (quarticAuxiliaryIdeal E).subschemeι</span></span>
+<span class="line" id="L305"><a class="ln" href="#L305">305</a><span>  <span class="keyword">let</span> t := a ≫ projToSpecCoeff k 4</span></span>
+<span class="line" id="L306"><a class="ln" href="#L306">306</a><span>  <span class="keyword">let</span> L := restrictedTwist a 1</span></span>
+<span class="line" id="L307"><a class="ln" href="#L307">307</a><span>  obtain ⟨enz, smooth⟩ := fermatQuarticEquation_smooth k</span></span>
+<span class="line" id="L308"><a class="ln" href="#L308">308</a><span>  obtain ⟨proj, sm, _, dimZ, _, inv, _, _, _, ⟨iso⟩, aL, _, cube, _⟩ :=</span></span>
+<span class="line" id="L309"><a class="ln" href="#L309">309</a><span>    smoothQuarticThreefoldStatement_proved k _ a E enz (quarticAuxiliaryIdeal E).ker_subschemeι smooth</span></span>
+<span class="line" id="L310"><a class="ln" href="#L310">310</a><span>  letI : IsProjectiveVariety k t := proj</span></span>
+<span class="line" id="L311"><a class="ln" href="#L311">311</a><span>  letI : Smooth t := sm</span></span>
+<span class="line" id="L312"><a class="ln" href="#L312">312</a><span>  letI : Stacks.Ample.IsInvertibleModule _ L := inv</span></span>
+<span class="line" id="L313"><a class="ln" href="#L313">313</a><span>  <span class="keyword">have</span> vol := anticanonicalVolume_eq_twice_sections_sub_six t dimZ L iso.symm aL</span></span>
+<span class="line" id="L314"><a class="ln" href="#L314">314</a><span>  change selfIntersectionNumber k t (𝟙 _) 3 dimZ.le L = 4 at cube</span></span>
+<span class="line" id="L315"><a class="ln" href="#L315">315</a><span>  <span class="keyword">have</span> rank : Module.finrank k (globalSectionsOverField k t L) = 5 := <span class="keyword">by</span> omega</span></span>
+<span class="line" id="L316"><a class="ln" href="#L316">316</a><span>  obtain ⟨e, tri⟩ := presentation_of_kernel i (fourSpaceEquationIdeal F) ker</span></span>
+<span class="line" id="L317"><a class="ln" href="#L317">317</a><span>  calc</span></span>
+<span class="line" id="L318"><a class="ln" href="#L318">318</a><span>    embeddedTwistEuler i n = embeddedTwistEuler (fourSpaceEquationIdeal F).subschemeι n :=</span></span>
+<span class="line" id="L319"><a class="ln" href="#L319">319</a><span>      embeddedTwistEuler_eq_of_overIso e _ i tri n</span></span>
+<span class="line" id="L320"><a class="ln" href="#L320">320</a><span>    _ = embeddedTwistEuler a n := (equationTwistEuler_sub F nz n).trans (equationTwistEuler_sub E enz n).symm</span></span>
+<span class="line" id="L321"><a class="ln" href="#L321">321</a><span>    _ = linePowerEuler t L n := @eulerCharacteristic_eq_of_iso k _ _ t _ (restrictedTwist a n)</span></span>
+<span class="line" id="L322"><a class="ln" href="#L322">322</a><span>      (tensorPowModule _ L n) (embeddedTwist_coherent a n) (SheafOfModules.isCoherent_of_isInvertible k t _)</span></span>
+<span class="line" id="L323"><a class="ln" href="#L323">323</a><span>      (restrictedTwistIsoPolarizationPower a L (Iso.refl _) n)</span></span>
+<span class="line" id="L324"><a class="ln" href="#L324">324</a><span>    _ = linePowerEuler s H n := anticanonicalEuler_eq_of_sectionRank_eq t s dimZ dim L H</span></span>
+<span class="line" id="L325"><a class="ln" href="#L325">325</a><span>      iso.symm anti aL ample (rank.trans five.symm) n</span></span>
+<span class="line" id="L326"><a class="ln" href="#L326">326</a><span></span></span>
+<span class="line" id="L327"><a class="ln" href="#L327">327</a><span>/<span class="comment">-- In the five-section case a supplied finite degree-one image map is an actual</span></span></span>
+<span class="line" id="L328"><a class="ln" href="#L328">328</a><span>isomorphism over its image, and its composite with the inclusion is a closed immersion.</span></span>
+<span class="line" id="L329"><a class="ln" href="#L329">329</a><span>The integral image is recovered as a quartic before its smoothness is known. -/</span></span>
+<span class="line" id="L330"><a class="ln" href="#L330">330</a><span><span class="keyword">theorem</span> genusThree_degreeOne_isClosedImmersion {k : Type u} [Field k] [IsAlgClosed k] [CharZero k]</span></span>
+<span class="line" id="L331"><a class="ln" href="#L331">331</a><span>    {X Y : Scheme.{u}} [IsIntegral X] [IsIntegral Y]</span></span>
+<span class="line" id="L332"><a class="ln" href="#L332">332</a><span>    (i : Y ⟶ AlgebraicGeometry.Proj (polyGrading k 4)) [IsClosedImmersion i]</span></span>
+<span class="line" id="L333"><a class="ln" href="#L333">333</a><span>    (f : X ⟶ Y) [IsFinite f] [IsDominant f]</span></span>
+<span class="line" id="L334"><a class="ln" href="#L334">334</a><span>    (s : X ⟶ Spec (.of k)) [IsProjectiveVariety k s] [Smooth s] (dx : topologicalKrullDim X = 3)</span></span>
+<span class="line" id="L335"><a class="ln" href="#L335">335</a><span>    (tri : f ≫ (i ≫ projToSpecCoeff k 4) = s)</span></span>
+<span class="line" id="L336"><a class="ln" href="#L336">336</a><span>    (H : X.Modules) [Stacks.Ample.IsInvertibleModule X H] (anti : H ≅ sheafDual (canonicalBundle s))</span></span>
+<span class="line" id="L337"><a class="ln" href="#L337">337</a><span>    (ample : Scheme.Modules.IsAmple X H) (pol : (Scheme.Modules.pullback f).obj (restrictedTwist i 1) ≅ H)</span></span>
+<span class="line" id="L338"><a class="ln" href="#L338">338</a><span>    (five : Module.finrank k (globalSectionsOverField k s H) = 5) (one : degreeOver f = 1) :</span></span>
+<span class="line" id="L339"><a class="ln" href="#L339">339</a><span>    IsIso f ∧ IsClosedImmersion (f ≫ i) := <span class="keyword">by</span></span></span>
+<span class="line" id="L340"><a class="ln" href="#L340">340</a><span>  subst s</span></span>
+<span class="line" id="L341"><a class="ln" href="#L341">341</a><span>  <span class="keyword">let</span> q := i ≫ projToSpecCoeff k 4</span></span>
+<span class="line" id="L342"><a class="ln" href="#L342">342</a><span>  <span class="keyword">let</span> L := restrictedTwist i 1</span></span>
+<span class="line" id="L343"><a class="ln" href="#L343">343</a><span>  letI : IsProper q := inferInstanceAs (IsProper (i ≫ projToSpecCoeff k 4))</span></span>
+<span class="line" id="L344"><a class="ln" href="#L344">344</a><span>  letI : Stacks.Ample.IsInvertibleModule Y L := doubleQuadricTwistInvertible i 1</span></span>
+<span class="line" id="L345"><a class="ln" href="#L345">345</a><span>  letI : Stacks.Ample.IsInvertibleModule X ((Scheme.Modules.pullback f).obj L) := isInvertible_pullbackObj f L</span></span>
+<span class="line" id="L346"><a class="ln" href="#L346">346</a><span>  letI : IsSchemeTheoreticallyDominant f := IsSchemeTheoreticallyDominant.of_isDominant f</span></span>
+<span class="line" id="L347"><a class="ln" href="#L347">347</a><span>  <span class="keyword">have</span> dy := (topologicalKrullDim_eq_of_isFinite_of_isDominant f).symm.trans dx</span></span>
+<span class="line" id="L348"><a class="ln" href="#L348">348</a><span>  <span class="keyword">have</span> prod := anticanonicalImage_degree_product (f ≫ q) dx q dy f rfl L H pol anti ample</span></span>
+<span class="line" id="L349"><a class="ln" href="#L349">349</a><span>  <span class="keyword">have</span> cube : selfIntersectionNumber k q (𝟙 _) 3 dy.le L = 4 := <span class="keyword">by</span></span></span>
+<span class="line" id="L350"><a class="ln" href="#L350">350</a><span>    change Module.finrank k (globalSectionsOverField k (f ≫ q) H) = 5 at five</span></span>
+<span class="line" id="L351"><a class="ln" href="#L351">351</a><span>    <span class="keyword">rw</span> [one, five] at prod</span></span>
+<span class="line" id="L352"><a class="ln" href="#L352">352</a><span>    norm_num at prod</span></span>
+<span class="line" id="L353"><a class="ln" href="#L353">353</a><span>    <span class="keyword">exact</span> prod</span></span>
+<span class="line" id="L354"><a class="ln" href="#L354">354</a><span>  obtain ⟨F, nz, ker⟩ := exists_equation_of_embedded_cube i dy 4 cube</span></span>
+<span class="line" id="L355"><a class="ln" href="#L355">355</a><span>  <span class="keyword">have</span> aL : Scheme.Modules.IsAmple Y L := Scheme.Modules.isAmple_modulePullback_of_isClosedImmersion i _</span></span>
+<span class="line" id="L356"><a class="ln" href="#L356">356</a><span>    ((Stacks.PowerFamilyBridge.modulesIsAmple_iff_isAmple _ _).2 (Stacks.ProjectiveSpace.isAmple_twistingSheaf_one k 4))</span></span>
+<span class="line" id="L357"><a class="ln" href="#L357">357</a><span>  letI : IsIso f := <span class="keyword">by</span></span></span>
+<span class="line" id="L358"><a class="ln" href="#L358">358</a><span>    <span class="keyword">apply</span> finite_isIso_of_eventual_twistEuler_eq q f L aL 0</span></span>
+<span class="line" id="L359"><a class="ln" href="#L359">359</a><span>    <span class="keyword">intro</span> n _</span></span>
+<span class="line" id="L360"><a class="ln" href="#L360">360</a><span>    <span class="keyword">let</span> E := tensorPowModule Y L (n : ℤ)</span></span>
+<span class="line" id="L361"><a class="ln" href="#L361">361</a><span>    <span class="keyword">let</span> V := (Scheme.Modules.pullback f).obj E</span></span>
+<span class="line" id="L362"><a class="ln" href="#L362">362</a><span>    <span class="keyword">let</span> W := tensorPowModule X H (n : ℤ)</span></span>
+<span class="line" id="L363"><a class="ln" href="#L363">363</a><span>    letI : E.IsCoherent := SheafOfModules.isCoherent_of_isInvertible k q E</span></span>
+<span class="line" id="L364"><a class="ln" href="#L364">364</a><span>    letI : Stacks.Ample.IsInvertibleModule X V := isInvertible_pullbackObj f E</span></span>
+<span class="line" id="L365"><a class="ln" href="#L365">365</a><span>    letI : V.IsCoherent := SheafOfModules.isCoherent_of_isInvertible k (f ≫ q) V</span></span>
+<span class="line" id="L366"><a class="ln" href="#L366">366</a><span>    letI : W.IsCoherent := SheafOfModules.isCoherent_of_isInvertible k (f ≫ q) W</span></span>
+<span class="line" id="L367"><a class="ln" href="#L367">367</a><span>    <span class="keyword">let</span> e : V ≅ W :=</span></span>
+<span class="line" id="L368"><a class="ln" href="#L368">368</a><span>      Stacks.AlgebraicGeometry.HyperplaneTwistSequence.pullbackTensorPowModuleIntIso f L (n : ℤ) ≪≫</span></span>
+<span class="line" id="L369"><a class="ln" href="#L369">369</a><span>        Stacks.AlgebraicGeometry.HyperplaneTwistSequence.tensorPowModuleIsoOfIsoInt X _ H pol n</span></span>
+<span class="line" id="L370"><a class="ln" href="#L370">370</a><span>    <span class="keyword">have</span> l := @eulerCharacteristic_eq_of_iso k _ Y q _ (restrictedTwist i n) E (embeddedTwist_coherent i n)</span></span>
+<span class="line" id="L371"><a class="ln" href="#L371">371</a><span>      inferInstance (restrictedTwistIsoPolarizationPower i L (Iso.refl _) n)</span></span>
+<span class="line" id="L372"><a class="ln" href="#L372">372</a><span>    <span class="keyword">exact</span> l.symm.trans ((quarticImageEuler_eq (f ≫ q) dx H anti ample five i F nz ker n).trans</span></span>
+<span class="line" id="L373"><a class="ln" href="#L373">373</a><span>      (eulerCharacteristic_eq_of_iso k (f ≫ q) e).symm)</span></span>
+<span class="line" id="L374"><a class="ln" href="#L374">374</a><span>  <span class="keyword">exact</span> ⟨inferInstance, inferInstance⟩</span></span>
+<span class="line" id="L375"><a class="ln" href="#L375">375</a><span></span></span>
+<span class="line" id="L376"><a class="ln" href="#L376">376</a><span>/<span class="comment">-- A generated five-section anticanonical system has exactly the two original map</span></span></span>
+<span class="line" id="L377"><a class="ln" href="#L377">377</a><span>alternatives. In the degree-one case the supplied threefold is embedded as a quartic. -/</span></span>
+<span class="line" id="L378"><a class="ln" href="#L378">378</a><span><span class="keyword">theorem</span> genusThreeCompleteMap_of_generation {k : Type u} [Field k] [IsAlgClosed k] [CharZero k]</span></span>
+<span class="line" id="L379"><a class="ln" href="#L379">379</a><span>    {X : Scheme.{u}} (s : X ⟶ Spec (.of k)) [IsProjectiveVariety k s] [Smooth s]</span></span>
+<span class="line" id="L380"><a class="ln" href="#L380">380</a><span>    (dx : topologicalKrullDim X = 3) :</span></span>
+<span class="line" id="L381"><a class="ln" href="#L381">381</a><span>    <span class="keyword">let</span> A := sheafDual (canonicalBundle s)</span></span>
+<span class="line" id="L382"><a class="ln" href="#L382">382</a><span>    letI ha : Stacks.Ample.IsInvertibleModule X A := PanelG.threefoldAnticanonicalInvertible s dx</span></span>
+<span class="line" id="L383"><a class="ln" href="#L383">383</a><span>    <span class="keyword">let</span> a := (Stacks.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ A).2 ha</span></span>
+<span class="line" id="L384"><a class="ln" href="#L384">384</a><span>    Scheme.Modules.IsAmple X A → MMP.Mori.picardNumber s = 1 →</span></span>
+<span class="line" id="L385"><a class="ln" href="#L385">385</a><span>    IsGreatest {n : ℤ | 0 &lt; n ∧ ∃ c : X.picardGroup, X.picardClass A a = n • c} 1 →</span></span>
+<span class="line" id="L386"><a class="ln" href="#L386">386</a><span>    Module.finrank k (globalSectionsOverField k s A) = 5 →</span></span>
+<span class="line" id="L387"><a class="ln" href="#L387">387</a><span>    Stacks.ProjectiveFromSections.GeneratesStalks (id : Γ(A, ⊤) → Γ(A, ⊤)) →</span></span>
+<span class="line" id="L388"><a class="ln" href="#L388">388</a><span>    ∃ j : X ⟶ AlgebraicGeometry.Proj (polyGrading k 4), IsFinite j ∧</span></span>
+<span class="line" id="L389"><a class="ln" href="#L389">389</a><span>      j ≫ projToSpecCoeff k 4 = s ∧ Nonempty (restrictedTwist j 1 ≅ A) ∧</span></span>
+<span class="line" id="L390"><a class="ln" href="#L390">390</a><span>      Function.Bijective (pullbackSectionTop j (twistingSheaf (polyGrading k 4) 1)) ∧</span></span>
+<span class="line" id="L391"><a class="ln" href="#L391">391</a><span>      ((IsClosedImmersion j ∧ ∃ F : polyGrading k 4 4, F.val ≠ 0 ∧ j.ker = fourSpaceEquationIdeal F) ∨</span></span>
+<span class="line" id="L392"><a class="ln" href="#L392">392</a><span>       ∃ (_ : IsIntegral X) (_ : IsIntegral j.ker.subscheme) (p : X ⟶ j.ker.subscheme)</span></span>
+<span class="line" id="L393"><a class="ln" href="#L393">393</a><span>         (_ : IsFinite p) (_ : IsDominant p), p ≫ j.ker.subschemeι = j ∧ Function.Surjective p ∧ degreeOver p = 2) := <span class="keyword">by</span></span></span>
+<span class="line" id="L394"><a class="ln" href="#L394">394</a><span>  <span class="keyword">let</span> A := sheafDual (canonicalBundle s)</span></span>
+<span class="line" id="L395"><a class="ln" href="#L395">395</a><span>  letI : Stacks.Ample.IsInvertibleModule X A := PanelG.threefoldAnticanonicalInvertible s dx</span></span>
+<span class="line" id="L396"><a class="ln" href="#L396">396</a><span>  refine fun ample rho index five gen =&gt; ?_</span></span>
+<span class="line" id="L397"><a class="ln" href="#L397">397</a><span>  change Module.finrank k (globalSectionsOverField k s A) = 5 at five</span></span>
+<span class="line" id="L398"><a class="ln" href="#L398">398</a><span>  obtain ⟨m, j, count, finite, tri, ⟨pol⟩, complete, intX, intY, p, hf, hd, fac, sur, deg⟩ :=</span></span>
+<span class="line" id="L399"><a class="ln" href="#L399">399</a><span>    anticanonicalImageDegreeOfGenerationStatement_proved k X s dx ample rho index gen</span></span>
+<span class="line" id="L400"><a class="ln" href="#L400">400</a><span>  change Module.finrank k (globalSectionsOverField k s A) = m+1 at count</span></span>
+<span class="line" id="L401"><a class="ln" href="#L401">401</a><span>  <span class="keyword">have</span> hm : m = 4 := <span class="keyword">by</span> omega</span></span>
+<span class="line" id="L402"><a class="ln" href="#L402">402</a><span>  subst m</span></span>
+<span class="line" id="L403"><a class="ln" href="#L403">403</a><span>  refine ⟨j, finite, tri, ⟨pol⟩, complete, ?_⟩</span></span>
+<span class="line" id="L404"><a class="ln" href="#L404">404</a><span>  rcases deg with one | two</span></span>
+<span class="line" id="L405"><a class="ln" href="#L405">405</a><span>  · left</span></span>
+<span class="line" id="L406"><a class="ln" href="#L406">406</a><span>    letI : IsIntegral X := intX</span></span>
+<span class="line" id="L407"><a class="ln" href="#L407">407</a><span>    letI : IsIntegral j.ker.subscheme := intY</span></span>
+<span class="line" id="L408"><a class="ln" href="#L408">408</a><span>    letI : IsFinite p := hf</span></span>
+<span class="line" id="L409"><a class="ln" href="#L409">409</a><span>    letI : IsDominant p := hd</span></span>
+<span class="line" id="L410"><a class="ln" href="#L410">410</a><span>    <span class="keyword">let</span> i := j.ker.subschemeι</span></span>
+<span class="line" id="L411"><a class="ln" href="#L411">411</a><span>    letI : IsClosedImmersion i := IsClosedImmersion.instSubschemeι _</span></span>
+<span class="line" id="L412"><a class="ln" href="#L412">412</a><span>    <span class="keyword">let</span> T := twistingSheaf (polyGrading k 4) 1</span></span>
+<span class="line" id="L413"><a class="ln" href="#L413">413</a><span>    <span class="keyword">have</span> htri : p ≫ (i ≫ projToSpecCoeff k 4) = s := <span class="keyword">by</span> <span class="keyword">rw</span> [← Category.assoc, fac, tri]</span></span>
+<span class="line" id="L414"><a class="ln" href="#L414">414</a><span>    <span class="keyword">let</span> hpol : (Scheme.Modules.pullback p).obj (restrictedTwist i 1) ≅ A :=</span></span>
+<span class="line" id="L415"><a class="ln" href="#L415">415</a><span>      (Scheme.Modules.pullbackComp p i).app T ≪≫ (Scheme.Modules.pullbackCongr fac).app T ≪≫ pol</span></span>
+<span class="line" id="L416"><a class="ln" href="#L416">416</a><span>    obtain ⟨_, closed⟩ := genusThree_degreeOne_isClosedImmersion i p s dx htri A (Iso.refl _) ample hpol five one</span></span>
+<span class="line" id="L417"><a class="ln" href="#L417">417</a><span>    letI : IsClosedImmersion j := fac ▸ closed</span></span>
+<span class="line" id="L418"><a class="ln" href="#L418">418</a><span>    letI : Stacks.Ample.IsInvertibleModule X (restrictedTwist j 1) := doubleQuadricTwistInvertible j 1</span></span>
+<span class="line" id="L419"><a class="ln" href="#L419">419</a><span>    letI base : IsProjectiveVariety k (j ≫ projToSpecCoeff k 4) := tri.symm ▸ (inferInstance : IsProjectiveVariety k s)</span></span>
+<span class="line" id="L420"><a class="ln" href="#L420">420</a><span>    letI sm : Smooth (j ≫ projToSpecCoeff k 4) := tri.symm ▸ (inferInstance : Smooth s)</span></span>
+<span class="line" id="L421"><a class="ln" href="#L421">421</a><span>    <span class="keyword">have</span> v := anticanonicalVolume_eq_twice_sections_sub_six s dx A (Iso.refl _) ample</span></span>
+<span class="line" id="L422"><a class="ln" href="#L422">422</a><span>    <span class="keyword">have</span> cubeA : selfIntersectionNumber k s (𝟙 _) 3 dx.le A = 4 := <span class="keyword">by</span> omega</span></span>
+<span class="line" id="L423"><a class="ln" href="#L423">423</a><span>    <span class="keyword">have</span> cube := (intersectionNumber_eq_of_forall_iso k s (𝟙 X) 3 dx.le</span></span>
+<span class="line" id="L424"><a class="ln" href="#L424">424</a><span>      (fun _ =&gt; restrictedTwist j 1) (fun _ =&gt; A) (fun _ =&gt; ⟨pol⟩)).trans cubeA</span></span>
+<span class="line" id="L425"><a class="ln" href="#L425">425</a><span>    <span class="keyword">have</span> of_structure (t : X ⟶ Spec (.of k)) [IsProper t] (ht : t = s) :</span></span>
+<span class="line" id="L426"><a class="ln" href="#L426">426</a><span>        selfIntersectionNumber k t (𝟙 X) 3 dx.le (restrictedTwist j 1) = 4 := <span class="keyword">by</span></span></span>
+<span class="line" id="L427"><a class="ln" href="#L427">427</a><span>      subst t</span></span>
+<span class="line" id="L428"><a class="ln" href="#L428">428</a><span>      <span class="keyword">exact</span> cube</span></span>
+<span class="line" id="L429"><a class="ln" href="#L429">429</a><span>    <span class="keyword">exact</span> ⟨inferInstance, exists_equation_of_embedded_cube j dx 4 (of_structure _ tri)⟩</span></span>
+<span class="line" id="L430"><a class="ln" href="#L430">430</a><span>  · <span class="keyword">exact</span> Or.inr ⟨intX, intY, p, hf, hd, fac, sur, two⟩</span></span>
+<span class="line" id="L431"><a class="ln" href="#L431">431</a><span></span></span>
+<span class="line" id="L432"><a class="ln" href="#L432">432</a><span>/<span class="comment">-- The four-section case of a generated anticanonical system is a finite flat</span></span></span>
+<span class="line" id="L433"><a class="ln" href="#L433">433</a><span>rank-two map onto the original projective three-space, including at branch points. -/</span></span>
+<span class="line" id="L434"><a class="ln" href="#L434">434</a><span><span class="keyword">theorem</span> genusTwoCompleteMap_of_generation {k : Type u} [Field k] [IsAlgClosed k] [CharZero k]</span></span>
+<span class="line" id="L435"><a class="ln" href="#L435">435</a><span>    {X : Scheme.{u}} (s : X ⟶ Spec (.of k)) [IsProjectiveVariety k s] [Smooth s]</span></span>
+<span class="line" id="L436"><a class="ln" href="#L436">436</a><span>    (dx : topologicalKrullDim X = 3) (H : X.Modules) [Stacks.Ample.IsInvertibleModule X H]</span></span>
+<span class="line" id="L437"><a class="ln" href="#L437">437</a><span>    (anti : H ≅ sheafDual (canonicalBundle s)) (ample : Scheme.Modules.IsAmple X H)</span></span>
+<span class="line" id="L438"><a class="ln" href="#L438">438</a><span>    (four : Module.finrank k (globalSectionsOverField k s H) = 4)</span></span>
+<span class="line" id="L439"><a class="ln" href="#L439">439</a><span>    (gen : Stacks.ProjectiveFromSections.GeneratesStalks (id : Γ(H, ⊤) → Γ(H, ⊤))) :</span></span>
+<span class="line" id="L440"><a class="ln" href="#L440">440</a><span>    ∃ j : X ⟶ DoubleSolidBase k, HasCompleteDoubleSolidMap s H j := <span class="keyword">by</span></span></span>
+<span class="line" id="L441"><a class="ln" href="#L441">441</a><span>  obtain ⟨j,hf,tri,⟨pol⟩,complete⟩ := finiteCompleteMapOfGeneration s H ample 3 four gen</span></span>
+<span class="line" id="L442"><a class="ln" href="#L442">442</a><span>  <span class="keyword">let</span> P := DoubleSolidBase k</span></span>
+<span class="line" id="L443"><a class="ln" href="#L443">443</a><span>  <span class="keyword">let</span> q := projToSpecCoeff k 3</span></span>
+<span class="line" id="L444"><a class="ln" href="#L444">444</a><span>  <span class="keyword">let</span> L := doubleSolidTwist k 1</span></span>
+<span class="line" id="L445"><a class="ln" href="#L445">445</a><span>  letI : IsFinite j := hf</span></span>
+<span class="line" id="L446"><a class="ln" href="#L446">446</a><span>  letI : IsIntegral X := (inferInstance : IsVariety k s).toIsIntegral</span></span>
+<span class="line" id="L447"><a class="ln" href="#L447">447</a><span>  letI : IsIntegral P := Stacks.AlgebraicGeometry.ProjPolyChart.isIntegral_proj k 3</span></span>
+<span class="line" id="L448"><a class="ln" href="#L448">448</a><span>  letI : Stacks.Ample.IsInvertibleModule P L := doubleSolidTwistInvertible k 1</span></span>
+<span class="line" id="L449"><a class="ln" href="#L449">449</a><span>  letI : Stacks.Ample.IsInvertibleModule X ((Scheme.Modules.pullback j).obj L) := isInvertible_pullbackObj j L</span></span>
+<span class="line" id="L450"><a class="ln" href="#L450">450</a><span>  <span class="keyword">have</span> dy : topologicalKrullDim P = 3 := Stacks.ProjectiveSpace.topologicalKrullDim_proj_fin k (r := 4) (<span class="keyword">by</span> decide)</span></span>
+<span class="line" id="L451"><a class="ln" href="#L451">451</a><span>  <span class="keyword">have</span> vol := anticanonicalVolume_eq_twice_sections_sub_six s dx H anti ample</span></span>
+<span class="line" id="L452"><a class="ln" href="#L452">452</a><span>  <span class="keyword">rw</span> [four] at vol</span></span>
+<span class="line" id="L453"><a class="ln" href="#L453">453</a><span>  <span class="keyword">have</span> cH : selfIntersectionNumber k s (𝟙 X) 3 dx.le H = 2 := <span class="keyword">by</span> norm_num at vol; <span class="keyword">exact</span> vol</span></span>
+<span class="line" id="L454"><a class="ln" href="#L454">454</a><span>  <span class="keyword">have</span> cube : selfIntersectionNumber k s (𝟙 _) 3 dx.le ((Scheme.Modules.pullback j).obj L) = 2 :=</span></span>
+<span class="line" id="L455"><a class="ln" href="#L455">455</a><span>    (intersectionNumber_eq_of_forall_iso k s (𝟙 X) 3 dx.le (fun _ =&gt; (Scheme.Modules.pullback j).obj L)</span></span>
+<span class="line" id="L456"><a class="ln" href="#L456">456</a><span>      (fun _ =&gt; H) (fun _ =&gt; ⟨pol⟩)).trans cH</span></span>
+<span class="line" id="L457"><a class="ln" href="#L457">457</a><span>  letI : IsDominant j := <span class="keyword">by</span></span></span>
+<span class="line" id="L458"><a class="ln" href="#L458">458</a><span>    by_contra h</span></span>
+<span class="line" id="L459"><a class="ln" href="#L459">459</a><span>    <span class="keyword">have</span> zero := selfIntersectionNumber_pullback_eq_zero_of_not_isDominant k s q j tri 3 h (<span class="keyword">by</span> decide) dx.le dy L</span></span>
+<span class="line" id="L460"><a class="ln" href="#L460">460</a><span>    omega</span></span>
+<span class="line" id="L461"><a class="ln" href="#L461">461</a><span>  <span class="keyword">have</span> prod := selfIntersectionNumber_pullback_of_isDominant k s q j tri 3 dx dy L</span></span>
+<span class="line" id="L462"><a class="ln" href="#L462">462</a><span>  <span class="keyword">have</span> one := doubleSolidBase_hyperplaneCube k dy</span></span>
+<span class="line" id="L463"><a class="ln" href="#L463">463</a><span>  change selfIntersectionNumber k q (𝟙 _) 3 dy.le L = 1 at one</span></span>
+<span class="line" id="L464"><a class="ln" href="#L464">464</a><span>  <span class="keyword">rw</span> [cube,one,mul_one] at prod</span></span>
+<span class="line" id="L465"><a class="ln" href="#L465">465</a><span>  <span class="keyword">have</span> deg : degreeOver j = 2 := <span class="keyword">by</span> exact_mod_cast prod.symm</span></span>
+<span class="line" id="L466"><a class="ln" href="#L466">466</a><span>  letI : SmoothOfRelativeDimension 3 q := Stacks.AlgebraicGeometry.ProjPolyChart.smoothOfRelativeDimension_projToSpecCoeff k 3</span></span>
+<span class="line" id="L467"><a class="ln" href="#L467">467</a><span>  letI : Smooth q := SmoothOfRelativeDimension.smooth (n := 3) (f := q)</span></span>
+<span class="line" id="L468"><a class="ln" href="#L468">468</a><span>  letI : Flat j := doubleSolidFlat_of_finiteDominant s q j (isRegularLocalRing_stalk_of_smooth_over_field s)</span></span>
+<span class="line" id="L469"><a class="ln" href="#L469">469</a><span>    (isRegularLocalRing_stalk_of_smooth_over_field q)</span></span>
+<span class="line" id="L470"><a class="ln" href="#L470">470</a><span>  letI : Stacks.Morphisms.IsFiniteLocallyFree j :=</span></span>
+<span class="line" id="L471"><a class="ln" href="#L471">471</a><span>    (Stacks.Morphisms.isFiniteLocallyFree_iff_isFinite_flat_locallyOfFinitePresentation j).2</span></span>
+<span class="line" id="L472"><a class="ln" href="#L472">472</a><span>      ⟨inferInstance, inferInstance, inferInstance⟩</span></span>
+<span class="line" id="L473"><a class="ln" href="#L473">473</a><span>  <span class="keyword">have</span> rank := Stacks.Morphisms.isFiniteLocallyFreeOfRank_degreeOver j</span></span>
+<span class="line" id="L474"><a class="ln" href="#L474">474</a><span>  <span class="keyword">rw</span> [deg] at rank</span></span>
+<span class="line" id="L475"><a class="ln" href="#L475">475</a><span>  <span class="keyword">exact</span> ⟨j, tri, ⟨pol⟩, complete, hf, inferInstance, rank⟩</span></span>
+<span class="line" id="L476"><a class="ln" href="#L476">476</a><span></span></span>
+<span class="line" id="L477"><a class="ln" href="#L477">477</a><span><span class="keyword">end</span> FanoThreefolds.PanelE</span></span>
+<span class="line" id="L478"><a class="ln" href="#L478">478</a><span></span></span>
+<span class="line" id="L479"><a class="ln" href="#L479">479</a><span><span class="keyword">end</span></span></span></code></pre></main></body></html>

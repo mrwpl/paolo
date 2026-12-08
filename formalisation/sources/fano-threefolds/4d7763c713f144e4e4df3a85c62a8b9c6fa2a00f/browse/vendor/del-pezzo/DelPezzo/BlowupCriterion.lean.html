@@ -1,0 +1,129 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>vendor/del-pezzo/DelPezzo/BlowupCriterion.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../../../source.css"></head><body><header><a href="../../../../../../../">Birational Geometry in Lean</a><nav><a href="../../../../index.html">Source index</a> <a href="../../../../build.html">Build &amp; verification</a> <a href="../../../../source.tar.gz" download>Source archive</a> <a href="../../../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../../../index.html">Declaration index</a> · <a href="../../../../files/vendor/del-pezzo/DelPezzo/BlowupCriterion.lean">Raw source</a></p><h1>vendor/del-pezzo/DelPezzo/BlowupCriterion.lean</h1><p class="checkpoint">Accepted checkpoint fc6f8e173f0f3f6286ced2a20925c947f4568540</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> DelPezzo.BlowupCriterionEquationTransform</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span><span class="keyword">import</span> DelPezzo.BlowupCriterionTransforms</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span><span class="keyword">import</span> DelPezzo.BlowupCriterionIncidence</span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span><span class="keyword">import</span> DelPezzo.BlowupCriterionNakai</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span></span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span><span class="keyword">open</span> CategoryTheory AlgebraicGeometry TopologicalSpace</span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span><span class="keyword">open</span> Stacks.AlgebraicGeometry.ProjPolyChart (polyGrading projToSpecCoeff)</span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span><span class="keyword">open</span> MMP.Mori (Divisor)</span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span><span class="keyword">open</span> scoped BigOperators</span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span></span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span>universe u</span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span><span class="keyword">namespace</span> DelPezzo</span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span><span class="keyword">namespace</span> BlowupCriterion</span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span></span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span><span class="keyword">variable</span> {k : Type u} [Field k] [IsAlgClosed k] [CharZero k]</span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span></span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span>/<span class="comment">-- Intersection numbers of the actual strict transform of a degree-d plane</span></span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span>prime. The anticanonical degree is 3d minus its original marked multiplicities,</span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span>and the square is d² minus the sum of their squares. -/</span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span><span class="keyword">theorem</span> primeTransform_plane_intersections {B : CastelnuovoSurface k}</span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span>    {K : Divisor (polynomialPlaneSurface k).X} (hK : (polynomialPlaneSurface k).IsCanonical K)</span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span>    {L : Divisor B.X} {S : Finset (polynomialPlaneSurface k).X} {g : B.X ⟶ (polynomialPlaneSurface k).X}</span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span>    {C : MMP.Mori.PrimeDivisor (polynomialPlaneSurface k).X} {Q : MMP.Mori.PrimeDivisor B.X}</span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span>    (data : PrimeTransformData (polynomialPlaneSurface k) B K L S g C Q) :</span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span>    <span class="keyword">let</span> d := planePrimeDegree k C</span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span>    <span class="keyword">let</span> m := planeMultiplicity k C</span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span>    B.primeDegree L Q = -3*d + S.sum m ∧</span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span>      B.primeDegree (-L) Q = 3*d - S.sum m ∧</span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span>      B.primeDegree (Finsupp.single Q 1) Q = d^2 - ∑ p ∈ S, (m p)^2 := <span class="keyword">by</span></span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span>  letI : AlgebraicGeometry.IsProjectiveVariety k B.s := B.surface.1</span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span>  letI : Smooth B.s := B.surface.2.1</span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span>  letI : IsLocallyNoetherian B.X := LocallyOfFiniteType.isLocallyNoetherian B.s</span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span>  letI : IsNormal B.X := isNormal_of_isRegular B.X (isRegular_of_smooth_over_field B.s)</span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span>  letI : CompactSpace B.X := QuasiCompact.compactSpace_of_compactSpace B.s</span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span>  <span class="keyword">let</span> d := planePrimeDegree k C</span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>  <span class="keyword">let</span> m := planeMultiplicity k C</span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span>  obtain ⟨kdeg, self⟩ := planePrime_intersections k C K hK</span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span>  <span class="keyword">have</span> can : B.primeDegree L Q = -3 * d + S.sum m :=</span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span>    data.canonical.trans (congrArg (· + S.sum m) kdeg)</span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>  refine ⟨can, ?_, data.self.trans (congrArg (· - ∑ p ∈ S, (m p)^2) self)⟩</span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>  calc</span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span>    B.primeDegree (-L) Q = B.divisorPair (Finsupp.single Q 1) (-L) :=</span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span>      (B.divisorPair_single_eq_primeDegree Q (-L)).symm</span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span>    _ = -B.divisorPair (Finsupp.single Q 1) L := B.divisorPair_neg_right _ _</span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span>    _ = -(-3*d + S.sum m) := congrArg Neg.neg ((B.divisorPair_single_eq_primeDegree Q L).trans can)</span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span>    _ = _ := <span class="keyword">by</span> ring</span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span></span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span>/<span class="comment">-- Adjunction for the strict transform, with all multiplicities taken on the</span></span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span>original plane, bounds the sum of the local genus contributions. -/</span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span><span class="keyword">theorem</span> primeTransform_genus_bound {B : CastelnuovoSurface k}</span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span>    {K : Divisor (polynomialPlaneSurface k).X} (hK : (polynomialPlaneSurface k).IsCanonical K)</span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span>    {L : Divisor B.X} (hL : B.IsCanonical L)</span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span>    {S : Finset (polynomialPlaneSurface k).X} {g : B.X ⟶ (polynomialPlaneSurface k).X}</span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span>    {C : MMP.Mori.PrimeDivisor (polynomialPlaneSurface k).X} {Q : MMP.Mori.PrimeDivisor B.X}</span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span>    (data : PrimeTransformData (polynomialPlaneSurface k) B K L S g C Q) :</span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span>    ∑ p ∈ S, planeMultiplicity k C p * (planeMultiplicity k C p - 1) ≤</span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span>      (planePrimeDegree k C - 1) * (planePrimeDegree k C - 2) := <span class="keyword">by</span></span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span>  <span class="keyword">let</span> d := planePrimeDegree k C</span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span>  <span class="keyword">let</span> m := planeMultiplicity k C</span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span>  obtain ⟨can, _, sq⟩ := primeTransform_plane_intersections hK data</span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span>  <span class="keyword">have</span> adj := (B.prime_adjunction_projectiveLine_iff L hL Q).1</span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span>  change B.primeDegree L Q + B.primeDegree (Finsupp.single Q 1) Q &lt; 0 ↔</span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span>    B.primeDegree L Q + B.primeDegree (Finsupp.single Q 1) Q = -2 at adj</span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span>  <span class="keyword">have</span> low : -2 ≤ B.primeDegree L Q + B.primeDegree (Finsupp.single Q 1) Q := <span class="keyword">by</span> omega</span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span>  <span class="keyword">rw</span> [can, sq] at low</span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span>  <span class="keyword">have</span> diff : (∑ p ∈ S, m p * (m p - 1)) = (∑ p ∈ S, (m p)^2) - S.sum m := <span class="keyword">by</span></span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span>    calc</span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span>      _ = ∑ p ∈ S, ((m p)^2 - m p) := Finset.sum_congr rfl fun p _ =&gt; <span class="keyword">by</span> ring</span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span>      _ = _ := Finset.sum_sub_distrib (s := S) (fun p =&gt; (m p)^2) m</span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span>  change ∑ p ∈ S, m p * (m p - 1) ≤ (d - 1) * (d - 2)</span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span>  <span class="keyword">rw</span> [diff]</span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span>  linarith only [low]</span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span></span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span><span class="keyword">end</span> BlowupCriterion</span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span><span class="keyword">open</span> BlowupCriterion</span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span></span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span>/<span class="comment">-- Book Theorem 2.17. The blowup of the reduced union of at most eight closed</span></span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span>plane points is del Pezzo precisely for the three homogeneous incidence conditions. -/</span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span><span class="keyword">theorem</span> blowupCriterionStatement_proved : BlowupCriterionStatement.{u} := <span class="keyword">by</span></span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span>  <span class="keyword">intro</span> k _ _ _ S hp hcard</span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span>  <span class="keyword">let</span> A := polynomialPlaneSurface k</span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span>  <span class="keyword">let</span> I := OrdinaryCentres.finiteIdeal S (OrdinaryCentres.closed_finset S hp)</span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span>  <span class="keyword">let</span> s := blowUpToBase I ≫ projToSpecCoeff k 2</span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span>  <span class="keyword">have</span> hs := OrdinaryCentres.finiteBlowup_isSurface (projToSpecCoeff k 2)</span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span>    (polynomialPlane_isSmoothProjectiveIntegralSurface k) S (OrdinaryCentres.closed_finset S hp) hp</span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span>  letI : AlgebraicGeometry.IsProjectiveVariety k s := hs.1</span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span>  letI : Smooth s := hs.2.1</span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span>  letI : IsLocallyNoetherian (blowUp I) := LocallyOfFiniteType.isLocallyNoetherian s</span></span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a><span>  letI : IsNormal (blowUp I) := isNormal_of_isRegular _ (isRegular_of_smooth_over_field s)</span></span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a><span>  letI : CompactSpace (blowUp I) := QuasiCompact.compactSpace_of_compactSpace s</span></span>
+<span class="line" id="L91"><a class="ln" href="#L91">91</a><span>  change IsDelPezzoSurface s ↔ PlaneGeneralPosition k S</span></span>
+<span class="line" id="L92"><a class="ln" href="#L92">92</a><span>  obtain ⟨K, hK⟩ := A.exists_canonicalRepresentative</span></span>
+<span class="line" id="L93"><a class="ln" href="#L93">93</a><span>  obtain ⟨B, g, e, L, overBase, he, hL, classify, lift⟩ := exists_finite_prime_model A K hK S hp</span></span>
+<span class="line" id="L94"><a class="ln" href="#L94">94</a><span>  <span class="keyword">have</span> triangle : e.hom ≫ s = B.s := <span class="keyword">by</span></span></span>
+<span class="line" id="L95"><a class="ln" href="#L95">95</a><span>    <span class="keyword">exact</span> (Category.assoc e.hom (blowUpToBase I) A.s).symm.trans</span></span>
+<span class="line" id="L96"><a class="ln" href="#L96">96</a><span>      ((congrArg (· ≫ A.s) he).trans overBase)</span></span>
+<span class="line" id="L97"><a class="ln" href="#L97">97</a><span>  <span class="keyword">have</span> sq := canonicalSquareIsoSurface B.s s B.surface hs e triangle</span></span>
+<span class="line" id="L98"><a class="ln" href="#L98">98</a><span>    (planeBlowup_canonicalSquare k S (OrdinaryCentres.closed_finset S hp) hp)</span></span>
+<span class="line" id="L99"><a class="ln" href="#L99">99</a><span>  <span class="keyword">have</span> pos : 0 &lt; (9 : ℤ) - S.card := <span class="keyword">by</span> omega</span></span>
+<span class="line" id="L100"><a class="ln" href="#L100">100</a><span>  <span class="keyword">have</span> nakai := intrinsicAmple_iff_canonicalPrimeDegrees_neg B L hL sq pos</span></span>
+<span class="line" id="L101"><a class="ln" href="#L101">101</a><span>  constructor</span></span>
+<span class="line" id="L102"><a class="ln" href="#L102">102</a><span>  · rintro ⟨_, ample⟩</span></span>
+<span class="line" id="L103"><a class="ln" href="#L103">103</a><span>    <span class="keyword">have</span> upstairs := intrinsicAnticanonicalAmple_of_iso e s hs ((surface_anticanonical_iff_intrinsic s hs).1 ample)</span></span>
+<span class="line" id="L104"><a class="ln" href="#L104">104</a><span>    <span class="keyword">rw</span> [triangle] at upstairs</span></span>
+<span class="line" id="L105"><a class="ln" href="#L105">105</a><span>    <span class="keyword">have</span> neg := nakai.1 upstairs</span></span>
+<span class="line" id="L106"><a class="ln" href="#L106">106</a><span>    <span class="keyword">apply</span> generalPosition_of_planePrime_bound k S</span></span>
+<span class="line" id="L107"><a class="ln" href="#L107">107</a><span>    <span class="keyword">intro</span> C</span></span>
+<span class="line" id="L108"><a class="ln" href="#L108">108</a><span>    obtain ⟨Q, ht⟩ := lift C</span></span>
+<span class="line" id="L109"><a class="ln" href="#L109">109</a><span>    <span class="keyword">have</span> value : B.primeDegree L Q = -3 * planePrimeDegree k C + ∑ p ∈ S, planeMultiplicity k C p :=</span></span>
+<span class="line" id="L110"><a class="ln" href="#L110">110</a><span>      (primeTransform_plane_intersections hK ht).1</span></span>
+<span class="line" id="L111"><a class="ln" href="#L111">111</a><span>    <span class="keyword">have</span> := neg Q</span></span>
+<span class="line" id="L112"><a class="ln" href="#L112">112</a><span>    omega</span></span>
+<span class="line" id="L113"><a class="ln" href="#L113">113</a><span>  · <span class="keyword">intro</span> gp</span></span>
+<span class="line" id="L114"><a class="ln" href="#L114">114</a><span>    <span class="keyword">have</span> ample : IntrinsicAnticanonicalAmple B.s := <span class="keyword">by</span></span></span>
+<span class="line" id="L115"><a class="ln" href="#L115">115</a><span>      <span class="keyword">apply</span> nakai.2</span></span>
+<span class="line" id="L116"><a class="ln" href="#L116">116</a><span>      <span class="keyword">intro</span> Q</span></span>
+<span class="line" id="L117"><a class="ln" href="#L117">117</a><span>      obtain hexc | ⟨C, data⟩ := classify Q</span></span>
+<span class="line" id="L118"><a class="ln" href="#L118">118</a><span>      · <span class="keyword">rw</span> [hexc.2]; decide</span></span>
+<span class="line" id="L119"><a class="ln" href="#L119">119</a><span>      · <span class="keyword">have</span> genus := primeTransform_genus_bound hK hL data</span></span>
+<span class="line" id="L120"><a class="ln" href="#L120">120</a><span>        <span class="keyword">have</span> bound := planePrime_bound_of_generalPosition k S hcard gp C genus</span></span>
+<span class="line" id="L121"><a class="ln" href="#L121">121</a><span>        <span class="keyword">have</span> value : B.primeDegree L Q = -3 * planePrimeDegree k C + ∑ p ∈ S, planeMultiplicity k C p :=</span></span>
+<span class="line" id="L122"><a class="ln" href="#L122">122</a><span>          (primeTransform_plane_intersections hK data).1</span></span>
+<span class="line" id="L123"><a class="ln" href="#L123">123</a><span>        omega</span></span>
+<span class="line" id="L124"><a class="ln" href="#L124">124</a><span>    <span class="keyword">have</span> hback := intrinsicAnticanonicalAmple_of_iso e.symm B.s B.surface ample</span></span>
+<span class="line" id="L125"><a class="ln" href="#L125">125</a><span>    <span class="keyword">have</span> inv : e.inv ≫ B.s = s := e.inv_comp_eq.mpr triangle.symm</span></span>
+<span class="line" id="L126"><a class="ln" href="#L126">126</a><span>    <span class="keyword">rw</span> [show e.symm.hom ≫ B.s = s from inv] at hback</span></span>
+<span class="line" id="L127"><a class="ln" href="#L127">127</a><span>    <span class="keyword">exact</span> ⟨hs, (surface_anticanonical_iff_intrinsic s hs).2 hback⟩</span></span>
+<span class="line" id="L128"><a class="ln" href="#L128">128</a><span></span></span>
+<span class="line" id="L129"><a class="ln" href="#L129">129</a><span><span class="keyword">end</span> DelPezzo</span></span></code></pre></main></body></html>
