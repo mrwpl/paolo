@@ -3,9 +3,9 @@ window.FANO_GRAPH = {
   "meta": {
     "title": "The rank-one Fano proof map",
     "scope": "A curated mathematical roadmap toward the 17 deformation families of smooth complex Fano threefolds with numerical Picard number one.",
-    "snapshot": "2026-12-08T10:13:33Z · accepted source snapshot",
-    "checkpoint": "ee2ba2b291410afc15238b206391acb1e807496f",
-    "updatedAt": "2026-12-08T10:13:33Z",
+    "snapshot": "2026-12-08T13:49:04Z · accepted source snapshot",
+    "checkpoint": "2a06fe9b6bda200a42e029d6efa913a941abcd70",
+    "updatedAt": "2026-12-08T13:49:04Z",
     "fieldScope": "Final classification over ℂ. Many verified local algebraic theorems hold over algebraically closed fields of characteristic zero at arbitrary Lean universe u; the regular-pair cancellation and chart theorem hold over any field.",
     "versionPins": {
       "Lean": "v4.35.0",
@@ -53,46 +53,46 @@ window.FANO_GRAPH = {
       "Low-genus actual graded-ring presentations are verified at 917b89b. General Fano structure-sheaf vanishing is now verified without Picard-rank or index assumptions; genus bounds, higher-genus recognition and deformation certificates remain separate.",
       "The general Fano vanishing endpoint passed public-root and independently expanded checks at 7e1ccac; no fresh downloaded-source build or separately implemented kernel check is claimed."
     ],
-    "mainCheckpoint": "The original-field genus-three double-quadric-to-quartic deformation bridge, rank-one Picard comparison, general Fano vanishing, low-genus section rings and K3 sections, unconditional anticanonical maps and low-genus recognition are verified. Genus bounds, higher-genus models and the full deformation classification remain open.",
-    "bookPdfPages": 127,
-    "bookPdfSha256": "6364f9065b14e6d3647258e1fa8e8c442decc7afc750bf3dd04bfdf3a9b88adf"
+    "mainCheckpoint": "The finite-chain deformation relation and its geometric comparison rules, original-field genus-three deformation to quartics, rank-one Picard comparison, general Fano vanishing, low-genus section rings and K3 sections, unconditional anticanonical maps and low-genus recognition are verified. Numerical deformation invariance, genus bounds, higher-genus models and the full deformation classification remain open.",
+    "bookPdfPages": 128,
+    "bookPdfSha256": "af8119dd7a73b346e4c84d0c2ed78567a4d6b26a4a3010ed08f02113383311b9"
   },
   "panels": [
     {
       "id": "A",
       "title": "Whole rank-one classification",
-      "bookPage": 108,
+      "bookPage": 110,
       "description": "Overview: every arrow runs from a supporting result toward the result it helps prove. The final goal is exactly 17 deformation families."
     },
     {
       "id": "B",
       "title": "The five index-two models",
-      "bookPage": 110,
+      "bookPage": 111,
       "description": "All 27 index-two boxes are verified: the five intrinsic recognition cases, primitive degree bound, integral Picard reduction, supplied-model invariants in degrees one through five, and the recorded existence results. The weighted-sextic and Grassmannian-section coefficient opens are actual nonempty parameter loci. Connectedness and deformation-family certificates remain separate."
     },
     {
       "id": "C",
       "title": "Degree four: intrinsic recognition",
-      "bookPage": 112,
+      "bookPage": 113,
       "description": "Completed intrinsic degree-four route: remove fixed divisors, use actual regular curves and length-two tests, embed by the complete system, and identify the full two-quadric image ideal."
     },
     {
       "id": "D",
       "title": "Degree four: supplied construction",
-      "bookPage": 113,
+      "bookPage": 114,
       "description": "Completed supplied-model route: actual Cartier cuts, geometry, adjunction, numerical and Picard invariants; an explicit smooth nonempty model exists. The first quadric may be singular. Deformation-family claims remain open."
     },
     {
       "id": "E",
       "title": "The ten index-one genera",
-      "bookPage": 114,
+      "bookPage": 115,
       "description": "Unconditional anticanonical generation and the complete embedding-or-degree-two-map alternative are verified over the original field. The full genus-two package, supplied genus-three models and quartic family, and supplied genus-four/five complete intersections with nonempty smooth families are verified. Intrinsic genus-three recognition, including its smooth double-quadric alternative, is also verified. Full intrinsic genus-four quadric-cubic recognition is also verified. Full intrinsic genus-five three-quadric recognition is also verified. Genus bounds, higher-genus recognition and deformation certificates remain open. Smooth polarized anticanonical K3 sections are also verified; the additional Picard/Brill–Noether inputs for Mukai bundles remain open. Full actual anticanonical section rings in genera two through five are now verified, including both genus-three alternatives. Every intrinsic genus-three member now has an actual connected smooth proper deformation to a quartic, including the double-quadric locus; full quartic-locus connectedness is separate."
     },
     {
       "id": "F",
       "title": "Existence, exhaustion and deformation classes",
-      "bookPage": 116,
-      "description": "Close the gap between model theorems and the theorem that there are exactly seventeen deformation families."
+      "bookPage": 117,
+      "description": "Close the gap between model theorems and the theorem that there are exactly seventeen deformation families. The finite-chain deformation relation, actual fibre and base-change comparisons and its genus-three application are verified; numerical invariance and family identification remain separate."
     },
     {
       "id": "G",
@@ -4916,32 +4916,37 @@ window.FANO_GRAPH = {
     {
       "id": "deformation-relation",
       "title": "A precise deformation-equivalence relation",
-      "statement": "Define deformation equivalence using chains of smooth proper families over connected complex bases, and establish equivalence and specialization/comparison properties used by the catalogue.",
+      "statement": "The finite-chain relation generated by actual smooth proper Fano families over connected separated finite-type bases and isomorphisms over the original field is an equivalence. Actual rational fibres and their base changes satisfy the comparison rules; every intrinsic genus-three member is equivalent to an actual quartic.",
       "hypotheses": [
-        "Smooth projective complex threefolds in the intended Fano/rank-one moduli problem."
+        "The original field k is algebraically closed of characteristic zero, at arbitrary Lean universe u.",
+        "Objects retain their actual schemes and structure maps to Spec(k).",
+        "A family link uses a smooth proper morphism over a connected separated finite-type k-base and over-field isomorphisms from its actual rational fibres.",
+        "Every k-rational fibre is a smooth projective integral Fano threefold; numerical Picard, index and genus labels are not imposed in the definition."
       ],
-      "conclusion": "Define deformation equivalence using chains of smooth proper families over connected complex bases, and establish equivalence and specialization/comparison properties used by the catalogue.",
-      "status": "planned",
-      "origin": "unassigned",
+      "conclusion": "The finite-chain relation generated by actual smooth proper Fano families over connected separated finite-type bases and isomorphisms over the original field is an equivalence. Actual rational fibres and their base changes satisfy the comparison rules; every intrinsic genus-three member is equivalent to an actual quartic.",
+      "status": "verified",
+      "origin": "project",
       "panels": [
         "F"
       ],
       "family": "deformation",
-      "details": "The final theorem must specify whether it counts families or isomorphism classes. The target here is deformation classes.",
-      "leanDeclarations": [],
+      "details": "Finite chains admit length zero, reversal and concatenation. Over-field isomorphisms transport the intrinsic canonical sheaf and ampleness. Composing Cartesian squares compares actual fibres after base change; smoothness and properness are stable under pullback. The package proves the least-equivalence universal property and applies the accepted genus-three geometric family to obtain a quartic representative.",
+      "leanDeclarations": [
+        "FanoThreefolds.PanelF.API20261208.deformationRelationStatement_proved"
+      ],
       "evidence": [
         {
-          "label": "Project source and documentation records retained locally.",
-          "kind": "source"
-        },
-        {
-          "label": "Iskovskikh–Prokhorov, Fano Varieties (1999)",
-          "url": "https://link.springer.com/book/9783540614685",
-          "kind": "literature"
+          "kind": "verification",
+          "label": "Accepted source 2a06fe9: fresh task replay, public-root import, named/expanded arbitrary-universe audit and separate direct Lean invocation; matching transitive axioms propext, Classical.choice and Quot.sound."
         }
       ],
-      "caveats": [],
-      "dependencies": [],
+      "caveats": [
+        "The relation is defined on ambient schemes over k and used on Fano members. Its family condition quantifies over k-rational fibres of the original-field base.",
+        "Numerical deformation invariance, connectedness of the whole quartic locus, identification and separation of all numerical labels, and the final seventeen-family count remain separate."
+      ],
+      "dependencies": [
+        "g3-special"
+      ],
       "alternativeDependencies": []
     },
     {
