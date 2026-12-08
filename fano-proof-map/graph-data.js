@@ -3,9 +3,9 @@ window.FANO_GRAPH = {
   "meta": {
     "title": "The rank-one Fano proof map",
     "scope": "A curated mathematical roadmap toward the 17 deformation families of smooth complex Fano threefolds with numerical Picard number one.",
-    "snapshot": "2026-12-07T23:48:25Z · accepted source snapshot",
-    "checkpoint": "7e1ccac38caa8095da5cf5352138bf4d28ae5ec6",
-    "updatedAt": "2026-12-07T23:48:25Z",
+    "snapshot": "2026-12-08T03:06:07Z · accepted source snapshot",
+    "checkpoint": "4d7763c713f144e4e4df3a85c62a8b9c6fa2a00f",
+    "updatedAt": "2026-12-08T03:06:07Z",
     "fieldScope": "Final classification over ℂ. Many verified local algebraic theorems hold over algebraically closed fields of characteristic zero at arbitrary Lean universe u; the regular-pair cancellation and chart theorem hold over any field.",
     "versionPins": {
       "Lean": "v4.35.0",
@@ -53,52 +53,52 @@ window.FANO_GRAPH = {
       "Low-genus actual graded-ring presentations are verified at 917b89b. General Fano structure-sheaf vanishing is now verified without Picard-rank or index assumptions; genus bounds, higher-genus recognition and deformation certificates remain separate.",
       "The general Fano vanishing endpoint passed public-root and independently expanded checks at 7e1ccac; no fresh downloaded-source build or separately implemented kernel check is claimed."
     ],
-    "mainCheckpoint": "General Fano structure-sheaf vanishing, full low-genus section rings, smooth polarized K3 sections, unconditional anticanonical generation/map and low-genus intrinsic recognition are verified. Genus bounds, higher-genus models and deformation classification remain open.",
-    "bookPdfPages": 123,
-    "bookPdfSha256": "cc2a1a5a241087e0cb3e6325cdd5f6e6a81485980fa150578771834bbb46bf34"
+    "mainCheckpoint": "Rank-one Picard torsion-freeness and compatible numerical divisor comparison, general Fano vanishing, full low-genus section rings, smooth polarized K3 sections, unconditional anticanonical maps and low-genus recognition are verified. Genus bounds, higher-genus models and deformation classification remain open.",
+    "bookPdfPages": 124,
+    "bookPdfSha256": "94b5f1c4afe35ece431d5d4b8b909fd0e61f7bfe647e56733deb4ae6b74ccdae"
   },
   "panels": [
     {
       "id": "A",
       "title": "Whole rank-one classification",
-      "bookPage": 105,
+      "bookPage": 106,
       "description": "Overview: every arrow runs from a supporting result toward the result it helps prove. The final goal is exactly 17 deformation families."
     },
     {
       "id": "B",
       "title": "The five index-two models",
-      "bookPage": 106,
+      "bookPage": 107,
       "description": "All 27 index-two boxes are verified: the five intrinsic recognition cases, primitive degree bound, integral Picard reduction, supplied-model invariants in degrees one through five, and the recorded existence results. The weighted-sextic and Grassmannian-section coefficient opens are actual nonempty parameter loci. Connectedness and deformation-family certificates remain separate."
     },
     {
       "id": "C",
       "title": "Degree four: intrinsic recognition",
-      "bookPage": 108,
+      "bookPage": 109,
       "description": "Completed intrinsic degree-four route: remove fixed divisors, use actual regular curves and length-two tests, embed by the complete system, and identify the full two-quadric image ideal."
     },
     {
       "id": "D",
       "title": "Degree four: supplied construction",
-      "bookPage": 109,
+      "bookPage": 110,
       "description": "Completed supplied-model route: actual Cartier cuts, geometry, adjunction, numerical and Picard invariants; an explicit smooth nonempty model exists. The first quadric may be singular. Deformation-family claims remain open."
     },
     {
       "id": "E",
       "title": "The ten index-one genera",
-      "bookPage": 110,
+      "bookPage": 111,
       "description": "Unconditional anticanonical generation and the complete embedding-or-degree-two-map alternative are verified over the original field. The full genus-two package, supplied genus-three models and quartic family, and supplied genus-four/five complete intersections with nonempty smooth families are verified. Intrinsic genus-three recognition, including its smooth double-quadric alternative, is also verified. Full intrinsic genus-four quadric-cubic recognition is also verified. Full intrinsic genus-five three-quadric recognition is also verified. Genus bounds, higher-genus recognition and deformation certificates remain open. Smooth polarized anticanonical K3 sections are also verified; the additional Picard/Brill–Noether inputs for Mukai bundles remain open. Full actual anticanonical section rings in genera two through five are now verified, including both genus-three alternatives."
     },
     {
       "id": "F",
       "title": "Existence, exhaustion and deformation classes",
-      "bookPage": 112,
+      "bookPage": 113,
       "description": "Close the gap between model theorems and the theorem that there are exactly seventeen deformation families."
     },
     {
       "id": "G",
       "title": "Shared inputs and high-index cases",
       "bookPage": 72,
-      "description": "Rank-one and high-index packages, linear kernel/finite-avoidance interfaces and regular-cut adjunction/intersection interfaces are verified under their exact hypotheses. Broader reusable packages and remaining model-specific applications retain their separate status. General Fano structure-sheaf vanishing is now verified, without Picard-rank or exact-index assumptions."
+      "description": "Rank-one and high-index packages, linear kernel/finite-avoidance interfaces and regular-cut adjunction/intersection interfaces are verified under their exact hypotheses. Broader reusable packages and remaining model-specific applications retain their separate status. General Fano structure-sheaf vanishing is now verified, without Picard-rank or exact-index assumptions. Rank-one integral Picard torsion-freeness and compatible numerical divisor comparison are now verified."
     },
     {
       "id": "H",
@@ -740,36 +740,36 @@ window.FANO_GRAPH = {
     {
       "id": "picard-torsion",
       "title": "No hidden Picard torsion",
-      "statement": "For a smooth complex Fano threefold the integral Picard group is torsion-free, and its numerical quotient has the expected rank.",
+      "statement": "For a smooth projective integral Fano threefold of numerical Picard number one over its original algebraically closed characteristic-zero field, Pic(X) is isomorphic to the integers and has no torsion. Its actual numerical divisor group is additively isomorphic to Pic(X), compatibly with every invertible sheaf degree form.",
       "hypotheses": [
-        "X is a smooth projective integral threefold over an algebraically closed field k of characteristic zero.",
-        "Statements are intended at arbitrary Lean universe u unless this node explicitly restricts to ℂ.",
-        "The conventional numerical Picard number ρ(X) is one.",
-        "X is Fano: its actual anticanonical invertible sheaf ω_X⁻¹ is ample."
+        "The original field k is algebraically closed of characteristic zero, at arbitrary Lean universe u.",
+        "X is a smooth projective integral threefold over k.",
+        "The actual anticanonical invertible sheaf is ample.",
+        "The conventional numerical Picard number is one."
       ],
-      "conclusion": "For a smooth complex Fano threefold the integral Picard group is torsion-free, and its numerical quotient has the expected rank.",
-      "status": "planned",
-      "origin": "unassigned",
+      "conclusion": "For a smooth projective integral Fano threefold of numerical Picard number one over its original algebraically closed characteristic-zero field, Pic(X) is isomorphic to the integers and has no torsion. Its actual numerical divisor group is additively isomorphic to Pic(X), compatibly with every invertible sheaf degree form.",
+      "status": "verified",
+      "origin": "project",
       "panels": [
         "G"
       ],
       "family": "shared",
-      "details": "Numerical rank one alone does not identify the integral Picard group. A rigorous algebraic or topological route to torsion-freeness and comparison must be selected.",
-      "leanDeclarations": [],
+      "details": "The accepted rank-one reduction supplies an actual ample integral Picard generator H. Each line bundle class n[H] has degree form n*d_H. The numerical divisor group is precisely the integer multiples of d_H. A proper curve has positive H-degree, so this form is nonzero. Integer cancellation gives torsion-freeness and an additive Picard-to-numerical equivalence compatible with all invertible sheaves.",
+      "leanDeclarations": [
+        "FanoThreefolds.PanelG.API20261208.picardComparisonStatement_proved"
+      ],
       "evidence": [
         {
-          "label": "Project source and documentation records retained locally.",
-          "kind": "source"
-        },
-        {
-          "label": "Iskovskikh–Prokhorov, Fano Varieties (1999)",
-          "url": "https://link.springer.com/book/9783540614685",
-          "kind": "literature"
+          "kind": "verification",
+          "label": "Accepted source 4d7763c: fresh task replay, public-root import, named/expanded arbitrary-universe audit and separate direct Lean invocation; matching transitive axioms propext, Classical.choice and Quot.sound."
         }
       ],
-      "caveats": [],
+      "caveats": [
+        "Numerical Picard number one is a hypothesis; no higher-rank Picard comparison theorem is claimed.",
+        "This result does not identify deformation families. The proof consumes the existing rank-one reduction; graph arrows describe curated mathematical support rather than exhaustive kernel dependencies."
+      ],
       "dependencies": [
-        "fano-vanishing"
+        "rank-reduction"
       ],
       "alternativeDependencies": []
     },
