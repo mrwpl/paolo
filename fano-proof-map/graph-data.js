@@ -3,9 +3,9 @@ window.FANO_GRAPH = {
   "meta": {
     "title": "The rank-one Fano proof map",
     "scope": "A curated mathematical roadmap toward the 17 deformation families of smooth complex Fano threefolds with numerical Picard number one.",
-    "snapshot": "2026-12-08T13:49:04Z · accepted source snapshot",
-    "checkpoint": "2a06fe9b6bda200a42e029d6efa913a941abcd70",
-    "updatedAt": "2026-12-08T13:49:04Z",
+    "snapshot": "2026-12-09T19:50:42.385525+00:00 · accepted source snapshot",
+    "checkpoint": "2b20778cc4e1695cf8c40f8e8c747dfd48ef82eb",
+    "updatedAt": "2026-12-09T19:50:42.385525+00:00",
     "fieldScope": "Final classification over ℂ. Many verified local algebraic theorems hold over algebraically closed fields of characteristic zero at arbitrary Lean universe u; the regular-pair cancellation and chart theorem hold over any field.",
     "versionPins": {
       "Lean": "v4.35.0",
@@ -53,46 +53,46 @@ window.FANO_GRAPH = {
       "Low-genus actual graded-ring presentations are verified at 917b89b. General Fano structure-sheaf vanishing is now verified without Picard-rank or index assumptions; genus bounds, higher-genus recognition and deformation certificates remain separate.",
       "The general Fano vanishing endpoint passed public-root and independently expanded checks at 7e1ccac; no fresh downloaded-source build or separately implemented kernel check is claimed."
     ],
-    "mainCheckpoint": "The finite-chain deformation relation and its geometric comparison rules, original-field genus-three deformation to quartics, rank-one Picard comparison, general Fano vanishing, low-genus section rings and K3 sections, unconditional anticanonical maps and low-genus recognition are verified. Numerical deformation invariance, genus bounds, higher-genus models and the full deformation classification remain open.",
-    "bookPdfPages": 128,
-    "bookPdfSha256": "af8119dd7a73b346e4c84d0c2ed78567a4d6b26a4a3010ed08f02113383311b9"
+    "mainCheckpoint": "Full supplied genus-eight invariants and numerical Fano deformation invariance are verified. Different numerical labels are separated. Genus bounds, higher-genus recognition, remaining parameter loci and connected deformation-family classification remain open.",
+    "bookPdfPages": 134,
+    "bookPdfSha256": "d8fcdbe7390856aa04e70494af240eb5a93ffa238e58c641e65ef20fb946fb06"
   },
   "panels": [
     {
       "id": "A",
       "title": "Whole rank-one classification",
-      "bookPage": 110,
+      "bookPage": 116,
       "description": "Overview: every arrow runs from a supporting result toward the result it helps prove. The final goal is exactly 17 deformation families."
     },
     {
       "id": "B",
       "title": "The five index-two models",
-      "bookPage": 111,
+      "bookPage": 117,
       "description": "All 27 index-two boxes are verified: the five intrinsic recognition cases, primitive degree bound, integral Picard reduction, supplied-model invariants in degrees one through five, and the recorded existence results. The weighted-sextic and Grassmannian-section coefficient opens are actual nonempty parameter loci. Connectedness and deformation-family certificates remain separate."
     },
     {
       "id": "C",
       "title": "Degree four: intrinsic recognition",
-      "bookPage": 113,
+      "bookPage": 119,
       "description": "Completed intrinsic degree-four route: remove fixed divisors, use actual regular curves and length-two tests, embed by the complete system, and identify the full two-quadric image ideal."
     },
     {
       "id": "D",
       "title": "Degree four: supplied construction",
-      "bookPage": 114,
+      "bookPage": 120,
       "description": "Completed supplied-model route: actual Cartier cuts, geometry, adjunction, numerical and Picard invariants; an explicit smooth nonempty model exists. The first quadric may be singular. Deformation-family claims remain open."
     },
     {
       "id": "E",
       "title": "The ten index-one genera",
-      "bookPage": 115,
-      "description": "Unconditional anticanonical generation and the complete embedding-or-degree-two-map alternative are verified over the original field. The full genus-two package, supplied genus-three models and quartic family, and supplied genus-four/five complete intersections with nonempty smooth families are verified. Intrinsic genus-three recognition, including its smooth double-quadric alternative, is also verified. Full intrinsic genus-four quadric-cubic recognition is also verified. Full intrinsic genus-five three-quadric recognition is also verified. Genus bounds, higher-genus recognition and deformation certificates remain open. Smooth polarized anticanonical K3 sections are also verified; the additional Picard/Brill–Noether inputs for Mukai bundles remain open. Full actual anticanonical section rings in genera two through five are now verified, including both genus-three alternatives. Every intrinsic genus-three member now has an actual connected smooth proper deformation to a quartic, including the double-quadric locus; full quartic-locus connectedness is separate."
+      "bookPage": 121,
+      "description": "Unconditional anticanonical generation and the complete embedding-or-degree-two-map alternative are verified over the original field. The full genus-two package, supplied genus-three models and quartic family, and supplied genus-four/five complete intersections with nonempty smooth families are verified. Intrinsic genus-three recognition, including its smooth double-quadric alternative, is also verified. Full intrinsic genus-four quadric-cubic recognition is also verified. Full intrinsic genus-five three-quadric recognition is also verified. Genus bounds, higher-genus recognition and deformation certificates remain open. Smooth polarized anticanonical K3 sections are also verified; the additional Picard/Brill–Noether inputs for Mukai bundles remain open. Full actual anticanonical section rings in genera two through five are now verified, including both genus-three alternatives. Every intrinsic genus-three member now has an actual connected smooth proper deformation to a quartic, including the double-quadric locus; full quartic-locus connectedness is separate. The supplied smooth genus-eight Gr(2,6) section now has the full integral Picard, canonical, index and degree invariant package; its recognition and parameter nonemptiness remain separate."
     },
     {
       "id": "F",
       "title": "Existence, exhaustion and deformation classes",
-      "bookPage": 117,
-      "description": "Close the gap between model theorems and the theorem that there are exactly seventeen deformation families. The finite-chain deformation relation, actual fibre and base-change comparisons and its genus-three application are verified; numerical invariance and family identification remain separate."
+      "bookPage": 123,
+      "description": "The actual finite-chain deformation relation and numerical deformation invariance are verified, including integral anticanonical divisibility. Different numerical labels are also proved inequivalent. Occurrence, exhaustive recognition and connectedness within each label remain open; seventeen numerical keys alone are not seventeen proved deformation families."
     },
     {
       "id": "G",
@@ -4434,36 +4434,32 @@ window.FANO_GRAPH = {
     {
       "id": "g8-construction",
       "title": "g=8: Gr(2,6) linear section invariants",
-      "statement": "An admissible smooth model of the following form: a smooth section of Gr(2,6)⊂ℙ¹⁴ by ℙ⁹ has primitive −K=H, H³=14, Pic=ℤ[H] and ρ=1.",
+      "statement": "Every supplied smooth three-dimensional scheme cut out in projective fourteen-space by the fifteen Gr(2,6) Plücker quadrics and five independent linear forms is an integral projective Fano threefold with canonical sheaf O(-1), anticanonical H, H³=(-K)³=14, Pic=Z[H], numerical Picard number one, exact index one and genus eight.",
       "hypotheses": [
-        "Ground field ℂ; an admissible expected-dimensional smooth model in the indicated presentation is supplied."
+        "Original algebraically closed characteristic-zero field k, at arbitrary Lean universe u.",
+        "A closed immersion into P14, with entire scheme-theoretic ideal equal to the fifteen literal Plücker quadrics plus five independent linear forms.",
+        "The supplied scheme is smooth over k and has dimension three."
       ],
-      "conclusion": "An admissible smooth model of the following form: a smooth section of Gr(2,6)⊂ℙ¹⁴ by ℙ⁹ has primitive −K=H, H³=14, Pic=ℤ[H] and ρ=1.",
-      "status": "planned",
-      "origin": "unassigned",
+      "conclusion": "Every supplied smooth three-dimensional scheme cut out in projective fourteen-space by the fifteen Gr(2,6) Plücker quadrics and five independent linear forms is an integral projective Fano threefold with canonical sheaf O(-1), anticanonical H, H³=(-K)³=14, Pic=Z[H], numerical Picard number one, exact index one and genus eight.",
+      "status": "verified",
+      "origin": "project",
       "panels": [
         "E"
       ],
       "family": "index1",
-      "details": "Construction includes actual scheme, polarization, canonical bundle, intersection degree and Picard generator comparisons. The exact admissibility predicate is still to be formalised.",
-      "leanDeclarations": [],
+      "details": "The actual Grassmannian charts and a smooth regular flag give adjunction and integral Picard restriction. An explicit eight-hyperplane section has coordinate algebra k[t]/(t^14+3t^7+1), of dimension fourteen; regular-flag intersection comparison gives the cube. Positive degree on an actual proper curve proves the Picard generator has infinite order and identifies numerical rank. The primitive anticanonical class gives exact index one.",
+      "leanDeclarations": [
+        "FanoThreefolds.PanelE.API20261208.GenusEight.genusEightConstructionStatement_proved"
+      ],
       "evidence": [
         {
-          "label": "Project source and documentation records retained locally.",
-          "kind": "source"
-        },
-        {
-          "label": "De Biase–Fatighenti–Tanturri, Fano 3-folds from homogeneous vector bundles over Grassmannians",
-          "url": "https://arxiv.org/abs/2009.13382",
-          "kind": "literature"
-        },
-        {
-          "label": "Bayer–Kuznetsov–Macrì, Mukai models of Fano varieties",
-          "url": "https://arxiv.org/abs/2501.16157",
-          "kind": "literature"
+          "kind": "verification",
+          "label": "Accepted source 2b20778: exact named/expanded statement checks, public import, separate direct Lean audit and recorded fresh task replay; permitted standard-only transitive axioms."
         }
       ],
-      "caveats": [],
+      "caveats": [
+        "This is a supplied-model invariant theorem. Genus-eight intrinsic recognition, a nonempty smooth parameter locus and connectedness remain separate."
+      ],
       "dependencies": [],
       "alternativeDependencies": []
     },
@@ -4942,7 +4938,7 @@ window.FANO_GRAPH = {
       ],
       "caveats": [
         "The relation is defined on ambient schemes over k and used on Fano members. Its family condition quantifies over k-rational fibres of the original-field base.",
-        "Numerical deformation invariance, connectedness of the whole quartic locus, identification and separation of all numerical labels, and the final seventeen-family count remain separate."
+        "Numerical deformation invariance is now separately verified. Connectedness of the whole quartic locus, one deformation class per label and the final seventeen-family count remain open."
       ],
       "dependencies": [
         "g3-special"
@@ -4951,32 +4947,33 @@ window.FANO_GRAPH = {
     },
     {
       "id": "deformation-invariants",
-      "title": "Index and degree/genus are deformation invariants",
-      "statement": "Along the relevant connected smooth complex Fano families, ρ, the primitive index and the associated degree or genus are constant.",
+      "title": "Picard, index and degree/genus deformation invariance",
+      "statement": "For the actual finite-chain deformation relation, a Fano member remains Fano and its numerical Picard number, all integral anticanonical divisibilities, exact Fano index, anticanonical volume and corresponding degree/genus labels are preserved.",
       "hypotheses": [
-        "Connected smooth proper family of complex Fano threefolds in the classification setting."
+        "Original algebraically closed characteristic-zero field k, at arbitrary Lean universe u.",
+        "A smooth projective integral Fano threefold X and an actual deformation chain X ~ Z.",
+        "Family links use the accepted smooth proper Fano-family relation over connected separated finite-type k-bases; no numerical-rank-one assumption."
       ],
-      "conclusion": "Along the relevant connected smooth complex Fano families, ρ, the primitive index and the associated degree or genus are constant.",
-      "status": "planned",
-      "origin": "unassigned",
+      "conclusion": "For the actual finite-chain deformation relation, a Fano member remains Fano and its numerical Picard number, all integral anticanonical divisibilities, exact Fano index, anticanonical volume and corresponding degree/genus labels are preserved.",
+      "status": "verified",
+      "origin": "project",
       "panels": [
         "F"
       ],
       "family": "deformation",
-      "details": "Integral Picard and numerical comparison must justify the label invariance; just computing an invariant on one example is insufficient.",
-      "leanDeclarations": [],
+      "details": "Actual H2(O) vanishing extends finite sets of integral Picard classes over a completed base; simultaneous finite-type descent retains both fibre projection identities. Curve-cover, restriction-kernel and finite-class transport arguments compare ranks and integral divisibility. Relative anticanonical volume and finite-chain assembly give the complete invariant theorem.",
+      "leanDeclarations": [
+        "FanoThreefolds.PanelF.Claude20261208.deformationInvariantsStatement_proved"
+      ],
       "evidence": [
         {
-          "label": "Project source and documentation records retained locally.",
-          "kind": "source"
-        },
-        {
-          "label": "Iskovskikh–Prokhorov, Fano Varieties (1999)",
-          "url": "https://link.springer.com/book/9783540614685",
-          "kind": "literature"
+          "kind": "verification",
+          "label": "Accepted source 2b20778: exact named/expanded statement checks, public import, separate direct Lean audit and recorded fresh task replay; permitted standard-only transitive axioms."
         }
       ],
-      "caveats": [],
+      "caveats": [
+        "The family predicate quantifies over rational fibres of the original-field base. Equal labels do not imply deformation equivalence. Occurrence, exhaustion and connectedness within a label remain separate."
+      ],
       "dependencies": [
         "deformation-relation"
       ],
@@ -5143,31 +5140,31 @@ window.FANO_GRAPH = {
     {
       "id": "distinct-labels",
       "title": "Different labels are not deformation equivalent",
-      "statement": "The labels (4,1), (3,2), (2,d) for 1≤d≤5 and (1,g) for g∈{2,…,10,12} give distinct deformation classes.",
+      "statement": "Fano threefolds with different actual Picard/index/degree labels cannot be deformation equivalent. The conventional rank-one keys (4,1), (3,2), (2,d) for 1≤d≤5 and (1,2g−2) for g∈{2,…,10,12} form a set of cardinality seventeen and are pairwise separated whenever their geometric members are supplied.",
       "hypotheses": [
-        "Smooth complex rank-one Fano threefolds assigned their primitive index and degree/genus labels."
+        "Original algebraically closed characteristic-zero field k, at arbitrary Lean universe u.",
+        "Actual Fano members with numerical labels defined from their actual Picard number, exact integral index and anticanonical volume."
       ],
-      "conclusion": "The labels (4,1), (3,2), (2,d) for 1≤d≤5 and (1,g) for g∈{2,…,10,12} give distinct deformation classes.",
-      "status": "planned",
-      "origin": "unassigned",
+      "conclusion": "Fano threefolds with different actual Picard/index/degree labels cannot be deformation equivalent. The conventional rank-one keys (4,1), (3,2), (2,d) for 1≤d≤5 and (1,2g−2) for g∈{2,…,10,12} form a set of cardinality seventeen and are pairwise separated whenever their geometric members are supplied.",
+      "status": "verified",
+      "origin": "project",
       "panels": [
         "F"
       ],
       "family": "deformation",
-      "details": "Use primitive index and the relevant degree/genus together; anticanonical volume alone can coincide across indices.",
-      "leanDeclarations": [],
+      "details": "Deformation invariance transports each label. Uniqueness of numerical Picard number, greatest positive anticanonical divisor and volume, with nonzero index cancelling r³, forces equality. The seventeen-key cardinality is a separate finite computation. For index one the stored second key is volume 2g−2, not genus g.",
+      "leanDeclarations": [
+        "FanoThreefolds.PanelF.Claude20261208.distinctLabelsStatement_proved"
+      ],
       "evidence": [
         {
-          "label": "Project source and documentation records retained locally.",
-          "kind": "source"
-        },
-        {
-          "label": "Iskovskikh–Prokhorov, Fano Varieties (1999)",
-          "url": "https://link.springer.com/book/9783540614685",
-          "kind": "literature"
+          "kind": "verification",
+          "label": "Accepted source 2b20778: exact named/expanded statement checks, public import, separate direct Lean audit and recorded fresh task replay; permitted standard-only transitive axioms."
         }
       ],
-      "caveats": [],
+      "caveats": [
+        "Counting numerical keys does not prove that all keys occur, that they exhaust all Fano threefolds, or that one key is one connected deformation class."
+      ],
       "dependencies": [
         "deformation-invariants"
       ],
