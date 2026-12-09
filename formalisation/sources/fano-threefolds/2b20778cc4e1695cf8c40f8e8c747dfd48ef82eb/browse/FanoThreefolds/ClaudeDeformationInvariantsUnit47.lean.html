@@ -1,0 +1,285 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FanoThreefolds/ClaudeDeformationInvariantsUnit47.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/FanoThreefolds/ClaudeDeformationInvariantsUnit47.lean">Raw source</a></p><h1>FanoThreefolds/ClaudeDeformationInvariantsUnit47.lean</h1><p class="checkpoint">Accepted checkpoint 2b20778cc4e1695cf8c40f8e8c747dfd48ef82eb</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> Mathlib.RingTheory.NoetherNormalization</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span><span class="keyword">import</span> Mathlib.RingTheory.DedekindDomain.IntegralClosure</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span><span class="keyword">import</span> Mathlib.RingTheory.KrullDimension.Polynomial</span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span><span class="keyword">import</span> Mathlib.RingTheory.Algebraic.Integral</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span><span class="keyword">import</span> Mathlib.RingTheory.Ideal.GoingDown</span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span><span class="keyword">import</span> Mathlib.RingTheory.AdicCompletion.AsTensorProduct</span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span><span class="keyword">import</span> Mathlib.RingTheory.AdicCompletion.LocalRing</span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span><span class="keyword">import</span> Mathlib.RingTheory.Jacobson.Ring</span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span><span class="keyword">import</span> Mathlib.RingTheory.FiniteStability</span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span><span class="keyword">import</span> Mathlib.RingTheory.Localization.Integer</span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span><span class="keyword">import</span> Mathlib.RingTheory.RegularLocalRing.Defs</span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span><span class="keyword">import</span> StacksFrontier.RingTheory.KrullDimension.IntegralExtension</span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span><span class="keyword">import</span> StacksFrontier.RingTheory.DedekindDomain.TFAE</span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span><span class="keyword">import</span> StacksFrontier.RingTheory.AdicCompletion.NoetherianRing.PowerSeriesSurjection</span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span><span class="keyword">import</span> StacksCore.RingTheory.Spectrum.Prime.Topology</span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span></span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span>/-!</span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span># Unit 47: commutative algebra for the curve comparison</span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span></span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span>* `exists_dedekind₄₇`: for a finitely generated domain `A₀` of dimension `≤ 1` over a field</span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span>  `k` of characteristic zero and a finite extension `L` of its fraction field, the integral closure</span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span>  of `A₀` in `L` is a Dedekind domain, of finite type over `A₀`, with fraction field `L`.</span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span>* `exists_away_lift₄₇`: an algebra map of finite type into the fraction field of a domain `R`</span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span>  factors through a localisation `R[1/d]`, `d ≠ 0` (spreading out).</span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span>* `exists_curve_cover₄₇`: given a prime `q` of a finite type `A`-algebra `A&#x27;` over a prime `p`</span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span>  of `A` with `dim A/p ≤ 1`, there is a Dedekind domain `R` finite type over `A` (a normalisation</span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span>  of the curve `V(p)` in a finite extension of its function field), with a maximal ideal over any</span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span>  given maximal `m ⊇ p`, and a map `A&#x27; → R[1/d]` over `A`.</span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span>* completion facts: the completion `Â` of a Noetherian ring at a maximal ideal is a complete</span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span>  Noetherian local ring with a prime over every prime contained in `m`, and every subalgebra of</span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span>  `Â` has connected spectrum.</span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span>-/</span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span></span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span>set_option linter.style.haveILetI false</span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span></span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>universe u</span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span></span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelF.Claude20261208</span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span></span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span><span class="keyword">open</span> scoped nonZeroDivisors TensorProduct</span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span></span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span><span class="keyword">theorem</span> exists_dedekind₄₇ (k : Type u) [Field k] [CharZero k] (A₀ : Type u) [CommRing A₀]</span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span>    [IsDomain A₀] [Algebra k A₀] [Algebra.FiniteType k A₀] (hdim : ringKrullDim A₀ ≤ 1)</span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span>    (L : Type u) [Field L] [Algebra (FractionRing A₀) L]</span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span>    [Algebra A₀ L] [IsScalarTower A₀ (FractionRing A₀) L] [FiniteDimensional (FractionRing A₀) L] :</span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span>    IsDedekindDomain (integralClosure A₀ L) ∧ Algebra.FiniteType A₀ (integralClosure A₀ L) ∧</span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span>      IsFractionRing (integralClosure A₀ L) L := <span class="keyword">by</span></span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span>  classical</span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span>  <span class="keyword">let</span> K := FractionRing A₀</span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span>  obtain ⟨s, g, hginj, hgfin⟩ := exists_finite_inj_algHom_of_fg k A₀</span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span>  <span class="keyword">let</span> P := MvPolynomial (Fin s) k</span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span>  letI : Algebra P A₀ := g.toRingHom.toAlgebra</span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span>  haveI hPA : Module.Finite P A₀ := hgfin</span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span>  letI : Algebra P L := ((algebraMap A₀ L).comp g.toRingHom).toAlgebra</span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span>  haveI : IsScalarTower P A₀ L := IsScalarTower.of_algebraMap_eq (fun _ =&gt; rfl)</span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span>  <span class="keyword">have</span> hPinj : Function.Injective (algebraMap P A₀) := hginj</span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span>  <span class="comment">-- dimension of the polynomial ring</span></span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span>  haveI : Algebra.IsIntegral P A₀ := Algebra.IsIntegral.of_finite P A₀</span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span>  haveI : FaithfulSMul P A₀ := (faithfulSMul_iff_algebraMap_injective P A₀).2 hPinj</span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span>  <span class="keyword">have</span> hdimP : ringKrullDim P ≤ 1 := <span class="keyword">by</span></span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span>    <span class="keyword">rw</span> [Algebra.IsIntegral.ringKrullDim_eq P A₀]; <span class="keyword">exact</span> hdim</span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span>  haveI : IsDedekindDomain P :=</span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span>    Stacks.isDedekindDomain_iff_isIntegrallyClosed_ringKrullDim_le_one.2</span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span>      ⟨inferInstance, inferInstance, hdimP⟩</span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span>  <span class="comment">-- the fraction field of `P` and the finite extension `L`</span></span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span>  <span class="keyword">let</span> KP := FractionRing P</span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span>  letI : Algebra KP K := FractionRing.liftAlgebra P K</span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span>  haveI : IsScalarTower P KP K := FractionRing.isScalarTower_liftAlgebra P K</span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span>  haveI : FiniteDimensional KP K := inferInstance</span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span>  letI : Algebra KP L := ((algebraMap K L).comp (algebraMap KP K)).toAlgebra</span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span>  haveI : IsScalarTower KP K L := IsScalarTower.of_algebraMap_eq (fun _ =&gt; rfl)</span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span>  haveI : IsScalarTower P K L := IsScalarTower.of_algebraMap_eq (fun p =&gt; <span class="keyword">by</span></span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span>    <span class="keyword">rw</span> [IsScalarTower.algebraMap_apply P A₀ L, IsScalarTower.algebraMap_apply P A₀ K,</span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span>      ← IsScalarTower.algebraMap_apply A₀ K L])</span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span>  haveI : IsScalarTower P KP L := IsScalarTower.of_algebraMap_eq (fun p =&gt; <span class="keyword">by</span></span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span>    <span class="keyword">rw</span> [IsScalarTower.algebraMap_apply KP K L, ← IsScalarTower.algebraMap_apply P KP K,</span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span>      ← IsScalarTower.algebraMap_apply P K L])</span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span>  haveI : FiniteDimensional KP L := Module.Finite.trans K L</span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span>  haveI : CharZero KP := charZero_of_injective_algebraMap (algebraMap k KP).injective</span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span>  <span class="comment">-- the integral closure</span></span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span>  <span class="keyword">let</span> C := integralClosure A₀ L</span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span>  letI : Algebra P C := ((algebraMap A₀ C).comp (algebraMap P A₀)).toAlgebra</span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span>  haveI : IsScalarTower P A₀ C := IsScalarTower.of_algebraMap_eq (fun _ =&gt; rfl)</span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span>  haveI : IsScalarTower P C L := IsScalarTower.of_algebraMap_eq (fun p =&gt; rfl)</span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span>  haveI : IsIntegralClosure C P L := <span class="keyword">by</span></span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span>    refine ⟨Subtype.val_injective, fun {x} =&gt; ⟨fun hx =&gt; ?_, ?_⟩⟩</span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span>    · <span class="keyword">have</span> hx&#x27; : IsIntegral A₀ x := hx.tower_top</span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span>      <span class="keyword">exact</span> ⟨⟨x, hx&#x27;⟩, rfl⟩</span></span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a><span>    · rintro ⟨y, rfl⟩</span></span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a><span>      <span class="keyword">exact</span> isIntegral_trans (R := P) (A := A₀) _ y.2</span></span>
+<span class="line" id="L91"><a class="ln" href="#L91">91</a><span>  <span class="keyword">have</span> hded : IsDedekindDomain C := IsIntegralClosure.isDedekindDomain P KP L C</span></span>
+<span class="line" id="L92"><a class="ln" href="#L92">92</a><span>  <span class="keyword">have</span> hfinC : Module.Finite P C := IsIntegralClosure.finite P KP L C</span></span>
+<span class="line" id="L93"><a class="ln" href="#L93">93</a><span>  <span class="keyword">have</span> hfrac : IsFractionRing C L := IsIntegralClosure.isFractionRing_of_finite_extension P KP L C</span></span>
+<span class="line" id="L94"><a class="ln" href="#L94">94</a><span>  refine ⟨hded, ?_, hfrac⟩</span></span>
+<span class="line" id="L95"><a class="ln" href="#L95">95</a><span>  haveI : Module.Finite A₀ C := Module.Finite.of_restrictScalars_finite P A₀ C</span></span>
+<span class="line" id="L96"><a class="ln" href="#L96">96</a><span>  <span class="keyword">exact</span> inferInstance</span></span>
+<span class="line" id="L97"><a class="ln" href="#L97">97</a><span></span></span>
+<span class="line" id="L98"><a class="ln" href="#L98">98</a><span>/<span class="comment">-- **Spreading out.** A map of finite type `A&#x27; → Frac R` over `A` factors through `R[1/d]`. -/</span></span></span>
+<span class="line" id="L99"><a class="ln" href="#L99">99</a><span><span class="keyword">theorem</span> exists_away_lift₄₇ {R L A A&#x27; : Type u} [CommRing R] [IsDomain R] [Field L] [Algebra R L]</span></span>
+<span class="line" id="L100"><a class="ln" href="#L100">100</a><span>    [IsFractionRing R L] [CommRing A] [CommRing A&#x27;] [Algebra A A&#x27;] [Algebra.FiniteType A A&#x27;]</span></span>
+<span class="line" id="L101"><a class="ln" href="#L101">101</a><span>    (φ : A →+* R) (θ : A&#x27; →+* L) (hθ : θ.comp (algebraMap A A&#x27;) = (algebraMap R L).comp φ) :</span></span>
+<span class="line" id="L102"><a class="ln" href="#L102">102</a><span>    ∃ d : R, d ≠ 0 ∧ ∃ g : A&#x27; →+* Localization.Away d,</span></span>
+<span class="line" id="L103"><a class="ln" href="#L103">103</a><span>      g.comp (algebraMap A A&#x27;) = (algebraMap R (Localization.Away d)).comp φ := <span class="keyword">by</span></span></span>
+<span class="line" id="L104"><a class="ln" href="#L104">104</a><span>  classical</span></span>
+<span class="line" id="L105"><a class="ln" href="#L105">105</a><span>  obtain ⟨s, hs⟩ := Algebra.FiniteType.out (R := A) (A := A&#x27;)</span></span>
+<span class="line" id="L106"><a class="ln" href="#L106">106</a><span>  obtain ⟨b, hb⟩ :=</span></span>
+<span class="line" id="L107"><a class="ln" href="#L107">107</a><span>    IsLocalization.exist_integer_multiples_of_finset (nonZeroDivisors R) (s.image θ)</span></span>
+<span class="line" id="L108"><a class="ln" href="#L108">108</a><span>  <span class="keyword">let</span> d : R := (b : R)</span></span>
+<span class="line" id="L109"><a class="ln" href="#L109">109</a><span>  <span class="keyword">have</span> hd0 : d ≠ 0 := nonZeroDivisors.ne_zero b.2</span></span>
+<span class="line" id="L110"><a class="ln" href="#L110">110</a><span>  <span class="keyword">have</span> hdL : algebraMap R L d ≠ 0 :=</span></span>
+<span class="line" id="L111"><a class="ln" href="#L111">111</a><span>    IsFractionRing.to_map_ne_zero_of_mem_nonZeroDivisors b.2</span></span>
+<span class="line" id="L112"><a class="ln" href="#L112">112</a><span>  <span class="keyword">let</span> ι : Localization.Away d →+* L := IsLocalization.Away.lift d (isUnit_iff_ne_zero.2 hdL)</span></span>
+<span class="line" id="L113"><a class="ln" href="#L113">113</a><span>  <span class="keyword">have</span> hιeq : ∀ r : R, ι (algebraMap R _ r) = algebraMap R L r :=</span></span>
+<span class="line" id="L114"><a class="ln" href="#L114">114</a><span>    fun r =&gt; IsLocalization.Away.lift_eq d _ r</span></span>
+<span class="line" id="L115"><a class="ln" href="#L115">115</a><span>  <span class="keyword">have</span> hinjR : Function.Injective (algebraMap R (Localization.Away d)) :=</span></span>
+<span class="line" id="L116"><a class="ln" href="#L116">116</a><span>    IsLocalization.injective (Localization.Away d)</span></span>
+<span class="line" id="L117"><a class="ln" href="#L117">117</a><span>      (powers_le_nonZeroDivisors_of_noZeroDivisors hd0)</span></span>
+<span class="line" id="L118"><a class="ln" href="#L118">118</a><span>  <span class="keyword">have</span> hι : Function.Injective ι := <span class="keyword">by</span></span></span>
+<span class="line" id="L119"><a class="ln" href="#L119">119</a><span>    <span class="keyword">rw</span> [IsLocalization.injective_iff_map_algebraMap_eq (Submonoid.powers d)]</span></span>
+<span class="line" id="L120"><a class="ln" href="#L120">120</a><span>    <span class="keyword">intro</span> x y</span></span>
+<span class="line" id="L121"><a class="ln" href="#L121">121</a><span>    <span class="keyword">rw</span> [hιeq, hιeq]</span></span>
+<span class="line" id="L122"><a class="ln" href="#L122">122</a><span>    <span class="keyword">exact</span> ⟨fun h =&gt; <span class="keyword">by</span> <span class="keyword">rw</span> [hinjR h], fun h =&gt; <span class="keyword">by</span> <span class="keyword">rw</span> [IsFractionRing.injective R L h]⟩</span></span>
+<span class="line" id="L123"><a class="ln" href="#L123">123</a><span>  letI : Algebra A L := (θ.comp (algebraMap A A&#x27;)).toAlgebra</span></span>
+<span class="line" id="L124"><a class="ln" href="#L124">124</a><span>  letI : Algebra A (Localization.Away d) := ((algebraMap R _).comp φ).toAlgebra</span></span>
+<span class="line" id="L125"><a class="ln" href="#L125">125</a><span>  <span class="keyword">let</span> θₐ : A&#x27; →ₐ[A] L := { θ with commutes&#x27; := fun a =&gt; rfl }</span></span>
+<span class="line" id="L126"><a class="ln" href="#L126">126</a><span>  <span class="keyword">have</span> hcomm : ∀ a : A, ι (algebraMap A (Localization.Away d) a) = algebraMap A L a := <span class="keyword">by</span></span></span>
+<span class="line" id="L127"><a class="ln" href="#L127">127</a><span>    <span class="keyword">intro</span> a</span></span>
+<span class="line" id="L128"><a class="ln" href="#L128">128</a><span>    change ι (algebraMap R _ (φ a)) = θ (algebraMap A A&#x27; a)</span></span>
+<span class="line" id="L129"><a class="ln" href="#L129">129</a><span>    <span class="keyword">rw</span> [hιeq]</span></span>
+<span class="line" id="L130"><a class="ln" href="#L130">130</a><span>    <span class="keyword">exact</span> (congrArg (fun f =&gt; f a) hθ).symm</span></span>
+<span class="line" id="L131"><a class="ln" href="#L131">131</a><span>  <span class="keyword">let</span> ιₐ : Localization.Away d →ₐ[A] L := { ι with commutes&#x27; := hcomm }</span></span>
+<span class="line" id="L132"><a class="ln" href="#L132">132</a><span>  <span class="keyword">have</span> hle : θₐ.range ≤ ιₐ.range := <span class="keyword">by</span></span></span>
+<span class="line" id="L133"><a class="ln" href="#L133">133</a><span>    <span class="keyword">rw</span> [← Algebra.map_top, ← hs, ← Algebra.adjoin_image]</span></span>
+<span class="line" id="L134"><a class="ln" href="#L134">134</a><span>    refine Algebra.adjoin_le ?_</span></span>
+<span class="line" id="L135"><a class="ln" href="#L135">135</a><span>    rintro _ ⟨a, ha, rfl⟩</span></span>
+<span class="line" id="L136"><a class="ln" href="#L136">136</a><span>    obtain ⟨r, hr⟩ := hb (θ a) (Finset.mem_image_of_mem θ ha)</span></span>
+<span class="line" id="L137"><a class="ln" href="#L137">137</a><span>    refine (AlgHom.mem_range ιₐ).2</span></span>
+<span class="line" id="L138"><a class="ln" href="#L138">138</a><span>      ⟨IsLocalization.mk&#x27; (Localization.Away d) r ⟨d, Submonoid.mem_powers d⟩, ?_⟩</span></span>
+<span class="line" id="L139"><a class="ln" href="#L139">139</a><span>    <span class="keyword">have</span> h1 := IsLocalization.mk&#x27;_spec (Localization.Away d) r ⟨d, Submonoid.mem_powers d⟩</span></span>
+<span class="line" id="L140"><a class="ln" href="#L140">140</a><span>    <span class="keyword">have</span> h2 := congrArg ι h1</span></span>
+<span class="line" id="L141"><a class="ln" href="#L141">141</a><span>    <span class="keyword">rw</span> [map_mul, hιeq, hιeq] at h2</span></span>
+<span class="line" id="L142"><a class="ln" href="#L142">142</a><span>    <span class="keyword">rw</span> [hr, Algebra.smul_def] at h2</span></span>
+<span class="line" id="L143"><a class="ln" href="#L143">143</a><span>    change ι _ = θ a</span></span>
+<span class="line" id="L144"><a class="ln" href="#L144">144</a><span>    <span class="keyword">exact</span> mul_right_cancel₀ hdL (h2.trans (mul_comm _ _))</span></span>
+<span class="line" id="L145"><a class="ln" href="#L145">145</a><span>  <span class="keyword">let</span> g : A&#x27; →ₐ[A] Localization.Away d :=</span></span>
+<span class="line" id="L146"><a class="ln" href="#L146">146</a><span>    (AlgEquiv.ofInjective ιₐ hι).symm.toAlgHom.comp</span></span>
+<span class="line" id="L147"><a class="ln" href="#L147">147</a><span>      (θₐ.codRestrict ιₐ.range (fun x =&gt; hle ⟨x, rfl⟩))</span></span>
+<span class="line" id="L148"><a class="ln" href="#L148">148</a><span>  refine ⟨d, hd0, g.toRingHom, ?_⟩</span></span>
+<span class="line" id="L149"><a class="ln" href="#L149">149</a><span>  ext a</span></span>
+<span class="line" id="L150"><a class="ln" href="#L150">150</a><span>  <span class="keyword">exact</span> g.commutes a</span></span>
+<span class="line" id="L151"><a class="ln" href="#L151">151</a><span></span></span>
+<span class="line" id="L152"><a class="ln" href="#L152">152</a><span>/<span class="comment">-- **The finite cover of the curve.** -/</span></span></span>
+<span class="line" id="L153"><a class="ln" href="#L153">153</a><span><span class="keyword">theorem</span> exists_curve_cover₄₇ (k : Type u) [Field k] [CharZero k] (A : Type u) [CommRing A]</span></span>
+<span class="line" id="L154"><a class="ln" href="#L154">154</a><span>    [Algebra k A] [Algebra.FiniteType k A] (p : Ideal A) [p.IsPrime]</span></span>
+<span class="line" id="L155"><a class="ln" href="#L155">155</a><span>    (hdim : ringKrullDim (A ⧸ p) ≤ 1) (A&#x27; : Type u) [CommRing A&#x27;] [Algebra A A&#x27;]</span></span>
+<span class="line" id="L156"><a class="ln" href="#L156">156</a><span>    [Algebra.FiniteType A A&#x27;] (q : Ideal A&#x27;) [q.IsPrime] (hq : q.comap (algebraMap A A&#x27;) = p)</span></span>
+<span class="line" id="L157"><a class="ln" href="#L157">157</a><span>    (m : Ideal A) [m.IsMaximal] (hm : p ≤ m) :</span></span>
+<span class="line" id="L158"><a class="ln" href="#L158">158</a><span>    ∃ (R : Type u) (_ : CommRing R) (_ : IsDedekindDomain R) (φ : A →+* R), φ.FiniteType ∧</span></span>
+<span class="line" id="L159"><a class="ln" href="#L159">159</a><span>      (∃ M : Ideal R, M.IsMaximal ∧ M.comap φ = m) ∧</span></span>
+<span class="line" id="L160"><a class="ln" href="#L160">160</a><span>      ∃ d : R, d ≠ 0 ∧ ∃ g : A&#x27; →+* Localization.Away d,</span></span>
+<span class="line" id="L161"><a class="ln" href="#L161">161</a><span>        g.comp (algebraMap A A&#x27;) = (algebraMap R (Localization.Away d)).comp φ := <span class="keyword">by</span></span></span>
+<span class="line" id="L162"><a class="ln" href="#L162">162</a><span>  classical</span></span>
+<span class="line" id="L163"><a class="ln" href="#L163">163</a><span>  <span class="keyword">let</span> A₀ := A ⧸ p</span></span>
+<span class="line" id="L164"><a class="ln" href="#L164">164</a><span>  <span class="keyword">let</span> S := A&#x27; ⧸ q</span></span>
+<span class="line" id="L165"><a class="ln" href="#L165">165</a><span>  <span class="keyword">have</span> hpq : p ≤ q.comap (algebraMap A A&#x27;) := hq.ge</span></span>
+<span class="line" id="L166"><a class="ln" href="#L166">166</a><span>  <span class="keyword">let</span> f₀ : A₀ →+* S := Ideal.quotientMap q (algebraMap A A&#x27;) hpq</span></span>
+<span class="line" id="L167"><a class="ln" href="#L167">167</a><span>  <span class="keyword">have</span> hf₀ : Function.Injective f₀ := Ideal.quotientMap_injective&#x27; hq.le</span></span>
+<span class="line" id="L168"><a class="ln" href="#L168">168</a><span>  letI : Algebra A₀ S := f₀.toAlgebra</span></span>
+<span class="line" id="L169"><a class="ln" href="#L169">169</a><span>  haveI : IsScalarTower A A₀ S := IsScalarTower.of_algebraMap_eq (fun a =&gt; rfl)</span></span>
+<span class="line" id="L170"><a class="ln" href="#L170">170</a><span>  haveI : Algebra.FiniteType A S :=</span></span>
+<span class="line" id="L171"><a class="ln" href="#L171">171</a><span>    Algebra.FiniteType.of_surjective (Ideal.Quotient.mkₐ A q) Ideal.Quotient.mk_surjective</span></span>
+<span class="line" id="L172"><a class="ln" href="#L172">172</a><span>  haveI : Algebra.FiniteType A₀ S := Algebra.FiniteType.of_restrictScalars_finiteType A A₀ S</span></span>
+<span class="line" id="L173"><a class="ln" href="#L173">173</a><span>  haveI : Algebra.FiniteType k A₀ :=</span></span>
+<span class="line" id="L174"><a class="ln" href="#L174">174</a><span>    Algebra.FiniteType.of_surjective (Ideal.Quotient.mkₐ k p) Ideal.Quotient.mk_surjective</span></span>
+<span class="line" id="L175"><a class="ln" href="#L175">175</a><span>  <span class="keyword">let</span> F := FractionRing S</span></span>
+<span class="line" id="L176"><a class="ln" href="#L176">176</a><span>  <span class="keyword">have</span> hA₀F : Function.Injective (algebraMap A₀ F) := <span class="keyword">by</span></span></span>
+<span class="line" id="L177"><a class="ln" href="#L177">177</a><span>    <span class="keyword">rw</span> [IsScalarTower.algebraMap_eq A₀ S F]</span></span>
+<span class="line" id="L178"><a class="ln" href="#L178">178</a><span>    <span class="keyword">exact</span> (IsFractionRing.injective S F).comp hf₀</span></span>
+<span class="line" id="L179"><a class="ln" href="#L179">179</a><span>  <span class="keyword">let</span> κ : FractionRing A₀ →ₐ[A₀] F :=</span></span>
+<span class="line" id="L180"><a class="ln" href="#L180">180</a><span>    IsFractionRing.liftAlgHom (A := A₀) (g := Algebra.ofId A₀ F) hA₀F</span></span>
+<span class="line" id="L181"><a class="ln" href="#L181">181</a><span>  <span class="keyword">let</span> P := FractionRing A₀ ⊗[A₀] S</span></span>
+<span class="line" id="L182"><a class="ln" href="#L182">182</a><span>  <span class="keyword">let</span> ev : P →ₐ[A₀] F := Algebra.TensorProduct.productMap κ (IsScalarTower.toAlgHom A₀ S F)</span></span>
+<span class="line" id="L183"><a class="ln" href="#L183">183</a><span>  haveI : Nontrivial P := ev.toRingHom.domain_nontrivial</span></span>
+<span class="line" id="L184"><a class="ln" href="#L184">184</a><span>  obtain ⟨M, hM⟩ := Ideal.exists_maximal P</span></span>
+<span class="line" id="L185"><a class="ln" href="#L185">185</a><span>  <span class="keyword">let</span> L := P ⧸ M</span></span>
+<span class="line" id="L186"><a class="ln" href="#L186">186</a><span>  letI : Field L := Ideal.Quotient.field M</span></span>
+<span class="line" id="L187"><a class="ln" href="#L187">187</a><span>  haveI : Algebra.FiniteType (FractionRing A₀) L :=</span></span>
+<span class="line" id="L188"><a class="ln" href="#L188">188</a><span>    Algebra.FiniteType.of_surjective (Ideal.Quotient.mkₐ (FractionRing A₀) M)</span></span>
+<span class="line" id="L189"><a class="ln" href="#L189">189</a><span>      Ideal.Quotient.mk_surjective</span></span>
+<span class="line" id="L190"><a class="ln" href="#L190">190</a><span>  haveI : FiniteDimensional (FractionRing A₀) L :=</span></span>
+<span class="line" id="L191"><a class="ln" href="#L191">191</a><span>    finite_of_finite_type_of_isJacobsonRing (FractionRing A₀) L</span></span>
+<span class="line" id="L192"><a class="ln" href="#L192">192</a><span>  obtain ⟨hded, hft, hfrac⟩ := exists_dedekind₄₇ k A₀ hdim L</span></span>
+<span class="line" id="L193"><a class="ln" href="#L193">193</a><span>  <span class="keyword">let</span> R := integralClosure A₀ L</span></span>
+<span class="line" id="L194"><a class="ln" href="#L194">194</a><span>  <span class="keyword">let</span> φ : A →+* R := (algebraMap A₀ R).comp (Ideal.Quotient.mk p)</span></span>
+<span class="line" id="L195"><a class="ln" href="#L195">195</a><span>  <span class="keyword">have</span> hA₀L : Function.Injective (algebraMap A₀ L) := <span class="keyword">by</span></span></span>
+<span class="line" id="L196"><a class="ln" href="#L196">196</a><span>    <span class="keyword">rw</span> [IsScalarTower.algebraMap_eq A₀ (FractionRing A₀) L]</span></span>
+<span class="line" id="L197"><a class="ln" href="#L197">197</a><span>    <span class="keyword">exact</span> (algebraMap (FractionRing A₀) L).injective.comp (IsFractionRing.injective A₀ _)</span></span>
+<span class="line" id="L198"><a class="ln" href="#L198">198</a><span>  <span class="keyword">have</span> hA₀R : Function.Injective (algebraMap A₀ R) := fun a b h =&gt; hA₀L (congrArg Subtype.val h)</span></span>
+<span class="line" id="L199"><a class="ln" href="#L199">199</a><span>  refine ⟨R, inferInstance, hded, φ, ?_, ?_, ?_⟩</span></span>
+<span class="line" id="L200"><a class="ln" href="#L200">200</a><span>  · <span class="keyword">exact</span> RingHom.FiniteType.comp (RingHom.finiteType_algebraMap.2 hft)</span></span>
+<span class="line" id="L201"><a class="ln" href="#L201">201</a><span>      (RingHom.FiniteType.of_surjective _ Ideal.Quotient.mk_surjective)</span></span>
+<span class="line" id="L202"><a class="ln" href="#L202">202</a><span>  · haveI : (m.map (Ideal.Quotient.mk p)).IsMaximal :=</span></span>
+<span class="line" id="L203"><a class="ln" href="#L203">203</a><span>      Ideal.IsMaximal.map_of_surjective_of_ker_le Ideal.Quotient.mk_surjective</span></span>
+<span class="line" id="L204"><a class="ln" href="#L204">204</a><span>        (<span class="keyword">by</span> <span class="keyword">rw</span> [Ideal.mk_ker]; <span class="keyword">exact</span> hm)</span></span>
+<span class="line" id="L205"><a class="ln" href="#L205">205</a><span>    obtain ⟨Q, hQ, hQc⟩ := Ideal.exists_ideal_over_maximal_of_isIntegral (S := R)</span></span>
+<span class="line" id="L206"><a class="ln" href="#L206">206</a><span>      (m.map (Ideal.Quotient.mk p))</span></span>
+<span class="line" id="L207"><a class="ln" href="#L207">207</a><span>      (<span class="keyword">by</span> <span class="keyword">rw</span> [(RingHom.injective_iff_ker_eq_bot _).1 hA₀R]; <span class="keyword">exact</span> bot_le)</span></span>
+<span class="line" id="L208"><a class="ln" href="#L208">208</a><span>    refine ⟨Q, hQ, ?_⟩</span></span>
+<span class="line" id="L209"><a class="ln" href="#L209">209</a><span>    <span class="keyword">have</span> e1 : Q.comap φ = (Q.comap (algebraMap A₀ R)).comap (Ideal.Quotient.mk p) := rfl</span></span>
+<span class="line" id="L210"><a class="ln" href="#L210">210</a><span>    <span class="keyword">rw</span> [e1]</span></span>
+<span class="line" id="L211"><a class="ln" href="#L211">211</a><span>    change (Q.under A₀).comap (Ideal.Quotient.mk p) = m</span></span>
+<span class="line" id="L212"><a class="ln" href="#L212">212</a><span>    <span class="keyword">rw</span> [hQc, Ideal.comap_map_of_surjective _ Ideal.Quotient.mk_surjective,</span></span>
+<span class="line" id="L213"><a class="ln" href="#L213">213</a><span>      ← RingHom.ker_eq_comap_bot, Ideal.mk_ker, sup_eq_left.2 hm]</span></span>
+<span class="line" id="L214"><a class="ln" href="#L214">214</a><span>  · haveI : IsDomain R := hded.toIsDomain</span></span>
+<span class="line" id="L215"><a class="ln" href="#L215">215</a><span>    <span class="keyword">let</span> θ : A&#x27; →+* L := (Ideal.Quotient.mk M).comp</span></span>
+<span class="line" id="L216"><a class="ln" href="#L216">216</a><span>      ((Algebra.TensorProduct.includeRight : S →ₐ[A₀] P).toRingHom.comp (Ideal.Quotient.mk q))</span></span>
+<span class="line" id="L217"><a class="ln" href="#L217">217</a><span>    refine exists_away_lift₄₇ φ θ ?_</span></span>
+<span class="line" id="L218"><a class="ln" href="#L218">218</a><span>    ext a</span></span>
+<span class="line" id="L219"><a class="ln" href="#L219">219</a><span>    change Ideal.Quotient.mk M (Algebra.TensorProduct.includeRight (f₀ (Ideal.Quotient.mk p a))) =</span></span>
+<span class="line" id="L220"><a class="ln" href="#L220">220</a><span>      ((algebraMap A₀ R (Ideal.Quotient.mk p a) : R) : L)</span></span>
+<span class="line" id="L221"><a class="ln" href="#L221">221</a><span>    <span class="keyword">have</span> h1 : (Algebra.TensorProduct.includeRight : S →ₐ[A₀] P) (f₀ (Ideal.Quotient.mk p a)) =</span></span>
+<span class="line" id="L222"><a class="ln" href="#L222">222</a><span>        algebraMap A₀ P (Ideal.Quotient.mk p a) :=</span></span>
+<span class="line" id="L223"><a class="ln" href="#L223">223</a><span>      (Algebra.TensorProduct.includeRight : S →ₐ[A₀] P).commutes _</span></span>
+<span class="line" id="L224"><a class="ln" href="#L224">224</a><span>    <span class="keyword">rw</span> [h1]</span></span>
+<span class="line" id="L225"><a class="ln" href="#L225">225</a><span>    rfl</span></span>
+<span class="line" id="L226"><a class="ln" href="#L226">226</a><span></span></span>
+<span class="line" id="L227"><a class="ln" href="#L227">227</a><span>/-! ### Completion facts -/</span></span>
+<span class="line" id="L228"><a class="ln" href="#L228">228</a><span></span></span>
+<span class="line" id="L229"><a class="ln" href="#L229">229</a><span>section Completion</span></span>
+<span class="line" id="L230"><a class="ln" href="#L230">230</a><span></span></span>
+<span class="line" id="L231"><a class="ln" href="#L231">231</a><span><span class="keyword">variable</span> {A : Type u} [CommRing A] [IsNoetherianRing A] (m : Ideal A)</span></span>
+<span class="line" id="L232"><a class="ln" href="#L232">232</a><span></span></span>
+<span class="line" id="L233"><a class="ln" href="#L233">233</a><span><span class="keyword">theorem</span> completion_isMaximal₄₇ [m.IsMaximal] :</span></span>
+<span class="line" id="L234"><a class="ln" href="#L234">234</a><span>    (m.map (algebraMap A (AdicCompletion m A))).IsMaximal :=</span></span>
+<span class="line" id="L235"><a class="ln" href="#L235">235</a><span>  AdicCompletion.isMaximal_map_of_le m m le_rfl m.fg_of_isNoetherianRing</span></span>
+<span class="line" id="L236"><a class="ln" href="#L236">236</a><span></span></span>
+<span class="line" id="L237"><a class="ln" href="#L237">237</a><span><span class="keyword">theorem</span> completion_isAdicComplete₄₇ :</span></span>
+<span class="line" id="L238"><a class="ln" href="#L238">238</a><span>    IsAdicComplete (m.map (algebraMap A (AdicCompletion m A))) (AdicCompletion m A) :=</span></span>
+<span class="line" id="L239"><a class="ln" href="#L239">239</a><span>  AdicCompletion.isAdicComplete_self m m.fg_of_isNoetherianRing</span></span>
+<span class="line" id="L240"><a class="ln" href="#L240">240</a><span></span></span>
+<span class="line" id="L241"><a class="ln" href="#L241">241</a><span><span class="keyword">theorem</span> completion_isLocalRing₄₇ [m.IsMaximal] : IsLocalRing (AdicCompletion m A) := <span class="keyword">by</span></span></span>
+<span class="line" id="L242"><a class="ln" href="#L242">242</a><span>  haveI := completion_isMaximal₄₇ m</span></span>
+<span class="line" id="L243"><a class="ln" href="#L243">243</a><span>  haveI := completion_isAdicComplete₄₇ m</span></span>
+<span class="line" id="L244"><a class="ln" href="#L244">244</a><span>  <span class="keyword">exact</span> isLocalRing_of_isAdicComplete_maximal (m.map (algebraMap A (AdicCompletion m A)))</span></span>
+<span class="line" id="L245"><a class="ln" href="#L245">245</a><span></span></span>
+<span class="line" id="L246"><a class="ln" href="#L246">246</a><span><span class="keyword">theorem</span> completion_comap_maximal₄₇ [m.IsMaximal] :</span></span>
+<span class="line" id="L247"><a class="ln" href="#L247">247</a><span>    (m.map (algebraMap A (AdicCompletion m A))).comap (algebraMap A (AdicCompletion m A)) = m := <span class="keyword">by</span></span></span>
+<span class="line" id="L248"><a class="ln" href="#L248">248</a><span>  haveI := completion_isMaximal₄₇ m</span></span>
+<span class="line" id="L249"><a class="ln" href="#L249">249</a><span>  <span class="keyword">exact</span> (Ideal.IsMaximal.eq_of_le ‹m.IsMaximal›</span></span>
+<span class="line" id="L250"><a class="ln" href="#L250">250</a><span>    (Ideal.comap_ne_top _ (Ideal.IsMaximal.ne_top inferInstance)) Ideal.le_comap_map).symm</span></span>
+<span class="line" id="L251"><a class="ln" href="#L251">251</a><span></span></span>
+<span class="line" id="L252"><a class="ln" href="#L252">252</a><span>/<span class="comment">-- A prime of the completion over any prime `p ⊆ m` (going down for the flat completion). -/</span></span></span>
+<span class="line" id="L253"><a class="ln" href="#L253">253</a><span><span class="keyword">theorem</span> completion_exists_prime₄₇ [m.IsMaximal] (p : Ideal A) [p.IsPrime] (hpm : p ≤ m) :</span></span>
+<span class="line" id="L254"><a class="ln" href="#L254">254</a><span>    ∃ Q : Ideal (AdicCompletion m A), Q.IsPrime ∧</span></span>
+<span class="line" id="L255"><a class="ln" href="#L255">255</a><span>      Q.comap (algebraMap A (AdicCompletion m A)) = p := <span class="keyword">by</span></span></span>
+<span class="line" id="L256"><a class="ln" href="#L256">256</a><span>  haveI := completion_isMaximal₄₇ m</span></span>
+<span class="line" id="L257"><a class="ln" href="#L257">257</a><span>  haveI : (m.map (algebraMap A (AdicCompletion m A))).LiesOver m :=</span></span>
+<span class="line" id="L258"><a class="ln" href="#L258">258</a><span>    ⟨(completion_comap_maximal₄₇ m).symm⟩</span></span>
+<span class="line" id="L259"><a class="ln" href="#L259">259</a><span>  obtain ⟨P, -, hP, hPo⟩ := Ideal.exists_ideal_le_liesOver_of_le (p := p) (q := m)</span></span>
+<span class="line" id="L260"><a class="ln" href="#L260">260</a><span>    (m.map (algebraMap A (AdicCompletion m A))) hpm</span></span>
+<span class="line" id="L261"><a class="ln" href="#L261">261</a><span>  <span class="keyword">exact</span> ⟨P, hP, hPo.over.symm⟩</span></span>
+<span class="line" id="L262"><a class="ln" href="#L262">262</a><span></span></span>
+<span class="line" id="L263"><a class="ln" href="#L263">263</a><span><span class="keyword">end</span> Completion</span></span>
+<span class="line" id="L264"><a class="ln" href="#L264">264</a><span></span></span>
+<span class="line" id="L265"><a class="ln" href="#L265">265</a><span>/<span class="comment">-- Every subring of a local ring has connected spectrum. -/</span></span></span>
+<span class="line" id="L266"><a class="ln" href="#L266">266</a><span><span class="keyword">theorem</span> connectedSpace_subalgebra₄₇ {A B : Type u} [CommRing A] [CommRing B] [IsLocalRing B]</span></span>
+<span class="line" id="L267"><a class="ln" href="#L267">267</a><span>    [Algebra A B] (S : Subalgebra A B) : ConnectedSpace (PrimeSpectrum S) := <span class="keyword">by</span></span></span>
+<span class="line" id="L268"><a class="ln" href="#L268">268</a><span>  haveI : Nontrivial S := inferInstance</span></span>
+<span class="line" id="L269"><a class="ln" href="#L269">269</a><span>  <span class="keyword">rw</span> [PrimeSpectrum.connectedSpace_iff_isIdempotentElem]</span></span>
+<span class="line" id="L270"><a class="ln" href="#L270">270</a><span>  <span class="keyword">intro</span> e he</span></span>
+<span class="line" id="L271"><a class="ln" href="#L271">271</a><span>  <span class="keyword">have</span> he&#x27; : IsIdempotentElem (e : B) := congrArg Subtype.val he</span></span>
+<span class="line" id="L272"><a class="ln" href="#L272">272</a><span>  rcases IsLocalRing.isUnit_or_isUnit_one_sub_self (e : B) with hu | hu</span></span>
+<span class="line" id="L273"><a class="ln" href="#L273">273</a><span>  · right</span></span>
+<span class="line" id="L274"><a class="ln" href="#L274">274</a><span>    <span class="keyword">apply</span> Subtype.ext</span></span>
+<span class="line" id="L275"><a class="ln" href="#L275">275</a><span>    <span class="keyword">have</span> h := he&#x27;.eq</span></span>
+<span class="line" id="L276"><a class="ln" href="#L276">276</a><span>    <span class="keyword">have</span> : (e : B) * e = e * 1 := <span class="keyword">by</span> <span class="keyword">rw</span> [h, mul_one]</span></span>
+<span class="line" id="L277"><a class="ln" href="#L277">277</a><span>    <span class="keyword">exact</span> hu.mul_left_cancel this</span></span>
+<span class="line" id="L278"><a class="ln" href="#L278">278</a><span>  · left</span></span>
+<span class="line" id="L279"><a class="ln" href="#L279">279</a><span>    <span class="keyword">apply</span> Subtype.ext</span></span>
+<span class="line" id="L280"><a class="ln" href="#L280">280</a><span>    <span class="keyword">have</span> h := he&#x27;.eq</span></span>
+<span class="line" id="L281"><a class="ln" href="#L281">281</a><span>    <span class="keyword">have</span> : (1 - (e : B)) * e = (1 - (e : B)) * 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L282"><a class="ln" href="#L282">282</a><span>      <span class="keyword">rw</span> [sub_mul, one_mul, h, sub_self, mul_zero]</span></span>
+<span class="line" id="L283"><a class="ln" href="#L283">283</a><span>    <span class="keyword">exact</span> hu.mul_left_cancel this</span></span>
+<span class="line" id="L284"><a class="ln" href="#L284">284</a><span></span></span>
+<span class="line" id="L285"><a class="ln" href="#L285">285</a><span><span class="keyword">end</span> FanoThreefolds.PanelF.Claude20261208</span></span></code></pre></main></body></html>

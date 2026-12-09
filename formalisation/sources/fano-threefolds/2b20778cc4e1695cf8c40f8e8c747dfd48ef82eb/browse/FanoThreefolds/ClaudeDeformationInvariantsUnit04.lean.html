@@ -1,0 +1,159 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FanoThreefolds/ClaudeDeformationInvariantsUnit04.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/FanoThreefolds/ClaudeDeformationInvariantsUnit04.lean">Raw source</a></p><h1>FanoThreefolds/ClaudeDeformationInvariantsUnit04.lean</h1><p class="checkpoint">Accepted checkpoint 2b20778cc4e1695cf8c40f8e8c747dfd48ef82eb</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> FanoThreefolds.ClaudeDeformationInvariantsUnit03</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span><span class="keyword">import</span> MMP.AlgebraicGeometry.Resolution.Surface.NegativeDefinite.SurfaceMatrix</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span></span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span>/-!</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span># Unit 04: the numerical Picard number is invariant under over-field isomorphism</span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span></span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span>Actual proof.  For `e : X ≅ Z` with `e ≫ s_Z = s_X`:</span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span></span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span>* `e` maps the generic point of a proper curve to the generic point of a proper curve: the</span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span>  reduced closures are isomorphic over `e`</span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span>  (`MMP.Threefold.Resolution.exists_curveSubschemeAt_iso`, an isomorphism being an <span class="keyword">open</span></span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span>  immersion with full image), so dimension and properness transfer;</span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span>* the degree of `L` on the image curve is the degree of `e^* L` on the curve</span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span>  (`MMP.Threefold.Resolution.degreeOn_eq_of_iso_comp`, `MMP.Threefold.Resolution.degreeOn_comp`);</span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span>* hence push-forward of 1-cycles along `e` is a linear equivalence `Z₁(X)_ℝ ≃ Z₁(Z)_ℝ` carrying</span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span>  numerically trivial cycles onto numerically trivial cycles, and it descends to</span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span>  `N₁(X) ≃ N₁(Z)`; ranks agree.</span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span>-/</span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span></span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory</span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span>universe u</span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelF.Claude20261208</span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span><span class="keyword">open</span> FanoThreefolds.PanelF.API20261208</span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span></span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span>section CurveTransport</span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span></span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span><span class="keyword">variable</span> {k : Type u} [Field k] {X Z : Scheme.{u}} {sX : X ⟶ Spec (.of k)}</span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span>  {sZ : Z ⟶ Spec (.of k)}</span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span></span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span><span class="keyword">theorem</span> isProperCurve_of_iso (e : X ≅ Z) (he : e.hom ≫ sZ = sX) {x : X}</span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span>    (h : MMP.Mori.IsProperCurve sX x) : MMP.Mori.IsProperCurve sZ (e.hom x) := <span class="keyword">by</span></span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span>  obtain ⟨f, hf⟩ := MMP.Threefold.Resolution.exists_curveSubschemeAt_iso e.hom x rfl</span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span>    (fun z _ =&gt; ⟨e.inv z, Scheme.inv_hom_apply e z⟩)</span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span>  refine ⟨?_, ?_⟩</span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span>  · <span class="keyword">exact</span> ((Scheme.homeoOfIso f).isHomeomorph.topologicalKrullDim_eq).symm.trans h.dim_eq</span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>  · <span class="keyword">have</span> hP := h.isProper</span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span>    <span class="keyword">have</span> hcomp : MMP.Mori.curveSubschemeAtι (e.hom x) ≫ sZ =</span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span>        f.inv ≫ (MMP.Mori.curveSubschemeAtι x ≫ sX) := <span class="keyword">by</span></span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span>      <span class="keyword">rw</span> [← he, ← Category.assoc (MMP.Mori.curveSubschemeAtι x) e.hom sZ, ← hf]</span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>      <span class="keyword">simp</span></span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>    <span class="keyword">rw</span> [hcomp]</span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span>    infer_instance</span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span></span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span>/<span class="comment">-- The image of a proper curve under an isomorphism over `k`. -/</span></span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span><span class="keyword">noncomputable</span> <span class="keyword">def</span> curveMap (e : X ≅ Z) (he : e.hom ≫ sZ = sX) (C : MMP.Mori.ProperCurve sX) :</span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span>    MMP.Mori.ProperCurve sZ :=</span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span>  ⟨e.hom C.point, isProperCurve_of_iso e he C.isProperCurve⟩</span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span></span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span><span class="keyword">theorem</span> iso_symm_comp (e : X ≅ Z) (he : e.hom ≫ sZ = sX) : e.symm.hom ≫ sX = sZ := <span class="keyword">by</span></span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span>  <span class="keyword">rw</span> [← he]</span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span>  <span class="keyword">simp</span></span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span></span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span><span class="keyword">theorem</span> curveMap_symm_curveMap (e : X ≅ Z) (he : e.hom ≫ sZ = sX)</span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span>    (C : MMP.Mori.ProperCurve sX) :</span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span>    curveMap e.symm (iso_symm_comp e he) (curveMap e he C) = C :=</span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span>  MMP.Mori.ProperCurve.ext (Scheme.hom_inv_apply e C.point)</span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span></span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span><span class="keyword">theorem</span> curveMap_curveMap_symm (e : X ≅ Z) (he : e.hom ≫ sZ = sX)</span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span>    (D : MMP.Mori.ProperCurve sZ) :</span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span>    curveMap e he (curveMap e.symm (iso_symm_comp e he) D) = D :=</span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span>  MMP.Mori.ProperCurve.ext (Scheme.inv_hom_apply e D.point)</span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span></span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span><span class="keyword">theorem</span> degree_curveMap (e : X ≅ Z) (he : e.hom ≫ sZ = sX) (C : MMP.Mori.ProperCurve sX)</span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span>    (L : Z.Modules) [SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.2 L] :</span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span>    (curveMap e he C).degree k L = C.degree k ((Scheme.Modules.pullback e.hom).obj L) := <span class="keyword">by</span></span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span>  subst he</span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span>  obtain ⟨f, hf⟩ := MMP.Threefold.Resolution.exists_curveSubschemeAt_iso e.hom C.point rfl</span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span>    (fun z _ =&gt; ⟨e.inv z, Scheme.inv_hom_apply e z⟩)</span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span>  <span class="keyword">have</span> hC : IsProper (C.ι ≫ e.hom ≫ sZ) := C.isProperCurve.isProper</span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span>  <span class="keyword">have</span> hC&#x27; : IsProper ((C.ι ≫ e.hom) ≫ sZ) := <span class="keyword">by</span></span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span>    <span class="keyword">rw</span> [Category.assoc]</span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span>    <span class="keyword">exact</span> hC</span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span>  <span class="keyword">have</span> hD : IsProper ((curveMap e rfl C).ι ≫ sZ) := (curveMap e rfl C).isProperCurve.isProper</span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span>  <span class="keyword">have</span> h1 := MMP.Threefold.Resolution.degreeOn_eq_of_iso_comp k sZ (C.ι ≫ e.hom)</span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span>    (curveMap e rfl C).ι C.dim_le (curveMap e rfl C).dim_le f hf L</span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span>  <span class="keyword">have</span> h2 := MMP.Threefold.Resolution.degreeOn_comp k sZ e.hom C.ι C.dim_le L</span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span>  <span class="keyword">exact</span> h1.symm.trans h2</span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span></span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span><span class="keyword">theorem</span> oneCycleDegree_mapDomain (e : X ≅ Z) (he : e.hom ≫ sZ = sX) (L : Z.Modules)</span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span>    [SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.2 L]</span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span>    (c : MMP.Mori.OneCycle ℝ sX) :</span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span>    MMP.Mori.OneCycle.degree ℝ sZ L (Finsupp.mapDomain (curveMap e he) c) =</span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span>      MMP.Mori.OneCycle.degree ℝ sX ((Scheme.Modules.pullback e.hom).obj L) c := <span class="keyword">by</span></span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span>  induction c using Finsupp.induction_linear with</span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span>  | zero =&gt; <span class="keyword">simp</span></span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span>  | add a b ha hb =&gt; <span class="keyword">rw</span> [Finsupp.mapDomain_add, map_add, map_add, ha, hb]</span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span>  | single C r =&gt;</span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span>    <span class="keyword">rw</span> [Finsupp.mapDomain_single, MMP.Mori.OneCycle.degree_apply,</span></span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a><span>      MMP.Mori.OneCycle.degree_apply, Finsupp.sum_single_index (<span class="keyword">by</span> <span class="keyword">simp</span>),</span></span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a><span>      Finsupp.sum_single_index (<span class="keyword">by</span> <span class="keyword">simp</span>), degree_curveMap]</span></span>
+<span class="line" id="L91"><a class="ln" href="#L91">91</a><span></span></span>
+<span class="line" id="L92"><a class="ln" href="#L92">92</a><span><span class="keyword">theorem</span> mapDomain_mem_numericallyTrivial (e : X ≅ Z) (he : e.hom ≫ sZ = sX)</span></span>
+<span class="line" id="L93"><a class="ln" href="#L93">93</a><span>    {c : MMP.Mori.OneCycle ℝ sX} (hc : c ∈ MMP.Mori.OneCycle.numericallyTrivial sX) :</span></span>
+<span class="line" id="L94"><a class="ln" href="#L94">94</a><span>    Finsupp.mapDomain (curveMap e he) c ∈ MMP.Mori.OneCycle.numericallyTrivial sZ := <span class="keyword">by</span></span></span>
+<span class="line" id="L95"><a class="ln" href="#L95">95</a><span>  <span class="keyword">rw</span> [MMP.Mori.OneCycle.mem_numericallyTrivial] at hc ⊢</span></span>
+<span class="line" id="L96"><a class="ln" href="#L96">96</a><span>  <span class="keyword">intro</span> L _</span></span>
+<span class="line" id="L97"><a class="ln" href="#L97">97</a><span>  <span class="keyword">rw</span> [oneCycleDegree_mapDomain]</span></span>
+<span class="line" id="L98"><a class="ln" href="#L98">98</a><span>  <span class="keyword">exact</span> hc _</span></span>
+<span class="line" id="L99"><a class="ln" href="#L99">99</a><span></span></span>
+<span class="line" id="L100"><a class="ln" href="#L100">100</a><span>/<span class="comment">-- Push-forward of real 1-cycles along an isomorphism over `k`. -/</span></span></span>
+<span class="line" id="L101"><a class="ln" href="#L101">101</a><span><span class="keyword">noncomputable</span> <span class="keyword">def</span> cycleEquiv (e : X ≅ Z) (he : e.hom ≫ sZ = sX) :</span></span>
+<span class="line" id="L102"><a class="ln" href="#L102">102</a><span>    MMP.Mori.OneCycle ℝ sX ≃ₗ[ℝ] MMP.Mori.OneCycle ℝ sZ <span class="keyword">where</span></span></span>
+<span class="line" id="L103"><a class="ln" href="#L103">103</a><span>  toFun c := Finsupp.mapDomain (curveMap e he) c</span></span>
+<span class="line" id="L104"><a class="ln" href="#L104">104</a><span>  map_add&#x27; _ _ := Finsupp.mapDomain_add</span></span>
+<span class="line" id="L105"><a class="ln" href="#L105">105</a><span>  map_smul&#x27; r c := Finsupp.mapDomain_smul r c</span></span>
+<span class="line" id="L106"><a class="ln" href="#L106">106</a><span>  invFun d := Finsupp.mapDomain (curveMap e.symm (iso_symm_comp e he)) d</span></span>
+<span class="line" id="L107"><a class="ln" href="#L107">107</a><span>  left_inv c := <span class="keyword">by</span></span></span>
+<span class="line" id="L108"><a class="ln" href="#L108">108</a><span>    change Finsupp.mapDomain _ (Finsupp.mapDomain _ c) = c</span></span>
+<span class="line" id="L109"><a class="ln" href="#L109">109</a><span>    <span class="keyword">rw</span> [← Finsupp.mapDomain_comp]</span></span>
+<span class="line" id="L110"><a class="ln" href="#L110">110</a><span>    <span class="keyword">have</span> hid : (curveMap e.symm (iso_symm_comp e he) ∘ curveMap e he) = id :=</span></span>
+<span class="line" id="L111"><a class="ln" href="#L111">111</a><span>      funext fun C =&gt; curveMap_symm_curveMap e he C</span></span>
+<span class="line" id="L112"><a class="ln" href="#L112">112</a><span>    <span class="keyword">rw</span> [hid, Finsupp.mapDomain_id]</span></span>
+<span class="line" id="L113"><a class="ln" href="#L113">113</a><span>  right_inv d := <span class="keyword">by</span></span></span>
+<span class="line" id="L114"><a class="ln" href="#L114">114</a><span>    change Finsupp.mapDomain _ (Finsupp.mapDomain _ d) = d</span></span>
+<span class="line" id="L115"><a class="ln" href="#L115">115</a><span>    <span class="keyword">rw</span> [← Finsupp.mapDomain_comp]</span></span>
+<span class="line" id="L116"><a class="ln" href="#L116">116</a><span>    <span class="keyword">have</span> hid : (curveMap e he ∘ curveMap e.symm (iso_symm_comp e he)) = id :=</span></span>
+<span class="line" id="L117"><a class="ln" href="#L117">117</a><span>      funext fun D =&gt; curveMap_curveMap_symm e he D</span></span>
+<span class="line" id="L118"><a class="ln" href="#L118">118</a><span>    <span class="keyword">rw</span> [hid, Finsupp.mapDomain_id]</span></span>
+<span class="line" id="L119"><a class="ln" href="#L119">119</a><span></span></span>
+<span class="line" id="L120"><a class="ln" href="#L120">120</a><span><span class="keyword">theorem</span> picardNumber_eq_of_iso (e : X ≅ Z) (he : e.hom ≫ sZ = sX) :</span></span>
+<span class="line" id="L121"><a class="ln" href="#L121">121</a><span>    MMP.Mori.picardNumber sX = MMP.Mori.picardNumber sZ := <span class="keyword">by</span></span></span>
+<span class="line" id="L122"><a class="ln" href="#L122">122</a><span>  <span class="keyword">have</span> hmap : (MMP.Mori.OneCycle.numericallyTrivial sX).map</span></span>
+<span class="line" id="L123"><a class="ln" href="#L123">123</a><span>      (cycleEquiv e he : MMP.Mori.OneCycle ℝ sX →ₗ[ℝ] MMP.Mori.OneCycle ℝ sZ) =</span></span>
+<span class="line" id="L124"><a class="ln" href="#L124">124</a><span>      MMP.Mori.OneCycle.numericallyTrivial sZ := <span class="keyword">by</span></span></span>
+<span class="line" id="L125"><a class="ln" href="#L125">125</a><span>    <span class="keyword">apply</span> le_antisymm</span></span>
+<span class="line" id="L126"><a class="ln" href="#L126">126</a><span>    · rintro _ ⟨c, hc, rfl⟩</span></span>
+<span class="line" id="L127"><a class="ln" href="#L127">127</a><span>      <span class="keyword">exact</span> mapDomain_mem_numericallyTrivial e he hc</span></span>
+<span class="line" id="L128"><a class="ln" href="#L128">128</a><span>    · <span class="keyword">intro</span> d hd</span></span>
+<span class="line" id="L129"><a class="ln" href="#L129">129</a><span>      refine ⟨(cycleEquiv e he).symm d, ?_, (cycleEquiv e he).apply_symm_apply d⟩</span></span>
+<span class="line" id="L130"><a class="ln" href="#L130">130</a><span>      <span class="keyword">exact</span> mapDomain_mem_numericallyTrivial e.symm (iso_symm_comp e he) hd</span></span>
+<span class="line" id="L131"><a class="ln" href="#L131">131</a><span>  show (Module.rank ℝ (MMP.Mori.NumericalCurveClasses sX)).toENat =</span></span>
+<span class="line" id="L132"><a class="ln" href="#L132">132</a><span>    (Module.rank ℝ (MMP.Mori.NumericalCurveClasses sZ)).toENat</span></span>
+<span class="line" id="L133"><a class="ln" href="#L133">133</a><span>  <span class="keyword">exact</span> congrArg Cardinal.toENat</span></span>
+<span class="line" id="L134"><a class="ln" href="#L134">134</a><span>    (Submodule.Quotient.equiv _ _ (cycleEquiv e he) hmap).rank_eq</span></span>
+<span class="line" id="L135"><a class="ln" href="#L135">135</a><span></span></span>
+<span class="line" id="L136"><a class="ln" href="#L136">136</a><span><span class="keyword">end</span> CurveTransport</span></span>
+<span class="line" id="L137"><a class="ln" href="#L137">137</a><span></span></span>
+<span class="line" id="L138"><a class="ln" href="#L138">138</a><span><span class="keyword">variable</span> {k : Type u} [Field k]</span></span>
+<span class="line" id="L139"><a class="ln" href="#L139">139</a><span></span></span>
+<span class="line" id="L140"><a class="ln" href="#L140">140</a><span><span class="keyword">theorem</span> hasPicardNumber_iff_of_overIso {X Z : SchemeOverField k} (iso : OverIso X Z)</span></span>
+<span class="line" id="L141"><a class="ln" href="#L141">141</a><span>    (fX : FanoMember X) (rho : ℕ∞) : HasPicardNumber X rho ↔ HasPicardNumber Z rho := <span class="keyword">by</span></span></span>
+<span class="line" id="L142"><a class="ln" href="#L142">142</a><span>  <span class="keyword">have</span> fZ : FanoMember Z := (fano_iso_compatibility _ _ iso).1 fX</span></span>
+<span class="line" id="L143"><a class="ln" href="#L143">143</a><span>  obtain ⟨e, tri⟩ := iso</span></span>
+<span class="line" id="L144"><a class="ln" href="#L144">144</a><span>  <span class="keyword">have</span> hρ := picardNumber_eq_of_iso e tri</span></span>
+<span class="line" id="L145"><a class="ln" href="#L145">145</a><span>  obtain ⟨projX, -, -, -⟩ := fX</span></span>
+<span class="line" id="L146"><a class="ln" href="#L146">146</a><span>  obtain ⟨projZ, -, -, -⟩ := fZ</span></span>
+<span class="line" id="L147"><a class="ln" href="#L147">147</a><span>  constructor</span></span>
+<span class="line" id="L148"><a class="ln" href="#L148">148</a><span>  · rintro ⟨_, hv⟩</span></span>
+<span class="line" id="L149"><a class="ln" href="#L149">149</a><span>    <span class="keyword">exact</span> ⟨projZ, hρ.symm.trans hv⟩</span></span>
+<span class="line" id="L150"><a class="ln" href="#L150">150</a><span>  · rintro ⟨_, hv⟩</span></span>
+<span class="line" id="L151"><a class="ln" href="#L151">151</a><span>    <span class="keyword">exact</span> ⟨projX, hρ.trans hv⟩</span></span>
+<span class="line" id="L152"><a class="ln" href="#L152">152</a><span></span></span>
+<span class="line" id="L153"><a class="ln" href="#L153">153</a><span>/<span class="comment">-- All three primary invariants are unchanged by an over-field isomorphism of Fano members. -/</span></span></span>
+<span class="line" id="L154"><a class="ln" href="#L154">154</a><span><span class="keyword">theorem</span> primaryInvariantsAgree_of_overIso {X Z : SchemeOverField k} (fX : FanoMember X)</span></span>
+<span class="line" id="L155"><a class="ln" href="#L155">155</a><span>    (iso : OverIso X Z) : PrimaryInvariantsAgree X Z :=</span></span>
+<span class="line" id="L156"><a class="ln" href="#L156">156</a><span>  ⟨hasPicardNumber_iff_of_overIso iso fX, anticanonicalDivisible_iff_of_overIso iso,</span></span>
+<span class="line" id="L157"><a class="ln" href="#L157">157</a><span>    hasAnticanonicalVolume_iff_of_overIso iso⟩</span></span>
+<span class="line" id="L158"><a class="ln" href="#L158">158</a><span></span></span>
+<span class="line" id="L159"><a class="ln" href="#L159">159</a><span><span class="keyword">end</span> FanoThreefolds.PanelF.Claude20261208</span></span></code></pre></main></body></html>
