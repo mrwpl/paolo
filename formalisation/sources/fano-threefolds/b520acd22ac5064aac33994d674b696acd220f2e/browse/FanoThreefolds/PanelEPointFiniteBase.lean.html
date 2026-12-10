@@ -1,0 +1,415 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FanoThreefolds/PanelEPointFiniteBase.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/FanoThreefolds/PanelEPointFiniteBase.lean">Raw source</a></p><h1>FanoThreefolds/PanelEPointFiniteBase.lean</h1><p class="checkpoint">Accepted checkpoint b520acd22ac5064aac33994d674b696acd220f2e</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> FanoThreefolds.PanelEPointResiduals</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.AmplePullbackDatum.Composition</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.RelativelyAmple.AffineBase</span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.PicardGroup.PullbackHom</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span><span class="keyword">import</span> FanoThreefolds.DegreeOneSectionRingCohomology</span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.Divisors.ZeroSchemeExactSequenceTwistDivisor</span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span><span class="keyword">import</span> FanoThreefolds.PanelEPointCanonical</span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span><span class="keyword">import</span> FanoThreefolds.PanelEGenus</span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span></span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span>section</span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span></span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory</span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span><span class="keyword">open</span> Stacks.Ample (tensorPowModule)</span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span><span class="keyword">open</span> Stacks.SheafOfModules (schemeTensor pullbackPicardHom)</span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span>universe u</span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelE</span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span></span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span><span class="keyword">noncomputable</span> <span class="keyword">abbrev</span> pointLineClass {X : Scheme.{u}} (L : X.Modules) [i : Stacks.Ample.IsInvertibleModule X L] :=</span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span>  X.picardClass L ((Stacks.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ _).2 i)</span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span></span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span>private <span class="keyword">theorem</span> plusNefMultiple {k : Type u} [Field k] {X : Scheme.{u}} (s : X ⟶ Spec (.of k))</span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span>    [IsProjectiveVariety k s] (P N : X.Modules) [Stacks.Ample.IsInvertibleModule X P]</span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span>    [Stacks.Ample.IsInvertibleModule X N] (amp : Scheme.Modules.IsAmple X P) (nef : MMP.Mori.IsNef k s N)</span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span>    (m : ℕ) (L : X.Modules) [Stacks.Ample.IsInvertibleModule X L] (eqn : pointLineClass L = pointLineClass P + m • pointLineClass N) :</span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span>    Scheme.Modules.IsAmple X L := <span class="keyword">by</span></span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span>  induction m generalizing L with</span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span>  | zero =&gt;</span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span>    obtain ⟨e⟩ := (X.picardClass_eq_iff P L _ _).mp (<span class="keyword">by</span> simpa only [zero_smul,add_zero] using eqn.symm)</span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span>    <span class="keyword">exact</span> Scheme.Modules.isAmple_of_iso e amp</span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span>  | succ m ih =&gt;</span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span>    <span class="keyword">let</span> c := pointLineClass P + m • pointLineClass N</span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span>    <span class="keyword">let</span> M := picardRep c</span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span>    letI : Stacks.Ample.IsInvertibleModule X M := isInvertible_picardRep c</span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span>    <span class="keyword">have</span> hM : pointLineClass M = c := picardClass_picardRep c</span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span>    refine pointAmpleNef s M N L (ih M hM) nef ?_</span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>    change pointLineClass L = pointLineClass M + pointLineClass N</span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span>    <span class="keyword">rw</span> [hM,eqn,succ_nsmul]</span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span>    <span class="keyword">exact</span> (add_assoc _ _ _).symm</span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span></span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>private <span class="keyword">theorem</span> pullbackClassOfLine {V X : Scheme.{u}} (f : V ⟶ X) (H : X.Modules)</span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>    [Stacks.Ample.IsInvertibleModule X H] :</span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span>    letI := isInvertible_pullbackObj f H</span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span>    pointLineClass ((Scheme.Modules.pullback f).obj H) = pullbackPicardHom f (pointLineClass H) :=</span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span>  (Stacks.SheafOfModules.pullbackPicardHom_picardClass f H _).symm</span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span></span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span>/<span class="comment">-- A relative ample line can be made absolutely ample by a large actual</span></span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span>integral power of the pullback of an ample line from the base. -/</span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span><span class="keyword">theorem</span> pointAmpleThreshold {k : Type u} [Field k] {X V : Scheme.{u}} (s : X ⟶ Spec (.of k))</span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span>    [IsProjectiveVariety k s] (f : V ⟶ X) (T : V.Modules) (H : X.Modules)</span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span>    [Stacks.Ample.IsInvertibleModule V T] [Stacks.Ample.IsInvertibleModule X H]</span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span>    (rel : Stacks.RelativeAmple.IsRelativelyAmple f T) (a : Scheme.Modules.IsAmple X H) :</span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span>    ∃ m : ℕ, ∃ (P : V.Modules) (inv : Stacks.Ample.IsInvertibleModule V P),</span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span>      letI := inv</span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span>      Scheme.Modules.IsAmple V P ∧ pointLineClass P = pointLineClass T + (m+1 : ℕ) • (pullbackPicardHom f (pointLineClass H)) := <span class="keyword">by</span></span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span>  <span class="keyword">let</span> hrel := Scheme.Modules.isRelativelyAmple_of_isAmple s H a</span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span>  obtain ⟨m,threshold⟩ := Stacks.AmplePullbackDatum.exists_threshold_isRelativelyAmple_comp f s T H rel hrel</span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span>  <span class="keyword">let</span> n := m+1</span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span>  <span class="keyword">let</span> M := tensorPowModule X H (n : ℤ)</span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span>  <span class="keyword">let</span> W := Stacks.AmpleLocallyClosed.pullbackModule f M</span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span>  letI : Stacks.Ample.IsInvertibleModule V W :=</span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span>    Stacks.RingedSpace.modulePullback_isInvertible_algebraicGeometry f.toLRSHom.toShHom M inferInstance</span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span>  <span class="keyword">let</span> P := schemeTensor V T W</span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span>  letI : Stacks.Ample.IsInvertibleModule V P := (Stacks.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ _).1</span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span>    (Stacks.SheafOfModules.isInvertible_schemeTensor V T W</span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span>      ((Stacks.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ _).2 inferInstance)</span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span>      ((Stacks.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ _).2 inferInstance))</span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span>  <span class="keyword">have</span> hp := Scheme.Modules.isAmple_of_isRelativelyAmple (f ≫ s) P (threshold n (Nat.le_succ m))</span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span>  refine ⟨m,P,inferInstance,hp,?_⟩</span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span>  <span class="keyword">have</span> wc : pointLineClass W = pullbackPicardHom f (pointLineClass M) := <span class="keyword">by</span></span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span>    letI := isInvertible_pullbackObj f M</span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span>    <span class="keyword">exact</span> ((V.picardClass_eq_iff W ((Scheme.Modules.pullback f).obj M) _ _).2</span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span>      ⟨(modulePullbackIsoSchemePullback f).app M⟩).trans (pullbackClassOfLine f M)</span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span>  <span class="keyword">have</span> mc : pointLineClass M = (n : ℤ) • pointLineClass H := PanelB.DegreeBound.amplePower_picardClass H _</span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span>  calc</span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span>    pointLineClass P = pointLineClass T + pointLineClass W := Stacks.SheafOfModules.picardClass_schemeTensor V T W _ _</span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span>    _ = pointLineClass T + n • (pullbackPicardHom f (pointLineClass H)) := <span class="keyword">by</span> <span class="keyword">rw</span> [wc,mc,map_zsmul,natCast_zsmul]</span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span></span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span>/<span class="comment">-- On a point blowup put b=[π*H], t=[O(−E)]. In the presence of a nef</span></span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span>square-divided residual with <span class="keyword">class</span> b+2t, the <span class="keyword">class</span> 2b+3t is ample. -/</span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span><span class="keyword">theorem</span> pointAdjointAmple {k : Type u} [Field k] {X V : Scheme.{u}} (s : X ⟶ Spec (.of k))</span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span>    [IsProjectiveVariety k s] (f : V ⟶ X) [IsProjectiveVariety k (f ≫ s)]</span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span>    (T : V.Modules) (H : X.Modules) (N L : V.Modules)</span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span>    [Stacks.Ample.IsInvertibleModule V T] [Stacks.Ample.IsInvertibleModule X H]</span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span>    [Stacks.Ample.IsInvertibleModule V N] [Stacks.Ample.IsInvertibleModule V L]</span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span>    (rel : Stacks.RelativeAmple.IsRelativelyAmple f T) (amp : Scheme.Modules.IsAmple X H)</span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span>    (nef : MMP.Mori.IsNef k (f ≫ s) N)</span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span>    (res : pointLineClass N = pullbackPicardHom f (pointLineClass H) + (2 : ℤ) • pointLineClass T)</span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span>    (clsL : pointLineClass L = (2 : ℤ) • pullbackPicardHom f (pointLineClass H) + (3 : ℤ) • pointLineClass T) :</span></span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a><span>    Scheme.Modules.IsAmple V L := <span class="keyword">by</span></span></span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a><span>  obtain ⟨m,P,p,hP,eqP⟩ := pointAmpleThreshold s f T H rel amp</span></span>
+<span class="line" id="L91"><a class="ln" href="#L91">91</a><span>  letI := p</span></span>
+<span class="line" id="L92"><a class="ln" href="#L92">92</a><span>  <span class="keyword">let</span> power : ℤ := 2*(m:ℤ)+1</span></span>
+<span class="line" id="L93"><a class="ln" href="#L93">93</a><span>  <span class="keyword">let</span> R := tensorPowModule V L power</span></span>
+<span class="line" id="L94"><a class="ln" href="#L94">94</a><span>  <span class="keyword">have</span> eqR : pointLineClass R = power • pointLineClass L := PanelB.DegreeBound.amplePower_picardClass L _</span></span>
+<span class="line" id="L95"><a class="ln" href="#L95">95</a><span>  <span class="keyword">have</span> sum : pointLineClass R = pointLineClass P + (3*m+1) • pointLineClass N := <span class="keyword">by</span></span></span>
+<span class="line" id="L96"><a class="ln" href="#L96">96</a><span>    <span class="keyword">rw</span> [eqR,eqP,res,clsL]</span></span>
+<span class="line" id="L97"><a class="ln" href="#L97">97</a><span>    <span class="keyword">simp</span> only [← natCast_zsmul, Nat.cast_add, Nat.cast_mul, Nat.cast_one,</span></span>
+<span class="line" id="L98"><a class="ln" href="#L98">98</a><span>      Nat.cast_ofNat,power]</span></span>
+<span class="line" id="L99"><a class="ln" href="#L99">99</a><span>    module</span></span>
+<span class="line" id="L100"><a class="ln" href="#L100">100</a><span>  <span class="keyword">have</span> rAmp := plusNefMultiple (f ≫ s) P N hP nef (3*m+1) R sum</span></span>
+<span class="line" id="L101"><a class="ln" href="#L101">101</a><span>  <span class="keyword">exact</span> PanelB.DegreeBound.ample_of_positive_picard_root R L rAmp power (<span class="keyword">by</span> dsimp [power]; omega) eqR</span></span>
+<span class="line" id="L102"><a class="ln" href="#L102">102</a><span></span></span>
+<span class="line" id="L103"><a class="ln" href="#L103">103</a><span><span class="keyword">end</span> FanoThreefolds.PanelE</span></span>
+<span class="line" id="L104"><a class="ln" href="#L104">104</a><span></span></span>
+<span class="line" id="L105"><a class="ln" href="#L105">105</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L106"><a class="ln" href="#L106">106</a><span></span></span>
+<span class="line" id="L107"><a class="ln" href="#L107">107</a><span>section</span></span>
+<span class="line" id="L108"><a class="ln" href="#L108">108</a><span></span></span>
+<span class="line" id="L109"><a class="ln" href="#L109">109</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory MonoidalCategory Opposite TopologicalSpace</span></span>
+<span class="line" id="L110"><a class="ln" href="#L110">110</a><span><span class="keyword">open</span> Stacks.SheafOfModules (pullbackPicardHom pullbackPicardHom_picardClass pullbackPicardHom_comp_apply)</span></span>
+<span class="line" id="L111"><a class="ln" href="#L111">111</a><span></span></span>
+<span class="line" id="L112"><a class="ln" href="#L112">112</a><span>universe u</span></span>
+<span class="line" id="L113"><a class="ln" href="#L113">113</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelE</span></span>
+<span class="line" id="L114"><a class="ln" href="#L114">114</a><span>attribute [local <span class="keyword">instance</span>] recognitionDivisorInvertible</span></span>
+<span class="line" id="L115"><a class="ln" href="#L115">115</a><span></span></span>
+<span class="line" id="L116"><a class="ln" href="#L116">116</a><span>@[instance_reducible] <span class="keyword">noncomputable</span> local <span class="keyword">instance</span> pointRestrictionTensor (X : Scheme.{u}) :</span></span>
+<span class="line" id="L117"><a class="ln" href="#L117">117</a><span>    MonoidalCategory X.Modules :=</span></span>
+<span class="line" id="L118"><a class="ln" href="#L118">118</a><span>  Stacks.SheafOfModules.sheafTensorMonoidal X.sheaf.obj X.ringCatSheaf.property</span></span>
+<span class="line" id="L119"><a class="ln" href="#L119">119</a><span></span></span>
+<span class="line" id="L120"><a class="ln" href="#L120">120</a><span>/<span class="comment">-- Vanishing of the preceding actual first cohomology makes restriction to</span></span></span>
+<span class="line" id="L121"><a class="ln" href="#L121">121</a><span>the effective Cartier divisor surjective on sections of the specified line. -/</span></span>
+<span class="line" id="L122"><a class="ln" href="#L122">122</a><span><span class="keyword">theorem</span> pointCartierRestriction_of_vanishing {k : Type u} [Field k] {W : Scheme.{u}}</span></span>
+<span class="line" id="L123"><a class="ln" href="#L123">123</a><span>    (s : W ⟶ Spec (.of k)) [IsProper s] (D : W.IdealSheafData)</span></span>
+<span class="line" id="L124"><a class="ln" href="#L124">124</a><span>    [Stacks.Divisors.IsEffectiveCartierDivisor D] (M B : W.Modules)</span></span>
+<span class="line" id="L125"><a class="ln" href="#L125">125</a><span>    [Stacks.Ample.IsInvertibleModule W M] (e : M ⊗ Stacks.Divisors.divisorSheaf D ≅ B)</span></span>
+<span class="line" id="L126"><a class="ln" href="#L126">126</a><span>    (van : Subsingleton (cohomologyOverField k s M 1)) :</span></span>
+<span class="line" id="L127"><a class="ln" href="#L127">127</a><span>    Function.Surjective (pullbackGlobalSections D.subschemeι B) := <span class="keyword">by</span></span></span>
+<span class="line" id="L128"><a class="ln" href="#L128">128</a><span>  <span class="keyword">let</span> L := M ⊗ Stacks.Divisors.divisorSheaf D</span></span>
+<span class="line" id="L129"><a class="ln" href="#L129">129</a><span>  <span class="keyword">let</span> g := (Scheme.Modules.pullbackPushforwardAdjunction D.subschemeι).unit.app L</span></span>
+<span class="line" id="L130"><a class="ln" href="#L130">130</a><span>  obtain ⟨_,seq⟩ := Stacks.Divisors.isShortExactTwistSequence_canonicalSections D M</span></span>
+<span class="line" id="L131"><a class="ln" href="#L131">131</a><span>  obtain ⟨_,_,_,exact₂,_⟩ := exists_cohomologyOverField_longExactSequence k s seq</span></span>
+<span class="line" id="L132"><a class="ln" href="#L132">132</a><span>  <span class="keyword">have</span> onto : Function.Surjective (cohomologyOverFieldMap k s g 0).hom :=</span></span>
+<span class="line" id="L133"><a class="ln" href="#L133">133</a><span>    fun y =&gt; (exact₂ 0 y).mp (van.elim _ _)</span></span>
+<span class="line" id="L134"><a class="ln" href="#L134">134</a><span>  <span class="keyword">apply</span> DegreeOneResume.restrictionSurjectiveOfIso D.subschemeι e</span></span>
+<span class="line" id="L135"><a class="ln" href="#L135">135</a><span>  <span class="keyword">rw</span> [pullbackGlobalSections_eq_unit]</span></span>
+<span class="line" id="L136"><a class="ln" href="#L136">136</a><span>  <span class="keyword">exact</span> (surjective_cohomologyOverFieldMap_zero_iff k s g).mp onto</span></span>
+<span class="line" id="L137"><a class="ln" href="#L137">137</a><span></span></span>
+<span class="line" id="L138"><a class="ln" href="#L138">138</a><span>/<span class="comment">-- Restriction of the pullback of the original line to the exceptional divisor</span></span></span>
+<span class="line" id="L139"><a class="ln" href="#L139">139</a><span>of a point has a nonzero section, including when the original line had a base point. -/</span></span>
+<span class="line" id="L140"><a class="ln" href="#L140">140</a><span><span class="keyword">theorem</span> pointExceptionalRestriction_nontrivial {X : Scheme.{u}}</span></span>
+<span class="line" id="L141"><a class="ln" href="#L141">141</a><span>    (x : X) (hx : IsClosed ({x} : Set X)) (H : X.Modules)</span></span>
+<span class="line" id="L142"><a class="ln" href="#L142">142</a><span>    [Stacks.Ample.IsInvertibleModule X H] :</span></span>
+<span class="line" id="L143"><a class="ln" href="#L143">143</a><span>    <span class="keyword">let</span> I := Scheme.IdealSheafData.vanishingIdeal (⟨{x},hx⟩ : Closeds X)</span></span>
+<span class="line" id="L144"><a class="ln" href="#L144">144</a><span>    <span class="keyword">let</span> E := exceptionalIdeal I</span></span>
+<span class="line" id="L145"><a class="ln" href="#L145">145</a><span>    Nonempty E.subscheme →</span></span>
+<span class="line" id="L146"><a class="ln" href="#L146">146</a><span>    Nontrivial Γ((Scheme.Modules.pullback E.subschemeι).obj ((Scheme.Modules.pullback (blowUpToBase I)).obj H),⊤) := <span class="keyword">by</span></span></span>
+<span class="line" id="L147"><a class="ln" href="#L147">147</a><span>  <span class="keyword">intro</span> I E hE</span></span>
+<span class="line" id="L148"><a class="ln" href="#L148">148</a><span>  <span class="keyword">let</span> f := blowUpToBase I</span></span>
+<span class="line" id="L149"><a class="ln" href="#L149">149</a><span>  <span class="keyword">let</span> j := E.subschemeι</span></span>
+<span class="line" id="L150"><a class="ln" href="#L150">150</a><span>  <span class="keyword">let</span> v := Scheme.IdealSheafData.subschemeMap E I f (I.le_map_comap f)</span></span>
+<span class="line" id="L151"><a class="ln" href="#L151">151</a><span>  <span class="keyword">have</span> tri : v ≫ I.subschemeι = j ≫ f := Scheme.IdealSheafData.subschemeMap_subschemeι _ _ _ _</span></span>
+<span class="line" id="L152"><a class="ln" href="#L152">152</a><span>  letI : Subsingleton I.subscheme := subsingleton_subscheme_vanishingIdeal hx</span></span>
+<span class="line" id="L153"><a class="ln" href="#L153">153</a><span>  <span class="keyword">let</span> z := Classical.choice hE</span></span>
+<span class="line" id="L154"><a class="ln" href="#L154">154</a><span>  letI := isInvertible_pullbackObj I.subschemeι H</span></span>
+<span class="line" id="L155"><a class="ln" href="#L155">155</a><span>  obtain ⟨e⟩ := MMP.Mori.nonempty_iso_unit_of_subsingleton ((Scheme.Modules.pullback I.subschemeι).obj H) (v z)</span></span>
+<span class="line" id="L156"><a class="ln" href="#L156">156</a><span>  <span class="keyword">let</span> e&#x27; := (Scheme.Modules.pullbackComp j f).app H ≪≫</span></span>
+<span class="line" id="L157"><a class="ln" href="#L157">157</a><span>    (Scheme.Modules.pullbackCongr tri.symm).app H ≪≫ ((Scheme.Modules.pullbackComp v I.subschemeι).app H).symm ≪≫</span></span>
+<span class="line" id="L158"><a class="ln" href="#L158">158</a><span>    (Scheme.Modules.pullback v).mapIso e ≪≫ Scheme.Modules.pullbackUnitIso v</span></span>
+<span class="line" id="L159"><a class="ln" href="#L159">159</a><span>  letI : Nonempty (⊤ : E.subscheme.Opens) := ⟨⟨z, trivial⟩⟩</span></span>
+<span class="line" id="L160"><a class="ln" href="#L160">160</a><span>  letI : Nontrivial Γ(E.subscheme, ⊤) := Scheme.component_nontrivial E.subscheme ⊤</span></span>
+<span class="line" id="L161"><a class="ln" href="#L161">161</a><span>  <span class="keyword">let</span> EΓ : Γ((Scheme.Modules.pullback j).obj ((Scheme.Modules.pullback f).obj H),⊤) ≃</span></span>
+<span class="line" id="L162"><a class="ln" href="#L162">162</a><span>      Γ(E.subscheme,⊤) := (sectionsLinearEquivOfIso e&#x27; ⊤).toEquiv</span></span>
+<span class="line" id="L163"><a class="ln" href="#L163">163</a><span>  <span class="keyword">exact</span> EΓ.surjective.nontrivial</span></span>
+<span class="line" id="L164"><a class="ln" href="#L164">164</a><span></span></span>
+<span class="line" id="L165"><a class="ln" href="#L165">165</a><span>/<span class="comment">-- If all original sections vanish doubly at one closed point, restriction of</span></span></span>
+<span class="line" id="L166"><a class="ln" href="#L166">166</a><span>the pulled-back system to the nonempty exceptional divisor cannot be onto. -/</span></span>
+<span class="line" id="L167"><a class="ln" href="#L167">167</a><span><span class="keyword">theorem</span> pointDoubleBase_restriction_not_surjective {X : Scheme.{u}} [IsNormal X]</span></span>
+<span class="line" id="L168"><a class="ln" href="#L168">168</a><span>    [IsNoetherian X] [IsIntegral X] (x : X) (hx : IsClosed ({x} : Set X))</span></span>
+<span class="line" id="L169"><a class="ln" href="#L169">169</a><span>    (H : X.Modules) [Stacks.Ample.IsInvertibleModule X H] :</span></span>
+<span class="line" id="L170"><a class="ln" href="#L170">170</a><span>    <span class="keyword">let</span> I := Scheme.IdealSheafData.vanishingIdeal (⟨{x},hx⟩ : Closeds X)</span></span>
+<span class="line" id="L171"><a class="ln" href="#L171">171</a><span>    <span class="keyword">let</span> E := exceptionalIdeal I</span></span>
+<span class="line" id="L172"><a class="ln" href="#L172">172</a><span>    <span class="keyword">let</span> B := (Scheme.Modules.pullback (blowUpToBase I)).obj H</span></span>
+<span class="line" id="L173"><a class="ln" href="#L173">173</a><span>    I ≠ ⊥ → Nonempty E.subscheme → (∀ a : Γ(H,⊤), zeroScheme X H a ≤ I^2) →</span></span>
+<span class="line" id="L174"><a class="ln" href="#L174">174</a><span>      ¬ Function.Surjective (pullbackGlobalSections E.subschemeι B) := <span class="keyword">by</span></span></span>
+<span class="line" id="L175"><a class="ln" href="#L175">175</a><span>  <span class="keyword">intro</span> I E B pos nonempty base onto</span></span>
+<span class="line" id="L176"><a class="ln" href="#L176">176</a><span>  <span class="keyword">let</span> f := blowUpToBase I</span></span>
+<span class="line" id="L177"><a class="ln" href="#L177">177</a><span>  letI : IsIso f.c := isIso_c_blowUpToBase_of_isNormal I pos</span></span>
+<span class="line" id="L178"><a class="ln" href="#L178">178</a><span>  letI := isInvertible_pullbackObj f H</span></span>
+<span class="line" id="L179"><a class="ln" href="#L179">179</a><span>  <span class="keyword">have</span> inE : fixedCompleteBaseIdeal B ≤ E := <span class="keyword">by</span></span></span>
+<span class="line" id="L180"><a class="ln" href="#L180">180</a><span>    <span class="keyword">rw</span> [fixedCompleteBaseIdeal_pullback_eq f H]</span></span>
+<span class="line" id="L181"><a class="ln" href="#L181">181</a><span>    <span class="keyword">apply</span> Scheme.IdealSheafData.comap_mono f</span></span>
+<span class="line" id="L182"><a class="ln" href="#L182">182</a><span>    <span class="keyword">exact</span> (iSup_le base).trans (<span class="keyword">by</span> simpa only [pow_one] using</span></span>
+<span class="line" id="L183"><a class="ln" href="#L183">183</a><span>      Stacks.Thickenings.idealSheaf_pow_le_pow_right (I := I) (show 1 ≤ 2 <span class="keyword">by</span> decide))</span></span>
+<span class="line" id="L184"><a class="ln" href="#L184">184</a><span>  letI := pointExceptionalRestriction_nontrivial x hx H nonempty</span></span>
+<span class="line" id="L185"><a class="ln" href="#L185">185</a><span>  obtain ⟨z,nz⟩ := exists_ne (0 : Γ((Scheme.Modules.pullback E.subschemeι).obj B,⊤))</span></span>
+<span class="line" id="L186"><a class="ln" href="#L186">186</a><span>  obtain ⟨a,rfl⟩ := onto z</span></span>
+<span class="line" id="L187"><a class="ln" href="#L187">187</a><span>  <span class="keyword">apply</span> nz</span></span>
+<span class="line" id="L188"><a class="ln" href="#L188">188</a><span>  <span class="keyword">rw</span> [pullbackSection_eq_zero_iff_factorsThrough_zeroScheme, factorsThrough_ideal_iff_ideal_le_ker, E.ker_subschemeι]</span></span>
+<span class="line" id="L189"><a class="ln" href="#L189">189</a><span>  <span class="keyword">exact</span> (le_iSup (zeroScheme _ B) a).trans inE</span></span>
+<span class="line" id="L190"><a class="ln" href="#L190">190</a><span></span></span>
+<span class="line" id="L191"><a class="ln" href="#L191">191</a><span><span class="keyword">end</span> FanoThreefolds.PanelE</span></span>
+<span class="line" id="L192"><a class="ln" href="#L192">192</a><span></span></span>
+<span class="line" id="L193"><a class="ln" href="#L193">193</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L194"><a class="ln" href="#L194">194</a><span></span></span>
+<span class="line" id="L195"><a class="ln" href="#L195">195</a><span>section</span></span>
+<span class="line" id="L196"><a class="ln" href="#L196">196</a><span></span></span>
+<span class="line" id="L197"><a class="ln" href="#L197">197</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory MonoidalCategory Opposite TopologicalSpace</span></span>
+<span class="line" id="L198"><a class="ln" href="#L198">198</a><span><span class="keyword">open</span> Stacks.SheafOfModules (pullbackPicardHom pullbackPicardHom_picardClass)</span></span>
+<span class="line" id="L199"><a class="ln" href="#L199">199</a><span><span class="keyword">open</span> Stacks.NonvanishingOpen (nonvanishingOpen)</span></span>
+<span class="line" id="L200"><a class="ln" href="#L200">200</a><span>universe u</span></span>
+<span class="line" id="L201"><a class="ln" href="#L201">201</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelE</span></span>
+<span class="line" id="L202"><a class="ln" href="#L202">202</a><span></span></span>
+<span class="line" id="L203"><a class="ln" href="#L203">203</a><span>attribute [local <span class="keyword">instance</span>] recognitionDivisorInvertible</span></span>
+<span class="line" id="L204"><a class="ln" href="#L204">204</a><span>@[instance_reducible] <span class="keyword">noncomputable</span> local <span class="keyword">instance</span> pointObstructionTensor (X : Scheme.{u}) :</span></span>
+<span class="line" id="L205"><a class="ln" href="#L205">205</a><span>    MonoidalCategory X.Modules :=</span></span>
+<span class="line" id="L206"><a class="ln" href="#L206">206</a><span>  Stacks.SheafOfModules.sheafTensorMonoidal X.sheaf.obj X.ringCatSheaf.property</span></span>
+<span class="line" id="L207"><a class="ln" href="#L207">207</a><span>set_option backward.isDefEq.respectTransparency false</span></span>
+<span class="line" id="L208"><a class="ln" href="#L208">208</a><span>set_option backward.isDefEq.respectTransparency.types false</span></span>
+<span class="line" id="L209"><a class="ln" href="#L209">209</a><span></span></span>
+<span class="line" id="L210"><a class="ln" href="#L210">210</a><span>private <span class="keyword">theorem</span> pointTensorClass {X : Scheme.{u}} (P Q R : X.Modules)</span></span>
+<span class="line" id="L211"><a class="ln" href="#L211">211</a><span>    [Stacks.Ample.IsInvertibleModule X P] [Stacks.Ample.IsInvertibleModule X Q]</span></span>
+<span class="line" id="L212"><a class="ln" href="#L212">212</a><span>    [Stacks.Ample.IsInvertibleModule X R] (e : P ⊗ Q ≅ R) :</span></span>
+<span class="line" id="L213"><a class="ln" href="#L213">213</a><span>    pointLineClass P + pointLineClass Q = pointLineClass R :=</span></span>
+<span class="line" id="L214"><a class="ln" href="#L214">214</a><span>  (Stacks.SheafOfModules.picardClass_schemeTensor X P Q _ _).symm.trans</span></span>
+<span class="line" id="L215"><a class="ln" href="#L215">215</a><span>    ((X.picardClass_eq_iff _ _ _ _).2 ⟨e⟩)</span></span>
+<span class="line" id="L216"><a class="ln" href="#L216">216</a><span></span></span>
+<span class="line" id="L217"><a class="ln" href="#L217">217</a><span>private <span class="keyword">theorem</span> pointTensorIso {X : Scheme.{u}} (P Q R : X.Modules)</span></span>
+<span class="line" id="L218"><a class="ln" href="#L218">218</a><span>    [Stacks.Ample.IsInvertibleModule X P] [Stacks.Ample.IsInvertibleModule X Q]</span></span>
+<span class="line" id="L219"><a class="ln" href="#L219">219</a><span>    [Stacks.Ample.IsInvertibleModule X R] (h : pointLineClass P + pointLineClass Q = pointLineClass R) :</span></span>
+<span class="line" id="L220"><a class="ln" href="#L220">220</a><span>    Nonempty (P ⊗ Q ≅ R) :=</span></span>
+<span class="line" id="L221"><a class="ln" href="#L221">221</a><span>  (X.picardClass_eq_iff _ _ _ _).1 ((Stacks.SheafOfModules.picardClass_schemeTensor X P Q _ _).trans h)</span></span>
+<span class="line" id="L222"><a class="ln" href="#L222">222</a><span></span></span>
+<span class="line" id="L223"><a class="ln" href="#L223">223</a><span>private <span class="keyword">theorem</span> pointTensorCancel {X : Scheme.{u}} (P Q : X.Modules)</span></span>
+<span class="line" id="L224"><a class="ln" href="#L224">224</a><span>    [Stacks.Ample.IsInvertibleModule X P] [Stacks.Ample.IsInvertibleModule X Q]</span></span>
+<span class="line" id="L225"><a class="ln" href="#L225">225</a><span>    (e : P ⊗ Q ≅ SheafOfModules.unit X.ringCatSheaf) :</span></span>
+<span class="line" id="L226"><a class="ln" href="#L226">226</a><span>    pointLineClass Q = -pointLineClass P := <span class="keyword">by</span></span></span>
+<span class="line" id="L227"><a class="ln" href="#L227">227</a><span>  <span class="keyword">have</span> h : pointLineClass P + pointLineClass Q = 0 :=</span></span>
+<span class="line" id="L228"><a class="ln" href="#L228">228</a><span>    (Stacks.SheafOfModules.picardClass_schemeTensor X P Q _ _).symm.trans</span></span>
+<span class="line" id="L229"><a class="ln" href="#L229">229</a><span>      ((X.picardClass_eq_zero_iff _ _).2 ⟨e⟩)</span></span>
+<span class="line" id="L230"><a class="ln" href="#L230">230</a><span>  <span class="keyword">exact</span> (eq_sub_of_add_eq ((add_comm _ _).trans h)).trans (zero_sub _)</span></span>
+<span class="line" id="L231"><a class="ln" href="#L231">231</a><span></span></span>
+<span class="line" id="L232"><a class="ln" href="#L232">232</a><span>private <span class="keyword">theorem</span> pointCanonLine {k : Type u} [Field k] {X : Scheme.{u}} (s : X ⟶ Spec (.of k))</span></span>
+<span class="line" id="L233"><a class="ln" href="#L233">233</a><span>    [v : IsProjectiveVariety k s] [Smooth s] (dim : topologicalKrullDim X = 3) :</span></span>
+<span class="line" id="L234"><a class="ln" href="#L234">234</a><span>    Stacks.Ample.IsInvertibleModule X (canonicalBundle s) := <span class="keyword">by</span></span></span>
+<span class="line" id="L235"><a class="ln" href="#L235">235</a><span>  letI := v.toIsVariety</span></span>
+<span class="line" id="L236"><a class="ln" href="#L236">236</a><span>  letI := MMP.Intersection.smoothOfRelativeDimension_of_isVariety s 3 dim</span></span>
+<span class="line" id="L237"><a class="ln" href="#L237">237</a><span>  <span class="keyword">exact</span> Stacks.Discriminant.isInvertible_relativeDifferentialForms s 3</span></span>
+<span class="line" id="L238"><a class="ln" href="#L238">238</a><span></span></span>
+<span class="line" id="L239"><a class="ln" href="#L239">239</a><span>/<span class="comment">-- On the blowup of a doubled anticanonical base point a nef twice-divided</span></span></span>
+<span class="line" id="L240"><a class="ln" href="#L240">240</a><span>residual would force surjectivity onto the exceptional divisor, <span class="keyword">by</span> Kodaira</span></span>
+<span class="line" id="L241"><a class="ln" href="#L241">241</a><span>vanishing with the actual discrepancy two. -/</span></span>
+<span class="line" id="L242"><a class="ln" href="#L242">242</a><span><span class="keyword">theorem</span> pointNefResidual_impossible</span></span>
+<span class="line" id="L243"><a class="ln" href="#L243">243</a><span>    {k : Type u} [Field k] [IsAlgClosed k] [CharZero k] {X : Scheme.{u}}</span></span>
+<span class="line" id="L244"><a class="ln" href="#L244">244</a><span>    (s : X ⟶ Spec (.of k)) [v : IsProjectiveVariety k s] [Smooth s]</span></span>
+<span class="line" id="L245"><a class="ln" href="#L245">245</a><span>    (dim : topologicalKrullDim X = 3) (x : X) (closed : IsClosed ({x} : Set X)) :</span></span>
+<span class="line" id="L246"><a class="ln" href="#L246">246</a><span>    <span class="keyword">let</span> H := sheafDual (canonicalBundle s)</span></span>
+<span class="line" id="L247"><a class="ln" href="#L247">247</a><span>    letI := PanelG.threefoldAnticanonicalInvertible s dim</span></span>
+<span class="line" id="L248"><a class="ln" href="#L248">248</a><span>    <span class="keyword">let</span> I := Scheme.IdealSheafData.vanishingIdeal (⟨{x},closed⟩ : Closeds X)</span></span>
+<span class="line" id="L249"><a class="ln" href="#L249">249</a><span>    <span class="keyword">let</span> f := blowUpToBase I</span></span>
+<span class="line" id="L250"><a class="ln" href="#L250">250</a><span>    <span class="keyword">let</span> E := exceptionalIdeal I</span></span>
+<span class="line" id="L251"><a class="ln" href="#L251">251</a><span>    Scheme.Modules.IsAmple X H → (∀ a : Γ(H,⊤), zeroScheme X H a ≤ I^2) →</span></span>
+<span class="line" id="L252"><a class="ln" href="#L252">252</a><span>    ∀ (N : (blowUp I).Modules) (hN : Stacks.Ample.IsInvertibleModule (blowUp I) N),</span></span>
+<span class="line" id="L253"><a class="ln" href="#L253">253</a><span>      letI := hN</span></span>
+<span class="line" id="L254"><a class="ln" href="#L254">254</a><span>      (N ⊗ Stacks.Divisors.divisorSheaf (E^2) ≅ (Scheme.Modules.pullback f).obj H) →</span></span>
+<span class="line" id="L255"><a class="ln" href="#L255">255</a><span>      ¬ MMP.Mori.IsNef k (f ≫ s) N := <span class="keyword">by</span></span></span>
+<span class="line" id="L256"><a class="ln" href="#L256">256</a><span>  <span class="keyword">let</span> H := sheafDual (canonicalBundle s)</span></span>
+<span class="line" id="L257"><a class="ln" href="#L257">257</a><span>  letI := PanelG.threefoldAnticanonicalInvertible s dim</span></span>
+<span class="line" id="L258"><a class="ln" href="#L258">258</a><span>  <span class="keyword">let</span> I := Scheme.IdealSheafData.vanishingIdeal (⟨{x},closed⟩ : Closeds X)</span></span>
+<span class="line" id="L259"><a class="ln" href="#L259">259</a><span>  <span class="keyword">let</span> f := blowUpToBase I</span></span>
+<span class="line" id="L260"><a class="ln" href="#L260">260</a><span>  <span class="keyword">let</span> W := blowUp I</span></span>
+<span class="line" id="L261"><a class="ln" href="#L261">261</a><span>  <span class="keyword">let</span> E := exceptionalIdeal I</span></span>
+<span class="line" id="L262"><a class="ln" href="#L262">262</a><span>  refine fun amp base N hN =&gt; ?_</span></span>
+<span class="line" id="L263"><a class="ln" href="#L263">263</a><span>  letI := hN</span></span>
+<span class="line" id="L264"><a class="ln" href="#L264">264</a><span>  refine fun iso nef =&gt; ?_</span></span>
+<span class="line" id="L265"><a class="ln" href="#L265">265</a><span>  letI : IsIntegral X := v.toIsVariety.toIsIntegral</span></span>
+<span class="line" id="L266"><a class="ln" href="#L266">266</a><span>  letI : IsNormal X := isNormal_of_isRegular X (isRegular_of_smooth_over_field s)</span></span>
+<span class="line" id="L267"><a class="ln" href="#L267">267</a><span>  letI : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian s</span></span>
+<span class="line" id="L268"><a class="ln" href="#L268">268</a><span>  letI : CompactSpace X := QuasiCompact.compactSpace_of_compactSpace s</span></span>
+<span class="line" id="L269"><a class="ln" href="#L269">269</a><span>  letI : IsNoetherian X := {}</span></span>
+<span class="line" id="L270"><a class="ln" href="#L270">270</a><span>  obtain ⟨hw,sm,dimW,can⟩ := pointBlowupCanonical s dim x closed</span></span>
+<span class="line" id="L271"><a class="ln" href="#L271">271</a><span>  letI : IsProjectiveVariety k (f ≫ s) := hw</span></span>
+<span class="line" id="L272"><a class="ln" href="#L272">272</a><span>  letI : Smooth (f ≫ s) := sm</span></span>
+<span class="line" id="L273"><a class="ln" href="#L273">273</a><span>  <span class="keyword">have</span> ⟨hn,ei⟩ := pointBlowupExceptionalIntegral s dim x closed</span></span>
+<span class="line" id="L274"><a class="ln" href="#L274">274</a><span>  letI : IsIntegral E.subscheme := ei</span></span>
+<span class="line" id="L275"><a class="ln" href="#L275">275</a><span>  letI : Stacks.Divisors.IsEffectiveCartierDivisor E := Stacks.Blowup.isEffectiveCartierDivisor_exceptionalIdeal I</span></span>
+<span class="line" id="L276"><a class="ln" href="#L276">276</a><span>  letI : Stacks.Divisors.IsEffectiveCartierDivisor (E^2) := Stacks.Divisors.isEffectiveCartierDivisor_pow inferInstance 2</span></span>
+<span class="line" id="L277"><a class="ln" href="#L277">277</a><span>  <span class="keyword">let</span> T := blowUpTwist I 1</span></span>
+<span class="line" id="L278"><a class="ln" href="#L278">278</a><span>  <span class="keyword">let</span> D := Stacks.Divisors.divisorSheaf E</span></span>
+<span class="line" id="L279"><a class="ln" href="#L279">279</a><span>  <span class="keyword">let</span> D₂ := Stacks.Divisors.divisorSheaf (E^2)</span></span>
+<span class="line" id="L280"><a class="ln" href="#L280">280</a><span>  <span class="keyword">let</span> B := (Scheme.Modules.pullback f).obj H</span></span>
+<span class="line" id="L281"><a class="ln" href="#L281">281</a><span>  <span class="keyword">let</span> K := canonicalBundle s</span></span>
+<span class="line" id="L282"><a class="ln" href="#L282">282</a><span>  <span class="keyword">let</span> K&#x27; := canonicalBundle (f ≫ s)</span></span>
+<span class="line" id="L283"><a class="ln" href="#L283">283</a><span>  <span class="keyword">let</span> Z := (Scheme.Modules.pullback f).obj K</span></span>
+<span class="line" id="L284"><a class="ln" href="#L284">284</a><span>  letI := pointCanonLine s dim</span></span>
+<span class="line" id="L285"><a class="ln" href="#L285">285</a><span>  letI := pointCanonLine (f ≫ s) dimW</span></span>
+<span class="line" id="L286"><a class="ln" href="#L286">286</a><span>  letI := isInvertibleModule_blowUpTwist I 1</span></span>
+<span class="line" id="L287"><a class="ln" href="#L287">287</a><span>  letI := isInvertible_pullbackObj f H</span></span>
+<span class="line" id="L288"><a class="ln" href="#L288">288</a><span>  letI := isInvertible_pullbackObj f K</span></span>
+<span class="line" id="L289"><a class="ln" href="#L289">289</a><span>  letI : Stacks.Ample.IsInvertibleModule W D := Stacks.Divisors.isInvertible_divisorSheaf E</span></span>
+<span class="line" id="L290"><a class="ln" href="#L290">290</a><span>  letI : Stacks.Ample.IsInvertibleModule W D₂ := Stacks.Divisors.isInvertible_divisorSheaf (E^2)</span></span>
+<span class="line" id="L291"><a class="ln" href="#L291">291</a><span>  <span class="keyword">have</span> dualD : T ⊗ D ≅ SheafOfModules.unit W.ringCatSheaf :=</span></span>
+<span class="line" id="L292"><a class="ln" href="#L292">292</a><span>    whiskerRightIso (twistOneIsoExceptionalIdealModule I) D ≪≫ Stacks.Divisors.invertibleSheafPairing&#x27; E</span></span>
+<span class="line" id="L293"><a class="ln" href="#L293">293</a><span>  <span class="keyword">have</span> negD := pointTensorCancel T D dualD</span></span>
+<span class="line" id="L294"><a class="ln" href="#L294">294</a><span>  <span class="keyword">have</span> square : D ⊗ D ≅ D₂ := Stacks.Divisors.invertibleSheafSumIso E E ≪≫</span></span>
+<span class="line" id="L295"><a class="ln" href="#L295">295</a><span>    eqToIso (congrArg Stacks.Divisors.divisorSheaf (pow_two E).symm)</span></span>
+<span class="line" id="L296"><a class="ln" href="#L296">296</a><span>  <span class="keyword">have</span> sqD := pointTensorClass D D D₂ square</span></span>
+<span class="line" id="L297"><a class="ln" href="#L297">297</a><span>  <span class="keyword">have</span> sumN := pointTensorClass N D₂ B iso</span></span>
+<span class="line" id="L298"><a class="ln" href="#L298">298</a><span>  letI : Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 K :=</span></span>
+<span class="line" id="L299"><a class="ln" href="#L299">299</a><span>    (Stacks.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ _).2 (pointCanonLine s dim)</span></span>
+<span class="line" id="L300"><a class="ln" href="#L300">300</a><span>  <span class="keyword">have</span> eval : H ⊗ K ≅ SheafOfModules.unit X.ringCatSheaf :=</span></span>
+<span class="line" id="L301"><a class="ln" href="#L301">301</a><span>    @asIso _ _ _ _ (Stacks.SheafOfModules.evaluation X.presheaf X.ringCatSheaf.2 K)</span></span>
+<span class="line" id="L302"><a class="ln" href="#L302">302</a><span>      (Stacks.SheafOfModules.Invertible.isIso_evaluation X.presheaf X.ringCatSheaf.2 K)</span></span>
+<span class="line" id="L303"><a class="ln" href="#L303">303</a><span>  <span class="keyword">have</span> negK := pointTensorCancel H K eval</span></span>
+<span class="line" id="L304"><a class="ln" href="#L304">304</a><span>  <span class="keyword">have</span> b : pointLineClass B = pullbackPicardHom f (pointLineClass H) := (pullbackPicardHom_picardClass f H _).symm</span></span>
+<span class="line" id="L305"><a class="ln" href="#L305">305</a><span>  <span class="keyword">have</span> z : pointLineClass Z = -pointLineClass B := <span class="keyword">by</span></span></span>
+<span class="line" id="L306"><a class="ln" href="#L306">306</a><span>    calc</span></span>
+<span class="line" id="L307"><a class="ln" href="#L307">307</a><span>      pointLineClass Z = pullbackPicardHom f (pointLineClass K) := pullbackClassOfLine f K</span></span>
+<span class="line" id="L308"><a class="ln" href="#L308">308</a><span>      _ = pullbackPicardHom f (-pointLineClass H) := congrArg (pullbackPicardHom f) negK</span></span>
+<span class="line" id="L309"><a class="ln" href="#L309">309</a><span>      _ = -pointLineClass B := (map_neg _ _).trans (congrArg Neg.neg b.symm)</span></span>
+<span class="line" id="L310"><a class="ln" href="#L310">310</a><span>  <span class="keyword">have</span> c : pointLineClass Z + pointLineClass D₂ = pointLineClass K&#x27; :=</span></span>
+<span class="line" id="L311"><a class="ln" href="#L311">311</a><span>    pointTensorClass Z D₂ K&#x27; (whiskerLeftIso Z square.symm ≪≫ can.some.symm)</span></span>
+<span class="line" id="L312"><a class="ln" href="#L312">312</a><span>  <span class="keyword">let</span> L := picardRep ((2:ℤ) • pointLineClass B + (3:ℤ) • pointLineClass T)</span></span>
+<span class="line" id="L313"><a class="ln" href="#L313">313</a><span>  <span class="keyword">let</span> M := picardRep (pointLineClass B + pointLineClass T)</span></span>
+<span class="line" id="L314"><a class="ln" href="#L314">314</a><span>  letI : Stacks.Ample.IsInvertibleModule W L := isInvertible_picardRep _</span></span>
+<span class="line" id="L315"><a class="ln" href="#L315">315</a><span>  letI : Stacks.Ample.IsInvertibleModule W M := isInvertible_picardRep _</span></span>
+<span class="line" id="L316"><a class="ln" href="#L316">316</a><span>  <span class="keyword">have</span> hL : pointLineClass L = (2:ℤ) • pointLineClass B + (3:ℤ) • pointLineClass T := picardClass_picardRep _</span></span>
+<span class="line" id="L317"><a class="ln" href="#L317">317</a><span>  <span class="keyword">have</span> hM : pointLineClass M = pointLineClass B + pointLineClass T := picardClass_picardRep _</span></span>
+<span class="line" id="L318"><a class="ln" href="#L318">318</a><span>  <span class="keyword">have</span> rn : pointLineClass N = pullbackPicardHom f (pointLineClass H) + (2:ℤ) • pointLineClass T := <span class="keyword">by</span></span></span>
+<span class="line" id="L319"><a class="ln" href="#L319">319</a><span>    <span class="keyword">rw</span> [←b,←sumN,←sqD,negD]</span></span>
+<span class="line" id="L320"><a class="ln" href="#L320">320</a><span>    abel</span></span>
+<span class="line" id="L321"><a class="ln" href="#L321">321</a><span>  <span class="keyword">have</span> finite : I.IsFiniteType := fun U =&gt; <span class="keyword">by</span></span></span>
+<span class="line" id="L322"><a class="ln" href="#L322">322</a><span>    letI := IsLocallyNoetherian.component_noetherian U</span></span>
+<span class="line" id="L323"><a class="ln" href="#L323">323</a><span>    <span class="keyword">exact</span> Ideal.fg_of_isNoetherianRing _</span></span>
+<span class="line" id="L324"><a class="ln" href="#L324">324</a><span>  <span class="keyword">have</span> ample := pointAdjointAmple s f T H N L (isRelativelyAmple_blowUpTwist I finite) amp nef rn (hL.trans (<span class="keyword">by</span> <span class="keyword">rw</span> [b]))</span></span>
+<span class="line" id="L325"><a class="ln" href="#L325">325</a><span>  <span class="keyword">have</span> canM : Nonempty (K&#x27; ⊗ L ≅ M) := <span class="keyword">by</span></span></span>
+<span class="line" id="L326"><a class="ln" href="#L326">326</a><span>    <span class="keyword">apply</span> pointTensorIso</span></span>
+<span class="line" id="L327"><a class="ln" href="#L327">327</a><span>    <span class="keyword">rw</span> [hL,hM,←c,z,←sqD,negD]</span></span>
+<span class="line" id="L328"><a class="ln" href="#L328">328</a><span>    abel</span></span>
+<span class="line" id="L329"><a class="ln" href="#L329">329</a><span>  <span class="keyword">have</span> van := recognitionCanonicalTwistVanishing (f ≫ s) dimW L</span></span>
+<span class="line" id="L330"><a class="ln" href="#L330">330</a><span>    ((Stacks.PowerFamilyBridge.modulesIsAmple_iff_isAmple W L).1 ample) canM.some 1 (<span class="keyword">by</span> decide)</span></span>
+<span class="line" id="L331"><a class="ln" href="#L331">331</a><span>  <span class="keyword">have</span> mD : Nonempty (M ⊗ D ≅ B) := <span class="keyword">by</span></span></span>
+<span class="line" id="L332"><a class="ln" href="#L332">332</a><span>    <span class="keyword">apply</span> pointTensorIso</span></span>
+<span class="line" id="L333"><a class="ln" href="#L333">333</a><span>    <span class="keyword">rw</span> [hM,negD]</span></span>
+<span class="line" id="L334"><a class="ln" href="#L334">334</a><span>    abel</span></span>
+<span class="line" id="L335"><a class="ln" href="#L335">335</a><span>  <span class="keyword">exact</span> pointDoubleBase_restriction_not_surjective x closed H hn inferInstance base</span></span>
+<span class="line" id="L336"><a class="ln" href="#L336">336</a><span>    (pointCartierRestriction_of_vanishing (f ≫ s) E M B mD.some van)</span></span>
+<span class="line" id="L337"><a class="ln" href="#L337">337</a><span></span></span>
+<span class="line" id="L338"><a class="ln" href="#L338">338</a><span>/<span class="comment">-- A doubled closed base point lies on an actual fixed integral curve. On</span></span></span>
+<span class="line" id="L339"><a class="ln" href="#L339">339</a><span>the detecting curve in the blowup, the original polarization has positive</span></span>
+<span class="line" id="L340"><a class="ln" href="#L340">340</a><span>degree strictly smaller than twice the exceptional degree. -/</span></span>
+<span class="line" id="L341"><a class="ln" href="#L341">341</a><span><span class="keyword">theorem</span> anticanonicalDoublePoint_fixedCurveThrough</span></span>
+<span class="line" id="L342"><a class="ln" href="#L342">342</a><span>    {k : Type u} [Field k] [IsAlgClosed k] [CharZero k] {X : Scheme.{u}}</span></span>
+<span class="line" id="L343"><a class="ln" href="#L343">343</a><span>    (s : X ⟶ Spec (.of k)) [v : IsProjectiveVariety k s] [Smooth s]</span></span>
+<span class="line" id="L344"><a class="ln" href="#L344">344</a><span>    (dim : topologicalKrullDim X = 3) (x : X) (closed : IsClosed ({x} : Set X)) :</span></span>
+<span class="line" id="L345"><a class="ln" href="#L345">345</a><span>    <span class="keyword">let</span> H := sheafDual (canonicalBundle s)</span></span>
+<span class="line" id="L346"><a class="ln" href="#L346">346</a><span>    letI inv := PanelG.threefoldAnticanonicalInvertible s dim</span></span>
+<span class="line" id="L347"><a class="ln" href="#L347">347</a><span>    <span class="keyword">let</span> h := (Stacks.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ H).2 inv</span></span>
+<span class="line" id="L348"><a class="ln" href="#L348">348</a><span>    <span class="keyword">let</span> I := Scheme.IdealSheafData.vanishingIdeal (⟨{x},closed⟩ : Closeds X)</span></span>
+<span class="line" id="L349"><a class="ln" href="#L349">349</a><span>    <span class="keyword">let</span> f := blowUpToBase I</span></span>
+<span class="line" id="L350"><a class="ln" href="#L350">350</a><span>    <span class="keyword">let</span> U := ⨆ a : Γ(H,⊤), nonvanishingOpen X H a</span></span>
+<span class="line" id="L351"><a class="ln" href="#L351">351</a><span>    Scheme.Modules.IsAmple X H → MMP.Mori.picardNumber s = 1 →</span></span>
+<span class="line" id="L352"><a class="ln" href="#L352">352</a><span>    IsGreatest {r : ℤ | 0 &lt; r ∧ ∃ c : X.picardGroup, X.picardClass H h = r • c} 1 →</span></span>
+<span class="line" id="L353"><a class="ln" href="#L353">353</a><span>    (∀ a : Γ(H,⊤), zeroScheme X H a ≤ I^2) →</span></span>
+<span class="line" id="L354"><a class="ln" href="#L354">354</a><span>    ∃ (C : Scheme.{u}) (i : C ⟶ blowUp I) (_ : IsClosedImmersion i) (_ : IsIntegral C)</span></span>
+<span class="line" id="L355"><a class="ln" href="#L355">355</a><span>        (proper : IsProper (i ≫ f ≫ s)) (d : topologicalKrullDim C = 1),</span></span>
+<span class="line" id="L356"><a class="ln" href="#L356">356</a><span>      <span class="keyword">let</span> φ := i ≫ f</span></span>
+<span class="line" id="L357"><a class="ln" href="#L357">357</a><span>      letI : IsProper (φ ≫ s) := <span class="keyword">by</span> simpa only [φ, Category.assoc] using proper</span></span>
+<span class="line" id="L358"><a class="ln" href="#L358">358</a><span>      IsIntegral φ.image ∧ topologicalKrullDim φ.image = 1 ∧</span></span>
+<span class="line" id="L359"><a class="ln" href="#L359">359</a><span>      (φ.ker.support : Set X) ⊆ (U : Set X)ᶜ ∧ (∃ y : C, φ y = x) ∧</span></span>
+<span class="line" id="L360"><a class="ln" href="#L360">360</a><span>      0 &lt; MMP.Mori.degreeOn k s φ d.le H ∧</span></span>
+<span class="line" id="L361"><a class="ln" href="#L361">361</a><span>        MMP.Mori.degreeOn k s φ d.le H &lt; 2 * MMP.Mori.degreeOn k (f ≫ s) i d.le</span></span>
+<span class="line" id="L362"><a class="ln" href="#L362">362</a><span>          (Stacks.Divisors.divisorSheaf (exceptionalIdeal I)) := <span class="keyword">by</span></span></span>
+<span class="line" id="L363"><a class="ln" href="#L363">363</a><span>  <span class="keyword">let</span> H := sheafDual (canonicalBundle s)</span></span>
+<span class="line" id="L364"><a class="ln" href="#L364">364</a><span>  letI := PanelG.threefoldAnticanonicalInvertible s dim</span></span>
+<span class="line" id="L365"><a class="ln" href="#L365">365</a><span>  <span class="keyword">let</span> I := Scheme.IdealSheafData.vanishingIdeal (⟨{x},closed⟩ : Closeds X)</span></span>
+<span class="line" id="L366"><a class="ln" href="#L366">366</a><span>  <span class="keyword">let</span> f := blowUpToBase I</span></span>
+<span class="line" id="L367"><a class="ln" href="#L367">367</a><span>  refine fun amp rho idx base =&gt; ?_</span></span>
+<span class="line" id="L368"><a class="ln" href="#L368">368</a><span>  letI : IsIntegral X := v.toIsVariety.toIsIntegral</span></span>
+<span class="line" id="L369"><a class="ln" href="#L369">369</a><span>  letI : IsNormal X := isNormal_of_isRegular X (isRegular_of_smooth_over_field s)</span></span>
+<span class="line" id="L370"><a class="ln" href="#L370">370</a><span>  letI : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian s</span></span>
+<span class="line" id="L371"><a class="ln" href="#L371">371</a><span>  letI : CompactSpace X := QuasiCompact.compactSpace_of_compactSpace s</span></span>
+<span class="line" id="L372"><a class="ln" href="#L372">372</a><span>  letI : IsNoetherian X := {}</span></span>
+<span class="line" id="L373"><a class="ln" href="#L373">373</a><span>  obtain ⟨t,_,nz,_⟩ := exists_anticanonicalRegularPair s dim amp rho idx</span></span>
+<span class="line" id="L374"><a class="ln" href="#L374">374</a><span>  obtain ⟨N,hN,e,bij⟩ := residualDoubleBlowup_sections H (t.eval (op ⊤)) nz I base</span></span>
+<span class="line" id="L375"><a class="ln" href="#L375">375</a><span>  letI := hN</span></span>
+<span class="line" id="L376"><a class="ln" href="#L376">376</a><span>  classical</span></span>
+<span class="line" id="L377"><a class="ln" href="#L377">377</a><span>  by_contra missing</span></span>
+<span class="line" id="L378"><a class="ln" href="#L378">378</a><span>  <span class="keyword">apply</span> pointNefResidual_impossible s dim x closed amp base N hN e</span></span>
+<span class="line" id="L379"><a class="ln" href="#L379">379</a><span>  <span class="keyword">intro</span> C i hi hC hp d</span></span>
+<span class="line" id="L380"><a class="ln" href="#L380">380</a><span>  by_contra! neg</span></span>
+<span class="line" id="L381"><a class="ln" href="#L381">381</a><span>  <span class="keyword">let</span> μ := fixedResidualMultiply N ((exceptionalIdeal I)^2) ≫ e.hom</span></span>
+<span class="line" id="L382"><a class="ln" href="#L382">382</a><span>  <span class="keyword">have</span> lifts (a : Γ(H,⊤)) : ∃ b : Γ(N,⊤), μ.app ⊤ b = pullbackGlobalSections f H a :=</span></span>
+<span class="line" id="L383"><a class="ln" href="#L383">383</a><span>    bij.surjective _</span></span>
+<span class="line" id="L384"><a class="ln" href="#L384">384</a><span>  obtain ⟨integral,dimension,fixed,⟨y,hy⟩,pos,bound⟩ :=</span></span>
+<span class="line" id="L385"><a class="ln" href="#L385">385</a><span>    residualDouble_negative_curve_fixed_image s I H amp N e μ lifts i d neg</span></span>
+<span class="line" id="L386"><a class="ln" href="#L386">386</a><span>  <span class="keyword">have</span> supp : (I.support : Set X) = {x} := Scheme.IdealSheafData.coe_support_vanishingIdeal _</span></span>
+<span class="line" id="L387"><a class="ln" href="#L387">387</a><span>  <span class="keyword">exact</span> missing ⟨C,i,hi,hC,hp,d,integral,dimension,fixed,⟨y,Set.mem_singleton_iff.mp (supp.subset hy)⟩,pos,bound⟩</span></span>
+<span class="line" id="L388"><a class="ln" href="#L388">388</a><span></span></span>
+<span class="line" id="L389"><a class="ln" href="#L389">389</a><span>/<span class="comment">-- Failure of generation of the original anticanonical system forces a genuine</span></span></span>
+<span class="line" id="L390"><a class="ln" href="#L390">390</a><span>fixed integral curve. The finite original base alternative has been excluded. -/</span></span>
+<span class="line" id="L391"><a class="ln" href="#L391">391</a><span><span class="keyword">theorem</span> anticanonicalFailure_hasFixedCurve</span></span>
+<span class="line" id="L392"><a class="ln" href="#L392">392</a><span>    {k : Type u} [Field k] [IsAlgClosed k] [CharZero k] {X : Scheme.{u}}</span></span>
+<span class="line" id="L393"><a class="ln" href="#L393">393</a><span>    (s : X ⟶ Spec (.of k)) [IsProjectiveVariety k s] [Smooth s] (dim : topologicalKrullDim X = 3) :</span></span>
+<span class="line" id="L394"><a class="ln" href="#L394">394</a><span>    <span class="keyword">let</span> H := sheafDual (canonicalBundle s)</span></span>
+<span class="line" id="L395"><a class="ln" href="#L395">395</a><span>    letI inv := PanelG.threefoldAnticanonicalInvertible s dim</span></span>
+<span class="line" id="L396"><a class="ln" href="#L396">396</a><span>    <span class="keyword">let</span> h := (Stacks.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ H).2 inv</span></span>
+<span class="line" id="L397"><a class="ln" href="#L397">397</a><span>    <span class="keyword">let</span> U := ⨆ a : Γ(H,⊤), nonvanishingOpen X H a</span></span>
+<span class="line" id="L398"><a class="ln" href="#L398">398</a><span>    Scheme.Modules.IsAmple X H → MMP.Mori.picardNumber s = 1 →</span></span>
+<span class="line" id="L399"><a class="ln" href="#L399">399</a><span>    IsGreatest {r : ℤ | 0 &lt; r ∧ ∃ e : X.picardGroup, X.picardClass H h = r • e} 1 →</span></span>
+<span class="line" id="L400"><a class="ln" href="#L400">400</a><span>    ¬ Stacks.ProjectiveFromSections.GeneratesStalks (id : Γ(H,⊤) → Γ(H,⊤)) →</span></span>
+<span class="line" id="L401"><a class="ln" href="#L401">401</a><span>    ∃ C : X.IdealSheafData, IsIntegral C.subscheme ∧ topologicalKrullDim C.subscheme = 1 ∧</span></span>
+<span class="line" id="L402"><a class="ln" href="#L402">402</a><span>      (C.support : Set X) ⊆ (U : Set X)ᶜ := <span class="keyword">by</span></span></span>
+<span class="line" id="L403"><a class="ln" href="#L403">403</a><span>  <span class="keyword">let</span> H := sheafDual (canonicalBundle s)</span></span>
+<span class="line" id="L404"><a class="ln" href="#L404">404</a><span>  letI := PanelG.threefoldAnticanonicalInvertible s dim</span></span>
+<span class="line" id="L405"><a class="ln" href="#L405">405</a><span>  refine fun amp rho idx fail =&gt; ?_</span></span>
+<span class="line" id="L406"><a class="ln" href="#L406">406</a><span>  by_contra none</span></span>
+<span class="line" id="L407"><a class="ln" href="#L407">407</a><span>  rcases anticanonicalFailure_fixedCurve_or_allSecondOrder s dim amp rho idx fail with curve|⟨x,hx,_,base⟩</span></span>
+<span class="line" id="L408"><a class="ln" href="#L408">408</a><span>  · <span class="keyword">exact</span> none curve</span></span>
+<span class="line" id="L409"><a class="ln" href="#L409">409</a><span>  · obtain ⟨N,hN,e,_,nef⟩ := anticanonicalDoubledPoint_has_nef_residual s dim amp rho idx none x hx base</span></span>
+<span class="line" id="L410"><a class="ln" href="#L410">410</a><span>    <span class="keyword">exact</span> pointNefResidual_impossible s dim x hx amp base N hN e nef</span></span>
+<span class="line" id="L411"><a class="ln" href="#L411">411</a><span></span></span>
+<span class="line" id="L412"><a class="ln" href="#L412">412</a><span><span class="keyword">end</span> FanoThreefolds.PanelE</span></span>
+<span class="line" id="L413"><a class="ln" href="#L413">413</a><span></span></span>
+<span class="line" id="L414"><a class="ln" href="#L414">414</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L415"><a class="ln" href="#L415">415</a><span></span></span></code></pre></main></body></html>

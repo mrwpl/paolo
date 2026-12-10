@@ -1,0 +1,579 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FanoThreefolds/GenerationMovingSystem.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/FanoThreefolds/GenerationMovingSystem.lean">Raw source</a></p><h1>FanoThreefolds/GenerationMovingSystem.lean</h1><p class="checkpoint">Accepted checkpoint b520acd22ac5064aac33994d674b696acd220f2e</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.Properties.ExtendFiniteType.QuasiCompactOpenIdeal</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.Divisors.IdealSheafPullbackComap</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.Modules.ClosedSubschemeQuotient</span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.Scheme.QuasiCoherent.ClosedUnionExactSequence</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.Blowup.ExceptionalCartier</span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.Blowup.Transform.Birational</span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.Blowup.TwoStepTower</span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span><span class="keyword">import</span> FanoThreefolds.GenerationProposal</span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.AffineQcohEquivalence.Basic</span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.Modules.TensorInvertible</span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.AmpleGlobalGeneration.Twist</span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.RelativeVeryAmple.TensorPower</span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.ProjectiveFromSections.FreePresentation</span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span><span class="keyword">import</span> StacksFrontier.CategoryTheory.Monoidal.InvertibleObjectDual</span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span><span class="keyword">import</span> FanoThreefolds.RecognitionEmbedding</span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span><span class="keyword">import</span> FanoThreefolds.RecognitionPairKernel</span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.Constructions.ProjChartPullbackCotensorator</span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.Blowup.StructureSheafPushforward</span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.InvertiblePushforwardPullback</span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.Algebraization.CoherentTripleInvertible</span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.Variety.Smooth.Regular</span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.Properties.Regular</span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span></span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span>/-! ## The image ideal after pullback -/</span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span></span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span>section</span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span></span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span></span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory</span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span><span class="keyword">open</span> Stacks.AlgebraicGeometry.IdealPowerColimit</span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span></span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span>universe u</span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span></span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span><span class="keyword">namespace</span> FanoThreefolds</span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span></span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>set_option backward.isDefEq.respectTransparency false</span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span>set_option backward.isDefEq.respectTransparency.types false</span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span></span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span>/<span class="comment">-- Over the original scheme, the first module power of the image ideal is the</span></span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>kernel sheaf of its closed immersion. -/</span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>private <span class="keyword">noncomputable</span> <span class="keyword">def</span> movingFirstIdealIso {X : Scheme.{u}} (I : X.IdealSheafData) :</span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span>    idealPow I 1 ≅ Stacks.Divisors.Eta.idealSheaf I :=</span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span>  eqToIso (congrArg (fun N : (structureModule X).Submodule =&gt; N.toSheafOfModules)</span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span>    (idealPowerMultiple_one_eq_unitSubmodule I)) ≪≫</span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span>      Stacks.ClosedSubscheme.unitSubmoduleIsoKernel I</span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span></span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span>/<span class="comment">-- Pullback of a map onto its image ideal surjects onto the scheme-theoretic</span></span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span>inverse-image ideal, even along a nonflat morphism. -/</span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span><span class="keyword">noncomputable</span> <span class="keyword">def</span> movingIdealQuotient {X Y : Scheme.{u}} (p : Y ⟶ X)</span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span>    (A : X.Modules) [A.IsQuasicoherent] (θ : A ⟶ structureModule X) :</span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span>    (Scheme.Modules.pullback p).obj A ⟶</span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span>      Stacks.Divisors.Eta.idealSheaf ((idealSheafDataOfHom A θ).comap p) :=</span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span>  (Scheme.Modules.pullback p).map</span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span>      (toIdealPowOfHom A θ ≫ (movingFirstIdealIso (idealSheafDataOfHom A θ)).hom) ≫</span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span>    Stacks.Divisors.pullbackIdealSheafComapMap p (idealSheafDataOfHom A θ)</span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span></span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span>/<span class="comment">-- The quotient onto the transformed ideal is an actual epimorphism of sheaves. -/</span></span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span><span class="keyword">theorem</span> epi_movingIdealQuotient {X Y : Scheme.{u}} (p : Y ⟶ X)</span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span>    (A : X.Modules) [A.IsQuasicoherent] (θ : A ⟶ structureModule X) :</span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span>    Epi (movingIdealQuotient p A θ) := <span class="keyword">by</span></span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span>  <span class="keyword">let</span> I := idealSheafDataOfHom A θ</span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span>  letI : Epi (toIdealPowOfHom A θ) := epi_toIdealPowOfHom A θ</span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span>  letI : Epi (C := Y.Modules) (Stacks.Divisors.pullbackIdealSheafComapMap p I) :=</span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span>    Stacks.Divisors.epi_pullbackIdealSheafComapMap p I</span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span>  letI : (Scheme.Modules.pullback p).IsLeftAdjoint :=</span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span>    (Scheme.Modules.pullbackPushforwardAdjunction p).isLeftAdjoint</span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span>  letI h : Epi (C := X.Modules) (toIdealPowOfHom A θ ≫ (movingFirstIdealIso I).hom) :=</span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span>    epi_comp&#x27; (epi_toIdealPowOfHom A θ) (inferInstanceAs (Epi (C := X.Modules) (movingFirstIdealIso I).hom))</span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span>  <span class="keyword">exact</span> epi_comp&#x27; ((Scheme.Modules.pullback p).map_epi _) (show Epi (C := Y.Modules)</span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span>    (Stacks.Divisors.pullbackIdealSheafComapMap p I) from inferInstance)</span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span></span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span>/<span class="comment">-- The inverse-image ideal has its canonical map to the pullback of the</span></span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span>ambient <span class="keyword">structure</span> sheaf, before identifying that pullback with the unit. -/</span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span><span class="keyword">noncomputable</span> <span class="keyword">def</span> movingIdealInclusion {X Y : Scheme.{u}} (p : Y ⟶ X) (I : X.IdealSheafData) :</span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span>    Stacks.Divisors.Eta.idealSheaf (I.comap p) ⟶ (Scheme.Modules.pullback p).obj (structureModule X) :=</span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span>  Stacks.Divisors.Eta.idealSheafι (I.comap p) ≫</span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span>    (RingedSpaceModuleAdjunction.modulePullbackObjUnitIso p.toLRSHom.toShHom).inv</span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span></span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span>private <span class="keyword">theorem</span> movingFirstIdealIso_inclusion {X : Scheme.{u}} (I : X.IdealSheafData) :</span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span>    (movingFirstIdealIso I).hom ≫ Stacks.Divisors.Eta.idealSheafι I =</span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span>      (Stacks.AlgebraicGeometry.IdealPower.idealPowerMultiple I 1 (structureModule X)).ι := <span class="keyword">by</span></span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span>  <span class="keyword">have</span> kernelIncl : (Stacks.ClosedSubscheme.unitSubmoduleIsoKernel I).hom ≫</span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span>      Stacks.Divisors.Eta.idealSheafι I = I.unitSubmodule.ι :=</span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span>    AlgebraicGeometry.SheafOfModules.Submodule.kernelIso_hom_comp_ι _</span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span>  <span class="keyword">have</span> transport (P Q : (structureModule X).Submodule) (h : P = Q) :</span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span>      (eqToIso (congrArg (fun N : (structureModule X).Submodule =&gt; N.toSheafOfModules) h)).hom ≫</span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span>        Q.ι = P.ι := <span class="keyword">by</span> cases h; <span class="keyword">simp</span></span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span>  change (((eqToIso _).hom ≫ (Stacks.ClosedSubscheme.unitSubmoduleIsoKernel I).hom) ≫</span></span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a><span>    Stacks.Divisors.Eta.idealSheafι I) = _</span></span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a><span>  <span class="keyword">rw</span> [Category.assoc, kernelIncl]</span></span>
+<span class="line" id="L91"><a class="ln" href="#L91">91</a><span>  <span class="keyword">exact</span> transport _ _ (idealPowerMultiple_one_eq_unitSubmodule I)</span></span>
+<span class="line" id="L92"><a class="ln" href="#L92">92</a><span></span></span>
+<span class="line" id="L93"><a class="ln" href="#L93">93</a><span>/<span class="comment">-- Factoring through the actual inverse-image ideal recovers precisely the</span></span></span>
+<span class="line" id="L94"><a class="ln" href="#L94">94</a><span>pullback of the original map. -/</span></span>
+<span class="line" id="L95"><a class="ln" href="#L95">95</a><span><span class="keyword">theorem</span> movingIdealQuotient_inclusion {X Y : Scheme.{u}} (p : Y ⟶ X) (A : X.Modules)</span></span>
+<span class="line" id="L96"><a class="ln" href="#L96">96</a><span>    [A.IsQuasicoherent] (θ : A ⟶ structureModule X) :</span></span>
+<span class="line" id="L97"><a class="ln" href="#L97">97</a><span>    movingIdealQuotient p A θ ≫ movingIdealInclusion p (idealSheafDataOfHom A θ) =</span></span>
+<span class="line" id="L98"><a class="ln" href="#L98">98</a><span>      (Scheme.Modules.pullback p).map θ := <span class="keyword">by</span></span></span>
+<span class="line" id="L99"><a class="ln" href="#L99">99</a><span>  <span class="keyword">let</span> I := idealSheafDataOfHom A θ</span></span>
+<span class="line" id="L100"><a class="ln" href="#L100">100</a><span>  <span class="keyword">have</span> cmp : Stacks.Divisors.pullbackIdealSheafComapMap p I ≫ movingIdealInclusion p I =</span></span>
+<span class="line" id="L101"><a class="ln" href="#L101">101</a><span>      (Scheme.Modules.pullback p).map (Stacks.Divisors.Eta.idealSheafι I) := <span class="keyword">by</span></span></span>
+<span class="line" id="L102"><a class="ln" href="#L102">102</a><span>    unfold movingIdealInclusion</span></span>
+<span class="line" id="L103"><a class="ln" href="#L103">103</a><span>    <span class="keyword">rw</span> [← Category.assoc, Stacks.Divisors.pullbackIdealSheafComapMap_comp_idealSheafι]</span></span>
+<span class="line" id="L104"><a class="ln" href="#L104">104</a><span>    <span class="keyword">simp</span> [Stacks.IdealTorsion.Eta.pullbackIdealIncl] &lt;;&gt; rfl</span></span>
+<span class="line" id="L105"><a class="ln" href="#L105">105</a><span>  change ((Scheme.Modules.pullback p).map (toIdealPowOfHom A θ ≫ (movingFirstIdealIso I).hom) ≫</span></span>
+<span class="line" id="L106"><a class="ln" href="#L106">106</a><span>    Stacks.Divisors.pullbackIdealSheafComapMap p I) ≫ movingIdealInclusion p I = _</span></span>
+<span class="line" id="L107"><a class="ln" href="#L107">107</a><span>  <span class="keyword">rw</span> [Category.assoc, cmp, ← Functor.map_comp, Category.assoc, movingFirstIdealIso_inclusion]</span></span>
+<span class="line" id="L108"><a class="ln" href="#L108">108</a><span>  <span class="keyword">exact</span> congrArg (Scheme.Modules.pullback p).map (toIdealPowOfHom_ι A θ)</span></span>
+<span class="line" id="L109"><a class="ln" href="#L109">109</a><span></span></span>
+<span class="line" id="L110"><a class="ln" href="#L110">110</a><span>/<span class="comment">-- A nonzero map to the structure sheaf has nonzero image ideal. -/</span></span></span>
+<span class="line" id="L111"><a class="ln" href="#L111">111</a><span><span class="keyword">theorem</span> movingImageIdeal_ne_bot {X : Scheme.{u}} (A : X.Modules)</span></span>
+<span class="line" id="L112"><a class="ln" href="#L112">112</a><span>    [A.IsQuasicoherent] (θ : A ⟶ structureModule X) (hne : θ ≠ 0) :</span></span>
+<span class="line" id="L113"><a class="ln" href="#L113">113</a><span>    idealSheafDataOfHom A θ ≠ ⊥ := <span class="keyword">by</span></span></span>
+<span class="line" id="L114"><a class="ln" href="#L114">114</a><span>  <span class="keyword">intro</span> eq</span></span>
+<span class="line" id="L115"><a class="ln" href="#L115">115</a><span>  <span class="keyword">apply</span> hne</span></span>
+<span class="line" id="L116"><a class="ln" href="#L116">116</a><span>  <span class="keyword">apply</span> Scheme.IdealSheafData.hom_eq_zero_of_app_affineOpens</span></span>
+<span class="line" id="L117"><a class="ln" href="#L117">117</a><span>  <span class="keyword">intro</span> U a</span></span>
+<span class="line" id="L118"><a class="ln" href="#L118">118</a><span>  <span class="keyword">have</span> mem : structureAppₗ θ U.1 a ∈ (idealSheafDataOfHom A θ).ideal U := ⟨a, rfl⟩</span></span>
+<span class="line" id="L119"><a class="ln" href="#L119">119</a><span>  <span class="keyword">rw</span> [eq] at mem</span></span>
+<span class="line" id="L120"><a class="ln" href="#L120">120</a><span>  <span class="keyword">exact</span> mem</span></span>
+<span class="line" id="L121"><a class="ln" href="#L121">121</a><span></span></span>
+<span class="line" id="L122"><a class="ln" href="#L122">122</a><span>/<span class="comment">-- Blowing up the image of a nonzero map resolves that ideal as an invertible</span></span></span>
+<span class="line" id="L123"><a class="ln" href="#L123">123</a><span>quotient on an integral, projective birational modification. -/</span></span>
+<span class="line" id="L124"><a class="ln" href="#L124">124</a><span><span class="keyword">theorem</span> movingImageBlowup {X : Scheme.{u}} [IsIntegral X] [IsLocallyNoetherian X]</span></span>
+<span class="line" id="L125"><a class="ln" href="#L125">125</a><span>    (A : X.Modules) [A.IsQuasicoherent] (θ : A ⟶ structureModule X) (hne : θ ≠ 0) :</span></span>
+<span class="line" id="L126"><a class="ln" href="#L126">126</a><span>    <span class="keyword">let</span> I := idealSheafDataOfHom A θ</span></span>
+<span class="line" id="L127"><a class="ln" href="#L127">127</a><span>    <span class="keyword">let</span> p := blowUpToBase I</span></span>
+<span class="line" id="L128"><a class="ln" href="#L128">128</a><span>    IsIntegral (blowUp I) ∧ IsProjective p ∧ IsBirational p ∧</span></span>
+<span class="line" id="L129"><a class="ln" href="#L129">129</a><span>      Stacks.Divisors.IsEffectiveCartierDivisor (I.comap p) ∧</span></span>
+<span class="line" id="L130"><a class="ln" href="#L130">130</a><span>        Epi (movingIdealQuotient p A θ) := <span class="keyword">by</span></span></span>
+<span class="line" id="L131"><a class="ln" href="#L131">131</a><span>  <span class="keyword">intro</span> I p</span></span>
+<span class="line" id="L132"><a class="ln" href="#L132">132</a><span>  <span class="keyword">have</span> nonzero : I ≠ ⊥ := movingImageIdeal_ne_bot A θ hne</span></span>
+<span class="line" id="L133"><a class="ln" href="#L133">133</a><span>  <span class="keyword">exact</span> ⟨isIntegral_blowUp I nonzero,</span></span>
+<span class="line" id="L134"><a class="ln" href="#L134">134</a><span>    Stacks.Blowup.isProjective_blowUpToBase I (TwoStepTower.isFiniteType_of_isLocallyNoetherian I),</span></span>
+<span class="line" id="L135"><a class="ln" href="#L135">135</a><span>    isBirational_blowUpToBase I nonzero, Stacks.Blowup.isEffectiveCartierDivisor_exceptionalIdeal I,</span></span>
+<span class="line" id="L136"><a class="ln" href="#L136">136</a><span>    epi_movingIdealQuotient p A θ⟩</span></span>
+<span class="line" id="L137"><a class="ln" href="#L137">137</a><span></span></span>
+<span class="line" id="L138"><a class="ln" href="#L138">138</a><span><span class="keyword">end</span> FanoThreefolds</span></span>
+<span class="line" id="L139"><a class="ln" href="#L139">139</a><span></span></span>
+<span class="line" id="L140"><a class="ln" href="#L140">140</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L141"><a class="ln" href="#L141">141</a><span></span></span>
+<span class="line" id="L142"><a class="ln" href="#L142">142</a><span>/-! ## The generated moving polarization -/</span></span>
+<span class="line" id="L143"><a class="ln" href="#L143">143</a><span></span></span>
+<span class="line" id="L144"><a class="ln" href="#L144">144</a><span>section</span></span>
+<span class="line" id="L145"><a class="ln" href="#L145">145</a><span></span></span>
+<span class="line" id="L146"><a class="ln" href="#L146">146</a><span></span></span>
+<span class="line" id="L147"><a class="ln" href="#L147">147</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory MonoidalCategory Opposite</span></span>
+<span class="line" id="L148"><a class="ln" href="#L148">148</a><span><span class="keyword">open</span> Stacks.Ample (IsInvertibleModule tensorPowModule tensorPowModuleOneIso</span></span>
+<span class="line" id="L149"><a class="ln" href="#L149">149</a><span>  tensorPowModuleZeroIso tensorPowModuleAddIso)</span></span>
+<span class="line" id="L150"><a class="ln" href="#L150">150</a><span><span class="keyword">open</span> Stacks.AlgebraicGeometry.IdealPowerColimit (structureModule)</span></span>
+<span class="line" id="L151"><a class="ln" href="#L151">151</a><span></span></span>
+<span class="line" id="L152"><a class="ln" href="#L152">152</a><span>universe u</span></span>
+<span class="line" id="L153"><a class="ln" href="#L153">153</a><span></span></span>
+<span class="line" id="L154"><a class="ln" href="#L154">154</a><span><span class="keyword">namespace</span> FanoThreefolds</span></span>
+<span class="line" id="L155"><a class="ln" href="#L155">155</a><span></span></span>
+<span class="line" id="L156"><a class="ln" href="#L156">156</a><span>set_option backward.isDefEq.respectTransparency false</span></span>
+<span class="line" id="L157"><a class="ln" href="#L157">157</a><span>set_option backward.isDefEq.respectTransparency.types false</span></span>
+<span class="line" id="L158"><a class="ln" href="#L158">158</a><span></span></span>
+<span class="line" id="L159"><a class="ln" href="#L159">159</a><span>attribute [local implicit_reducible] AlgebraicGeometry.Scheme.Modules</span></span>
+<span class="line" id="L160"><a class="ln" href="#L160">160</a><span>  AlgebraicGeometry.Scheme.Modules.Hom</span></span>
+<span class="line" id="L161"><a class="ln" href="#L161">161</a><span></span></span>
+<span class="line" id="L162"><a class="ln" href="#L162">162</a><span>@[instance_reducible] <span class="keyword">noncomputable</span> local <span class="keyword">instance</span> generationMovingSectionsMonoidal</span></span>
+<span class="line" id="L163"><a class="ln" href="#L163">163</a><span>    (X : Scheme.{u}) : MonoidalCategory X.Modules :=</span></span>
+<span class="line" id="L164"><a class="ln" href="#L164">164</a><span>  Stacks.SheafOfModules.sheafTensorMonoidal X.sheaf.obj X.ringCatSheaf.property</span></span>
+<span class="line" id="L165"><a class="ln" href="#L165">165</a><span></span></span>
+<span class="line" id="L166"><a class="ln" href="#L166">166</a><span>/<span class="comment">-- The two-sided tensor inverse of the polarization, with the two evaluations</span></span></span>
+<span class="line" id="L167"><a class="ln" href="#L167">167</a><span>from its integral tensor powers. -/</span></span>
+<span class="line" id="L168"><a class="ln" href="#L168">168</a><span><span class="keyword">noncomputable</span> <span class="keyword">def</span> movingTensorInverse {X : Scheme.{u}} (H : X.Modules)</span></span>
+<span class="line" id="L169"><a class="ln" href="#L169">169</a><span>    [IsInvertibleModule X H] : HasInverse H <span class="keyword">where</span></span></span>
+<span class="line" id="L170"><a class="ln" href="#L170">170</a><span>  inv := tensorPowModule X H (-1)</span></span>
+<span class="line" id="L171"><a class="ln" href="#L171">171</a><span>  isoLeft := whiskerRightIso (tensorPowModuleOneIso X H).symm _ ≪≫</span></span>
+<span class="line" id="L172"><a class="ln" href="#L172">172</a><span>    tensorPowModuleAddIso X H 1 (-1) ≪≫ tensorPowModuleZeroIso X H</span></span>
+<span class="line" id="L173"><a class="ln" href="#L173">173</a><span>  isoRight := whiskerLeftIso _ (tensorPowModuleOneIso X H).symm ≪≫</span></span>
+<span class="line" id="L174"><a class="ln" href="#L174">174</a><span>    tensorPowModuleAddIso X H (-1) 1 ≪≫ tensorPowModuleZeroIso X H</span></span>
+<span class="line" id="L175"><a class="ln" href="#L175">175</a><span></span></span>
+<span class="line" id="L176"><a class="ln" href="#L176">176</a><span>/<span class="comment">-- The free scheme-module with one generator for each specified section. -/</span></span></span>
+<span class="line" id="L177"><a class="ln" href="#L177">177</a><span><span class="keyword">noncomputable</span> <span class="keyword">def</span> movingFree (X : Scheme.{u}) (n : ℕ) : X.Modules :=</span></span>
+<span class="line" id="L178"><a class="ln" href="#L178">178</a><span>  SheafOfModules.free (R := X.ringCatSheaf) (ULift.{u} (Fin n))</span></span>
+<span class="line" id="L179"><a class="ln" href="#L179">179</a><span></span></span>
+<span class="line" id="L180"><a class="ln" href="#L180">180</a><span>/<span class="comment">-- The map out of the free module whose individual summands evaluate to the</span></span></span>
+<span class="line" id="L181"><a class="ln" href="#L181">181</a><span>specified sections. -/</span></span>
+<span class="line" id="L182"><a class="ln" href="#L182">182</a><span><span class="keyword">noncomputable</span> <span class="keyword">def</span> movingEvaluation {X : Scheme.{u}} (H : X.Modules) {n : ℕ}</span></span>
+<span class="line" id="L183"><a class="ln" href="#L183">183</a><span>    (t : Fin n → Γ(H, ⊤)) :</span></span>
+<span class="line" id="L184"><a class="ln" href="#L184">184</a><span>    movingFree X n ⟶ H :=</span></span>
+<span class="line" id="L185"><a class="ln" href="#L185">185</a><span>  H.freeHomEquiv.symm (fun i =&gt; (Stacks.NonvanishingSpelling.sectionsEquiv X H).symm (t i.down))</span></span>
+<span class="line" id="L186"><a class="ln" href="#L186">186</a><span></span></span>
+<span class="line" id="L187"><a class="ln" href="#L187">187</a><span>/<span class="comment">-- Source of the map defining the base ideal of the specified linear system. -/</span></span></span>
+<span class="line" id="L188"><a class="ln" href="#L188">188</a><span><span class="keyword">noncomputable</span> <span class="keyword">def</span> movingEvaluationSource {X : Scheme.{u}} (H : X.Modules)</span></span>
+<span class="line" id="L189"><a class="ln" href="#L189">189</a><span>    [IsInvertibleModule X H] (n : ℕ) : X.Modules :=</span></span>
+<span class="line" id="L190"><a class="ln" href="#L190">190</a><span>  movingFree X n ⊗ tensorPowModule X H (-1)</span></span>
+<span class="line" id="L191"><a class="ln" href="#L191">191</a><span></span></span>
+<span class="line" id="L192"><a class="ln" href="#L192">192</a><span>local <span class="keyword">instance</span> movingEvaluationSourceQuasicoherent {X : Scheme.{u}} (H : X.Modules)</span></span>
+<span class="line" id="L193"><a class="ln" href="#L193">193</a><span>    [IsInvertibleModule X H] (n : ℕ) : (movingEvaluationSource H n).IsQuasicoherent :=</span></span>
+<span class="line" id="L194"><a class="ln" href="#L194">194</a><span>  Scheme.Modules.isQuasicoherent_tensorObj _ _</span></span>
+<span class="line" id="L195"><a class="ln" href="#L195">195</a><span>    (Stacks.AlgebraicGeometry.AffineQcohEquivalence.isQuasicoherent_free (ULift.{u} (Fin n)))</span></span>
+<span class="line" id="L196"><a class="ln" href="#L196">196</a><span>    (Stacks.AmpleGlobalGeneration.isQuasicoherent_tensorPowModule H (-1))</span></span>
+<span class="line" id="L197"><a class="ln" href="#L197">197</a><span></span></span>
+<span class="line" id="L198"><a class="ln" href="#L198">198</a><span>/<span class="comment">-- Evaluation tensored by the inverse line yields the actual map to the</span></span></span>
+<span class="line" id="L199"><a class="ln" href="#L199">199</a><span><span class="keyword">structure</span> sheaf whose affine images define the base ideal. -/</span></span>
+<span class="line" id="L200"><a class="ln" href="#L200">200</a><span><span class="keyword">noncomputable</span> <span class="keyword">def</span> movingBaseEvaluation {X : Scheme.{u}} (H : X.Modules) [IsInvertibleModule X H]</span></span>
+<span class="line" id="L201"><a class="ln" href="#L201">201</a><span>    {n : ℕ} (t : Fin n → Γ(H, ⊤)) : movingEvaluationSource H n ⟶ structureModule X :=</span></span>
+<span class="line" id="L202"><a class="ln" href="#L202">202</a><span>  (movingEvaluation H t ▷ (movingTensorInverse H).inv) ≫ (movingTensorInverse H).isoLeft.hom</span></span>
+<span class="line" id="L203"><a class="ln" href="#L203">203</a><span></span></span>
+<span class="line" id="L204"><a class="ln" href="#L204">204</a><span>/<span class="comment">-- Base ideal of the given sections, defined by the affine images of the dualized</span></span></span>
+<span class="line" id="L205"><a class="ln" href="#L205">205</a><span>evaluation map. -/</span></span>
+<span class="line" id="L206"><a class="ln" href="#L206">206</a><span><span class="keyword">noncomputable</span> <span class="keyword">def</span> movingEvaluationIdeal {X : Scheme.{u}} (H : X.Modules) [IsInvertibleModule X H]</span></span>
+<span class="line" id="L207"><a class="ln" href="#L207">207</a><span>    {n : ℕ} (t : Fin n → Γ(H, ⊤)) : X.IdealSheafData :=</span></span>
+<span class="line" id="L208"><a class="ln" href="#L208">208</a><span>  idealSheafDataOfHom (movingEvaluationSource H n) (movingBaseEvaluation H t)</span></span>
+<span class="line" id="L209"><a class="ln" href="#L209">209</a><span></span></span>
+<span class="line" id="L210"><a class="ln" href="#L210">210</a><span>private <span class="keyword">theorem</span> movingEvaluation_ne_zero {X : Scheme.{u}} (H : X.Modules) {n : ℕ}</span></span>
+<span class="line" id="L211"><a class="ln" href="#L211">211</a><span>    (t : Fin n → Γ(H, ⊤)) (i : Fin n) (hi : t i ≠ 0) : movingEvaluation H t ≠ 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L212"><a class="ln" href="#L212">212</a><span>  <span class="keyword">intro</span> eq</span></span>
+<span class="line" id="L213"><a class="ln" href="#L213">213</a><span>  <span class="keyword">apply</span> hi</span></span>
+<span class="line" id="L214"><a class="ln" href="#L214">214</a><span>  <span class="keyword">let</span> j : ULift.{u} (Fin n) := ⟨i⟩</span></span>
+<span class="line" id="L215"><a class="ln" href="#L215">215</a><span>  calc</span></span>
+<span class="line" id="L216"><a class="ln" href="#L216">216</a><span>    t i = Stacks.NonvanishingSpelling.sectionsEquiv X H</span></span>
+<span class="line" id="L217"><a class="ln" href="#L217">217</a><span>        (H.freeHomEquiv (movingEvaluation H t) j) := <span class="keyword">by</span> <span class="keyword">simp</span> [movingEvaluation, j]</span></span>
+<span class="line" id="L218"><a class="ln" href="#L218">218</a><span>    _ = Stacks.NonvanishingSpelling.sectionsEquiv X H</span></span>
+<span class="line" id="L219"><a class="ln" href="#L219">219</a><span>        (H.freeHomEquiv (0 : movingFree X n ⟶ H) j) := <span class="keyword">by</span> <span class="keyword">rw</span> [eq]</span></span>
+<span class="line" id="L220"><a class="ln" href="#L220">220</a><span>    _ = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L221"><a class="ln" href="#L221">221</a><span>      <span class="keyword">exact</span> (Stacks.ProjectiveFromSections.sectionsEquiv_sectionsMap</span></span>
+<span class="line" id="L222"><a class="ln" href="#L222">222</a><span>        (0 : movingFree X n ⟶ H) (SheafOfModules.freeSection (R := X.ringCatSheaf) j)).trans rfl</span></span>
+<span class="line" id="L223"><a class="ln" href="#L223">223</a><span></span></span>
+<span class="line" id="L224"><a class="ln" href="#L224">224</a><span>/<span class="comment">-- Nonvanishing of one section gives a nonzero centre ideal. -/</span></span></span>
+<span class="line" id="L225"><a class="ln" href="#L225">225</a><span><span class="keyword">theorem</span> movingEvaluationIdeal_ne_bot {X : Scheme.{u}} (H : X.Modules) [IsInvertibleModule X H]</span></span>
+<span class="line" id="L226"><a class="ln" href="#L226">226</a><span>    {n : ℕ} (t : Fin n → Γ(H, ⊤)) (i : Fin n) (hi : t i ≠ 0) :</span></span>
+<span class="line" id="L227"><a class="ln" href="#L227">227</a><span>    movingEvaluationIdeal H t ≠ ⊥ := <span class="keyword">by</span></span></span>
+<span class="line" id="L228"><a class="ln" href="#L228">228</a><span>  <span class="keyword">apply</span> movingImageIdeal_ne_bot</span></span>
+<span class="line" id="L229"><a class="ln" href="#L229">229</a><span>  <span class="keyword">intro</span> eq</span></span>
+<span class="line" id="L230"><a class="ln" href="#L230">230</a><span>  <span class="keyword">apply</span> movingEvaluation_ne_zero H t i hi</span></span>
+<span class="line" id="L231"><a class="ln" href="#L231">231</a><span>  <span class="keyword">let</span> D := (movingTensorInverse H).inv</span></span>
+<span class="line" id="L232"><a class="ln" href="#L232">232</a><span>  <span class="keyword">let</span> T := tensorRight D</span></span>
+<span class="line" id="L233"><a class="ln" href="#L233">233</a><span>  letI : T.IsEquivalence := (movingTensorInverse H).isEquivalence_tensorRight_inv</span></span>
+<span class="line" id="L234"><a class="ln" href="#L234">234</a><span>  <span class="keyword">have</span> h : T.map (movingEvaluation H t) = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L235"><a class="ln" href="#L235">235</a><span>    <span class="keyword">apply</span> (cancel_mono (movingTensorInverse H).isoLeft.hom).mp</span></span>
+<span class="line" id="L236"><a class="ln" href="#L236">236</a><span>    <span class="keyword">exact</span> eq.trans Limits.zero_comp.symm</span></span>
+<span class="line" id="L237"><a class="ln" href="#L237">237</a><span>  <span class="keyword">exact</span> T.map_injective (h.trans (T.map_zero (movingFree X n) H).symm)</span></span>
+<span class="line" id="L238"><a class="ln" href="#L238">238</a><span></span></span>
+<span class="line" id="L239"><a class="ln" href="#L239">239</a><span>/<span class="comment">-- Removing the exceptional divisor from the pullback of the given line</span></span></span>
+<span class="line" id="L240"><a class="ln" href="#L240">240</a><span>bundle produces a quotient of the free module of the original rank. -/</span></span>
+<span class="line" id="L241"><a class="ln" href="#L241">241</a><span><span class="keyword">theorem</span> movingEvaluationBlowupGenerates {X : Scheme.{u}} (H : X.Modules)</span></span>
+<span class="line" id="L242"><a class="ln" href="#L242">242</a><span>    [IsInvertibleModule X H] {n : ℕ} (t : Fin n → Γ(H, ⊤)) :</span></span>
+<span class="line" id="L243"><a class="ln" href="#L243">243</a><span>    <span class="keyword">let</span> I := movingEvaluationIdeal H t</span></span>
+<span class="line" id="L244"><a class="ln" href="#L244">244</a><span>    <span class="keyword">let</span> Y := blowUp I</span></span>
+<span class="line" id="L245"><a class="ln" href="#L245">245</a><span>    <span class="keyword">let</span> p := blowUpToBase I</span></span>
+<span class="line" id="L246"><a class="ln" href="#L246">246</a><span>    <span class="keyword">let</span> J : Y.Modules := Stacks.Divisors.Eta.idealSheaf (I.comap p)</span></span>
+<span class="line" id="L247"><a class="ln" href="#L247">247</a><span>    <span class="keyword">let</span> L := (Scheme.Modules.pullback p).obj H</span></span>
+<span class="line" id="L248"><a class="ln" href="#L248">248</a><span>    <span class="keyword">let</span> M : Y.Modules := J ⊗ L</span></span>
+<span class="line" id="L249"><a class="ln" href="#L249">249</a><span>    IsInvertibleModule Y M ∧</span></span>
+<span class="line" id="L250"><a class="ln" href="#L250">250</a><span>      ∃ sections : Fin n → Γ(M, ⊤), Stacks.ProjectiveFromSections.GeneratesStalks sections := <span class="keyword">by</span></span></span>
+<span class="line" id="L251"><a class="ln" href="#L251">251</a><span>  classical</span></span>
+<span class="line" id="L252"><a class="ln" href="#L252">252</a><span>  <span class="keyword">intro</span> I Y p J L M</span></span>
+<span class="line" id="L253"><a class="ln" href="#L253">253</a><span>  letI : IsInvertibleModule Y J := Stacks.Blowup.isEffectiveCartierDivisor_exceptionalIdeal I</span></span>
+<span class="line" id="L254"><a class="ln" href="#L254">254</a><span>  letI : IsInvertibleModule Y L := isInvertible_pullbackObj p H</span></span>
+<span class="line" id="L255"><a class="ln" href="#L255">255</a><span>  <span class="keyword">have</span> hM : IsInvertibleModule Y M :=</span></span>
+<span class="line" id="L256"><a class="ln" href="#L256">256</a><span>    (Stacks.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ _).1</span></span>
+<span class="line" id="L257"><a class="ln" href="#L257">257</a><span>      (Stacks.SheafOfModules.isInvertible_schemeTensor Y J L</span></span>
+<span class="line" id="L258"><a class="ln" href="#L258">258</a><span>        ((Stacks.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ _).2 ‹IsInvertibleModule Y J›)</span></span>
+<span class="line" id="L259"><a class="ln" href="#L259">259</a><span>        ((Stacks.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ _).2 ‹IsInvertibleModule Y L›))</span></span>
+<span class="line" id="L260"><a class="ln" href="#L260">260</a><span>  <span class="keyword">let</span> F := movingFree X n</span></span>
+<span class="line" id="L261"><a class="ln" href="#L261">261</a><span>  <span class="keyword">let</span> A := movingEvaluationSource H n</span></span>
+<span class="line" id="L262"><a class="ln" href="#L262">262</a><span>  <span class="keyword">let</span> D := movingTensorInverse H</span></span>
+<span class="line" id="L263"><a class="ln" href="#L263">263</a><span>  <span class="keyword">let</span> e : F ≅ A ⊗ H := (ρ_ F).symm ≪≫ whiskerLeftIso F D.isoRight.symm ≪≫ (α_ F D.inv H).symm</span></span>
+<span class="line" id="L264"><a class="ln" href="#L264">264</a><span>  <span class="keyword">let</span> f : (Scheme.Modules.pullback p).obj A ⟶ J := movingIdealQuotient p A (movingBaseEvaluation H t)</span></span>
+<span class="line" id="L265"><a class="ln" href="#L265">265</a><span>  letI : Epi f := epi_movingIdealQuotient p A (movingBaseEvaluation H t)</span></span>
+<span class="line" id="L266"><a class="ln" href="#L266">266</a><span>  <span class="keyword">let</span> T := tensorRight L</span></span>
+<span class="line" id="L267"><a class="ln" href="#L267">267</a><span>  letI : T.IsEquivalence := (movingTensorInverse L).tensorRightEquivalence.isEquivalence_functor</span></span>
+<span class="line" id="L268"><a class="ln" href="#L268">268</a><span>  <span class="keyword">let</span> changeSource : movingFree Y n ≅</span></span>
+<span class="line" id="L269"><a class="ln" href="#L269">269</a><span>      (Scheme.Modules.pullback p).obj A ⊗ L :=</span></span>
+<span class="line" id="L270"><a class="ln" href="#L270">270</a><span>    (Grassmannian.pullbackFreeIso p n).symm ≪≫ (Scheme.Modules.pullback p).mapIso e ≪≫</span></span>
+<span class="line" id="L271"><a class="ln" href="#L271">271</a><span>      Stacks.RelativeVeryAmple.pullbackTensorModulesIso p A H</span></span>
+<span class="line" id="L272"><a class="ln" href="#L272">272</a><span>  <span class="keyword">let</span> q : movingFree Y n ⟶ M :=</span></span>
+<span class="line" id="L273"><a class="ln" href="#L273">273</a><span>    changeSource.hom ≫ T.map f</span></span>
+<span class="line" id="L274"><a class="ln" href="#L274">274</a><span>  <span class="keyword">have</span> hq : Epi q := <span class="keyword">by</span> dsimp only [q]; infer_instance</span></span>
+<span class="line" id="L275"><a class="ln" href="#L275">275</a><span>  <span class="keyword">let</span> a (i : Fin n) : Γ(M, ⊤) :=</span></span>
+<span class="line" id="L276"><a class="ln" href="#L276">276</a><span>    Stacks.NonvanishingSpelling.sectionsEquiv Y M (M.freeHomEquiv q (ULift.up i))</span></span>
+<span class="line" id="L277"><a class="ln" href="#L277">277</a><span>  refine ⟨hM, a, (Stacks.ProjectiveFromSections.generatesStalks_ulift_iff a).mp ?_⟩</span></span>
+<span class="line" id="L278"><a class="ln" href="#L278">278</a><span>  <span class="keyword">apply</span> Stacks.ProjectiveFromSections.generatesStalks_of_epi_freeHomEquiv_symm</span></span>
+<span class="line" id="L279"><a class="ln" href="#L279">279</a><span>  <span class="keyword">simp</span> only [a, Equiv.symm_apply_apply, ULift.up_down]</span></span>
+<span class="line" id="L280"><a class="ln" href="#L280">280</a><span>  <span class="keyword">exact</span> hq</span></span>
+<span class="line" id="L281"><a class="ln" href="#L281">281</a><span></span></span>
+<span class="line" id="L282"><a class="ln" href="#L282">282</a><span>/<span class="comment">-- The fixed Cartier factor and the moving twist recover the original</span></span></span>
+<span class="line" id="L283"><a class="ln" href="#L283">283</a><span>pullback as an isomorphism of actual sheaves. -/</span></span>
+<span class="line" id="L284"><a class="ln" href="#L284">284</a><span><span class="keyword">noncomputable</span> <span class="keyword">def</span> movingPolarizationFactorization {X : Scheme.{u}} (I : X.IdealSheafData)</span></span>
+<span class="line" id="L285"><a class="ln" href="#L285">285</a><span>    (H : X.Modules) :</span></span>
+<span class="line" id="L286"><a class="ln" href="#L286">286</a><span>    <span class="keyword">let</span> Y := blowUp I</span></span>
+<span class="line" id="L287"><a class="ln" href="#L287">287</a><span>    <span class="keyword">let</span> p := blowUpToBase I</span></span>
+<span class="line" id="L288"><a class="ln" href="#L288">288</a><span>    <span class="keyword">let</span> J : Y.Modules := Stacks.Divisors.Eta.idealSheaf (I.comap p)</span></span>
+<span class="line" id="L289"><a class="ln" href="#L289">289</a><span>    <span class="keyword">let</span> L := (Scheme.Modules.pullback p).obj H</span></span>
+<span class="line" id="L290"><a class="ln" href="#L290">290</a><span>    L ≅ sheafDual J ⊗ (J ⊗ L) := <span class="keyword">by</span></span></span>
+<span class="line" id="L291"><a class="ln" href="#L291">291</a><span>  <span class="keyword">intro</span> Y p J L</span></span>
+<span class="line" id="L292"><a class="ln" href="#L292">292</a><span>  letI : IsInvertibleModule Y J := Stacks.Blowup.isEffectiveCartierDivisor_exceptionalIdeal I</span></span>
+<span class="line" id="L293"><a class="ln" href="#L293">293</a><span>  <span class="keyword">let</span> D := movingTensorInverse J</span></span>
+<span class="line" id="L294"><a class="ln" href="#L294">294</a><span>  <span class="keyword">let</span> dual : D.inv ≅ sheafDual J :=</span></span>
+<span class="line" id="L295"><a class="ln" href="#L295">295</a><span>    Stacks.SheafOfModules.Invertible.tensorInverseIsoDualSheaf Y.presheaf Y.ringCatSheaf.2</span></span>
+<span class="line" id="L296"><a class="ln" href="#L296">296</a><span>      J D.inv D.isoLeft</span></span>
+<span class="line" id="L297"><a class="ln" href="#L297">297</a><span>  <span class="keyword">exact</span> (λ_ L).symm ≪≫ whiskerRightIso D.isoRight.symm L ≪≫</span></span>
+<span class="line" id="L298"><a class="ln" href="#L298">298</a><span>    α_ D.inv J L ≪≫ whiskerRightIso dual (J ⊗ L)</span></span>
+<span class="line" id="L299"><a class="ln" href="#L299">299</a><span></span></span>
+<span class="line" id="L300"><a class="ln" href="#L300">300</a><span><span class="keyword">end</span> FanoThreefolds</span></span>
+<span class="line" id="L301"><a class="ln" href="#L301">301</a><span></span></span>
+<span class="line" id="L302"><a class="ln" href="#L302">302</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L303"><a class="ln" href="#L303">303</a><span></span></span>
+<span class="line" id="L304"><a class="ln" href="#L304">304</a><span>/-! ## The projective map on the blowup -/</span></span>
+<span class="line" id="L305"><a class="ln" href="#L305">305</a><span></span></span>
+<span class="line" id="L306"><a class="ln" href="#L306">306</a><span>section</span></span>
+<span class="line" id="L307"><a class="ln" href="#L307">307</a><span></span></span>
+<span class="line" id="L308"><a class="ln" href="#L308">308</a><span></span></span>
+<span class="line" id="L309"><a class="ln" href="#L309">309</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory MonoidalCategory</span></span>
+<span class="line" id="L310"><a class="ln" href="#L310">310</a><span><span class="keyword">open</span> Stacks.AlgebraicGeometry.ProjPolyChart (polyGrading projToSpecCoeff)</span></span>
+<span class="line" id="L311"><a class="ln" href="#L311">311</a><span><span class="keyword">open</span> Stacks.AlgebraicGeometry.ProjBaseChange (polynomialComparison)</span></span>
+<span class="line" id="L312"><a class="ln" href="#L312">312</a><span><span class="keyword">open</span> Stacks.AmpleProjectiveImmersion (projectiveSpaceTwistingSheaf)</span></span>
+<span class="line" id="L313"><a class="ln" href="#L313">313</a><span></span></span>
+<span class="line" id="L314"><a class="ln" href="#L314">314</a><span>universe u</span></span>
+<span class="line" id="L315"><a class="ln" href="#L315">315</a><span></span></span>
+<span class="line" id="L316"><a class="ln" href="#L316">316</a><span><span class="keyword">namespace</span> FanoThreefolds</span></span>
+<span class="line" id="L317"><a class="ln" href="#L317">317</a><span></span></span>
+<span class="line" id="L318"><a class="ln" href="#L318">318</a><span>set_option backward.isDefEq.respectTransparency false</span></span>
+<span class="line" id="L319"><a class="ln" href="#L319">319</a><span>set_option backward.isDefEq.respectTransparency.types false</span></span>
+<span class="line" id="L320"><a class="ln" href="#L320">320</a><span></span></span>
+<span class="line" id="L321"><a class="ln" href="#L321">321</a><span>attribute [local <span class="keyword">instance</span>] MvPolynomial.gradedAlgebra</span></span>
+<span class="line" id="L322"><a class="ln" href="#L322">322</a><span></span></span>
+<span class="line" id="L323"><a class="ln" href="#L323">323</a><span>@[instance_reducible] <span class="keyword">noncomputable</span> local <span class="keyword">instance</span> generationMovingMapMonoidal (X : Scheme.{u}) :</span></span>
+<span class="line" id="L324"><a class="ln" href="#L324">324</a><span>    MonoidalCategory X.Modules :=</span></span>
+<span class="line" id="L325"><a class="ln" href="#L325">325</a><span>  Stacks.SheafOfModules.sheafTensorMonoidal X.sheaf.obj X.ringCatSheaf.property</span></span>
+<span class="line" id="L326"><a class="ln" href="#L326">326</a><span></span></span>
+<span class="line" id="L327"><a class="ln" href="#L327">327</a><span>private <span class="keyword">theorem</span> movingMap_of_generators {k : Type u} [Field k] {Y : Scheme.{u}}</span></span>
+<span class="line" id="L328"><a class="ln" href="#L328">328</a><span>    (q : Y ⟶ Spec (.of k)) (M : Y.Modules) [Stacks.Ample.IsInvertibleModule Y M]</span></span>
+<span class="line" id="L329"><a class="ln" href="#L329">329</a><span>    (a : Fin 5 → Γ(M, ⊤)) (ha : Stacks.ProjectiveFromSections.GeneratesStalks a) :</span></span>
+<span class="line" id="L330"><a class="ln" href="#L330">330</a><span>    ∃ j : Y ⟶ AlgebraicGeometry.Proj (polyGrading k 4),</span></span>
+<span class="line" id="L331"><a class="ln" href="#L331">331</a><span>      j ≫ projToSpecCoeff k 4 = q ∧ Nonempty (restrictedTwist j 1 ≅ M) := <span class="keyword">by</span></span></span>
+<span class="line" id="L332"><a class="ln" href="#L332">332</a><span>  <span class="keyword">let</span> S := Spec (.of k)</span></span>
+<span class="line" id="L333"><a class="ln" href="#L333">333</a><span>  <span class="keyword">let</span> φ := Stacks.ProjectiveFromSections.toProjectiveSpaceOver a ha q</span></span>
+<span class="line" id="L334"><a class="ln" href="#L334">334</a><span>  <span class="keyword">have</span> hOver : φ ≫ Stacks.Tag01VT.projectiveSpaceHom 4 S = q :=</span></span>
+<span class="line" id="L335"><a class="ln" href="#L335">335</a><span>    Stacks.ProjectiveFromSections.toProjectiveSpaceOver_fst a ha q</span></span>
+<span class="line" id="L336"><a class="ln" href="#L336">336</a><span>  obtain ⟨twist, _⟩ := Stacks.ProjectiveSpaceModuli.exists_iso_pullback_toProjectiveSpaceOver a ha q</span></span>
+<span class="line" id="L337"><a class="ln" href="#L337">337</a><span>  <span class="keyword">let</span> m := (polynomialComparison k 4).iso</span></span>
+<span class="line" id="L338"><a class="ln" href="#L338">338</a><span>  <span class="keyword">let</span> j := φ ≫ m.hom</span></span>
+<span class="line" id="L339"><a class="ln" href="#L339">339</a><span>  <span class="keyword">let</span> cmp : (Scheme.Modules.pullback m.inv).obj (projectiveSpaceTwistingSheaf 4 S) ≅</span></span>
+<span class="line" id="L340"><a class="ln" href="#L340">340</a><span>      AlgebraicGeometry.ProjectiveSpectrum.Proj.twistingSheaf (polyGrading k 4) 1 :=</span></span>
+<span class="line" id="L341"><a class="ln" href="#L341">341</a><span>    (Scheme.Modules.pullbackCongr (Stacks.ProjectiveCohomology.polynomialComparison_iso_inv k 4)).app _ ≪≫</span></span>
+<span class="line" id="L342"><a class="ln" href="#L342">342</a><span>      Stacks.ProjectiveCohomology.pullbackProjModelIsoHomTwistOverIso k 4 1</span></span>
+<span class="line" id="L343"><a class="ln" href="#L343">343</a><span>  <span class="keyword">have</span> fac : j ≫ m.inv = φ := <span class="keyword">by</span> <span class="keyword">simp</span> [j]</span></span>
+<span class="line" id="L344"><a class="ln" href="#L344">344</a><span>  refine ⟨j, (Category.assoc _ _ _).trans ?_, ?_⟩</span></span>
+<span class="line" id="L345"><a class="ln" href="#L345">345</a><span>  · <span class="keyword">exact</span> (congrArg (φ ≫ ·)</span></span>
+<span class="line" id="L346"><a class="ln" href="#L346">346</a><span>      (Stacks.ProjectiveSpaceChartRatio.polynomialComparison_iso_hom_comp_projToSpecCoeff k 4)).trans hOver</span></span>
+<span class="line" id="L347"><a class="ln" href="#L347">347</a><span>  · <span class="keyword">exact</span> ⟨(Scheme.Modules.pullback j).mapIso cmp.symm ≪≫</span></span>
+<span class="line" id="L348"><a class="ln" href="#L348">348</a><span>      (Scheme.Modules.pullbackComp j m.inv).app _ ≪≫ (Scheme.Modules.pullbackCongr fac).app _ ≪≫ twist⟩</span></span>
+<span class="line" id="L349"><a class="ln" href="#L349">349</a><span></span></span>
+<span class="line" id="L350"><a class="ln" href="#L350">350</a><span>/<span class="comment">-- The evaluation ideal of a basis of all five sections has an integral</span></span></span>
+<span class="line" id="L351"><a class="ln" href="#L351">351</a><span>projective birational blowup over the given threefold. On it, removing the</span></span>
+<span class="line" id="L352"><a class="ln" href="#L352">352</a><span>exceptional divisor from the pullback of the polarization gives the pullback</span></span>
+<span class="line" id="L353"><a class="ln" href="#L353">353</a><span>of the actual hyperplane bundle under a morphism to polynomial projective</span></span>
+<span class="line" id="L354"><a class="ln" href="#L354">354</a><span>four-space over the original field. -/</span></span>
+<span class="line" id="L355"><a class="ln" href="#L355">355</a><span><span class="keyword">theorem</span> recognitionMovingModel {k : Type u} [Field k] [IsAlgClosed k] [CharZero k]</span></span>
+<span class="line" id="L356"><a class="ln" href="#L356">356</a><span>    {X : Scheme.{u}} (s : X ⟶ Spec (.of k)) [IsProjectiveVariety k s] [Smooth s]</span></span>
+<span class="line" id="L357"><a class="ln" href="#L357">357</a><span>    (hd : topologicalKrullDim X = 3) (H : X.Modules) [Stacks.Ample.IsInvertibleModule X H]</span></span>
+<span class="line" id="L358"><a class="ln" href="#L358">358</a><span>    (ample : Scheme.Modules.IsAmple X H) (square : Nonempty (sheafDual (canonicalBundle s) ≅ H ⊗ H))</span></span>
+<span class="line" id="L359"><a class="ln" href="#L359">359</a><span>    (cube : selfIntersectionNumber k s (𝟙 X) 3 hd.le H = 3) :</span></span>
+<span class="line" id="L360"><a class="ln" href="#L360">360</a><span>    ∃ b : Module.Basis (Fin 5) k (globalSectionsOverField k s H),</span></span>
+<span class="line" id="L361"><a class="ln" href="#L361">361</a><span>      <span class="keyword">let</span> I := movingEvaluationIdeal H (fun i =&gt; b i)</span></span>
+<span class="line" id="L362"><a class="ln" href="#L362">362</a><span>      <span class="keyword">let</span> Y := blowUp I</span></span>
+<span class="line" id="L363"><a class="ln" href="#L363">363</a><span>      <span class="keyword">let</span> p := blowUpToBase I</span></span>
+<span class="line" id="L364"><a class="ln" href="#L364">364</a><span>      <span class="keyword">let</span> J : Y.Modules := Stacks.Divisors.Eta.idealSheaf (I.comap p)</span></span>
+<span class="line" id="L365"><a class="ln" href="#L365">365</a><span>      <span class="keyword">let</span> L := (Scheme.Modules.pullback p).obj H</span></span>
+<span class="line" id="L366"><a class="ln" href="#L366">366</a><span>      <span class="keyword">let</span> M : Y.Modules := J ⊗ L</span></span>
+<span class="line" id="L367"><a class="ln" href="#L367">367</a><span>      I ≠ ⊥ ∧ IsIntegral Y ∧ IsProjective p ∧ IsBirational p ∧</span></span>
+<span class="line" id="L368"><a class="ln" href="#L368">368</a><span>      Stacks.Divisors.IsEffectiveCartierDivisor (I.comap p) ∧</span></span>
+<span class="line" id="L369"><a class="ln" href="#L369">369</a><span>      (∃ a : Fin 5 → Γ(M, ⊤), Stacks.ProjectiveFromSections.GeneratesStalks a) ∧</span></span>
+<span class="line" id="L370"><a class="ln" href="#L370">370</a><span>      ∃ j : Y ⟶ AlgebraicGeometry.Proj (polyGrading k 4),</span></span>
+<span class="line" id="L371"><a class="ln" href="#L371">371</a><span>        j ≫ projToSpecCoeff k 4 = p ≫ s ∧ Nonempty (restrictedTwist j 1 ≅ M) ∧</span></span>
+<span class="line" id="L372"><a class="ln" href="#L372">372</a><span>          Nonempty (L ≅ sheafDual J ⊗ restrictedTwist j 1) := <span class="keyword">by</span></span></span>
+<span class="line" id="L373"><a class="ln" href="#L373">373</a><span>  classical</span></span>
+<span class="line" id="L374"><a class="ln" href="#L374">374</a><span>  letI : IsIntegral X := (inferInstance : IsVariety k s).toIsIntegral</span></span>
+<span class="line" id="L375"><a class="ln" href="#L375">375</a><span>  letI : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian s</span></span>
+<span class="line" id="L376"><a class="ln" href="#L376">376</a><span>  <span class="keyword">have</span> count := recognitionSectionCount s hd H ample square cube</span></span>
+<span class="line" id="L377"><a class="ln" href="#L377">377</a><span>  letI : Module.Finite k (globalSectionsOverField k s H) := Module.finite_of_finrank_eq_succ count</span></span>
+<span class="line" id="L378"><a class="ln" href="#L378">378</a><span>  <span class="keyword">let</span> b := Module.finBasisOfFinrankEq k (globalSectionsOverField k s H) count</span></span>
+<span class="line" id="L379"><a class="ln" href="#L379">379</a><span>  refine ⟨b, ?_⟩</span></span>
+<span class="line" id="L380"><a class="ln" href="#L380">380</a><span>  <span class="keyword">let</span> t (i : Fin 5) : Γ(H, ⊤) := b i</span></span>
+<span class="line" id="L381"><a class="ln" href="#L381">381</a><span>  <span class="keyword">let</span> I := movingEvaluationIdeal H t</span></span>
+<span class="line" id="L382"><a class="ln" href="#L382">382</a><span>  <span class="keyword">let</span> Y := blowUp I</span></span>
+<span class="line" id="L383"><a class="ln" href="#L383">383</a><span>  <span class="keyword">let</span> p := blowUpToBase I</span></span>
+<span class="line" id="L384"><a class="ln" href="#L384">384</a><span>  <span class="keyword">let</span> J : Y.Modules := Stacks.Divisors.Eta.idealSheaf (I.comap p)</span></span>
+<span class="line" id="L385"><a class="ln" href="#L385">385</a><span>  <span class="keyword">let</span> L := (Scheme.Modules.pullback p).obj H</span></span>
+<span class="line" id="L386"><a class="ln" href="#L386">386</a><span>  <span class="keyword">let</span> M : Y.Modules := J ⊗ L</span></span>
+<span class="line" id="L387"><a class="ln" href="#L387">387</a><span>  <span class="keyword">have</span> nonzero : I ≠ ⊥ := movingEvaluationIdeal_ne_bot H t 0 (b.ne_zero 0)</span></span>
+<span class="line" id="L388"><a class="ln" href="#L388">388</a><span>  obtain ⟨hM, a, ha⟩ := movingEvaluationBlowupGenerates H t</span></span>
+<span class="line" id="L389"><a class="ln" href="#L389">389</a><span>  letI : Stacks.Ample.IsInvertibleModule Y M := hM</span></span>
+<span class="line" id="L390"><a class="ln" href="#L390">390</a><span>  obtain ⟨j, hj, ⟨polar⟩⟩ := movingMap_of_generators (p ≫ s) M a ha</span></span>
+<span class="line" id="L391"><a class="ln" href="#L391">391</a><span>  <span class="keyword">exact</span> ⟨nonzero, isIntegral_blowUp I nonzero,</span></span>
+<span class="line" id="L392"><a class="ln" href="#L392">392</a><span>    Stacks.Blowup.isProjective_blowUpToBase I (TwoStepTower.isFiniteType_of_isLocallyNoetherian I),</span></span>
+<span class="line" id="L393"><a class="ln" href="#L393">393</a><span>    isBirational_blowUpToBase I nonzero, Stacks.Blowup.isEffectiveCartierDivisor_exceptionalIdeal I,</span></span>
+<span class="line" id="L394"><a class="ln" href="#L394">394</a><span>    ⟨a, ha⟩, j, hj, ⟨polar⟩, ⟨movingPolarizationFactorization I H ≪≫ whiskerLeftIso (sheafDual J) polar.symm⟩⟩</span></span>
+<span class="line" id="L395"><a class="ln" href="#L395">395</a><span></span></span>
+<span class="line" id="L396"><a class="ln" href="#L396">396</a><span><span class="keyword">end</span> FanoThreefolds</span></span>
+<span class="line" id="L397"><a class="ln" href="#L397">397</a><span></span></span>
+<span class="line" id="L398"><a class="ln" href="#L398">398</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L399"><a class="ln" href="#L399">399</a><span></span></span>
+<span class="line" id="L400"><a class="ln" href="#L400">400</a><span>/-! ## Comparison with the original sections -/</span></span>
+<span class="line" id="L401"><a class="ln" href="#L401">401</a><span></span></span>
+<span class="line" id="L402"><a class="ln" href="#L402">402</a><span>section</span></span>
+<span class="line" id="L403"><a class="ln" href="#L403">403</a><span></span></span>
+<span class="line" id="L404"><a class="ln" href="#L404">404</a><span></span></span>
+<span class="line" id="L405"><a class="ln" href="#L405">405</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory MonoidalCategory</span></span>
+<span class="line" id="L406"><a class="ln" href="#L406">406</a><span><span class="keyword">open</span> Stacks.AlgebraicGeometry.ProjChartPullbackCotensorator (tensorModulesMap pullbackTensorModules_naturality)</span></span>
+<span class="line" id="L407"><a class="ln" href="#L407">407</a><span><span class="keyword">open</span> Stacks.AlgebraicGeometry.IdealPowerColimit (structureModule)</span></span>
+<span class="line" id="L408"><a class="ln" href="#L408">408</a><span><span class="keyword">open</span> Stacks.RelativeVeryAmple (pullbackTensorModulesIso)</span></span>
+<span class="line" id="L409"><a class="ln" href="#L409">409</a><span></span></span>
+<span class="line" id="L410"><a class="ln" href="#L410">410</a><span>universe u</span></span>
+<span class="line" id="L411"><a class="ln" href="#L411">411</a><span></span></span>
+<span class="line" id="L412"><a class="ln" href="#L412">412</a><span><span class="keyword">namespace</span> FanoThreefolds</span></span>
+<span class="line" id="L413"><a class="ln" href="#L413">413</a><span></span></span>
+<span class="line" id="L414"><a class="ln" href="#L414">414</a><span>set_option backward.isDefEq.respectTransparency false</span></span>
+<span class="line" id="L415"><a class="ln" href="#L415">415</a><span>set_option backward.isDefEq.respectTransparency.types false</span></span>
+<span class="line" id="L416"><a class="ln" href="#L416">416</a><span></span></span>
+<span class="line" id="L417"><a class="ln" href="#L417">417</a><span>@[instance_reducible] <span class="keyword">noncomputable</span> local <span class="keyword">instance</span> generationMovingComparisonMonoidal</span></span>
+<span class="line" id="L418"><a class="ln" href="#L418">418</a><span>    (X : Scheme.{u}) : MonoidalCategory X.Modules :=</span></span>
+<span class="line" id="L419"><a class="ln" href="#L419">419</a><span>  Stacks.SheafOfModules.sheafTensorMonoidal X.sheaf.obj X.ringCatSheaf.property</span></span>
+<span class="line" id="L420"><a class="ln" href="#L420">420</a><span></span></span>
+<span class="line" id="L421"><a class="ln" href="#L421">421</a><span>attribute [local <span class="keyword">instance</span>] movingEvaluationSourceQuasicoherent</span></span>
+<span class="line" id="L422"><a class="ln" href="#L422">422</a><span></span></span>
+<span class="line" id="L423"><a class="ln" href="#L423">423</a><span>private <span class="keyword">theorem</span> movingWhiskerRight {X : Scheme.{u}} {A B : X.Modules} (f : A ⟶ B) (L : X.Modules) :</span></span>
+<span class="line" id="L424"><a class="ln" href="#L424">424</a><span>    tensorModulesMap X f (𝟙 L) = f ▷ L := <span class="keyword">by</span></span></span>
+<span class="line" id="L425"><a class="ln" href="#L425">425</a><span>  <span class="keyword">let</span> T : X.Modules ⥤ X.Modules ⥤ X.Modules :=</span></span>
+<span class="line" id="L426"><a class="ln" href="#L426">426</a><span>    Stacks.SheafOfModules.Tensor.sheafTensor ⟨X.presheaf, Presheaf.isSheaf_of_isSheaf_comp _</span></span>
+<span class="line" id="L427"><a class="ln" href="#L427">427</a><span>      X.presheaf (forget₂ CommRingCat RingCat) (Stacks.SheafInternalHom.isSheaf_structureRingPresheaf X)⟩</span></span>
+<span class="line" id="L428"><a class="ln" href="#L428">428</a><span>  <span class="keyword">exact</span> (congrArg (fun g =&gt; (T.map f).app L ≫ g) ((T.obj B).map_id L)).trans (Category.comp_id _)</span></span>
+<span class="line" id="L429"><a class="ln" href="#L429">429</a><span></span></span>
+<span class="line" id="L430"><a class="ln" href="#L430">430</a><span>private <span class="keyword">theorem</span> movingPullbackWhiskerRight {X Y : Scheme.{u}} (p : Y ⟶ X)</span></span>
+<span class="line" id="L431"><a class="ln" href="#L431">431</a><span>    {A B : X.Modules} (f : A ⟶ B) (L : X.Modules) :</span></span>
+<span class="line" id="L432"><a class="ln" href="#L432">432</a><span>    (Scheme.Modules.pullback p).map (f ▷ L) ≫ (pullbackTensorModulesIso p B L).hom =</span></span>
+<span class="line" id="L433"><a class="ln" href="#L433">433</a><span>      (pullbackTensorModulesIso p A L).hom ≫</span></span>
+<span class="line" id="L434"><a class="ln" href="#L434">434</a><span>        (Scheme.Modules.pullback p).map f ▷ (Scheme.Modules.pullback p).obj L := <span class="keyword">by</span></span></span>
+<span class="line" id="L435"><a class="ln" href="#L435">435</a><span>  <span class="keyword">let</span> P := Scheme.Modules.pullback p</span></span>
+<span class="line" id="L436"><a class="ln" href="#L436">436</a><span>  <span class="keyword">have</span> r : tensorModulesMap Y (P.map f) (P.map (𝟙 L)) = P.map f ▷ P.obj L :=</span></span>
+<span class="line" id="L437"><a class="ln" href="#L437">437</a><span>    (congrArg (fun z =&gt; tensorModulesMap Y (P.map f) z) (P.map_id L)).trans</span></span>
+<span class="line" id="L438"><a class="ln" href="#L438">438</a><span>      (movingWhiskerRight (P.map f) (P.obj L))</span></span>
+<span class="line" id="L439"><a class="ln" href="#L439">439</a><span>  <span class="keyword">exact</span> ((congrArg (fun z =&gt; P.map z ≫ (pullbackTensorModulesIso p B L).hom)</span></span>
+<span class="line" id="L440"><a class="ln" href="#L440">440</a><span>    (movingWhiskerRight f L).symm).trans (pullbackTensorModules_naturality p f (𝟙 L))).trans</span></span>
+<span class="line" id="L441"><a class="ln" href="#L441">441</a><span>      (congrArg (fun z =&gt; (pullbackTensorModulesIso p A L).hom ≫ z) r)</span></span>
+<span class="line" id="L442"><a class="ln" href="#L442">442</a><span></span></span>
+<span class="line" id="L443"><a class="ln" href="#L443">443</a><span>private <span class="keyword">noncomputable</span> <span class="keyword">def</span> movingSourceIso {X Y : Scheme.{u}} (p : Y ⟶ X)</span></span>
+<span class="line" id="L444"><a class="ln" href="#L444">444</a><span>    (H : X.Modules) [Stacks.Ample.IsInvertibleModule X H] (A : X.Modules) :</span></span>
+<span class="line" id="L445"><a class="ln" href="#L445">445</a><span>    <span class="keyword">let</span> D := (movingTensorInverse H).inv</span></span>
+<span class="line" id="L446"><a class="ln" href="#L446">446</a><span>    (Scheme.Modules.pullback p).obj A ≅</span></span>
+<span class="line" id="L447"><a class="ln" href="#L447">447</a><span>      (Scheme.Modules.pullback p).obj (A ⊗ D) ⊗ (Scheme.Modules.pullback p).obj H :=</span></span>
+<span class="line" id="L448"><a class="ln" href="#L448">448</a><span>  (Scheme.Modules.pullback p).mapIso ((movingTensorInverse H).hasInverseInv.unitIso A) ≪≫</span></span>
+<span class="line" id="L449"><a class="ln" href="#L449">449</a><span>    pullbackTensorModulesIso p _ H</span></span>
+<span class="line" id="L450"><a class="ln" href="#L450">450</a><span></span></span>
+<span class="line" id="L451"><a class="ln" href="#L451">451</a><span>private <span class="keyword">theorem</span> movingSourceIso_naturality {X Y : Scheme.{u}} (p : Y ⟶ X)</span></span>
+<span class="line" id="L452"><a class="ln" href="#L452">452</a><span>    (H : X.Modules) [Stacks.Ample.IsInvertibleModule X H] {A B : X.Modules} (a : A ⟶ B) :</span></span>
+<span class="line" id="L453"><a class="ln" href="#L453">453</a><span>    (Scheme.Modules.pullback p).map a ≫ (movingSourceIso p H B).hom =</span></span>
+<span class="line" id="L454"><a class="ln" href="#L454">454</a><span>      (movingSourceIso p H A).hom ≫</span></span>
+<span class="line" id="L455"><a class="ln" href="#L455">455</a><span>        ((Scheme.Modules.pullback p).map (a ▷ (movingTensorInverse H).inv)) ▷</span></span>
+<span class="line" id="L456"><a class="ln" href="#L456">456</a><span>          ((Scheme.Modules.pullback p).obj H) := <span class="keyword">by</span></span></span>
+<span class="line" id="L457"><a class="ln" href="#L457">457</a><span>  dsimp only [movingSourceIso, Iso.trans_hom, Functor.mapIso_hom]</span></span>
+<span class="line" id="L458"><a class="ln" href="#L458">458</a><span>  <span class="keyword">rw</span> [← Functor.map_comp_assoc, (movingTensorInverse H).hasInverseInv.unitIso_naturality,</span></span>
+<span class="line" id="L459"><a class="ln" href="#L459">459</a><span>    Functor.map_comp, Category.assoc]</span></span>
+<span class="line" id="L460"><a class="ln" href="#L460">460</a><span>  <span class="keyword">exact</span> (congrArg (fun z =&gt; (Scheme.Modules.pullback p).map</span></span>
+<span class="line" id="L461"><a class="ln" href="#L461">461</a><span>    ((movingTensorInverse H).hasInverseInv.unitIso A).hom ≫ z)</span></span>
+<span class="line" id="L462"><a class="ln" href="#L462">462</a><span>      (movingPullbackWhiskerRight p (a ▷ (movingTensorInverse H).inv) H)).trans</span></span>
+<span class="line" id="L463"><a class="ln" href="#L463">463</a><span>        (Category.assoc _ _ _).symm</span></span>
+<span class="line" id="L464"><a class="ln" href="#L464">464</a><span></span></span>
+<span class="line" id="L465"><a class="ln" href="#L465">465</a><span>/<span class="comment">-- On the blowup of the evaluation ideal, the new free quotient maps into the</span></span></span>
+<span class="line" id="L466"><a class="ln" href="#L466">466</a><span>pulled-back polarization so that each of the original sections pulls back to</span></span>
+<span class="line" id="L467"><a class="ln" href="#L467">467</a><span>the image of its corresponding generated section. -/</span></span>
+<span class="line" id="L468"><a class="ln" href="#L468">468</a><span><span class="keyword">theorem</span> movingSections_evaluationTriangle {X : Scheme.{u}} (H : X.Modules)</span></span>
+<span class="line" id="L469"><a class="ln" href="#L469">469</a><span>    [Stacks.Ample.IsInvertibleModule X H] {n : ℕ} (t : Fin n → Γ(H, ⊤)) :</span></span>
+<span class="line" id="L470"><a class="ln" href="#L470">470</a><span>    <span class="keyword">let</span> I := movingEvaluationIdeal H t</span></span>
+<span class="line" id="L471"><a class="ln" href="#L471">471</a><span>    <span class="keyword">let</span> Y := blowUp I</span></span>
+<span class="line" id="L472"><a class="ln" href="#L472">472</a><span>    <span class="keyword">let</span> p := blowUpToBase I</span></span>
+<span class="line" id="L473"><a class="ln" href="#L473">473</a><span>    <span class="keyword">let</span> J : Y.Modules := Stacks.Divisors.Eta.idealSheaf (I.comap p)</span></span>
+<span class="line" id="L474"><a class="ln" href="#L474">474</a><span>    <span class="keyword">let</span> L := (Scheme.Modules.pullback p).obj H</span></span>
+<span class="line" id="L475"><a class="ln" href="#L475">475</a><span>    <span class="keyword">let</span> M : Y.Modules := J ⊗ L</span></span>
+<span class="line" id="L476"><a class="ln" href="#L476">476</a><span>    ∃ (v : M ⟶ L) (a : Fin n → Γ(M, ⊤)),</span></span>
+<span class="line" id="L477"><a class="ln" href="#L477">477</a><span>      Stacks.ProjectiveFromSections.GeneratesStalks a ∧</span></span>
+<span class="line" id="L478"><a class="ln" href="#L478">478</a><span>        ∀ i, v.app ⊤ (a i) = pullbackGlobalSections p H (t i) := <span class="keyword">by</span></span></span>
+<span class="line" id="L479"><a class="ln" href="#L479">479</a><span>  classical</span></span>
+<span class="line" id="L480"><a class="ln" href="#L480">480</a><span>  <span class="keyword">intro</span> I Y p J L M</span></span>
+<span class="line" id="L481"><a class="ln" href="#L481">481</a><span>  <span class="keyword">let</span> P := Scheme.Modules.pullback p</span></span>
+<span class="line" id="L482"><a class="ln" href="#L482">482</a><span>  <span class="keyword">let</span> F := movingFree X n</span></span>
+<span class="line" id="L483"><a class="ln" href="#L483">483</a><span>  <span class="keyword">let</span> D := movingTensorInverse H</span></span>
+<span class="line" id="L484"><a class="ln" href="#L484">484</a><span>  <span class="keyword">let</span> T := tensorRight L</span></span>
+<span class="line" id="L485"><a class="ln" href="#L485">485</a><span>  <span class="keyword">let</span> A := movingEvaluationSource H n</span></span>
+<span class="line" id="L486"><a class="ln" href="#L486">486</a><span>  <span class="keyword">let</span> f := movingEvaluation H t</span></span>
+<span class="line" id="L487"><a class="ln" href="#L487">487</a><span>  <span class="keyword">let</span> θ := movingBaseEvaluation H t</span></span>
+<span class="line" id="L488"><a class="ln" href="#L488">488</a><span>  <span class="keyword">let</span> g : P.obj A ⟶ J := movingIdealQuotient p A θ</span></span>
+<span class="line" id="L489"><a class="ln" href="#L489">489</a><span>  <span class="keyword">let</span> m : J ⟶ P.obj (structureModule X) := movingIdealInclusion p I</span></span>
+<span class="line" id="L490"><a class="ln" href="#L490">490</a><span>  <span class="keyword">let</span> E := P.mapIso D.isoLeft</span></span>
+<span class="line" id="L491"><a class="ln" href="#L491">491</a><span>  <span class="keyword">let</span> v : M ⟶ L := T.map m ≫ (T.mapIso E).inv ≫ (movingSourceIso p H H).inv</span></span>
+<span class="line" id="L492"><a class="ln" href="#L492">492</a><span>  <span class="keyword">let</span> τ := Grassmannian.pullbackFreeIso p n</span></span>
+<span class="line" id="L493"><a class="ln" href="#L493">493</a><span>  <span class="keyword">let</span> q : movingFree Y n ⟶ M :=</span></span>
+<span class="line" id="L494"><a class="ln" href="#L494">494</a><span>    τ.inv ≫ (movingSourceIso p H F).hom ≫ T.map g</span></span>
+<span class="line" id="L495"><a class="ln" href="#L495">495</a><span>  letI : Stacks.Ample.IsInvertibleModule Y L := isInvertible_pullbackObj p H</span></span>
+<span class="line" id="L496"><a class="ln" href="#L496">496</a><span>  letI : T.IsEquivalence := (movingTensorInverse L).tensorRightEquivalence.isEquivalence_functor</span></span>
+<span class="line" id="L497"><a class="ln" href="#L497">497</a><span>  letI : Epi g := epi_movingIdealQuotient p A θ</span></span>
+<span class="line" id="L498"><a class="ln" href="#L498">498</a><span>  <span class="keyword">have</span> epi : Epi q := epi_comp&#x27; (inferInstanceAs (Epi (C := Y.Modules) τ.inv))</span></span>
+<span class="line" id="L499"><a class="ln" href="#L499">499</a><span>    (epi_comp&#x27; (inferInstanceAs (Epi (C := Y.Modules) (movingSourceIso p H F).hom)) (T.map_epi g))</span></span>
+<span class="line" id="L500"><a class="ln" href="#L500">500</a><span>  <span class="keyword">have</span> gm : g ≫ m = P.map θ := movingIdealQuotient_inclusion p A θ</span></span>
+<span class="line" id="L501"><a class="ln" href="#L501">501</a><span>  <span class="keyword">have</span> theta : P.map θ = P.map (f ▷ D.inv) ≫ E.hom := P.map_comp _ _</span></span>
+<span class="line" id="L502"><a class="ln" href="#L502">502</a><span>  <span class="keyword">have</span> nat := movingSourceIso_naturality p H f</span></span>
+<span class="line" id="L503"><a class="ln" href="#L503">503</a><span>  <span class="keyword">have</span> twisted : T.map g ≫ T.map m = T.map (P.map (f ▷ D.inv)) ≫ (T.mapIso E).hom := <span class="keyword">by</span></span></span>
+<span class="line" id="L504"><a class="ln" href="#L504">504</a><span>    <span class="keyword">exact</span> (T.map_comp g m).symm.trans ((congrArg T.map (gm.trans theta)).trans (T.map_comp _ _))</span></span>
+<span class="line" id="L505"><a class="ln" href="#L505">505</a><span>  <span class="keyword">have</span> recover : T.map g ≫ v = T.map (P.map (f ▷ D.inv)) ≫ (movingSourceIso p H H).inv := <span class="keyword">by</span></span></span>
+<span class="line" id="L506"><a class="ln" href="#L506">506</a><span>    <span class="keyword">exact</span> ((Category.assoc _ _ _).symm.trans (congrArg (· ≫ _) twisted)).trans</span></span>
+<span class="line" id="L507"><a class="ln" href="#L507">507</a><span>      ((Category.assoc _ _ _).trans (congrArg (_ ≫ ·) (Iso.hom_inv_id_assoc _ _)))</span></span>
+<span class="line" id="L508"><a class="ln" href="#L508">508</a><span>  <span class="keyword">have</span> triangle : q ≫ v = τ.inv ≫ P.map f := <span class="keyword">by</span></span></span>
+<span class="line" id="L509"><a class="ln" href="#L509">509</a><span>    <span class="keyword">have</span> cancel : (P.map f ≫ (movingSourceIso p H H).hom) ≫ (movingSourceIso p H H).inv =</span></span>
+<span class="line" id="L510"><a class="ln" href="#L510">510</a><span>        P.map f := (Category.assoc _ _ _).trans</span></span>
+<span class="line" id="L511"><a class="ln" href="#L511">511</a><span>      ((congrArg (P.map f ≫ ·) (movingSourceIso p H H).hom_inv_id).trans (Category.comp_id _))</span></span>
+<span class="line" id="L512"><a class="ln" href="#L512">512</a><span>    <span class="keyword">have</span> inner : ((movingSourceIso p H F).hom ≫ T.map g) ≫ v = P.map f :=</span></span>
+<span class="line" id="L513"><a class="ln" href="#L513">513</a><span>      (Category.assoc _ _ _).trans ((congrArg (_ ≫ ·) recover).trans</span></span>
+<span class="line" id="L514"><a class="ln" href="#L514">514</a><span>        ((Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _) nat.symm).trans cancel)))</span></span>
+<span class="line" id="L515"><a class="ln" href="#L515">515</a><span>    <span class="keyword">exact</span> (Category.assoc _ _ _).trans (congrArg (τ.inv ≫ ·) inner)</span></span>
+<span class="line" id="L516"><a class="ln" href="#L516">516</a><span>  <span class="keyword">let</span> a (i : Fin n) : Γ(M, ⊤) :=</span></span>
+<span class="line" id="L517"><a class="ln" href="#L517">517</a><span>    Stacks.NonvanishingSpelling.sectionsEquiv Y M (M.freeHomEquiv q (ULift.up i))</span></span>
+<span class="line" id="L518"><a class="ln" href="#L518">518</a><span>  refine ⟨v, a, (Stacks.ProjectiveFromSections.generatesStalks_ulift_iff a).mp ?_, ?_⟩</span></span>
+<span class="line" id="L519"><a class="ln" href="#L519">519</a><span>  · <span class="keyword">apply</span> Stacks.ProjectiveFromSections.generatesStalks_of_epi_freeHomEquiv_symm</span></span>
+<span class="line" id="L520"><a class="ln" href="#L520">520</a><span>    <span class="keyword">simp</span> only [a, Equiv.symm_apply_apply, ULift.up_down]</span></span>
+<span class="line" id="L521"><a class="ln" href="#L521">521</a><span>    <span class="keyword">exact</span> epi</span></span>
+<span class="line" id="L522"><a class="ln" href="#L522">522</a><span>  · <span class="keyword">intro</span> i</span></span>
+<span class="line" id="L523"><a class="ln" href="#L523">523</a><span>    <span class="keyword">let</span> l : ULift.{u} (Fin n) := ⟨i⟩</span></span>
+<span class="line" id="L524"><a class="ln" href="#L524">524</a><span>    calc</span></span>
+<span class="line" id="L525"><a class="ln" href="#L525">525</a><span>      v.app ⊤ (a i) = Stacks.NonvanishingSpelling.sectionsEquiv Y L (L.freeHomEquiv (q ≫ v) l) :=</span></span>
+<span class="line" id="L526"><a class="ln" href="#L526">526</a><span>        (Stacks.ProjectiveFromSections.sectionsEquiv_sectionsMap v (M.freeHomEquiv q l)).symm</span></span>
+<span class="line" id="L527"><a class="ln" href="#L527">527</a><span>      _ = Stacks.NonvanishingSpelling.sectionsEquiv Y L (L.freeHomEquiv (τ.inv ≫ P.map f) l) :=</span></span>
+<span class="line" id="L528"><a class="ln" href="#L528">528</a><span>        congrArg (fun h =&gt; Stacks.NonvanishingSpelling.sectionsEquiv Y L (L.freeHomEquiv h l)) triangle</span></span>
+<span class="line" id="L529"><a class="ln" href="#L529">529</a><span>      _ = pullbackGlobalSections p H (t i) := <span class="keyword">by</span></span></span>
+<span class="line" id="L530"><a class="ln" href="#L530">530</a><span>        <span class="keyword">apply</span> (Stacks.ProjectiveFromSections.freeHomEquiv_pullbackFreeIso_inv p H n f l).trans</span></span>
+<span class="line" id="L531"><a class="ln" href="#L531">531</a><span>        <span class="keyword">exact</span> congrArg (fun x =&gt; pullbackGlobalSections p H x)</span></span>
+<span class="line" id="L532"><a class="ln" href="#L532">532</a><span>          (<span class="keyword">by</span> <span class="keyword">simp</span> [f, movingEvaluation, l])</span></span>
+<span class="line" id="L533"><a class="ln" href="#L533">533</a><span></span></span>
+<span class="line" id="L534"><a class="ln" href="#L534">534</a><span>/<span class="comment">-- On the actual blowup of the complete system, the five generated sections</span></span></span>
+<span class="line" id="L535"><a class="ln" href="#L535">535</a><span>are linearly independent over the original field. -/</span></span>
+<span class="line" id="L536"><a class="ln" href="#L536">536</a><span><span class="keyword">theorem</span> movingBasisSectionsIndependent {k : Type u} [Field k] {X : Scheme.{u}}</span></span>
+<span class="line" id="L537"><a class="ln" href="#L537">537</a><span>    (s : X ⟶ Spec (.of k)) [IsProjectiveVariety k s] [Smooth s] (H : X.Modules)</span></span>
+<span class="line" id="L538"><a class="ln" href="#L538">538</a><span>    [Stacks.Ample.IsInvertibleModule X H] (b : Module.Basis (Fin 5) k (globalSectionsOverField k s H)) :</span></span>
+<span class="line" id="L539"><a class="ln" href="#L539">539</a><span>    <span class="keyword">let</span> I := movingEvaluationIdeal H (fun i =&gt; b i)</span></span>
+<span class="line" id="L540"><a class="ln" href="#L540">540</a><span>    <span class="keyword">let</span> Y := blowUp I</span></span>
+<span class="line" id="L541"><a class="ln" href="#L541">541</a><span>    <span class="keyword">let</span> p := blowUpToBase I</span></span>
+<span class="line" id="L542"><a class="ln" href="#L542">542</a><span>    <span class="keyword">let</span> J : Y.Modules := Stacks.Divisors.Eta.idealSheaf (I.comap p)</span></span>
+<span class="line" id="L543"><a class="ln" href="#L543">543</a><span>    <span class="keyword">let</span> L := (Scheme.Modules.pullback p).obj H</span></span>
+<span class="line" id="L544"><a class="ln" href="#L544">544</a><span>    <span class="keyword">let</span> M : Y.Modules := J ⊗ L</span></span>
+<span class="line" id="L545"><a class="ln" href="#L545">545</a><span>    ∃ (v : M ⟶ L) (a : Fin 5 → globalSectionsOverField k (p ≫ s) M),</span></span>
+<span class="line" id="L546"><a class="ln" href="#L546">546</a><span>      Stacks.ProjectiveFromSections.GeneratesStalks (X := Y) (L := M) (fun i =&gt; a i) ∧ LinearIndependent k a ∧</span></span>
+<span class="line" id="L547"><a class="ln" href="#L547">547</a><span>        ∀ i, v.app ⊤ (a i) = pullbackGlobalSections p H (b i) := <span class="keyword">by</span></span></span>
+<span class="line" id="L548"><a class="ln" href="#L548">548</a><span>  classical</span></span>
+<span class="line" id="L549"><a class="ln" href="#L549">549</a><span>  <span class="keyword">intro</span> I Y p J L M</span></span>
+<span class="line" id="L550"><a class="ln" href="#L550">550</a><span>  letI : IsIntegral X := (inferInstance : IsVariety k s).toIsIntegral</span></span>
+<span class="line" id="L551"><a class="ln" href="#L551">551</a><span>  letI : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian s</span></span>
+<span class="line" id="L552"><a class="ln" href="#L552">552</a><span>  letI : CompactSpace X := QuasiCompact.compactSpace_of_compactSpace s</span></span>
+<span class="line" id="L553"><a class="ln" href="#L553">553</a><span>  letI : IsNoetherian X := ⟨⟩</span></span>
+<span class="line" id="L554"><a class="ln" href="#L554">554</a><span>  letI : IsNormal X := isNormal_of_isRegular X (isRegular_of_smooth_over_field s)</span></span>
+<span class="line" id="L555"><a class="ln" href="#L555">555</a><span>  <span class="keyword">have</span> nonzero : I ≠ ⊥ := movingEvaluationIdeal_ne_bot H (fun i =&gt; b i) 0 (b.ne_zero 0)</span></span>
+<span class="line" id="L556"><a class="ln" href="#L556">556</a><span>  letI : IsIso p.c := isIso_c_blowUpToBase_of_isNormal I nonzero</span></span>
+<span class="line" id="L557"><a class="ln" href="#L557">557</a><span>  letI : IsIso ((Scheme.Modules.pullbackPushforwardAdjunction p).unit.app H) :=</span></span>
+<span class="line" id="L558"><a class="ln" href="#L558">558</a><span>    Scheme.Modules.isIso_unit_app_of_isIso_c p H</span></span>
+<span class="line" id="L559"><a class="ln" href="#L559">559</a><span>  <span class="keyword">have</span> pb := (Stacks.Algebraization.bijective_pullbackGlobalSections_of_isIso_unit p H).injective</span></span>
+<span class="line" id="L560"><a class="ln" href="#L560">560</a><span>  <span class="keyword">have</span> inj : Function.Injective (recognitionRestriction s H p) := <span class="keyword">by</span></span></span>
+<span class="line" id="L561"><a class="ln" href="#L561">561</a><span>    <span class="keyword">intro</span> e f he</span></span>
+<span class="line" id="L562"><a class="ln" href="#L562">562</a><span>    <span class="keyword">exact</span> pb ((pullbackGlobalSections_eq_pullbackSectionTop p H e).trans</span></span>
+<span class="line" id="L563"><a class="ln" href="#L563">563</a><span>      (he.trans (pullbackGlobalSections_eq_pullbackSectionTop p H f).symm))</span></span>
+<span class="line" id="L564"><a class="ln" href="#L564">564</a><span>  obtain ⟨v, a, ha, comm⟩ := movingSections_evaluationTriangle H (fun i =&gt; b i)</span></span>
+<span class="line" id="L565"><a class="ln" href="#L565">565</a><span>  <span class="keyword">let</span> act : globalSectionsOverField k (p ≫ s) M →ₗ[k] globalSectionsOverField k (p ≫ s) L :=</span></span>
+<span class="line" id="L566"><a class="ln" href="#L566">566</a><span>    ((ModuleCat.restrictScalars</span></span>
+<span class="line" id="L567"><a class="ln" href="#L567">567</a><span>      ((Scheme.ΓSpecIso (.of k)).inv ≫ (p ≫ s).appLE ⊤ ⊤ (<span class="keyword">by</span> <span class="keyword">simp</span>)).hom).map</span></span>
+<span class="line" id="L568"><a class="ln" href="#L568">568</a><span>        ((SheafOfModules.evaluation Y.ringCatSheaf (.op (⊤ : Y.Opens))).map v)).hom</span></span>
+<span class="line" id="L569"><a class="ln" href="#L569">569</a><span>  <span class="keyword">let</span> a&#x27; (i : Fin 5) : globalSectionsOverField k (p ≫ s) M := a i</span></span>
+<span class="line" id="L570"><a class="ln" href="#L570">570</a><span>  <span class="keyword">have</span> same : act ∘ a&#x27; = recognitionRestriction s H p ∘ (fun i =&gt; b i) :=</span></span>
+<span class="line" id="L571"><a class="ln" href="#L571">571</a><span>    funext fun i =&gt; (comm i).trans (pullbackGlobalSections_eq_pullbackSectionTop p H (b i))</span></span>
+<span class="line" id="L572"><a class="ln" href="#L572">572</a><span>  <span class="keyword">have</span> independent : LinearIndependent k (act ∘ a&#x27;) := <span class="keyword">by</span></span></span>
+<span class="line" id="L573"><a class="ln" href="#L573">573</a><span>    <span class="keyword">rw</span> [same]</span></span>
+<span class="line" id="L574"><a class="ln" href="#L574">574</a><span>    <span class="keyword">exact</span> b.linearIndependent.map&#x27; _ (LinearMap.ker_eq_bot.mpr inj)</span></span>
+<span class="line" id="L575"><a class="ln" href="#L575">575</a><span>  <span class="keyword">exact</span> ⟨v, a&#x27;, ha, LinearIndependent.of_comp act independent, comm⟩</span></span>
+<span class="line" id="L576"><a class="ln" href="#L576">576</a><span></span></span>
+<span class="line" id="L577"><a class="ln" href="#L577">577</a><span><span class="keyword">end</span> FanoThreefolds</span></span>
+<span class="line" id="L578"><a class="ln" href="#L578">578</a><span></span></span>
+<span class="line" id="L579"><a class="ln" href="#L579">579</a><span><span class="keyword">end</span></span></span></code></pre></main></body></html>

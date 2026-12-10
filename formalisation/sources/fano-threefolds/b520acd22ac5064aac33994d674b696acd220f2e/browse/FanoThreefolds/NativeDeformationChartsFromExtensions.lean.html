@@ -1,0 +1,108 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FanoThreefolds/NativeDeformationChartsFromExtensions.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/FanoThreefolds/NativeDeformationChartsFromExtensions.lean">Raw source</a></p><h1>FanoThreefolds/NativeDeformationChartsFromExtensions.lean</h1><p class="checkpoint">Accepted checkpoint b520acd22ac5064aac33994d674b696acd220f2e</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> FanoThreefolds.NativeDeformationCurveCharts</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span><span class="keyword">import</span> FanoThreefolds.NativeDeformationCurveFromExtensions</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span><span class="keyword">import</span> FanoThreefolds.NativeDeformationFanoExtensionContract</span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span><span class="keyword">import</span> FanoThreefolds.ClaudeDeformationInvariantsUnit03</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span></span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory CategoryTheory.Limits</span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span>universe u</span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelF.Claude20261208</span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span><span class="keyword">open</span> FanoThreefolds.PanelF.API20261208</span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span></span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span><span class="keyword">variable</span> {k : Type u} [Field k] [IsAlgClosed k] [CharZero k]</span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span></span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span>private <span class="keyword">abbrev</span> FibreInequality (X Z : SchemeOverField k) : Prop :=</span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span>  (Module.rank ℤ X.obj.picardGroup).toENat ≤ (Module.rank ℤ Z.obj.picardGroup).toENat ∧</span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span>  ∀ n : ℤ, AnticanonicalDivisible X n → AnticanonicalDivisible Z n</span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span></span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span>private <span class="keyword">theorem</span> rank_of_fibre_iso {X Z : SchemeOverField k} (e : OverIso X Z) :</span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span>    (Module.rank ℤ Z.obj.picardGroup).toENat = (Module.rank ℤ X.obj.picardGroup).toENat := <span class="keyword">by</span></span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span>  obtain ⟨i, _⟩ := e</span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span>  <span class="keyword">exact</span> congrArg Cardinal.toENat (Stacks.SheafOfModules.picardGroupAddEquivOfIso i).toIntLinearEquiv.rank_eq.symm</span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span></span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span>private <span class="keyword">theorem</span> compare_in_affine_chart (extend : FanoAffineExtensions k) {B : Scheme.{u}} {b : B ⟶ Spec (.of k)}</span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span>    [LocallyOfFiniteType b] (D : FanoFamily B b) (C : TopologicalSpace.IrreducibleCloseds B)</span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span>    (dim : topologicalKrullDim (C : Set B) = 1) (U : B.Opens) (hU : IsAffineOpen U)</span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span>    (x y : Spec (.of k) ⟶ B) (hx : x ≫ b = 𝟙 _) (hy : y ≫ b = 𝟙 _)</span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span>    (hxC : x (IsLocalRing.closedPoint k) ∈ (C : Set B))</span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span>    (hyC : y (IsLocalRing.closedPoint k) ∈ (C : Set B))</span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span>    (hxU : x (IsLocalRing.closedPoint k) ∈ U) (hyU : y (IsLocalRing.closedPoint k) ∈ U) :</span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span>    FibreInequality (fiberObject D.f y) (fiberObject D.f x) := <span class="keyword">by</span></span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span>  <span class="keyword">let</span> j := hU.fromSpec</span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span>  letI := Stacks.Algebraization.CurveThroughPoints.sectionsAlgebra b U</span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span>  letI := Stacks.Algebraization.CurveThroughPoints.finiteType_sections b hU</span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span>  <span class="keyword">have</span> in_range (z : Spec (.of k) ⟶ B) (hz : z (IsLocalRing.closedPoint k) ∈ U) :</span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span>      Set.range z ⊆ Set.range j := <span class="keyword">by</span></span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span>    <span class="keyword">rw</span> [show Set.range j = ↑U from hU.range_fromSpec]</span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>    rintro _ ⟨t, rfl⟩</span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span>    change z t ∈ U</span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span>    <span class="keyword">have</span> ht : t = (IsLocalRing.closedPoint k : Spec (.of k)) := Subsingleton.elim _ _</span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span>    <span class="keyword">exact</span> ht.symm ▸ hz</span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>  <span class="keyword">let</span> x&#x27; := IsOpenImmersion.lift j x (in_range x hxU)</span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>  <span class="keyword">let</span> y&#x27; := IsOpenImmersion.lift j y (in_range y hyU)</span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span>  <span class="keyword">have</span> hxj : x&#x27; ≫ j = x := IsOpenImmersion.lift_fac _ _ _</span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span>  <span class="keyword">have</span> hyj : y&#x27; ≫ j = y := IsOpenImmersion.lift_fac _ _ _</span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span>  <span class="keyword">have</span> hx&#x27; : x&#x27; ≫ j ≫ b = 𝟙 _ := <span class="keyword">by</span> <span class="keyword">rw</span> [← Category.assoc, hxj, hx]</span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span>  <span class="keyword">have</span> hy&#x27; : y&#x27; ≫ j ≫ b = 𝟙 _ := <span class="keyword">by</span> <span class="keyword">rw</span> [← Category.assoc, hyj, hy]</span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span>  obtain ⟨η, hη⟩ := QuasiSober.sober C.isIrreducible&#x27; C.isClosed&#x27;</span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span>  <span class="keyword">have</span> hηU := (hη.specializes hxC).mem_open U.isOpen hxU</span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span>  <span class="keyword">let</span> p := hU.primeIdealOf ⟨η, hηU⟩</span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span>  <span class="keyword">have</span> hp : j p = η := hU.fromSpec_primeIdealOf _</span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span>  <span class="keyword">have</span> generic : IsGenericPoint (j p) (C : Set B) := <span class="keyword">by</span> rwa [hp]</span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span>  <span class="keyword">have</span> prime_le {z : Spec (.of k) ⟶ Spec Γ(B, U)}</span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span>      (h : j (z (IsLocalRing.closedPoint k)) ∈ (C : Set B)) :</span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span>      p.asIdeal ≤ (z (IsLocalRing.closedPoint k)).asIdeal :=</span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span>    (PrimeSpectrum.le_iff_specializes _ _).2</span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span>      (j.isOpenEmbedding.isInducing.specializes_iff.1 (generic.specializes h))</span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span>  <span class="keyword">have</span> hpx : p.asIdeal ≤ (x&#x27; (IsLocalRing.closedPoint k)).asIdeal := prime_le</span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span>    (<span class="keyword">by</span></span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span>      change (x&#x27; ≫ j) (IsLocalRing.closedPoint k) ∈ (C : Set B)</span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span>      <span class="keyword">rw</span> [hxj]</span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span>      <span class="keyword">exact</span> hxC)</span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span>  <span class="keyword">have</span> hpy : p.asIdeal ≤ RingHom.ker (Spec.preimage y&#x27;).hom := <span class="keyword">by</span></span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span>    <span class="keyword">rw</span> [← affine_point_asIdeal]</span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span>    <span class="keyword">apply</span> prime_le</span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span>    change (y&#x27; ≫ j) (IsLocalRing.closedPoint k) ∈ (C : Set B)</span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span>    <span class="keyword">rw</span> [hyj]</span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span>    <span class="keyword">exact</span> hyC</span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span>  <span class="keyword">have</span> hdim := (dimension_of_chart_prime j p (C : Set B) generic).trans dim.le</span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span>  <span class="keyword">let</span> F := baseFamily₄₆ D j</span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span>  <span class="keyword">have</span> ey : Spec.map (CommRingCat.ofHom (Spec.preimage y&#x27;).hom) = y&#x27; := Spec.map_preimage y&#x27;</span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span>  <span class="keyword">let</span> _ : IsNoetherianRing Γ(B, U) := Algebra.FiniteType.isNoetherianRing k _</span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span>  <span class="keyword">have</span> hsur := affine_point_surjective (j ≫ b) y&#x27; hy&#x27;</span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span>  <span class="keyword">have</span> htri : Spec.map (CommRingCat.ofHom (Spec.preimage y&#x27;).hom) ≫ j ≫ b = 𝟙 _ := <span class="keyword">by</span> rwa [ey]</span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span>  <span class="keyword">have</span> cmp := compare_affine_curve_fibres_of_extensions F x&#x27; hx&#x27; (Spec.preimage y&#x27;).hom</span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span>    hsur htri p.asIdeal hdim hpx hpy (extend F _ hsur htri)</span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span>  <span class="keyword">rw</span> [ey] at cmp</span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span>  <span class="keyword">have</span> equiv_at (z : Spec (.of k) ⟶ Spec Γ(B, U)) (hz : z ≫ j ≫ b = 𝟙 _) :</span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span>      OverIso (fiberObject F.f z) (fiberObject D.f (z ≫ j)) :=</span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span>    ((deformation_base_change B b D _ (j ≫ b) j rfl).2.2 z hz).1</span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span>  <span class="keyword">have</span> ex := equiv_at x&#x27; hx&#x27;</span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span>  <span class="keyword">have</span> ey&#x27; := equiv_at y&#x27; hy&#x27;</span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span>  <span class="keyword">rw</span> [hxj] at ex</span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span>  <span class="keyword">rw</span> [hyj] at ey&#x27;</span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span>  constructor</span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span>  · <span class="keyword">rw</span> [rank_of_fibre_iso ey&#x27;, rank_of_fibre_iso ex]</span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span>    <span class="keyword">exact</span> cmp.1</span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span>  · <span class="keyword">intro</span> n hn</span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span>    <span class="keyword">exact</span> (anticanonicalDivisible_iff_of_overIso ex n).1</span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span>      (cmp.2 n ((anticanonicalDivisible_iff_of_overIso ey&#x27; n).2 hn))</span></span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a><span></span></span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a><span><span class="keyword">theorem</span> curveComparison_of_affine_extensions (extend : FanoAffineExtensions k) :</span></span>
+<span class="line" id="L91"><a class="ln" href="#L91">91</a><span>  ∀ (B : Scheme.{u}) (b : B ⟶ Spec (.of k)) (D : FanoFamily B b),</span></span>
+<span class="line" id="L92"><a class="ln" href="#L92">92</a><span>    LocallyOfFiniteType b → QuasiCompact b →</span></span>
+<span class="line" id="L93"><a class="ln" href="#L93">93</a><span>    ∀ C : TopologicalSpace.IrreducibleCloseds B, topologicalKrullDim (C : Set B) = 1 →</span></span>
+<span class="line" id="L94"><a class="ln" href="#L94">94</a><span>    ∀ x y : Spec (.of k) ⟶ B, x ≫ b = 𝟙 _ → y ≫ b = 𝟙 _ →</span></span>
+<span class="line" id="L95"><a class="ln" href="#L95">95</a><span>      x (IsLocalRing.closedPoint k) ∈ (C : Set B) →</span></span>
+<span class="line" id="L96"><a class="ln" href="#L96">96</a><span>      y (IsLocalRing.closedPoint k) ∈ (C : Set B) →</span></span>
+<span class="line" id="L97"><a class="ln" href="#L97">97</a><span>      (Module.rank ℤ (fiberObject D.f y).obj.picardGroup).toENat ≤</span></span>
+<span class="line" id="L98"><a class="ln" href="#L98">98</a><span>          (Module.rank ℤ (fiberObject D.f x).obj.picardGroup).toENat ∧</span></span>
+<span class="line" id="L99"><a class="ln" href="#L99">99</a><span>        ∀ n : ℤ, AnticanonicalDivisible (fiberObject D.f y) n →</span></span>
+<span class="line" id="L100"><a class="ln" href="#L100">100</a><span>          AnticanonicalDivisible (fiberObject D.f x) n := <span class="keyword">by</span></span></span>
+<span class="line" id="L101"><a class="ln" href="#L101">101</a><span>  <span class="keyword">intro</span> B b D hft hqc C dim x y hx hy hxC hyC</span></span>
+<span class="line" id="L102"><a class="ln" href="#L102">102</a><span>  letI := hft</span></span>
+<span class="line" id="L103"><a class="ln" href="#L103">103</a><span>  <span class="keyword">let</span> R (a b : Spec (.of k) ⟶ B) : Prop := FibreInequality (k := k) (fiberObject D.f b) (fiberObject D.f a)</span></span>
+<span class="line" id="L104"><a class="ln" href="#L104">104</a><span>  <span class="keyword">exact</span> compare_through_curve_charts b C R</span></span>
+<span class="line" id="L105"><a class="ln" href="#L105">105</a><span>    (fun _ _ _ h₁ h₂ =&gt; ⟨h₂.1.trans h₁.1, fun n h =&gt; h₁.2 n (h₂.2 n h)⟩)</span></span>
+<span class="line" id="L106"><a class="ln" href="#L106">106</a><span>    (compare_in_affine_chart extend D C dim) x y hx hy hxC hyC</span></span>
+<span class="line" id="L107"><a class="ln" href="#L107">107</a><span></span></span>
+<span class="line" id="L108"><a class="ln" href="#L108">108</a><span><span class="keyword">end</span> FanoThreefolds.PanelF.Claude20261208</span></span></code></pre></main></body></html>
