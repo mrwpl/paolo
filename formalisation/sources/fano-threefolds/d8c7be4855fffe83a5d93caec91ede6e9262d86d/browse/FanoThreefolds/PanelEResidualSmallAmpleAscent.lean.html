@@ -1,0 +1,90 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FanoThreefolds/PanelEResidualSmallAmpleAscent.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/FanoThreefolds/PanelEResidualSmallAmpleAscent.lean">Raw source</a></p><h1>FanoThreefolds/PanelEResidualSmallAmpleAscent.lean</h1><p class="checkpoint">Accepted checkpoint d8c7be4855fffe83a5d93caec91ede6e9262d86d</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> FanoThreefolds.PanelEResidualSmallAmpleAtlas</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span></span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span><span class="keyword">noncomputable</span> section</span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span></span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory TensorProduct Opposite</span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span><span class="keyword">open</span> scoped TensorProduct</span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span><span class="keyword">open</span> Stacks.AlgebraicGeometry.ProjPolyChart (polyGrading)</span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span><span class="keyword">open</span> Stacks.ProjectiveChart (isAffineOpen_subschemeChart iSup_subschemeChart_eq_top)</span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span><span class="keyword">open</span> FanoThreefolds.PanelE.PointProjAtlas</span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span></span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelE.SmallAmpleAtlas</span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span></span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span>universe u v</span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span>attribute [local <span class="keyword">instance</span>] MvPolynomial.gradedAlgebra</span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span></span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span>private <span class="keyword">theorem</span> basis_ascends {R S : Type*} [CommRing R] [CommRing S] [Algebra R S]</span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span>    {M N : Type*} [AddCommGroup M] [Module R M] [AddCommGroup N] [Module S N]</span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span>    (x : M) (e : S ⊗[R] M ≃ₗ[S] N) (basis : Function.Bijective fun a : R =&gt; a • x) :</span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span>    Function.Bijective fun b : S =&gt; b • e (1 ⊗ₜ[R] x) := <span class="keyword">by</span></span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span>  <span class="keyword">let</span> f := LinearEquiv.ofBijective (LinearMap.toSpanSingleton R M x) basis</span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span>  <span class="keyword">let</span> g : S ≃ₗ[S] N := (AlgebraTensorModule.rid R S S).symm.trans ((f.baseChange R S _ _).trans e)</span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span>  <span class="keyword">have</span> eqn (b : S) : g b = b • e (1 ⊗ₜ[R] x) := <span class="keyword">by</span></span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span>    change e (b ⊗ₜ[R] ((1 : R) • x)) = _</span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span>    <span class="keyword">rw</span> [one_smul,tmul_eq_smul_one_tmul b,e.map_smul]</span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span>  <span class="keyword">rw</span> [← funext eqn]</span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span>  <span class="keyword">exact</span> g.bijective</span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span></span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span>private <span class="keyword">theorem</span> unitSection_basis {X : Scheme.{u}} {L : X.Modules} (p : L ≅ SheafOfModules.unit X.ringCatSheaf)</span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span>    (U : X.Opens) :</span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span>    <span class="keyword">let</span> e : Γ(L,⊤) ≃ₗ[Γ(X,⊤)] Γ(X,⊤) := sectionsLinearEquivOfIso p ⊤</span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span>    Function.Bijective fun b : Γ(X,U) =&gt; b • L.presheaf.map (homOfLE (le_top : U ≤ ⊤)).op (e.symm 1) := <span class="keyword">by</span></span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span>  <span class="keyword">intro</span> e</span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span>  <span class="keyword">let</span> f : Γ(L,U) ≃ₗ[Γ(X,U)] Γ(X,U) := sectionsLinearEquivOfIso p U</span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span>  <span class="keyword">let</span> x := e.symm 1</span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span>  <span class="keyword">let</span> w := L.presheaf.map (homOfLE (le_top : U ≤ ⊤)).op x</span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>  <span class="keyword">have</span> eqn : f w = 1 := calc</span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span>    _ = X.presheaf.map (homOfLE (le_top : U ≤ ⊤)).op (e x) :=</span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span>      (Stacks.AlgebraicGeometry.ModuleLimits.Hom_app_presheaf_map p.hom (le_top : U ≤ ⊤) x).symm</span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span>    _ = 1 := <span class="keyword">by</span> <span class="keyword">rw</span> [show e x = 1 from e.apply_symm_apply _, map_one]</span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>  <span class="keyword">have</span> formula (r : Γ(X,U)) : r • w = f.symm r := f.injective (<span class="keyword">by</span></span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>    <span class="keyword">rw</span> [f.map_smul,eqn,f.apply_symm_apply,smul_eq_mul,mul_one])</span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span>  change Function.Bijective fun b : Γ(X,U) =&gt; b • w</span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span>  <span class="keyword">rw</span> [funext formula]</span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span>  <span class="keyword">exact</span> f.symm.bijective</span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span></span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span>/<span class="comment">-- Extend the unit section of a given trivialization. Its restriction is a basis</span></span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span>on each upper affine chart, so it trivializes the genuine upper sheaf. -/</span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span><span class="keyword">theorem</span> Comparison.trivial_ascends {k : Type u} {K : Type v} [Field k] [Field K] [Algebra k K]</span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span>    {n m : ℕ} {d : Fin m → ℕ} {F : ∀ l, polyGrading k n (d l)}</span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span>    {L : (atlasScheme d F).Modules} {M : (atlasScheme d (extended d F K)).Modules} [M.IsQuasicoherent]</span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span>    (C : Comparison d F K L M) (p : L ≅ SheafOfModules.unit _) : Nonempty (M ≅ SheafOfModules.unit _) := <span class="keyword">by</span></span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span>  <span class="keyword">let</span> G := extended d F K</span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span>  <span class="keyword">let</span> Y := atlasScheme d G</span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span>  <span class="keyword">let</span> s := atlasStructure d F</span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span>  <span class="keyword">let</span> t := atlasStructure d G</span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span>  <span class="keyword">let</span> U := atlasOpen d F</span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span>  <span class="keyword">let</span> V := atlasOpen d G</span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span>  <span class="keyword">let</span> e : Γ(L,⊤) ≃ₗ[Γ(atlasScheme d F,⊤)] Γ(atlasScheme d F,⊤) := sectionsLinearEquivOfIso p ⊤</span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span>  <span class="keyword">let</span> x : ↑(globalSectionsOverField k s L) := e.symm 1</span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span>  obtain ⟨c,hc⟩ := C.toField</span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span>  obtain ⟨E,hE⟩ := PointCover.exists_completeSectionsEquiv s t L M U V</span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span>    (iSup_subschemeChart_eq_top (atlasInclusion d F)) (iSup_subschemeChart_eq_top (atlasInclusion d G)) c</span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span>  <span class="keyword">let</span> y : ↑(globalSectionsOverField K t M) := E (1 ⊗ₜ[k] x)</span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span>  <span class="keyword">let</span> O := SheafOfModules.unit Y.ringCatSheaf</span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span>  letI : O.IsQuasicoherent := Stacks.AlgebraicGeometry.AffineQcohPushforward.isQuasicoherent_unit Y</span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span>  <span class="keyword">let</span> σ := Stacks.Divisors.sectionsOfTop M y</span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span>  <span class="keyword">let</span> φ : O ⟶ M := M.unitHomEquiv.symm σ</span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span>  <span class="keyword">have</span> cover (z : Y) : ∃ a, z ∈ V a := TopologicalSpace.Opens.mem_iSup.mp</span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span>    (show z ∈ ⨆ a, V a from (iSup_subschemeChart_eq_top (atlasInclusion d G)).ge (Set.mem_univ _))</span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span>  haveI : IsIso φ := smallAmple_isIso_of_affine_sections V cover (fun a =&gt; isAffineOpen_subschemeChart (atlasInclusion d G) a) φ</span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span>    (fun a =&gt; <span class="keyword">by</span></span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span>      letI := (CoefficientChange.ringMap (atlasPieceRingChange d F K a)).toAlgebra</span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span>      <span class="keyword">let</span> w := L.presheaf.map (homOfLE (le_top : U a ≤ ⊤)).op x</span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span>      <span class="keyword">have</span> eqn : C.piece a (1 ⊗ₜ[Γ(atlasScheme d F,U a)] w) = M.presheaf.map (homOfLE (le_top : V a ≤ ⊤)).op y :=</span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span>        ((hc a w).symm).trans (hE 1 x a).symm</span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span>      <span class="keyword">have</span> basis := basis_ascends w (C.piece a) (unitSection_basis p (U a))</span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span>      <span class="keyword">rw</span> [eqn] at basis</span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span>      <span class="keyword">have</span> evalTop : σ.eval (op ⊤) = y := Stacks.Divisors.sectionsOfTop_eval_top M y</span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span>      <span class="keyword">have</span> action (r : Γ(Y,V a)) :</span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span>          ((M.unitHomEquiv.symm σ).val.app (op (V a))).hom r =</span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span>            r • M.presheaf.map (homOfLE (le_top : V a ≤ ⊤)).op y :=</span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span>        (Scheme.Modules.unitHomEquiv_symm_app_apply M σ (V a) r).trans</span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span>          (congrArg (fun z : Γ(M,⊤) =&gt; r • M.presheaf.map (homOfLE (le_top : V a ≤ ⊤)).op z)</span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span>            evalTop)</span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span>      change Function.Bijective (fun r : Γ(Y,V a) =&gt; ((M.unitHomEquiv.symm σ).val.app (op (V a))).hom r)</span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span>      <span class="keyword">rw</span> [funext action]</span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span>      <span class="keyword">exact</span> basis)</span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span>  <span class="keyword">exact</span> ⟨(asIso φ).symm⟩</span></span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a><span></span></span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a><span><span class="keyword">end</span> FanoThreefolds.PanelE.SmallAmpleAtlas</span></span></code></pre></main></body></html>

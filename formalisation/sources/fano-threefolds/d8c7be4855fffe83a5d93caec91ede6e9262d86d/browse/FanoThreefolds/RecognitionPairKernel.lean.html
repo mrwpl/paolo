@@ -1,0 +1,69 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FanoThreefolds/RecognitionPairKernel.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/FanoThreefolds/RecognitionPairKernel.lean">Raw source</a></p><h1>FanoThreefolds/RecognitionPairKernel.lean</h1><p class="checkpoint">Accepted checkpoint d8c7be4855fffe83a5d93caec91ede6e9262d86d</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> FanoThreefolds.RecognitionSections</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.Variety.SeparatingPointsTangentVectors.DegreeTwoComplete</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.ComponentMultiplicity.ZeroDimensional</span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span></span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory MonoidalCategory</span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span>universe u</span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span><span class="keyword">namespace</span> FanoThreefolds</span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span></span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span>/<span class="comment">-- The actual restriction of sections to a closed test scheme, linear over the original</span></span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span>field via its <span class="keyword">structure</span> map. -/</span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span><span class="keyword">noncomputable</span> <span class="keyword">def</span> recognitionRestriction {k : Type u} [Field k] {X Z : Scheme.{u}}</span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span>    (s : X ⟶ Spec (.of k)) (H : X.Modules) (r : Z ⟶ X) :</span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span>    globalSectionsOverField k s H →ₗ[k] globalSectionsOverField k (r ≫ s) ((Scheme.Modules.pullback r).obj H) <span class="keyword">where</span></span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span>  toFun := pullbackSectionTop r H</span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span>  map_add&#x27; := pullbackSectionTop_add r H</span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span>  map_smul&#x27; a x := <span class="keyword">by</span></span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span>    <span class="keyword">let</span> act {Y : Scheme.{u}} (M : Y.Modules) (b : Γ(Y, ⊤)) (v : Γ(M, ⊤)) : Γ(M, ⊤) := b • v</span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span>    change pullbackSectionTop r H (act H (((Scheme.ΓSpecIso (.of k)).inv ≫ s.appLE ⊤ ⊤ _).hom a) x) =</span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span>      act ((Scheme.Modules.pullback r).obj H)</span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span>        (((Scheme.ΓSpecIso (.of k)).inv ≫ (r ≫ s).appLE ⊤ ⊤ _).hom a) (pullbackSectionTop r H x)</span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span>    <span class="keyword">simp</span> only [appLE_top_top_eq_appTop]</span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span>    <span class="keyword">have</span> key := pullbackSectionTop_smul r H (baseRingMap s a) (show Γ(H, ⊤) from x)</span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span>    <span class="keyword">rw</span> [baseRingMap_comp (r ≫ s) s r rfl a] at key</span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span>    <span class="keyword">exact</span> key</span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span></span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span>/<span class="comment">-- The target of restriction to each length-two test has dimension two, including the</span></span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span>nonreduced tests. -/</span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span><span class="keyword">theorem</span> recognitionPairSectionRank {k : Type u} [Field k] {Z : Scheme.{u}}</span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span>    (t : Z ⟶ Spec (.of k)) [IsProper t] (L : Z.Modules) [Stacks.Ample.IsInvertibleModule Z L]</span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span>    (h : IsZeroDimensionalOfDegree t 2) : Module.finrank k (globalSectionsOverField k t L) = 2 := <span class="keyword">by</span></span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span>  letI : DiscreteTopology (Z : Type u) :=</span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span>    Stacks.AlgebraicGeometry.ComponentDegrees.discreteTopology_of_isProper_of_topologicalKrullDim_le_zero k t h.1</span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span>  letI : Stacks.SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.2 L :=</span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span>    (Stacks.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ L).2 (inferInstanceAs (Stacks.Ample.IsInvertibleModule Z L))</span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span>  obtain ⟨e⟩ := Stacks.SheafOfModules.nonempty_iso_unit_of_discreteTopology Z L</span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>  <span class="keyword">exact</span> (finrank_globalSectionsOverField k t L).trans ((finrank_cohomologyOverField_eq_of_iso k t e 0).trans</span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span>    ((finrank_cohomologyOverField_zero_unit_eq_finrank_globalSections k t).trans h.2))</span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span></span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span>@[instance_reducible] <span class="keyword">noncomputable</span> local <span class="keyword">instance</span> recognitionKernelMonoidal (X : Scheme.{u}) :</span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>    MonoidalCategory X.Modules :=</span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>  Stacks.SheafOfModules.sheafTensorMonoidal X.sheaf.obj X.ringCatSheaf.property</span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span></span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span>/<span class="comment">-- At least three independent sections vanish on any degree-two test. Equality in</span></span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span>this bound is exactly separation of the test <span class="keyword">by</span> the intrinsic polarization. -/</span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span><span class="keyword">theorem</span> recognitionPairKernel {k : Type u} [Field k] [IsAlgClosed k] [CharZero k] {X : Scheme.{u}}</span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span>    (s : X ⟶ Spec (.of k)) [IsProjectiveVariety k s] [Smooth s]</span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span>    (hd : topologicalKrullDim X = 3) (H : X.Modules) [Stacks.Ample.IsInvertibleModule X H]</span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span>    (ample : Scheme.Modules.IsAmple X H) (square : Nonempty (sheafDual (canonicalBundle s) ≅ H ⊗ H))</span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span>    (cube : selfIntersectionNumber k s (𝟙 X) 3 hd.le H = 3) {Z : Scheme.{u}}</span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span>    (r : Z ⟶ X) [IsClosedImmersion r] (degree : IsZeroDimensionalOfDegree (r ≫ s) 2) :</span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span>    <span class="keyword">let</span> V := LinearMap.ker (recognitionRestriction s H r)</span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span>    3 ≤ Module.finrank k V ∧ (Module.finrank k V = 3 ↔ Function.Surjective (pullbackSectionTop r H)) := <span class="keyword">by</span></span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span>  <span class="keyword">let</span> f := recognitionRestriction s H r</span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span>  <span class="keyword">have</span> dimX := recognitionSectionCount s hd H ample square cube</span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span>  <span class="keyword">have</span> dimZ := recognitionPairSectionRank (r ≫ s) ((Scheme.Modules.pullback r).obj H) degree</span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span>  haveI := Module.finite_of_finrank_pos (R := k) (M := globalSectionsOverField k s H) (<span class="keyword">by</span> omega)</span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span>  haveI := Module.finite_of_finrank_pos (R := k)</span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span>    (M := globalSectionsOverField k (r ≫ s) ((Scheme.Modules.pullback r).obj H)) (<span class="keyword">by</span> omega)</span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span>  <span class="keyword">have</span> total := f.finrank_range_add_finrank_ker</span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span>  <span class="keyword">have</span> bound := Submodule.finrank_le (LinearMap.range f)</span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span>  change 3 ≤ Module.finrank k (LinearMap.ker f) ∧ (Module.finrank k (LinearMap.ker f) = 3 ↔ Function.Surjective f)</span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span>  refine ⟨<span class="keyword">by</span> omega, ?_⟩</span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span>  constructor</span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span>  · <span class="keyword">intro</span> small</span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span>    <span class="keyword">exact</span> LinearMap.range_eq_top.mp (Submodule.eq_top_of_finrank_eq (<span class="keyword">by</span> omega))</span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span>  · <span class="keyword">intro</span> surj</span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span>    <span class="keyword">rw</span> [LinearMap.range_eq_top.mpr surj, finrank_top] at total</span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span>    omega</span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span><span class="keyword">end</span> FanoThreefolds</span></span></code></pre></main></body></html>

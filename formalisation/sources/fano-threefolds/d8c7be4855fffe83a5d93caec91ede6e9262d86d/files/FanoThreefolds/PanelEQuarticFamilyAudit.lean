@@ -1,0 +1,102 @@
+import FanoThreefolds
+
+universe u
+namespace FanoThreefolds.PanelE.QuarticFamily
+
+#check quarticParameterFamilyStatement_proved.{u}
+example : QuarticParameterFamilyStatement.{u} := quarticParameterFamilyStatement_proved
+set_option maxRecDepth 8000 in
+example : ExpandedQuarticParameterFamily.{u} := quarticParameterFamilyStatement_proved
+
+end FanoThreefolds.PanelE.QuarticFamily
+
+#print axioms FanoThreefolds.PanelE.QuarticFamily.parameterPoint_base
+#print axioms FanoThreefolds.PanelE.QuarticFamily.coefficientPoint_rescale
+#print axioms FanoThreefolds.PanelE.QuarticFamily.parameterPoint_rescale
+#print axioms FanoThreefolds.PanelE.QuarticFamily.exists_nonzero_coefficient
+#print axioms FanoThreefolds.PanelE.QuarticFamily.quartic_monomial_expansion
+#print axioms FanoThreefolds.PanelE.QuarticFamily.quarticSectionsLinear
+#print axioms FanoThreefolds.PanelE.QuarticFamily.quarticOfFieldTuple
+#print axioms FanoThreefolds.PanelE.QuarticFamily.coefficientTuple_quarticOfFieldTuple
+#print axioms FanoThreefolds.PanelE.QuarticFamily.exists_coefficient_chart
+#print axioms FanoThreefolds.PanelE.QuarticFamily.fieldCoefficientSection
+#print axioms FanoThreefolds.PanelE.QuarticFamily.exists_normalized_field_quartic
+#print axioms FanoThreefolds.PanelE.QuarticFamily.ambient_map_cartesian
+#print axioms FanoThreefolds.PanelE.QuarticFamily.ambientFiberMap
+#print axioms FanoThreefolds.PanelE.QuarticFamily.ambientFiberMap_first
+#print axioms FanoThreefolds.PanelE.QuarticFamily.ambientFiberMap_second
+#print axioms FanoThreefolds.PanelE.QuarticFamily.ambientFiberMap_cartesian
+#print axioms FanoThreefolds.PanelE.QuarticFamily.hasQuarticFiber_of_specialization
+#print axioms FanoThreefolds.PanelE.QuarticFamily.coefficient_irrelevant_le_span_image_one
+#print axioms FanoThreefolds.PanelE.QuarticFamily.coefficientScalarTwist
+#print axioms FanoThreefolds.PanelE.QuarticFamily.coefficientScalarTwist_coordinate
+#print axioms FanoThreefolds.PanelE.QuarticFamily.ambient_quartic_monomial
+#print axioms FanoThreefolds.PanelE.QuarticFamily.coefficientLineMap
+#print axioms FanoThreefolds.PanelE.QuarticFamily.tupleTwist
+#print axioms FanoThreefolds.PanelE.QuarticFamily.tupleTwist_coordinate
+#print axioms FanoThreefolds.PanelE.QuarticFamily.universalProjection_is_over_original_field
+#print axioms FanoThreefolds.PanelE.QuarticFamily.fullSmoothParameterOpen
+#print axioms FanoThreefolds.PanelE.QuarticFamily.mem_fullSmoothParameterOpen_iff
+#print axioms FanoThreefolds.PanelE.QuarticFamily.smooth_over_fullSmoothParameterOpen
+#print axioms FanoThreefolds.PanelE.QuarticFamily.mem_parameter_open_iff_smooth_fiber
+#print axioms FanoThreefolds.PanelE.QuarticFamily.residueFiber_cartier_of_nonzero_quartic
+#print axioms FanoThreefolds.PanelE.QuarticFamily.HasNonzeroQuarticSpecializations
+#print axioms FanoThreefolds.PanelE.QuarticFamily.universalIdeal_relativeCartier_of_specializations
+#print axioms FanoThreefolds.PanelE.QuarticFamily.ambientFactor
+#print axioms FanoThreefolds.PanelE.QuarticFamily.ambientFactor_monomial
+#print axioms FanoThreefolds.PanelE.QuarticFamily.coefficientFactor
+#print axioms FanoThreefolds.PanelE.QuarticFamily.coefficientFactor_value
+#print axioms FanoThreefolds.PanelE.QuarticFamily.specializedLine
+#print axioms FanoThreefolds.PanelE.QuarticFamily.specializedTerm
+#print axioms FanoThreefolds.PanelE.QuarticFamily.universalIdeal_specializes_in_frame
+#print axioms FanoThreefolds.PanelE.QuarticFamily.everyFieldSpecialization
+#print axioms FanoThreefolds.PanelE.QuarticFamily.universalRelativeCartier
+#print axioms FanoThreefolds.PanelE.QuarticFamily.universalProjection_flat
+#print axioms FanoThreefolds.PanelE.QuarticFamily.prescribedCoefficientFrame
+#print axioms FanoThreefolds.PanelE.QuarticFamily.prescribedCoefficientFrame_coordinate
+#print axioms FanoThreefolds.PanelE.QuarticFamily.prescribedPolynomialFiber
+#print axioms FanoThreefolds.PanelE.QuarticFamily.universalProjection_relativeDimension
+#print axioms FanoThreefolds.PanelE.QuarticFamily.smoothDimension_over_fullSmoothParameterOpen
+#print axioms FanoThreefolds.PanelE.QuarticFamily.parameter_mem_smooth_iff
+#print axioms FanoThreefolds.PanelE.QuarticFamily.invariants_of_parameter_mem
+#print axioms FanoThreefolds.PanelE.QuarticFamily.quarticCoefficient_count
+#print axioms FanoThreefolds.PanelE.QuarticFamily.quarticParameterFamilyStatement_proved
+#print axioms FanoThreefolds.PanelE.QuarticFamily.Exponents
+#print axioms FanoThreefolds.PanelE.QuarticFamily.CoefficientIndex
+#print axioms FanoThreefolds.PanelE.QuarticFamily.coefficientGrading
+#print axioms FanoThreefolds.PanelE.QuarticFamily.coefficientProjectiveSpace
+#print axioms FanoThreefolds.PanelE.QuarticFamily.ambientProjectiveSpace
+#print axioms FanoThreefolds.PanelE.QuarticFamily.coefficientStructure
+#print axioms FanoThreefolds.PanelE.QuarticFamily.productScheme
+#print axioms FanoThreefolds.PanelE.QuarticFamily.firstProjection
+#print axioms FanoThreefolds.PanelE.QuarticFamily.secondProjection
+#print axioms FanoThreefolds.PanelE.QuarticFamily.ambientQuarticLine
+#print axioms FanoThreefolds.PanelE.QuarticFamily.coefficientLine
+#print axioms FanoThreefolds.PanelE.QuarticFamily.pulledAmbientLine
+#print axioms FanoThreefolds.PanelE.QuarticFamily.pulledCoefficientLine
+#print axioms FanoThreefolds.PanelE.QuarticFamily.universalLine
+#print axioms FanoThreefolds.PanelE.QuarticFamily.quarticMonomial
+#print axioms FanoThreefolds.PanelE.QuarticFamily.coefficientLinearForm
+#print axioms FanoThreefolds.PanelE.QuarticFamily.universalSection
+#print axioms FanoThreefolds.PanelE.QuarticFamily.universalIdeal
+#print axioms FanoThreefolds.PanelE.QuarticFamily.universalIdeal_isLocallyPrincipal
+#print axioms FanoThreefolds.PanelE.QuarticFamily.universalScheme
+#print axioms FanoThreefolds.PanelE.QuarticFamily.universalInclusion
+#print axioms FanoThreefolds.PanelE.QuarticFamily.universalProjection
+#print axioms FanoThreefolds.PanelE.QuarticFamily.Points.CoefficientIndex
+#print axioms FanoThreefolds.PanelE.QuarticFamily.Points.coefficientGrading
+#print axioms FanoThreefolds.PanelE.QuarticFamily.Points.coefficientLineHom
+#print axioms FanoThreefolds.PanelE.QuarticFamily.Points.coefficientLineHom_surjective
+#print axioms FanoThreefolds.PanelE.QuarticFamily.Points.zeroSpacePoint
+#print axioms FanoThreefolds.PanelE.QuarticFamily.Points.coefficientPoint
+#print axioms FanoThreefolds.PanelE.QuarticFamily.coefficientScalarHom
+#print axioms FanoThreefolds.PanelE.QuarticFamily.coefficientScalar_irrelevant
+#print axioms FanoThreefolds.PanelE.QuarticFamily.coefficientScalarMap
+#print axioms FanoThreefolds.PanelE.QuarticFamily.ambientScalarMap
+#print axioms FanoThreefolds.PanelE.QuarticFamily.scalarStructure
+#print axioms FanoThreefolds.PanelE.QuarticFamily.coefficientTuple
+#print axioms FanoThreefolds.PanelE.QuarticFamily.parameterPoint
+#print axioms FanoThreefolds.PanelE.QuarticFamily.polarization
+#print axioms FanoThreefolds.PanelE.QuarticFamily.HasQuarticFiber
+#print axioms FanoThreefolds.PanelE.QuarticFamily.QuarticParameterFamilyStatement
+#print axioms FanoThreefolds.PanelE.QuarticFamily.ExpandedQuarticParameterFamily

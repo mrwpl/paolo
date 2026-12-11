@@ -1,0 +1,141 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>vendor/del-pezzo/DelPezzo/BlowupCriterionTransforms.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../../../source.css"></head><body><header><a href="../../../../../../../">Birational Geometry in Lean</a><nav><a href="../../../../index.html">Source index</a> <a href="../../../../build.html">Build &amp; verification</a> <a href="../../../../source.tar.gz" download>Source archive</a> <a href="../../../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../../../index.html">Declaration index</a> · <a href="../../../../files/vendor/del-pezzo/DelPezzo/BlowupCriterionTransforms.lean">Raw source</a></p><h1>vendor/del-pezzo/DelPezzo/BlowupCriterionTransforms.lean</h1><p class="checkpoint">Accepted checkpoint fc6f8e173f0f3f6286ced2a20925c947f4568540</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> DelPezzo.BlowupCriterionPointDegrees</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span><span class="keyword">import</span> DelPezzo.OrdinaryDisjointTower</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span></span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span><span class="keyword">open</span> CategoryTheory AlgebraicGeometry TopologicalSpace</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span><span class="keyword">open</span> MMP.Mori (Divisor inverseTransformPrimeDivisor)</span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span><span class="keyword">open</span> MMP.Threefold.Resolution</span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span><span class="keyword">open</span> Stacks.ResolutionOfSurfaces (pointBlowUp pointBlowUpToBase)</span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span><span class="keyword">open</span> DelPezzo.OrdinaryCentres (closed_finset finiteIdeal)</span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span></span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span>universe u</span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span></span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span><span class="keyword">namespace</span> DelPezzo.BlowupCriterion</span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span></span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span><span class="keyword">variable</span> {k : Type u} [Field k] [IsAlgClosed k] [CharZero k]</span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span></span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span>/<span class="comment">-- Numerical and local information about the actual strict transform. All orders in</span></span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span>the sums are taken on the original surface, and the two sheaf degrees are integers. -/</span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span><span class="keyword">structure</span> PrimeTransformData (A B : CastelnuovoSurface k) (K : Divisor A.X) (L : Divisor B.X)</span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span>    (S : Finset A.X) (g : B.X ⟶ A.X) (P : MMP.Mori.PrimeDivisor A.X)</span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span>    (Q : MMP.Mori.PrimeDivisor B.X) : Prop <span class="keyword">where</span></span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span>  transform : inverseTransformPrimeDivisor g P = some Q</span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span>  genericPoint : g Q.genericPoint = P.genericPoint</span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span>  canonical : B.primeDegree L Q = A.primeDegree K P + S.sum (fun p =&gt; ((P.multiplicityAt p).toNat : ℤ))</span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span>  self : B.primeDegree (Finsupp.single Q 1) Q =</span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span>    A.primeDegree (Finsupp.single P 1) P - S.sum (fun p =&gt; ((P.multiplicityAt p).toNat : ℤ) ^ 2)</span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span>  away : ∀ y : B.X, g y ∉ S → Q.multiplicityAt y = P.multiplicityAt (g y)</span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span></span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span>private <span class="keyword">theorem</span> data_of_degrees (A B : CastelnuovoSurface k) (K : Divisor A.X) (L : Divisor B.X)</span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span>    (S : Finset A.X) (hp : ∀ p ∈ S, IsClosed ({p} : Set A.X)) (g : B.X ⟶ A.X)</span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span>    (e : B.X ≅ blowUp (finiteIdeal S (closed_finset S hp))) (he : e.hom ≫ blowUpToBase _ = g)</span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span>    (P : MMP.Mori.PrimeDivisor A.X) (Q : MMP.Mori.PrimeDivisor B.X)</span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span>    (hη : g Q.genericPoint = P.genericPoint)</span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span>    (hc : B.primeDegree L Q = A.primeDegree K P + S.sum (fun p =&gt; ((P.multiplicityAt p).toNat : ℤ)))</span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span>    (hs : B.primeDegree (Finsupp.single Q 1) Q =</span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span>      A.primeDegree (Finsupp.single P 1) P - S.sum (fun p =&gt; ((P.multiplicityAt p).toNat : ℤ)^2)) :</span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>    PrimeTransformData A B K L S g P Q := <span class="keyword">by</span></span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span>  <span class="keyword">let</span> U : A.X.Opens := ⟨(S : Set A.X)ᶜ, (closed_finset S hp).isOpen_compl⟩</span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span>  <span class="keyword">have</span> hi : IsIso (g ∣_ U) := OrdinaryCentres.isIso_restrict_compl g S _ e he</span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span>  <span class="keyword">have</span> hu : P.genericPoint ∈ U := primeGenericPoint_notMem A.s A.surface S hp P</span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>  <span class="keyword">have</span> hV : g Q.genericPoint ∈ MMP.Mori.biregularLocus g :=</span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>    MMP.Mori.le_biregularLocus (V := U) hi (hη ▸ hu)</span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span>  <span class="keyword">exact</span> ⟨inverseTransformPrimeDivisor_eq_some_of_map_genericPoint hη hV, hη, hc, hs,</span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span>    fun y hy =&gt; multiplicityAt_of_isIso_restrict g U hi P Q hη hu y hy⟩</span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span></span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span>private <span class="keyword">theorem</span> zero_order_of_exceptional_image {W Y : Scheme.{u}} (g : W ⟶ Y) (S : Finset Y)</span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span>    (hc : IsClosed (S : Set Y)) (T : MMP.Mori.PrimeDivisor W) (ht : g T.genericPoint ∈ S)</span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span>    (w : W) (hw : g w ∉ S) : T.multiplicityAt w = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span>  <span class="keyword">apply</span> T.multiplicityAt_eq_zero_of_notMem</span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span>  <span class="keyword">intro</span> mem</span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span>  <span class="keyword">rw</span> [AlgebraicGeometry.PrimeDivisor.support_eq_closure] at mem</span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span>  <span class="keyword">have</span> contain : closure ({T.genericPoint} : Set W) ⊆ g ⁻¹&#x27; (S : Set Y) :=</span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span>    closure_minimal (Set.singleton_subset_iff.mpr ht) (hc.preimage g.continuous)</span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span>  <span class="keyword">exact</span> hw (contain mem)</span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span></span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span>/<span class="comment">-- There is a model over the given surface isomorphic to the blowup at the specified</span></span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span>finite reduced centre. Every upstairs prime is exceptional of canonical degree minus one,</span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span>or is the actual strict transform of a prime with the original point orders. Every</span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span>downstairs prime has such a strict transform. The same canonical representative works</span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span>in all these conclusions. -/</span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span><span class="keyword">theorem</span> exists_finite_prime_model (A : CastelnuovoSurface k) (K : Divisor A.X) (hK : A.IsCanonical K)</span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span>    (S : Finset A.X) (hp : ∀ p ∈ S, IsClosed ({p} : Set A.X)) :</span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span>    ∃ (B : CastelnuovoSurface k) (g : B.X ⟶ A.X)</span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span>      (e : B.X ≅ blowUp (finiteIdeal S (closed_finset S hp))) (L : Divisor B.X),</span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span>      g ≫ A.s = B.s ∧ e.hom ≫ blowUpToBase _ = g ∧ B.IsCanonical L ∧</span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span>      (∀ Q : MMP.Mori.PrimeDivisor B.X, (g Q.genericPoint ∈ S ∧ B.primeDegree L Q = -1) ∨</span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span>        ∃ P : MMP.Mori.PrimeDivisor A.X, PrimeTransformData A B K L S g P Q) ∧</span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span>      (∀ P : MMP.Mori.PrimeDivisor A.X, ∃ Q : MMP.Mori.PrimeDivisor B.X,</span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span>        PrimeTransformData A B K L S g P Q) := <span class="keyword">by</span></span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span>  classical</span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span>  revert hp</span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span>  induction S using Finset.induction_on with</span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span>  | empty =&gt;</span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span>    <span class="keyword">intro</span> hp</span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span>    <span class="keyword">let</span> I := finiteIdeal (∅ : Finset A.X) (closed_finset ∅ hp)</span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span>    <span class="keyword">let</span> f := blowUpToBase I</span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span>    letI : IsIso f := isIso_blowUpToBase_of_support_eq_empty I</span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span>      ((Scheme.IdealSheafData.coe_support_vanishingIdeal _).trans Finset.coe_empty)</span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span>    <span class="keyword">let</span> e : A.X ≅ blowUp I := (asIso f).symm</span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span>    <span class="keyword">have</span> he : e.hom ≫ f = 𝟙 A.X := (asIso f).inv_hom_id</span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span>    <span class="keyword">have</span> same (P : MMP.Mori.PrimeDivisor A.X) : PrimeTransformData A A K K ∅ (𝟙 A.X) P P :=</span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span>      data_of_degrees A A K K ∅ hp (𝟙 A.X) e he P P rfl (<span class="keyword">by</span> <span class="keyword">simp</span>) (<span class="keyword">by</span> <span class="keyword">simp</span>)</span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span>    <span class="keyword">exact</span> ⟨A, 𝟙 A.X, e, K, Category.id_comp _, he, hK,</span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span>      fun P =&gt; Or.inr ⟨P, same P⟩, fun P =&gt; ⟨P, same P⟩⟩</span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span>  | @insert p S fresh ih =&gt;</span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span>    <span class="keyword">intro</span> hp</span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span>    <span class="keyword">have</span> hpS : ∀ x ∈ S, IsClosed ({x} : Set A.X) := fun x hx =&gt; hp x (Finset.mem_insert_of_mem hx)</span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span>    <span class="keyword">have</span> hpClosed := hp p (Finset.mem_insert_self p S)</span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span>    obtain ⟨B, g, e, L, ground, triangle, hL, classify, lift⟩ := ih hpS</span></span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a><span>    <span class="keyword">let</span> U : A.X.Opens := ⟨(S : Set A.X)ᶜ, (closed_finset S hpS).isOpen_compl⟩</span></span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a><span>    <span class="keyword">have</span> hi : IsIso (g ∣_ U) := OrdinaryCentres.isIso_restrict_compl g S _ e triangle</span></span>
+<span class="line" id="L91"><a class="ln" href="#L91">91</a><span>    obtain ⟨w, hw, hwp, _⟩ := OrdinaryCentres.exists_closed_lift g U p fresh hpClosed hi</span></span>
+<span class="line" id="L92"><a class="ln" href="#L92">92</a><span>    <span class="keyword">have</span> freshW : g w ∉ S := hwp ▸ fresh</span></span>
+<span class="line" id="L93"><a class="ln" href="#L93">93</a><span>    <span class="keyword">let</span> C := B.pointBlowup w hw</span></span>
+<span class="line" id="L94"><a class="ln" href="#L94">94</a><span>    <span class="keyword">let</span> b : C.X ⟶ B.X := pointBlowUpToBase hw</span></span>
+<span class="line" id="L95"><a class="ln" href="#L95">95</a><span>    <span class="keyword">let</span> model (V : Finset A.X) : Prop := ∃ hc : IsClosed (V : Set A.X),</span></span>
+<span class="line" id="L96"><a class="ln" href="#L96">96</a><span>      ∃ a : C.X ≅ blowUp (finiteIdeal V hc), a.hom ≫ blowUpToBase _ = b ≫ g</span></span>
+<span class="line" id="L97"><a class="ln" href="#L97">97</a><span>    <span class="keyword">have</span> added : model (insert (g w) S) :=</span></span>
+<span class="line" id="L98"><a class="ln" href="#L98">98</a><span>      OrdinaryCentres.add_point_iso g S (closed_finset S hpS) e triangle w hw (hwp ▸ hpClosed) freshW</span></span>
+<span class="line" id="L99"><a class="ln" href="#L99">99</a><span>    <span class="keyword">have</span> eqS : insert (g w) S = insert p S := congrArg (fun x =&gt; insert x S) hwp</span></span>
+<span class="line" id="L100"><a class="ln" href="#L100">100</a><span>    obtain ⟨hc, a, ha⟩ := (congrArg model eqS).mp added</span></span>
+<span class="line" id="L101"><a class="ln" href="#L101">101</a><span>    obtain ⟨E, N, number⟩ := exists_point_prime_numbers B L hL w hw</span></span>
+<span class="line" id="L102"><a class="ln" href="#L102">102</a><span>    <span class="keyword">have</span> liftStep (P : MMP.Mori.PrimeDivisor A.X) (T : MMP.Mori.PrimeDivisor B.X)</span></span>
+<span class="line" id="L103"><a class="ln" href="#L103">103</a><span>        (Q : MMP.Mori.PrimeDivisor C.X) (t : PrimeTransformData A B K L S g P T)</span></span>
+<span class="line" id="L104"><a class="ln" href="#L104">104</a><span>        (q : inverseTransformPrimeDivisor b T = some Q) :</span></span>
+<span class="line" id="L105"><a class="ln" href="#L105">105</a><span>        PrimeTransformData A C K N (insert p S) (b ≫ g) P Q := <span class="keyword">by</span></span></span>
+<span class="line" id="L106"><a class="ln" href="#L106">106</a><span>      <span class="keyword">have</span> hη := (map_genericPoint_of_inverseTransformPrimeDivisor_eq_some q).1</span></span>
+<span class="line" id="L107"><a class="ln" href="#L107">107</a><span>      <span class="keyword">have</span> mult : T.multiplicityAt w = P.multiplicityAt p :=</span></span>
+<span class="line" id="L108"><a class="ln" href="#L108">108</a><span>        (t.away w freshW).trans (congrArg P.multiplicityAt hwp)</span></span>
+<span class="line" id="L109"><a class="ln" href="#L109">109</a><span>      obtain ⟨hcan, hself⟩ := number.degrees T Q q</span></span>
+<span class="line" id="L110"><a class="ln" href="#L110">110</a><span>      <span class="keyword">apply</span> data_of_degrees A C K N (insert p S) hp (b ≫ g) a ha P Q</span></span>
+<span class="line" id="L111"><a class="ln" href="#L111">111</a><span>      · <span class="keyword">exact</span> (congrArg (fun x =&gt; g x) hη).trans t.genericPoint</span></span>
+<span class="line" id="L112"><a class="ln" href="#L112">112</a><span>      · <span class="keyword">rw</span> [hcan, t.canonical, mult, Finset.sum_insert fresh]</span></span>
+<span class="line" id="L113"><a class="ln" href="#L113">113</a><span>        ring</span></span>
+<span class="line" id="L114"><a class="ln" href="#L114">114</a><span>      · <span class="keyword">rw</span> [hself, t.self, mult, Finset.sum_insert fresh]</span></span>
+<span class="line" id="L115"><a class="ln" href="#L115">115</a><span>        ring</span></span>
+<span class="line" id="L116"><a class="ln" href="#L116">116</a><span>    refine ⟨C, b ≫ g, a, N, (Category.assoc ..).trans (congrArg (b ≫ ·) ground),</span></span>
+<span class="line" id="L117"><a class="ln" href="#L117">117</a><span>      ha, number.canonical, ?_, ?_⟩</span></span>
+<span class="line" id="L118"><a class="ln" href="#L118">118</a><span>    · <span class="keyword">intro</span> Q</span></span>
+<span class="line" id="L119"><a class="ln" href="#L119">119</a><span>      by_cases isE : Q = E</span></span>
+<span class="line" id="L120"><a class="ln" href="#L120">120</a><span>      · subst Q</span></span>
+<span class="line" id="L121"><a class="ln" href="#L121">121</a><span>        refine Or.inl ⟨?_, number.exceptionalDegree⟩</span></span>
+<span class="line" id="L122"><a class="ln" href="#L122">122</a><span>        change g (pointBlowUpToBase hw E.genericPoint) ∈ insert p S</span></span>
+<span class="line" id="L123"><a class="ln" href="#L123">123</a><span>        <span class="keyword">rw</span> [number.exceptionalImage, hwp]</span></span>
+<span class="line" id="L124"><a class="ln" href="#L124">124</a><span>        <span class="keyword">exact</span> Finset.mem_insert_self p S</span></span>
+<span class="line" id="L125"><a class="ln" href="#L125">125</a><span>      obtain ⟨T, hT, hη⟩ := exists_prime_of_ne_exceptional hw E Q number.exceptionalIdeal isE</span></span>
+<span class="line" id="L126"><a class="ln" href="#L126">126</a><span>      rcases classify T with ⟨member, degree⟩ | ⟨P, t⟩</span></span>
+<span class="line" id="L127"><a class="ln" href="#L127">127</a><span>      · <span class="keyword">have</span> van := zero_order_of_exceptional_image g S (closed_finset S hpS) T member w freshW</span></span>
+<span class="line" id="L128"><a class="ln" href="#L128">128</a><span>        refine Or.inl ⟨?_, ?_⟩</span></span>
+<span class="line" id="L129"><a class="ln" href="#L129">129</a><span>        · <span class="keyword">have</span> image : (b ≫ g) Q.genericPoint = g T.genericPoint :=</span></span>
+<span class="line" id="L130"><a class="ln" href="#L130">130</a><span>            congrArg (fun x =&gt; g x) hη</span></span>
+<span class="line" id="L131"><a class="ln" href="#L131">131</a><span>          <span class="keyword">exact</span> (congrArg (fun x : A.X =&gt; x ∈ insert p S) image).mpr</span></span>
+<span class="line" id="L132"><a class="ln" href="#L132">132</a><span>            (Finset.mem_insert_of_mem member)</span></span>
+<span class="line" id="L133"><a class="ln" href="#L133">133</a><span>        · simpa only [degree, van, ENat.toNat_zero, Nat.cast_zero, add_zero]</span></span>
+<span class="line" id="L134"><a class="ln" href="#L134">134</a><span>            using (number.degrees T Q hT).1</span></span>
+<span class="line" id="L135"><a class="ln" href="#L135">135</a><span>      · <span class="keyword">exact</span> Or.inr ⟨P, liftStep P T Q t hT⟩</span></span>
+<span class="line" id="L136"><a class="ln" href="#L136">136</a><span>    · <span class="keyword">intro</span> P</span></span>
+<span class="line" id="L137"><a class="ln" href="#L137">137</a><span>      obtain ⟨T, t⟩ := lift P</span></span>
+<span class="line" id="L138"><a class="ln" href="#L138">138</a><span>      obtain ⟨Q, q⟩ := number.lift T</span></span>
+<span class="line" id="L139"><a class="ln" href="#L139">139</a><span>      <span class="keyword">exact</span> ⟨Q, liftStep P T Q t q⟩</span></span>
+<span class="line" id="L140"><a class="ln" href="#L140">140</a><span></span></span>
+<span class="line" id="L141"><a class="ln" href="#L141">141</a><span><span class="keyword">end</span> DelPezzo.BlowupCriterion</span></span></code></pre></main></body></html>

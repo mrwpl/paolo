@@ -1,0 +1,125 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FanoThreefolds/NativeGenusNineConstructionCanonicalExponent.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/FanoThreefolds/NativeGenusNineConstructionCanonicalExponent.lean">Raw source</a></p><h1>FanoThreefolds/NativeGenusNineConstructionCanonicalExponent.lean</h1><p class="checkpoint">Accepted checkpoint d8c7be4855fffe83a5d93caec91ede6e9262d86d</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> FanoThreefolds.NativeGenusNineConstructionTwistFrames</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span><span class="keyword">import</span> FanoThreefolds.NativeGenusNineConstructionBoundaryPicard</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span></span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory Opposite MvPolynomial Stacks.ProjectiveChart</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span><span class="keyword">open</span> Stacks.SheafOfModules</span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span><span class="keyword">open</span> FanoThreefolds.PanelE.API20261208.GenusEight.Frame (frameScale frameValue)</span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span><span class="keyword">open</span> FanoThreefolds.PanelE.API20261208.GenusEight (twistHom_apply)</span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span><span class="keyword">open</span> FanoThreefolds.PanelB (resRing exponent_zero_of_power_lifts_to_unit)</span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span>universe u</span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelE.GenusNine.Adjacent</span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span><span class="keyword">open</span> Transversal LinearAmbient</span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span></span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span><span class="keyword">variable</span> {k : Type u} [Field k]</span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span></span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span>private <span class="keyword">theorem</span> scalar_of_bases {S M : Type*} [CommRing S] [AddCommGroup M] [Module S M]</span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span>    (v w : M) (bv : Function.Surjective (fun a : S =&gt; a • v))</span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span>    (bw : Function.Bijective (fun a : S =&gt; a • w)) : ∃ a : Sˣ, v = (a : S) • w := <span class="keyword">by</span></span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span>  obtain ⟨r,hr⟩ := bw.surjective v</span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span>  obtain ⟨d,hd⟩ := bv w</span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span>  change r • w = v at hr</span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span>  change d • v = w at hd</span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span>  <span class="keyword">have</span> dr : d*r=1 := bw.injective (show (d*r) • w = 1 • w <span class="keyword">by</span> <span class="keyword">rw</span> [mul_smul,hr,hd,one_smul])</span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span>  <span class="keyword">let</span> h := isUnit_iff_exists_inv&#x27;.mpr ⟨d,dr⟩</span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span>  <span class="keyword">exact</span> ⟨h.unit, <span class="keyword">by</span> <span class="keyword">rw</span> [h.unit_spec,hr]⟩</span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span></span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span>private <span class="keyword">theorem</span> image_of_frame (d : ℤ) (e : omega k ≅ pulledTwist (embedding k) d) (b : Bool) :</span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span>    ∃ c : kˣ, e.hom.app (openChart k (mask b)) (frame k (mask b)) =</span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span>      constants k (openChart k (mask b)) c.val • frameValue (pulledTwist (embedding k) d)</span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span>        (openChart k (mask b)) (twistBasis (embedding k) d (chartIndex (mask b))) := <span class="keyword">by</span></span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span>  <span class="keyword">let</span> U := openChart k (mask b)</span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span>  <span class="keyword">let</span> T := pulledTwist (embedding k) d</span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span>  <span class="keyword">let</span> φ := ((_root_.SheafOfModules.evaluation (lagrangianIdeal k).subscheme.ringCatSheaf (op U)).mapIso e).toLinearEquiv</span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span>  <span class="keyword">let</span> v := frame k (mask b)</span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span>  <span class="keyword">let</span> image : Γ(T,U) := φ v</span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span>  <span class="keyword">let</span> w : Γ(T,U) := frameValue T U (twistBasis (embedding k) d (chartIndex (mask b)))</span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>  <span class="keyword">have</span> spans : Function.Surjective fun a : Γ((lagrangianIdeal k).subscheme,U) =&gt; a • image := <span class="keyword">by</span></span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span>    <span class="keyword">intro</span> t</span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span>    obtain ⟨a,ha⟩ := (frame_basis k (mask b)).surjective (φ.symm t)</span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span>    <span class="keyword">exact</span> ⟨a, (φ.map_smul a v).symm.trans ((congrArg φ ha).trans (φ.apply_symm_apply t))⟩</span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>  obtain ⟨a, eqn⟩ := scalar_of_bases (S := Γ((lagrangianIdeal k).subscheme,U)) (M := Γ(T,U)) image w spans</span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>    (frameScale T U (twistBasis (embedding k) d (chartIndex (mask b))))</span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span>  obtain ⟨c,hc⟩ := chart_unit k (mask b) (a : _) a.isUnit</span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span>  <span class="keyword">exact</span> ⟨c, eqn.trans (congrArg (fun r : Γ((lagrangianIdeal k).subscheme,U) =&gt; r • w) hc.symm)⟩</span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span></span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span>private <span class="keyword">theorem</span> exponent_quotient {A B : Type*} [Group A] [CommGroup B] (β : A →* B)</span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span>    (z : B) (d : ℤ) (n : ℕ) (x y : A) (h : β y = z^n * β x * z^d) :</span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span>    z^(d+(n:ℤ)) = β (y/x) := <span class="keyword">by</span></span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span>  <span class="keyword">rw</span> [map_div,eq_div_iff_mul_eq&#x27;,zpow_add,h,zpow_natCast]</span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span>  ac_rfl</span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span></span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span><span class="keyword">theorem</span> canonical_exponent [CharZero k] (d : ℤ) (e : omega k ≅ pulledTwist (embedding k) d) :</span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span>    d = -4 := <span class="keyword">by</span></span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span>  <span class="keyword">let</span> G := (lagrangianIdeal k).subscheme</span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span>  <span class="keyword">let</span> i := embedding k</span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span>  <span class="keyword">let</span> T := pulledTwist i d</span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span>  <span class="keyword">let</span> W := overlap k</span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span>  <span class="keyword">let</span> z := ratioUnit i 0 1</span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span>  <span class="keyword">let</span> β := Units.map (constants k W).toMonoidHom</span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span>  <span class="keyword">let</span> v := generatorRestrict T (show W ≤ openChart k (mask true) from inf_le_right) (twistBasis i d 1)</span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span>  <span class="keyword">let</span> y := generatorRestrict T (show W ≤ openChart k (mask false) from inf_le_left) (twistBasis i d 0)</span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span>  <span class="keyword">have</span> zh : z.val = zRatio k := ratioUnit_val i 0 1</span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span>  <span class="keyword">have</span> mult (b : Bool) (inc : W ≤ openChart k (mask b)) :</span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span>      ∃ c : kˣ, e.hom.app W ((omega k).val.map (homOfLE inc).op (frame k (mask b))) =</span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span>        (β c).val • frameValue T W (generatorRestrict T inc (twistBasis i d (chartIndex (mask b)))) := <span class="keyword">by</span></span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span>    obtain ⟨c,h⟩ := image_of_frame d e b</span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span>    <span class="keyword">let</span> U := openChart k (mask b)</span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span>    <span class="keyword">let</span> w := frameValue T U (twistBasis i d (chartIndex (mask b)))</span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span>    <span class="keyword">let</span> w&#x27; := frameValue T W (generatorRestrict T inc (twistBasis i d (chartIndex (mask b))))</span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span>    <span class="keyword">have</span> nat : e.hom.app W ((omega k).val.map (homOfLE inc).op (frame k (mask b))) =</span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span>        T.presheaf.map (homOfLE inc).op (e.hom.app U (frame k (mask b))) :=</span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span>      PresheafOfModules.naturality_apply e.hom.val (homOfLE inc).op _</span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span>    <span class="keyword">have</span> lin : T.presheaf.map (homOfLE inc).op (constants k U c.val • w) =</span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span>        (show Γ(G,W) from resRing inc (constants k U c.val)) • w&#x27; :=</span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span>      Scheme.Modules.map_smul T (homOfLE inc) (constants k U c.val) w</span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span>    <span class="keyword">exact</span> ⟨c,nat.trans ((congrArg (T.presheaf.map (homOfLE inc).op) h).trans</span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span>      (lin.trans (congrArg (fun a : Γ(G,W) =&gt; a • w&#x27;) (constants_res k inc c.val))))⟩</span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span>  obtain ⟨c0,h0⟩ := mult false inf_le_left</span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span>  obtain ⟨c1,h1⟩ := mult true inf_le_right</span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span>  <span class="keyword">have</span> tr : frameValue T W y = (z^d).val • frameValue T W v := twist_transition i 0 1 d</span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span>  <span class="keyword">let</span> r0 := (omega k).val.map (homOfLE (show W ≤ openChart k (mask false) from inf_le_left)).op (frame k (mask false))</span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span>  <span class="keyword">have</span> eqU : β c1 = z^(4:ℕ) * β c0 * z^d := <span class="keyword">by</span></span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span>    <span class="keyword">apply</span> Units.ext</span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span>    <span class="keyword">apply</span> (frameScale T W v).injective</span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span>    <span class="keyword">have</span> calcScalar : (β c1).val • frameValue T W v = (zRatio k)^4 •</span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span>        ((β c0).val • ((z^d).val • frameValue T W v)) :=</span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span>      h1.symm.trans ((congrArg (e.hom.app W) (volume_transition k)).trans</span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span>        ((Scheme.Modules.Hom.app_smul e.hom _ _).trans</span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span>          (congrArg ((zRatio k)^4 • ·) (h0.trans (congrArg ((β c0).val • ·) tr)))))</span></span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a><span>    simpa only [Units.val_mul, Units.val_pow_eq_pow_val, zh, mul_smul] using calcScalar</span></span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a><span>  <span class="keyword">let</span> β₁ := Units.map (constants k (openChart k (mask true))).toMonoidHom</span></span>
+<span class="line" id="L91"><a class="ln" href="#L91">91</a><span>  <span class="keyword">have</span> divEq : z^(d+4) = β (c1/c0) := exponent_quotient β z d 4 c0 c1 eqU</span></span>
+<span class="line" id="L92"><a class="ln" href="#L92">92</a><span>  <span class="keyword">have</span> lifts : z^(d+4) = Units.map (right k).toMonoidHom (β₁ (c1/c0)) :=</span></span>
+<span class="line" id="L93"><a class="ln" href="#L93">93</a><span>    divEq.trans (Units.ext (constants_res k inf_le_right (c1/c0).val).symm)</span></span>
+<span class="line" id="L94"><a class="ln" href="#L94">94</a><span>  <span class="keyword">let</span> x := -(localCoordinates k (mask true) 0)</span></span>
+<span class="line" id="L95"><a class="ln" href="#L95">95</a><span>  <span class="keyword">have</span> hx : right k x = z.val := <span class="keyword">by</span></span></span>
+<span class="line" id="L96"><a class="ln" href="#L96">96</a><span>    <span class="keyword">have</span> h := congrFun (coordinate_change k) 0</span></span>
+<span class="line" id="L97"><a class="ln" href="#L97">97</a><span>    change right k (localCoordinates k (mask true) 0) = -zRatio k at h</span></span>
+<span class="line" id="L98"><a class="ln" href="#L98">98</a><span>    <span class="keyword">rw</span> [show right k x = -(right k (localCoordinates k (mask true) 0)) from map_neg _ _, h, neg_neg, zh]</span></span>
+<span class="line" id="L99"><a class="ln" href="#L99">99</a><span>  <span class="keyword">have</span> nonunit : ¬ IsUnit x := <span class="keyword">by</span></span></span>
+<span class="line" id="L100"><a class="ln" href="#L100">100</a><span>    <span class="keyword">intro</span> u</span></span>
+<span class="line" id="L101"><a class="ln" href="#L101">101</a><span>    <span class="keyword">have</span> v := (u.map (cellRing k (mask true)).toMonoidHom).map (MvPolynomial.eval (0 : Fin 6 → k))</span></span>
+<span class="line" id="L102"><a class="ln" href="#L102">102</a><span>    simpa [x, localCoordinates] using v</span></span>
+<span class="line" id="L103"><a class="ln" href="#L103">103</a><span>  letI : IsIntegral G := ambient_integral k</span></span>
+<span class="line" id="L104"><a class="ln" href="#L104">104</a><span>  obtain ⟨p,hp⟩ := common_point k</span></span>
+<span class="line" id="L105"><a class="ln" href="#L105">105</a><span>  letI : Nonempty W := ⟨⟨p,hp (mask false),hp (mask true)⟩⟩</span></span>
+<span class="line" id="L106"><a class="ln" href="#L106">106</a><span>  <span class="keyword">have</span> h := exponent_zero_of_power_lifts_to_unit (right k) (map_injective_of_isIntegral G (homOfLE inf_le_right))</span></span>
+<span class="line" id="L107"><a class="ln" href="#L107">107</a><span>    x nonunit z hx (d+4) _ lifts</span></span>
+<span class="line" id="L108"><a class="ln" href="#L108">108</a><span>  omega</span></span>
+<span class="line" id="L109"><a class="ln" href="#L109">109</a><span></span></span>
+<span class="line" id="L110"><a class="ln" href="#L110">110</a><span>/<span class="comment">-- The exponent is determined by actual transition functions of the sixth</span></span></span>
+<span class="line" id="L111"><a class="ln" href="#L111">111</a><span>exterior power. This is an isomorphism of sheaves on the original scheme. -/</span></span>
+<span class="line" id="L112"><a class="ln" href="#L112">112</a><span><span class="keyword">theorem</span> ambient_canonical [CharZero k] : Nonempty (omega k ≅ sectionTwist (embedding k) (-4)) := <span class="keyword">by</span></span></span>
+<span class="line" id="L113"><a class="ln" href="#L113">113</a><span>  <span class="keyword">let</span> G := (lagrangianIdeal k).subscheme</span></span>
+<span class="line" id="L114"><a class="ln" href="#L114">114</a><span>  <span class="keyword">let</span> i := embedding k</span></span>
+<span class="line" id="L115"><a class="ln" href="#L115">115</a><span>  <span class="keyword">let</span> b := i ≫ inclusion k</span></span>
+<span class="line" id="L116"><a class="ln" href="#L116">116</a><span>  letI := ambient_smooth_dimension k</span></span>
+<span class="line" id="L117"><a class="ln" href="#L117">117</a><span>  <span class="keyword">let</span> hw : IsInvertible G.presheaf G.ringCatIsSheaf (omega k) :=</span></span>
+<span class="line" id="L118"><a class="ln" href="#L118">118</a><span>    (isInvertible_iff_algebraicGeometry _ _ _).2 (Stacks.Discriminant.isInvertible_relativeDifferentialForms (base k) 6)</span></span>
+<span class="line" id="L119"><a class="ln" href="#L119">119</a><span>  obtain ⟨a,ha⟩ := ambient_twist_surjective k (G.picardClass (omega k) hw)</span></span>
+<span class="line" id="L120"><a class="ln" href="#L120">120</a><span>  obtain ⟨eqn⟩ := (G.picardClass_eq_iff _ _ hw _).1 ((twistHom_apply b a).symm.trans ha).symm</span></span>
+<span class="line" id="L121"><a class="ln" href="#L121">121</a><span>  <span class="keyword">let</span> f := eqn ≪≫ twistIsoOnSource i a</span></span>
+<span class="line" id="L122"><a class="ln" href="#L122">122</a><span>  obtain rfl := canonical_exponent a f</span></span>
+<span class="line" id="L123"><a class="ln" href="#L123">123</a><span>  <span class="keyword">exact</span> ⟨f⟩</span></span>
+<span class="line" id="L124"><a class="ln" href="#L124">124</a><span></span></span>
+<span class="line" id="L125"><a class="ln" href="#L125">125</a><span><span class="keyword">end</span> FanoThreefolds.PanelE.GenusNine.Adjacent</span></span></code></pre></main></body></html>
