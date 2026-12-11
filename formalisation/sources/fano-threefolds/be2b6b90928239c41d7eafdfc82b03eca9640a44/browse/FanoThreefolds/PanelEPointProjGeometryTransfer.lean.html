@@ -1,0 +1,113 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FanoThreefolds/PanelEPointProjGeometryTransfer.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/FanoThreefolds/PanelEPointProjGeometryTransfer.lean">Raw source</a></p><h1>FanoThreefolds/PanelEPointProjGeometryTransfer.lean</h1><p class="checkpoint">Accepted checkpoint be2b6b90928239c41d7eafdfc82b03eca9640a44</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> FanoThreefolds.PanelEPointProjAtlasCoefficients</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span><span class="keyword">import</span> FanoThreefolds.PanelEPointChartDimension</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span><span class="keyword">import</span> Mathlib.RingTheory.Etale.Descent</span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.Properties.Dimension</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span></span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span><span class="keyword">open</span> CategoryTheory AlgebraicGeometry</span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span><span class="keyword">open</span> Stacks.ProjectiveChart Stacks.HomogeneousIdeal</span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span><span class="keyword">open</span> Stacks.AlgebraicGeometry.ProjPolyChart (polyGrading projToSpecCoeff)</span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span><span class="keyword">open</span> scoped TensorProduct</span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span></span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span><span class="keyword">noncomputable</span> section</span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelE.PointProjAtlas</span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span></span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span>universe u v</span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span><span class="keyword">variable</span> {k : Type u} [Field k] {n m : ℕ}</span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span>    (d : Fin m → ℕ) (F : ∀ a, polyGrading k n (d a))</span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span></span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span>attribute [local <span class="keyword">instance</span>] MvPolynomial.gradedAlgebra MvPolynomial.weightedGradedAlgebra chartAlgebra</span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span></span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span>/<span class="comment">-- The smoothness tests use the original structure morphism on all the</span></span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span>standard affine opens of the specified polynomial quotient. -/</span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span><span class="keyword">theorem</span> smooth_iff_standardCharts :</span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span>    Smooth (quotientInclusion (equationsIdeal d F) ≫ projToSpecCoeff k n) ↔</span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span>    ∀ i, Algebra.Smooth k (chartSections d F i) := <span class="keyword">by</span></span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span>  <span class="keyword">let</span> j := quotientInclusion (equationsIdeal d F)</span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span>  <span class="keyword">let</span> s := j ≫ projToSpecCoeff k n</span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span>  <span class="keyword">let</span> γ : k ≃+* Γ(Spec (.of k),⊤) := (Scheme.ΓSpecIso (.of k)).symm.commRingCatIsoToRingEquiv</span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span>  <span class="keyword">let</span> ψ (i : Fin (n+1)) := (s.appLE ⊤ (subschemeChart j i) le_top).hom</span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span>  <span class="keyword">have</span> structureMap (i : Fin (n+1)) :</span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span>      (ψ i).comp γ.toRingHom = algebraMap k (chartSections d F i) := <span class="keyword">by</span></span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span>    ext a</span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span>    <span class="keyword">exact</span> (chartAlgebra_overField d F i a).symm</span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span>  constructor</span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span>  · <span class="keyword">intro</span> h i</span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span>    letI : Smooth s := h</span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>    <span class="keyword">have</span> hψ := s.smooth_appLE (isAffineOpen_top _) (isAffineOpen_subschemeChart j i) le_top</span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span>    <span class="keyword">have</span> hγ := RingHom.Smooth.respectsIso.2 (ψ i) γ hψ</span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span>    rwa [structureMap, RingHom.smooth_algebraMap] at hγ</span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span>  · <span class="keyword">intro</span> h</span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>    refine HasRingHomProperty.of_iSup_eq_top (P := @Smooth) (Q := RingHom.Smooth)</span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>      (fun i : Fin (n+1) =&gt; ⟨subschemeChart j i, isAffineOpen_subschemeChart j i⟩)</span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span>      (iSup_subschemeChart_eq_top j) fun i =&gt; ?_</span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span>    <span class="keyword">have</span> hγ : RingHom.Smooth ((ψ i).comp γ.toRingHom) := <span class="keyword">by</span></span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span>      <span class="keyword">rw</span> [structureMap, RingHom.smooth_algebraMap]</span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span>      <span class="keyword">exact</span> h i</span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span>    <span class="keyword">have</span> hψ := RingHom.Smooth.respectsIso.2 _ γ.symm hγ</span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span>    rwa [RingHom.comp_assoc, show γ.toRingHom.comp γ.symm.toRingHom = RingHom.id _ from</span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span>      RingHom.ext fun a =&gt; γ.apply_symm_apply a, RingHom.comp_id] at hψ</span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span></span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span>/<span class="comment">-- Smoothness of the actual projective quotient is preserved and reflected</span></span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span>even when its field and its scalar extension live in different universes. -/</span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span><span class="keyword">theorem</span> smooth_iff_coefficientExtension (K : Type v) [Field K] [Algebra k K] :</span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span>    Smooth (quotientInclusion (equationsIdeal d F) ≫ projToSpecCoeff k n) ↔</span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span>    Smooth (quotientInclusion (equationsIdeal d (extendForms d F (algebraMap k K))) ≫</span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span>      projToSpecCoeff K n) := <span class="keyword">by</span></span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span>  <span class="keyword">rw</span> [smooth_iff_standardCharts, smooth_iff_standardCharts]</span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span>  constructor</span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span>  · <span class="keyword">intro</span> h i</span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span>    letI := h i</span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span>    <span class="keyword">exact</span> Algebra.Smooth.of_equiv (chartScalarExtension d F K i)</span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span>  · <span class="keyword">intro</span> h i</span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span>    letI := h i</span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span>    letI : Algebra.Smooth K (K ⊗[k] chartSections d F i) :=</span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span>      Algebra.Smooth.of_equiv (chartScalarExtension d F K i).symm</span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span>    <span class="keyword">exact</span> Algebra.Smooth.of_smooth_tensorProduct_of_faithfullyFlat K</span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span></span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span>/<span class="comment">-- Dimension of the polynomial quotient is the supremum of the Krull</span></span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span>dimensions of its standard chart rings. -/</span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span><span class="keyword">theorem</span> dimension_eq_standardCharts :</span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span>    topologicalKrullDim (AlgebraicGeometry.Proj (quotientGrading (equationsIdeal d F))) =</span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span>      ⨆ i, ringKrullDim (chartSections d F i) := <span class="keyword">by</span></span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span>  <span class="keyword">let</span> j := quotientInclusion (equationsIdeal d F)</span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span>  <span class="keyword">let</span> U := subschemeChart j</span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span>  <span class="keyword">have</span> affine (i : Fin (n+1)) := isAffineOpen_subschemeChart j i</span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span>  <span class="keyword">have</span> du (i : Fin (n+1)) : topologicalKrullDim (U i).toScheme = ringKrullDim (chartSections d F i) :=</span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span>    (IsHomeomorph.topologicalKrullDim_eq _ (affine i).isoSpec.hom.homeomorph.isHomeomorph).trans</span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span>      (PrimeSpectrum.topologicalKrullDim_eq_ringKrullDim _)</span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span>  <span class="keyword">apply</span> le_antisymm</span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span>  · <span class="keyword">rw</span> [topologicalKrullDim_eq_iSup_krullDimOfRing_stalk]</span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span>    refine iSup_le fun x =&gt; ?_</span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span>    <span class="keyword">have</span> mem : x ∈ ⨆ i, U i := <span class="keyword">by</span> <span class="keyword">rw</span> [iSup_subschemeChart_eq_top]; trivial</span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span>    obtain ⟨i, hi⟩ := TopologicalSpace.Opens.mem_iSup.mp mem</span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span>    <span class="keyword">let</span> f := (affine i).fromSpec</span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span>    letI : IsOpenImmersion f := (affine i).isOpenImmersion_fromSpec</span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span>    <span class="keyword">have</span> covered : x ∈ Set.range f := <span class="keyword">by</span></span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span>      change x ∈ Set.range (affine i).fromSpec</span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span>      <span class="keyword">rw</span> [(affine i).range_fromSpec]</span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span>      <span class="keyword">exact</span> hi</span></span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a><span>    obtain ⟨z,rfl⟩ := covered</span></span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a><span>    <span class="keyword">rw</span> [((asIso (f.stalkMap z)).commRingCatIsoToRingEquiv).ringKrullDim]</span></span>
+<span class="line" id="L91"><a class="ln" href="#L91">91</a><span>    <span class="keyword">apply</span> le_trans (le_iSup (fun y : Spec (.of (chartSections d F i)) =&gt;</span></span>
+<span class="line" id="L92"><a class="ln" href="#L92">92</a><span>      ringKrullDim ((Spec (.of (chartSections d F i))).presheaf.stalk y)) z)</span></span>
+<span class="line" id="L93"><a class="ln" href="#L93">93</a><span>    <span class="keyword">rw</span> [← topologicalKrullDim_eq_iSup_krullDimOfRing_stalk]</span></span>
+<span class="line" id="L94"><a class="ln" href="#L94">94</a><span>    <span class="keyword">exact</span> (PrimeSpectrum.topologicalKrullDim_eq_ringKrullDim (chartSections d F i)).le.trans</span></span>
+<span class="line" id="L95"><a class="ln" href="#L95">95</a><span>      (le_iSup (fun a =&gt; ringKrullDim (chartSections d F a)) i)</span></span>
+<span class="line" id="L96"><a class="ln" href="#L96">96</a><span>  · refine iSup_le fun i =&gt; ?_</span></span>
+<span class="line" id="L97"><a class="ln" href="#L97">97</a><span>    <span class="keyword">exact</span> (du i).symm.le.trans (U i).ι.isOpenEmbedding.isInducing.topologicalKrullDim_le</span></span>
+<span class="line" id="L98"><a class="ln" href="#L98">98</a><span></span></span>
+<span class="line" id="L99"><a class="ln" href="#L99">99</a><span>/<span class="comment">-- The dimensions of corresponding projective quotients agree, allowing</span></span></span>
+<span class="line" id="L100"><a class="ln" href="#L100">100</a><span>empty charts and nonreduced equations. -/</span></span>
+<span class="line" id="L101"><a class="ln" href="#L101">101</a><span><span class="keyword">theorem</span> dimension_eq_coefficientExtension (K : Type v) [Field K] [Algebra k K] :</span></span>
+<span class="line" id="L102"><a class="ln" href="#L102">102</a><span>    topologicalKrullDim (AlgebraicGeometry.Proj (quotientGrading (equationsIdeal d F))) =</span></span>
+<span class="line" id="L103"><a class="ln" href="#L103">103</a><span>    topologicalKrullDim (AlgebraicGeometry.Proj (quotientGrading</span></span>
+<span class="line" id="L104"><a class="ln" href="#L104">104</a><span>      (equationsIdeal d (extendForms d F (algebraMap k K))))) := <span class="keyword">by</span></span></span>
+<span class="line" id="L105"><a class="ln" href="#L105">105</a><span>  <span class="keyword">rw</span> [dimension_eq_standardCharts d F, dimension_eq_standardCharts d (extendForms d F (algebraMap k K))]</span></span>
+<span class="line" id="L106"><a class="ln" href="#L106">106</a><span>  refine iSup_congr fun i =&gt; ?_</span></span>
+<span class="line" id="L107"><a class="ln" href="#L107">107</a><span>  letI : Algebra.FiniteType k (chartSections d F i) :=</span></span>
+<span class="line" id="L108"><a class="ln" href="#L108">108</a><span>    Algebra.FiniteType.of_surjective (chartSectionsAlgEquiv d F i).toAlgHom</span></span>
+<span class="line" id="L109"><a class="ln" href="#L109">109</a><span>      (chartSectionsAlgEquiv d F i).surjective</span></span>
+<span class="line" id="L110"><a class="ln" href="#L110">110</a><span>  <span class="keyword">exact</span> (pointBase_chartDimension_fieldExtension k K _).symm.trans</span></span>
+<span class="line" id="L111"><a class="ln" href="#L111">111</a><span>    (chartScalarExtension d F K i).toRingEquiv.ringKrullDim</span></span>
+<span class="line" id="L112"><a class="ln" href="#L112">112</a><span></span></span>
+<span class="line" id="L113"><a class="ln" href="#L113">113</a><span><span class="keyword">end</span> FanoThreefolds.PanelE.PointProjAtlas</span></span></code></pre></main></body></html>

@@ -1,0 +1,145 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FanoThreefolds/ClaudeDeformationInvariantsUnit31.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/FanoThreefolds/ClaudeDeformationInvariantsUnit31.lean">Raw source</a></p><h1>FanoThreefolds/ClaudeDeformationInvariantsUnit31.lean</h1><p class="checkpoint">Accepted checkpoint be2b6b90928239c41d7eafdfc82b03eca9640a44</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> FanoThreefolds.ClaudeDeformationInvariantsUnit30</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.PuncturedSpectrumPicard.PicardRestrictionPullback</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.Flatness.Flattening.FreeRankLocusPullback</span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.Flatness.Flattening.FreeRankStalkBasis</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.FiberRank.ConstantRank</span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span><span class="keyword">import</span> StacksFrontier.Algebra.Category.ModuleCat.Sheaf.InvertibleRankOne.Characterization</span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.InvertibleRankOneScheme.Basic</span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.CoherenceCriteria.Basic</span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span></span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span>/-!</span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span># Unit 31: algebraization of a compatible tower of Picard classes over a complete base</span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span></span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span>Let `A` be Noetherian and `I`-adically complete, `g : X ⟶ Spec A` proper with `X` locally</span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span>Noetherian and `J = I 𝒪_X`. A compatible family of Picard classes `dₙ` on the closed subschemes</span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span>`V(J^{n+1})` is the restriction of the <span class="keyword">class</span> of an invertible module on an <span class="keyword">open</span> subscheme of `X`</span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span>containing `V(J)`.</span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span></span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span>The representing invertible modules form `Stacks.Coherent.IdealPowerStageModules J`; Unit30</span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span>algebraizes them to a finite locally free `𝒢` near `V(J)` with `𝒢|_{V(J)} ≅ ℒ₀`, and `𝒢` has</span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span>rank one near `V(J)`. The small lemmas on representing modules are copied from</span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span>`Stacks.PuncturedSpectrumPicard` (FormalPicardAlgebraization) to keep the <span class="keyword">import</span> set small.</span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span></span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span>This is step E2 of HANDOFF.md.</span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span>-/</span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span></span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite</span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span>universe u</span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelF.Claude20261208</span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span></span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span><span class="keyword">open</span> Stacks.Cohomology.FormalFunctions (baseIdealSheaf)</span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span><span class="keyword">open</span> Stacks.Picard (ofScheme schemePullbackClass picardRepresentative</span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span>  classOf_picardRepresentative pullbackClass_classOf)</span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span></span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span>/<span class="comment">-- The invertible module representing a Picard class. -/</span></span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span><span class="keyword">noncomputable</span> <span class="keyword">abbrev</span> classModule₃₁ {Y : Scheme.{u}} (c : ofScheme Y) : Y.Modules :=</span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>  (picardRepresentative Y.toRingedSpace c).obj</span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span></span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span><span class="keyword">theorem</span> nonempty_iso_classModule₃₁_of_schemePullbackClass_eq {Y Z : Scheme.{u}} (g : Y ⟶ Z)</span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span>    {c : ofScheme Z} {d : ofScheme Y} (h : schemePullbackClass g c = d) :</span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>    Nonempty ((Scheme.Modules.pullback g).obj (classModule₃₁ c) ≅ classModule₃₁ d) := <span class="keyword">by</span></span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>  <span class="keyword">have</span> key := pullbackClass_classOf g.toLRSHom.toShHom (classModule₃₁ c)</span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span>    (picardRepresentative Z.toRingedSpace c).property</span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span>  <span class="keyword">rw</span> [classOf_picardRepresentative] at key</span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span>  <span class="keyword">rw</span> [show schemePullbackClass g c = _ from key, ← classOf_picardRepresentative Y.toRingedSpace d]</span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span>    at h</span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span>  <span class="keyword">exact</span> (Stacks.SheafOfModules.picardClass_eq_iff _ _ _ _ _ _).mp h</span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span></span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span><span class="keyword">theorem</span> isFiniteLocallyFreeOfRank_one_classModule₃₁ {Y : Scheme.{u}} (c : ofScheme Y) :</span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span>    AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} (classModule₃₁ c) 1 :=</span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span>  ⟨((Stacks.SheafOfModules.isInvertible_iff_isFiniteLocallyFreeOfRank_one</span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span>    (X := Y.toRingedSpace) (classModule₃₁ c)).mp</span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span>      (picardRepresentative Y.toRingedSpace c).property).exists_isFiniteLocallyFreeOfRankData⟩</span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span></span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span><span class="keyword">theorem</span> isFiniteLocallyFree_classModule₃₁ {Y : Scheme.{u}} (c : ofScheme Y) :</span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span>    Scheme.Modules.IsFiniteLocallyFree (classModule₃₁ c) :=</span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span>  <span class="keyword">have</span> := isFiniteLocallyFreeOfRank_one_classModule₃₁ c</span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span>  (Scheme.Modules.isFiniteLocallyFree_iff _).mpr</span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span>    (AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.isFiniteLocallyFree _ 1)</span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span></span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span><span class="keyword">theorem</span> isCoherent_classModule₃₁ {Y : Scheme.{u}} [IsLocallyNoetherian Y] (c : ofScheme Y) :</span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span>    _root_.SheafOfModules.IsCoherent.{u} (classModule₃₁ c) :=</span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span>  <span class="keyword">have</span> := (Scheme.Modules.isFiniteLocallyFree_iff _).mp (isFiniteLocallyFree_classModule₃₁ c)</span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span>  Stacks.AlgebraicGeometry.CoherenceCriteria.isCoherent_of_isFiniteLocallyFree Y (classModule₃₁ c)</span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span></span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span>/<span class="comment">-- A finite locally free module restricting to an invertible module is invertible near the</span></span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span>image (copy of `Stacks.PuncturedSpectrumPicard.exists_opens_isInvertible_of_pullback_iso`). -/</span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span><span class="keyword">theorem</span> exists_opens_isInvertible_of_pullback_iso₃₁ {V Y : Scheme.{u}} (G : V.Modules)</span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span>    (hG : Scheme.Modules.IsFiniteLocallyFree G) (j : Y ⟶ V) (c : ofScheme Y)</span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span>    (e : (Scheme.Modules.pullback j).obj G ≅ classModule₃₁ c) :</span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span>    ∃ W : V.Opens, Set.range j.base ⊆ (W : Set V) ∧</span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span>      Stacks.SheafOfModules.IsInvertible W.toScheme.toRingedSpace.presheaf</span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span>        (Stacks.RingedSpace.structureIsSheaf W.toScheme.toRingedSpace)</span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span>        ((Scheme.Modules.pullback W.ι).obj G) := <span class="keyword">by</span></span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span>  classical</span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span>  <span class="keyword">have</span> hrank (y : Y) : FreeAtPointOfRank G (j.base y) 1 := <span class="keyword">by</span></span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span>    obtain ⟨U, hxU, I, hI, ⟨eU⟩⟩ := hG (j.base y)</span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span>    <span class="keyword">let</span> eI : I ≃ ULift.{u} (Fin (Nat.card I)) := (Finite.equivFin I).trans Equiv.ulift.symm</span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span>    <span class="keyword">have</span> h1 : FreeAtPointOfRank G (j.base y) (Nat.card I) :=</span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span>      freeAtPointOfRank_of_restrict_iso_free G hxU (Nat.card I)</span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span>        (eU ≪≫ (_root_.SheafOfModules.freeFunctor (R := U.toScheme.ringCatSheaf)).mapIso</span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span>          eI.toIso)</span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span>    <span class="keyword">have</span> h3 : FreeAtPointOfRank (classModule₃₁ c) y (Nat.card I) :=</span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span>      freeAtPointOfRank_of_moduleIso e (freeAtPointOfRank_pullback j G y _ h1)</span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span>    <span class="keyword">have</span> h4 : FreeAtPointOfRank (classModule₃₁ c) y 1 :=</span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span>      ⟨⊤, trivial, invertibleRank_pullback (⊤ : Y.Opens).ι (classModule₃₁ c) 1</span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span>        ((Stacks.InvertibleRankOneScheme.isFiniteLocallyFreeOfRank_iff _ 1).mp</span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span>          (isFiniteLocallyFreeOfRank_one_classModule₃₁ c))⟩</span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span>    rwa [← freeAtPointOfRank_unique (classModule₃₁ c) h3 h4]</span></span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a><span>  <span class="keyword">let</span> W : V.Opens := ⟨{x | FreeAtPointOfRank G x 1}, isOpen_setOf_freeAtPointOfRank G 1⟩</span></span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a><span>  refine ⟨W, ?_, ?_⟩</span></span>
+<span class="line" id="L91"><a class="ln" href="#L91">91</a><span>  · <span class="keyword">exact</span> Set.range_subset_iff.mpr hrank</span></span>
+<span class="line" id="L92"><a class="ln" href="#L92">92</a><span>  · <span class="keyword">have</span> hpt : ∀ z : W.toScheme, ∃ (U : W.toScheme.Opens) (_ : z ∈ U) (I : Type u),</span></span>
+<span class="line" id="L93"><a class="ln" href="#L93">93</a><span>        Nonempty (I ≃ Fin 1) ∧</span></span>
+<span class="line" id="L94"><a class="ln" href="#L94">94</a><span>        Nonempty (((Scheme.Modules.pullback W.ι).obj G).restrict U.ι ≅</span></span>
+<span class="line" id="L95"><a class="ln" href="#L95">95</a><span>          _root_.SheafOfModules.free.{u} I) := <span class="keyword">by</span></span></span>
+<span class="line" id="L96"><a class="ln" href="#L96">96</a><span>      <span class="keyword">intro</span> z</span></span>
+<span class="line" id="L97"><a class="ln" href="#L97">97</a><span>      obtain ⟨U, hzU, -, he⟩ := exists_restrict_iso_free_le_of_freeAtPointOfRank</span></span>
+<span class="line" id="L98"><a class="ln" href="#L98">98</a><span>        ((Scheme.Modules.pullback W.ι).obj G) z 1 ⊤ trivial</span></span>
+<span class="line" id="L99"><a class="ln" href="#L99">99</a><span>        (freeAtPointOfRank_pullback W.ι G z 1 z.2)</span></span>
+<span class="line" id="L100"><a class="ln" href="#L100">100</a><span>      <span class="keyword">exact</span> ⟨U, hzU, ULift.{u} (Fin 1), ⟨Equiv.ulift⟩, he⟩</span></span>
+<span class="line" id="L101"><a class="ln" href="#L101">101</a><span>    <span class="keyword">exact</span> (Stacks.SheafOfModules.isInvertible_iff_isFiniteLocallyFreeOfRank_one</span></span>
+<span class="line" id="L102"><a class="ln" href="#L102">102</a><span>      (X := W.toScheme.toRingedSpace) ((Scheme.Modules.pullback W.ι).obj G)).mpr</span></span>
+<span class="line" id="L103"><a class="ln" href="#L103">103</a><span>      ((Stacks.InvertibleRankOneScheme.isFiniteLocallyFreeOfRank_iff _ 1).mp</span></span>
+<span class="line" id="L104"><a class="ln" href="#L104">104</a><span>        (AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.mk.{u, u, u}</span></span>
+<span class="line" id="L105"><a class="ln" href="#L105">105</a><span>          (Scheme.Modules.exists_isFiniteLocallyFreeOfRankData_of_pointwise _ 1 hpt)))</span></span>
+<span class="line" id="L106"><a class="ln" href="#L106">106</a><span></span></span>
+<span class="line" id="L107"><a class="ln" href="#L107">107</a><span>/<span class="comment">-- **Algebraization of compatible Picard classes over a complete Noetherian base.** A</span></span></span>
+<span class="line" id="L108"><a class="ln" href="#L108">108</a><span>compatible family of Picard classes on the closed subschemes `V(J^{n+1})`, `J = I 𝒪_X`, is the</span></span>
+<span class="line" id="L109"><a class="ln" href="#L109">109</a><span>restriction of a Picard <span class="keyword">class</span> on an <span class="keyword">open</span> subscheme of `X` containing `V(J)`. -/</span></span>
+<span class="line" id="L110"><a class="ln" href="#L110">110</a><span><span class="keyword">theorem</span> exists_openImmersion_picardClass_of_compatible</span></span>
+<span class="line" id="L111"><a class="ln" href="#L111">111</a><span>    (A : Type u) [CommRing A] [IsNoetherianRing A] (I : Ideal A) [IsAdicComplete I A]</span></span>
+<span class="line" id="L112"><a class="ln" href="#L112">112</a><span>    {X : Scheme.{u}} (g : X ⟶ Spec (.of A)) [IsProper g] [IsLocallyNoetherian X]</span></span>
+<span class="line" id="L113"><a class="ln" href="#L113">113</a><span>    (d : (n : ℕ) → ofScheme ((baseIdealSheaf A I g) ^ (n + 1)).subscheme)</span></span>
+<span class="line" id="L114"><a class="ln" href="#L114">114</a><span>    (hd : ∀ n, schemePullbackClass</span></span>
+<span class="line" id="L115"><a class="ln" href="#L115">115</a><span>      (Stacks.Coherent.idealPowerStageSucc (baseIdealSheaf A I g) n) (d (n + 1)) = d n) :</span></span>
+<span class="line" id="L116"><a class="ln" href="#L116">116</a><span>    ∃ (V : Scheme.{u}) (ι : V ⟶ X) (_ : IsOpenImmersion ι)</span></span>
+<span class="line" id="L117"><a class="ln" href="#L117">117</a><span>      (j : ((baseIdealSheaf A I g) ^ (0 + 1)).subscheme ⟶ V) (c : ofScheme V),</span></span>
+<span class="line" id="L118"><a class="ln" href="#L118">118</a><span>      j ≫ ι = ((baseIdealSheaf A I g) ^ (0 + 1)).subschemeι ∧ schemePullbackClass j c = d 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L119"><a class="ln" href="#L119">119</a><span>  classical</span></span>
+<span class="line" id="L120"><a class="ln" href="#L120">120</a><span>  <span class="keyword">have</span> hLN : ∀ n : ℕ, IsLocallyNoetherian ((baseIdealSheaf A I g) ^ (n + 1)).subscheme :=</span></span>
+<span class="line" id="L121"><a class="ln" href="#L121">121</a><span>    fun n =&gt; isLocallyNoetherian_of_isClosedImmersion ((baseIdealSheaf A I g) ^ (n + 1)).subschemeι</span></span>
+<span class="line" id="L122"><a class="ln" href="#L122">122</a><span>  <span class="keyword">let</span> L : Stacks.Coherent.IdealPowerStageModules (baseIdealSheaf A I g) :=</span></span>
+<span class="line" id="L123"><a class="ln" href="#L123">123</a><span>    { obj := fun n =&gt; classModule₃₁ (d n)</span></span>
+<span class="line" id="L124"><a class="ln" href="#L124">124</a><span>      isCoherent := fun n =&gt; <span class="keyword">by</span></span></span>
+<span class="line" id="L125"><a class="ln" href="#L125">125</a><span>        <span class="keyword">have</span> := hLN n</span></span>
+<span class="line" id="L126"><a class="ln" href="#L126">126</a><span>        <span class="keyword">exact</span> isCoherent_classModule₃₁ (d n)</span></span>
+<span class="line" id="L127"><a class="ln" href="#L127">127</a><span>      transitionIso := fun n =&gt;</span></span>
+<span class="line" id="L128"><a class="ln" href="#L128">128</a><span>        (nonempty_iso_classModule₃₁_of_schemePullbackClass_eq _ (hd n)).some }</span></span>
+<span class="line" id="L129"><a class="ln" href="#L129">129</a><span>  obtain ⟨W, j&#x27;, G, hj&#x27;, hG, ⟨ej⟩⟩ := exists_isFiniteLocallyFree_of_idealPowerStageModules</span></span>
+<span class="line" id="L130"><a class="ln" href="#L130">130</a><span>    A I g L (fun n =&gt; isFiniteLocallyFree_classModule₃₁ (d n))</span></span>
+<span class="line" id="L131"><a class="ln" href="#L131">131</a><span>  obtain ⟨W&#x27;, hW&#x27;, hinv⟩ := exists_opens_isInvertible_of_pullback_iso₃₁ G hG j&#x27; (d 0) ej</span></span>
+<span class="line" id="L132"><a class="ln" href="#L132">132</a><span>  <span class="keyword">have</span> hjW : Set.range j&#x27;.base ⊆ Set.range W&#x27;.ι.base := <span class="keyword">by</span> rwa [Scheme.Opens.range_ι]</span></span>
+<span class="line" id="L133"><a class="ln" href="#L133">133</a><span>  <span class="keyword">let</span> j&#x27;&#x27; := IsOpenImmersion.lift W&#x27;.ι j&#x27; hjW</span></span>
+<span class="line" id="L134"><a class="ln" href="#L134">134</a><span>  <span class="keyword">have</span> hj&#x27;&#x27; : j&#x27;&#x27; ≫ W&#x27;.ι = j&#x27; := IsOpenImmersion.lift_fac _ _ _</span></span>
+<span class="line" id="L135"><a class="ln" href="#L135">135</a><span>  <span class="keyword">let</span> cW : ofScheme W&#x27;.toScheme := Stacks.SheafOfModules.picardClass _ _ _ hinv</span></span>
+<span class="line" id="L136"><a class="ln" href="#L136">136</a><span>  <span class="keyword">have</span> hcW : schemePullbackClass j&#x27;&#x27; cW = d 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L137"><a class="ln" href="#L137">137</a><span>    refine (pullbackClass_classOf j&#x27;&#x27;.toLRSHom.toShHom _ hinv).trans ?_</span></span>
+<span class="line" id="L138"><a class="ln" href="#L138">138</a><span>    <span class="keyword">rw</span> [← classOf_picardRepresentative _ (d 0)]</span></span>
+<span class="line" id="L139"><a class="ln" href="#L139">139</a><span>    <span class="keyword">exact</span> (Stacks.SheafOfModules.picardClass_eq_iff _ _ _ _ _ _).mpr</span></span>
+<span class="line" id="L140"><a class="ln" href="#L140">140</a><span>      ⟨(Scheme.Modules.pullbackComp j&#x27;&#x27; W&#x27;.ι).app G ≪≫</span></span>
+<span class="line" id="L141"><a class="ln" href="#L141">141</a><span>        (Scheme.Modules.pullbackCongr hj&#x27;&#x27;).app G ≪≫ ej⟩</span></span>
+<span class="line" id="L142"><a class="ln" href="#L142">142</a><span>  refine ⟨W&#x27;.toScheme, W&#x27;.ι ≫ W.ι, inferInstance, j&#x27;&#x27;, cW, ?_, hcW⟩</span></span>
+<span class="line" id="L143"><a class="ln" href="#L143">143</a><span>  <span class="keyword">rw</span> [← Category.assoc, hj&#x27;&#x27;, hj&#x27;]</span></span>
+<span class="line" id="L144"><a class="ln" href="#L144">144</a><span></span></span>
+<span class="line" id="L145"><a class="ln" href="#L145">145</a><span><span class="keyword">end</span> FanoThreefolds.PanelF.Claude20261208</span></span></code></pre></main></body></html>

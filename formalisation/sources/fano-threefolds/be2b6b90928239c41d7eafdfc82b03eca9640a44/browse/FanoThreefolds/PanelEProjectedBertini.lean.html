@@ -1,0 +1,401 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FanoThreefolds/PanelEProjectedBertini.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/FanoThreefolds/PanelEProjectedBertini.lean">Raw source</a></p><h1>FanoThreefolds/PanelEProjectedBertini.lean</h1><p class="checkpoint">Accepted checkpoint be2b6b90928239c41d7eafdfc82b03eca9640a44</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span>module</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span></span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span>public <span class="keyword">import</span> MMP.AlgebraicGeometry.Bertini.GeneralHyperplane</span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span><span class="keyword">import</span> all MMP.AlgebraicGeometry.Bertini.GeneralHyperplane</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span>public <span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.Divisors.ZeroSchemeFactorization</span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span>public <span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.Chow.TensorZeroScheme.ZeroSchemeVanishing</span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span>public <span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.InvertiblePullback.Basic</span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span></span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span>section</span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory TopologicalSpace</span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span><span class="keyword">open</span> Stacks.AlgebraicGeometry.ProjPolyChart (polyGrading)</span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span><span class="keyword">open</span> Stacks.AlgebraicGeometry.ProjectiveSpaceGeneratingSections (globalSectionsModule)</span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span><span class="keyword">open</span> MMP.Threefold.Bridges</span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span></span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span>universe u</span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span></span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelE</span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span></span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span>attribute [local <span class="keyword">instance</span>] globalSectionsModule MvPolynomial.gradedAlgebra</span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span></span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span>/<span class="comment">-- Bertini integrality and a proper cut of a chosen constructible image hold for</span></span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span>the *same* hyperplane with coefficients in the original field. This version works</span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span>on an <span class="keyword">open</span> variety and uses no properness or smoothness of its source. -/</span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span>public <span class="keyword">theorem</span> exists_projected_integral_hyperplane</span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span>    {k : Type u} [Field k] [IsAlgClosed k] [CharZero k]</span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span>    {U : Scheme.{u}} [U.Over (Spec (.of k))] [IsVariety k (U ↘ Spec (.of k))] {n : ℕ}</span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span>    (g : U ⟶ AlgebraicGeometry.Proj (polyGrading k n))</span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span>    (triangle : g ≫ Stacks.ProjectiveCohomology.projModelToSpec k n = U ↘ Spec (.of k))</span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span>    (dim : 2 ≤ topologicalKrullDim (closure (Set.range g)))</span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span>    (W : Set (AlgebraicGeometry.Proj (polyGrading k n)))</span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span>    (constr : Topology.IsConstructible W) (pos : 1 ≤ topologicalKrullDim W) :</span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span>    ∃ a : Fin (n + 1) → k, a ≠ 0 ∧ IsIntegral (hyperplaneSection g a).subscheme ∧</span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span>      (W ∩ ((Stacks.ProjectiveSpace.hyperplane (linearForm a)).support :</span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span>        Set (AlgebraicGeometry.Proj (polyGrading k n)))).Nonempty ∧</span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span>      topologicalKrullDim (W ∩ (Stacks.ProjectiveSpace.hyperplane (linearForm a)).support :</span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>        Set (AlgebraicGeometry.Proj (polyGrading k n))) + 1 = topologicalKrullDim W := <span class="keyword">by</span></span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span>  classical</span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span>  haveI : Nonempty (coefficientSpace k n) := ⟨coefficientPoint 0⟩</span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span>  <span class="keyword">have</span> free := iSup_nonvanishingOpen_pulledSystem triangle</span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>  <span class="keyword">have</span> lower := dim.trans</span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>    (MMP.Threefold.Bridges.topologicalKrullDim_closure_range_le_range_morphismOfGeneratingSections triangle)</span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span>  obtain ⟨O, dense, good⟩ := (exists_dense_open_geometricallyIntegral_zeroScheme</span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span>    (pulledSystem g) free lower).1</span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span>  obtain ⟨x, hx⟩ := dense.nonempty</span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span>  obtain ⟨_, ⟨Q, rfl⟩, hxQ, le⟩ :=</span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span>    PrimeSpectrum.isTopologicalBasis_basic_opens.exists_subset_of_mem_open hx O.isOpen</span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span>  <span class="keyword">have</span> hnQ : Q ≠ 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span>    rintro rfl</span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span>    <span class="keyword">exact</span> (PrimeSpectrum.mem_basicOpen 0 x).mp hxQ (Ideal.zero_mem _)</span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span>  obtain ⟨P, hnP, cut⟩ := exists_polynomial_inter_hyperplanes</span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span>    (fun _ : Unit =&gt; W) (fun _ =&gt; constr) 1</span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span>  <span class="keyword">let</span> P&#x27; := MvPolynomial.rename (Prod.snd : Fin 1 × Fin (n+1) → Fin (n+1)) P</span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span>  <span class="keyword">have</span> inject : Function.Injective (Prod.snd : Fin 1 × Fin (n+1) → Fin (n+1)) := <span class="keyword">by</span></span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span>    rintro ⟨i,j⟩ ⟨i&#x27;,j&#x27;⟩ h</span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span>    <span class="keyword">exact</span> Prod.ext (Subsingleton.elim i i&#x27;) h</span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span>  <span class="keyword">have</span> hnP&#x27; : P&#x27; ≠ 0 := fun h =&gt; hnP (MvPolynomial.rename_injective _ inject</span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span>    (h.trans (map_zero _).symm))</span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span>  <span class="keyword">let</span> B := Q * P&#x27; * MvPolynomial.X (0 : Fin (n+1))</span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span>  <span class="keyword">have</span> hnB : B ≠ 0 := mul_ne_zero (mul_ne_zero hnQ hnP&#x27;) (MvPolynomial.X_ne_zero _)</span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span>  obtain ⟨a, ha⟩ : ∃ a : Fin (n+1) → k, MvPolynomial.eval a B ≠ 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span>    by_contra! h</span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span>    <span class="keyword">exact</span> hnB (MvPolynomial.funext fun z =&gt; <span class="keyword">by</span> simpa only [map_zero] using h z)</span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span>  change MvPolynomial.eval a (Q * P&#x27; * MvPolynomial.X (0 : Fin (n+1))) ≠ 0 at ha</span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span>  <span class="keyword">simp</span> only [map_mul, MvPolynomial.eval_X] at ha</span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span>  <span class="keyword">have</span> nz : a ≠ 0 := fun h =&gt; (right_ne_zero_of_mul ha) (congrFun h 0)</span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span>  <span class="keyword">have</span> key : MvPolynomial.eval (fun p : Fin 1 × Fin (n+1) =&gt; a p.2) P ≠ 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span>    <span class="keyword">have</span> he : MvPolynomial.eval a P&#x27; =</span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span>        MvPolynomial.eval (fun p : Fin 1 × Fin (n+1) =&gt; a p.2) P :=</span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span>      MvPolynomial.eval_rename _ _ _</span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span>    <span class="keyword">exact</span> he ▸ right_ne_zero_of_mul (left_ne_zero_of_mul ha)</span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span>  <span class="keyword">have</span> hQ : coefficientPoint a ∈ O := <span class="keyword">by</span></span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span>    <span class="keyword">apply</span> le</span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span>    change Q ∉ RingHom.ker (MvPolynomial.eval a)</span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span>    <span class="keyword">exact</span> fun h =&gt; left_ne_zero_of_mul (left_ne_zero_of_mul ha) (RingHom.mem_ker.mp h)</span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span>  <span class="keyword">have</span> integral := (good a hQ).2</span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span>  <span class="keyword">rw</span> [zeroScheme_pulledSystem triangle] at integral</span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span>  refine ⟨a, nz, integral, ?_⟩</span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span>  <span class="keyword">let</span> H : Set (AlgebraicGeometry.Proj (polyGrading k n)) :=</span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span>    (Stacks.ProjectiveSpace.hyperplane (linearForm a)).support</span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span>  <span class="keyword">have</span> eqH : (⋂ _ : Fin 1, H) = H := Set.iInter_const H</span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span>  obtain ⟨ne,dt⟩ := (cut (fun _ : Fin 1 =&gt; a) key ()).2 (<span class="keyword">by</span> simpa using pos)</span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span>  <span class="keyword">have</span> nonempty : (W ∩ ⋂ _ : Fin 1, H).Nonempty := ne</span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span>  <span class="keyword">have</span> cutDim : topologicalKrullDim (W ∩ (⋂ _ : Fin 1, H) : Set _) + 1 = topologicalKrullDim W := <span class="keyword">by</span></span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span>    simpa only [Nat.cast_one] using dt</span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span>  refine ⟨<span class="keyword">by</span> rwa [eqH] at nonempty,?_⟩</span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span>  <span class="keyword">exact</span> (congrArg (fun E : Set (AlgebraicGeometry.Proj (polyGrading k n)) =&gt;</span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span>    topologicalKrullDim (W ∩ E : Set _) + 1) eqH.symm).trans cutDim</span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span></span></span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a><span>/<span class="comment">-- The image of the actual Cartier pullback on a slice agrees set-theoretically</span></span></span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a><span>with intersecting the image with the actual projective hyperplane. -/</span></span>
+<span class="line" id="L91"><a class="ln" href="#L91">91</a><span>public <span class="keyword">theorem</span> projected_image_hyperplaneSection</span></span>
+<span class="line" id="L92"><a class="ln" href="#L92">92</a><span>    {k : Type u} [Field k] {n : ℕ} {U : Scheme.{u}}</span></span>
+<span class="line" id="L93"><a class="ln" href="#L93">93</a><span>    (g : U ⟶ AlgebraicGeometry.Proj (polyGrading k n)) (a : Fin (n+1) → k) (V : Set U) :</span></span>
+<span class="line" id="L94"><a class="ln" href="#L94">94</a><span>    (fun z : (hyperplaneSection g a).subscheme =&gt; g ((hyperplaneSection g a).subschemeι z)) &#x27;&#x27;</span></span>
+<span class="line" id="L95"><a class="ln" href="#L95">95</a><span>      (((hyperplaneSection g a).subschemeι) ⁻¹&#x27; V) =</span></span>
+<span class="line" id="L96"><a class="ln" href="#L96">96</a><span>      g &#x27;&#x27; V ∩ ((Stacks.ProjectiveSpace.hyperplane (linearForm a)).support :</span></span>
+<span class="line" id="L97"><a class="ln" href="#L97">97</a><span>        Set (AlgebraicGeometry.Proj (polyGrading k n))) := <span class="keyword">by</span></span></span>
+<span class="line" id="L98"><a class="ln" href="#L98">98</a><span>  letI : U.Over (Spec (.of k)) := ⟨g ≫ Stacks.ProjectiveCohomology.projModelToSpec k n⟩</span></span>
+<span class="line" id="L99"><a class="ln" href="#L99">99</a><span>  <span class="keyword">let</span> D := hyperplaneSection g a</span></span>
+<span class="line" id="L100"><a class="ln" href="#L100">100</a><span>  <span class="keyword">have</span> range : Set.range D.subschemeι =</span></span>
+<span class="line" id="L101"><a class="ln" href="#L101">101</a><span>      g ⁻¹&#x27; ((Stacks.ProjectiveSpace.hyperplane (linearForm a)).support :</span></span>
+<span class="line" id="L102"><a class="ln" href="#L102">102</a><span>        Set (AlgebraicGeometry.Proj (polyGrading k n))) :=</span></span>
+<span class="line" id="L103"><a class="ln" href="#L103">103</a><span>    D.range_subschemeι.trans (coe_support_hyperplaneSection (φ := g) a)</span></span>
+<span class="line" id="L104"><a class="ln" href="#L104">104</a><span>  <span class="keyword">apply</span> Set.Subset.antisymm</span></span>
+<span class="line" id="L105"><a class="ln" href="#L105">105</a><span>  · rintro y ⟨z, hz, rfl⟩</span></span>
+<span class="line" id="L106"><a class="ln" href="#L106">106</a><span>    <span class="keyword">have</span> mem : D.subschemeι z ∈ Set.range D.subschemeι := ⟨z,rfl⟩</span></span>
+<span class="line" id="L107"><a class="ln" href="#L107">107</a><span>    <span class="keyword">rw</span> [range] at mem</span></span>
+<span class="line" id="L108"><a class="ln" href="#L108">108</a><span>    <span class="keyword">exact</span> ⟨⟨D.subschemeι z, hz, rfl⟩, mem⟩</span></span>
+<span class="line" id="L109"><a class="ln" href="#L109">109</a><span>  · rintro y ⟨⟨x,hx,rfl⟩,hxH⟩</span></span>
+<span class="line" id="L110"><a class="ln" href="#L110">110</a><span>    <span class="keyword">have</span> hxR : x ∈ Set.range D.subschemeι := <span class="keyword">by</span> <span class="keyword">rw</span> [range]; <span class="keyword">exact</span> hxH</span></span>
+<span class="line" id="L111"><a class="ln" href="#L111">111</a><span>    obtain ⟨z,hz⟩ := hxR</span></span>
+<span class="line" id="L112"><a class="ln" href="#L112">112</a><span>    <span class="keyword">exact</span> ⟨z,show D.subschemeι z ∈ V <span class="keyword">by</span> <span class="keyword">rw</span> [hz]; <span class="keyword">exact</span> hx,congrArg g hz⟩</span></span>
+<span class="line" id="L113"><a class="ln" href="#L113">113</a><span></span></span>
+<span class="line" id="L114"><a class="ln" href="#L114">114</a><span><span class="keyword">end</span> FanoThreefolds.PanelE</span></span>
+<span class="line" id="L115"><a class="ln" href="#L115">115</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L116"><a class="ln" href="#L116">116</a><span></span></span>
+<span class="line" id="L117"><a class="ln" href="#L117">117</a><span>section</span></span>
+<span class="line" id="L118"><a class="ln" href="#L118">118</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory TopologicalSpace</span></span>
+<span class="line" id="L119"><a class="ln" href="#L119">119</a><span><span class="keyword">open</span> Stacks.AlgebraicGeometry.ProjPolyChart (polyGrading)</span></span>
+<span class="line" id="L120"><a class="ln" href="#L120">120</a><span><span class="keyword">open</span> MMP.Threefold.Bridges</span></span>
+<span class="line" id="L121"><a class="ln" href="#L121">121</a><span></span></span>
+<span class="line" id="L122"><a class="ln" href="#L122">122</a><span>universe u</span></span>
+<span class="line" id="L123"><a class="ln" href="#L123">123</a><span></span></span>
+<span class="line" id="L124"><a class="ln" href="#L124">124</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelE</span></span>
+<span class="line" id="L125"><a class="ln" href="#L125">125</a><span></span></span>
+<span class="line" id="L126"><a class="ln" href="#L126">126</a><span>attribute [local <span class="keyword">instance</span>] MvPolynomial.gradedAlgebra</span></span>
+<span class="line" id="L127"><a class="ln" href="#L127">127</a><span></span></span>
+<span class="line" id="L128"><a class="ln" href="#L128">128</a><span>private <span class="keyword">lemma</span> two_of_add_one_eq_three {d : WithBot ℕ∞} (h : d + 1 = 3) : d = 2 := <span class="keyword">by</span></span></span>
+<span class="line" id="L129"><a class="ln" href="#L129">129</a><span>  <span class="keyword">have</span> hb : d ≠ ⊥ := <span class="keyword">by</span> rintro rfl; simpa using h</span></span>
+<span class="line" id="L130"><a class="ln" href="#L130">130</a><span>  lift d to ℕ∞ using hb with e</span></span>
+<span class="line" id="L131"><a class="ln" href="#L131">131</a><span>  <span class="keyword">have</span> he : e + 1 = 3 := WithBot.coe_injective h</span></span>
+<span class="line" id="L132"><a class="ln" href="#L132">132</a><span>  <span class="keyword">have</span> ht : e ≠ ⊤ := <span class="keyword">by</span> rintro rfl; <span class="keyword">simp</span> at he</span></span>
+<span class="line" id="L133"><a class="ln" href="#L133">133</a><span>  lift e to ℕ using ht with j</span></span>
+<span class="line" id="L134"><a class="ln" href="#L134">134</a><span>  <span class="keyword">have</span> hj : j + 1 = 3 := ENat.coe_inj.mp he</span></span>
+<span class="line" id="L135"><a class="ln" href="#L135">135</a><span>  norm_num [show j = 2 <span class="keyword">by</span> omega]</span></span>
+<span class="line" id="L136"><a class="ln" href="#L136">136</a><span></span></span>
+<span class="line" id="L137"><a class="ln" href="#L137">137</a><span>private <span class="keyword">lemma</span> hyperplane_ne_bot_of_image_dimension_drop</span></span>
+<span class="line" id="L138"><a class="ln" href="#L138">138</a><span>    {k : Type u} [Field k] {V : Scheme.{u}} {n : ℕ}</span></span>
+<span class="line" id="L139"><a class="ln" href="#L139">139</a><span>    (g : V ⟶ AlgebraicGeometry.Proj (polyGrading k n)) (a : Fin (n+1) → k)</span></span>
+<span class="line" id="L140"><a class="ln" href="#L140">140</a><span>    {W : Set (AlgebraicGeometry.Proj (polyGrading k n))} (sub : W ⊆ Set.range g)</span></span>
+<span class="line" id="L141"><a class="ln" href="#L141">141</a><span>    (d : ℕ) (dim : topologicalKrullDim W = d)</span></span>
+<span class="line" id="L142"><a class="ln" href="#L142">142</a><span>    (drop : topologicalKrullDim (W ∩ (Stacks.ProjectiveSpace.hyperplane (linearForm a)).support :</span></span>
+<span class="line" id="L143"><a class="ln" href="#L143">143</a><span>      Set (AlgebraicGeometry.Proj (polyGrading k n))) + 1 = topologicalKrullDim W) :</span></span>
+<span class="line" id="L144"><a class="ln" href="#L144">144</a><span>    hyperplaneSection g a ≠ ⊥ := <span class="keyword">by</span></span></span>
+<span class="line" id="L145"><a class="ln" href="#L145">145</a><span>  <span class="keyword">intro</span> eq</span></span>
+<span class="line" id="L146"><a class="ln" href="#L146">146</a><span>  letI : V.Over (Spec (.of k)) := ⟨g ≫ Stacks.ProjectiveCohomology.projModelToSpec k n⟩</span></span>
+<span class="line" id="L147"><a class="ln" href="#L147">147</a><span>  <span class="keyword">have</span> cover := coe_support_hyperplaneSection (φ := g) a</span></span>
+<span class="line" id="L148"><a class="ln" href="#L148">148</a><span>  <span class="keyword">rw</span> [eq,Scheme.IdealSheafData.support_bot] at cover</span></span>
+<span class="line" id="L149"><a class="ln" href="#L149">149</a><span>  <span class="keyword">have</span> hw : W ⊆ ((Stacks.ProjectiveSpace.hyperplane (linearForm a)).support : Set _) := <span class="keyword">by</span></span></span>
+<span class="line" id="L150"><a class="ln" href="#L150">150</a><span>    <span class="keyword">intro</span> y hy</span></span>
+<span class="line" id="L151"><a class="ln" href="#L151">151</a><span>    obtain ⟨x,rfl⟩ := sub hy</span></span>
+<span class="line" id="L152"><a class="ln" href="#L152">152</a><span>    <span class="keyword">have</span> mem : x ∈ ((⊤ : Closeds V) : Set V) := trivial</span></span>
+<span class="line" id="L153"><a class="ln" href="#L153">153</a><span>    <span class="keyword">rw</span> [cover] at mem</span></span>
+<span class="line" id="L154"><a class="ln" href="#L154">154</a><span>    <span class="keyword">exact</span> mem</span></span>
+<span class="line" id="L155"><a class="ln" href="#L155">155</a><span>  <span class="keyword">rw</span> [Set.inter_eq_left.mpr hw,dim] at drop</span></span>
+<span class="line" id="L156"><a class="ln" href="#L156">156</a><span>  <span class="keyword">have</span> bad : d + 1 = d := <span class="keyword">by</span> exact_mod_cast drop</span></span>
+<span class="line" id="L157"><a class="ln" href="#L157">157</a><span>  omega</span></span>
+<span class="line" id="L158"><a class="ln" href="#L158">158</a><span></span></span>
+<span class="line" id="L159"><a class="ln" href="#L159">159</a><span>/<span class="comment">-- Over the original algebraically closed field, two successive actual</span></span></span>
+<span class="line" id="L160"><a class="ln" href="#L160">160</a><span>hyperplanes <span class="keyword">have</span> integral pullbacks under a morphism of a variety with</span></span>
+<span class="line" id="L161"><a class="ln" href="#L161">161</a><span>three-dimensional projective image. The resulting intersection meets any chosen</span></span>
+<span class="line" id="L162"><a class="ln" href="#L162">162</a><span>nonempty <span class="keyword">open</span> of the source. The sections here live on the free locus; the</span></span>
+<span class="line" id="L163"><a class="ln" href="#L163">163</a><span>source need not be complete and the morphism need not be an immersion. -/</span></span>
+<span class="line" id="L164"><a class="ln" href="#L164">164</a><span>public <span class="keyword">theorem</span> exists_proper_integral_projected_pair_meeting_open</span></span>
+<span class="line" id="L165"><a class="ln" href="#L165">165</a><span>    {k : Type u} [Field k] [IsAlgClosed k] [CharZero k]</span></span>
+<span class="line" id="L166"><a class="ln" href="#L166">166</a><span>    {U : Scheme.{u}} [U.Over (Spec (.of k))] [IsVariety k (U ↘ Spec (.of k))] {n : ℕ}</span></span>
+<span class="line" id="L167"><a class="ln" href="#L167">167</a><span>    (g : U ⟶ AlgebraicGeometry.Proj (polyGrading k n))</span></span>
+<span class="line" id="L168"><a class="ln" href="#L168">168</a><span>    (triangle : g ≫ Stacks.ProjectiveCohomology.projModelToSpec k n = U ↘ Spec (.of k))</span></span>
+<span class="line" id="L169"><a class="ln" href="#L169">169</a><span>    (dim : topologicalKrullDim (closure (Set.range g)) = 3)</span></span>
+<span class="line" id="L170"><a class="ln" href="#L170">170</a><span>    (V : U.Opens) (nonempty : (V : Set U).Nonempty) :</span></span>
+<span class="line" id="L171"><a class="ln" href="#L171">171</a><span>    ∃ a b : Fin (n+1) → k, a ≠ 0 ∧ b ≠ 0 ∧</span></span>
+<span class="line" id="L172"><a class="ln" href="#L172">172</a><span>      <span class="keyword">let</span> D := hyperplaneSection g a</span></span>
+<span class="line" id="L173"><a class="ln" href="#L173">173</a><span>      <span class="keyword">let</span> C := hyperplaneSection (D.subschemeι ≫ g) b</span></span>
+<span class="line" id="L174"><a class="ln" href="#L174">174</a><span>      IsIntegral D.subscheme ∧ IsIntegral C.subscheme ∧ D ≠ ⊥ ∧ C ≠ ⊥ ∧</span></span>
+<span class="line" id="L175"><a class="ln" href="#L175">175</a><span>      ∃ z : C.subscheme, D.subschemeι (C.subschemeι z) ∈ V := <span class="keyword">by</span></span></span>
+<span class="line" id="L176"><a class="ln" href="#L176">176</a><span>  classical</span></span>
+<span class="line" id="L177"><a class="ln" href="#L177">177</a><span>  <span class="keyword">let</span> P := AlgebraicGeometry.Proj (polyGrading k n)</span></span>
+<span class="line" id="L178"><a class="ln" href="#L178">178</a><span>  <span class="keyword">let</span> p := Stacks.ProjectiveCohomology.projModelToSpec k n</span></span>
+<span class="line" id="L179"><a class="ln" href="#L179">179</a><span>  letI : IsIntegral U := (inferInstance : IsVariety k (U ↘ Spec (.of k))).toIsIntegral</span></span>
+<span class="line" id="L180"><a class="ln" href="#L180">180</a><span>  letI : IsLocallyNoetherian U := LocallyOfFiniteType.isLocallyNoetherian (U ↘ Spec (.of k))</span></span>
+<span class="line" id="L181"><a class="ln" href="#L181">181</a><span>  letI : CompactSpace U := QuasiCompact.compactSpace_of_compactSpace (U ↘ Spec (.of k))</span></span>
+<span class="line" id="L182"><a class="ln" href="#L182">182</a><span>  letI : IsNoetherian U := {}</span></span>
+<span class="line" id="L183"><a class="ln" href="#L183">183</a><span>  letI : IsLocallyNoetherian P := LocallyOfFiniteType.isLocallyNoetherian p</span></span>
+<span class="line" id="L184"><a class="ln" href="#L184">184</a><span>  letI : CompactSpace P := QuasiCompact.compactSpace_of_compactSpace p</span></span>
+<span class="line" id="L185"><a class="ln" href="#L185">185</a><span>  letI : IsNoetherian P := {}</span></span>
+<span class="line" id="L186"><a class="ln" href="#L186">186</a><span>  letI : LocallyOfFiniteType g := MMP.Threefold.Bridges.locallyOfFiniteType_of_comp_eq triangle</span></span>
+<span class="line" id="L187"><a class="ln" href="#L187">187</a><span>  <span class="keyword">let</span> W : Set P := g &#x27;&#x27; (V : Set U)</span></span>
+<span class="line" id="L188"><a class="ln" href="#L188">188</a><span>  <span class="keyword">have</span> constr : Topology.IsConstructible W := g.isConstructible_image</span></span>
+<span class="line" id="L189"><a class="ln" href="#L189">189</a><span>    ((NoetherianSpace.isCompact _).isConstructible V.isOpen)</span></span>
+<span class="line" id="L190"><a class="ln" href="#L190">190</a><span>  <span class="keyword">have</span> closureW : closure W = closure (Set.range g) := <span class="keyword">by</span></span></span>
+<span class="line" id="L191"><a class="ln" href="#L191">191</a><span>    <span class="keyword">apply</span> Set.Subset.antisymm (closure_mono (Set.image_subset_range ..))</span></span>
+<span class="line" id="L192"><a class="ln" href="#L192">192</a><span>    <span class="keyword">apply</span> closure_minimal _ isClosed_closure</span></span>
+<span class="line" id="L193"><a class="ln" href="#L193">193</a><span>    <span class="keyword">have</span> h := image_closure_subset_closure_image (s := (V : Set U)) g.continuous</span></span>
+<span class="line" id="L194"><a class="ln" href="#L194">194</a><span>    rwa [(V.isOpen.dense nonempty).closure_eq,Set.image_univ] at h</span></span>
+<span class="line" id="L195"><a class="ln" href="#L195">195</a><span>  <span class="keyword">let</span> m := V.ι ≫ g</span></span>
+<span class="line" id="L196"><a class="ln" href="#L196">196</a><span>  <span class="keyword">have</span> rangem : Set.range m = W := <span class="keyword">by</span></span></span>
+<span class="line" id="L197"><a class="ln" href="#L197">197</a><span>    ext z</span></span>
+<span class="line" id="L198"><a class="ln" href="#L198">198</a><span>    constructor</span></span>
+<span class="line" id="L199"><a class="ln" href="#L199">199</a><span>    · rintro ⟨x,rfl⟩</span></span>
+<span class="line" id="L200"><a class="ln" href="#L200">200</a><span>      <span class="keyword">exact</span> ⟨x.1,x.2,rfl⟩</span></span>
+<span class="line" id="L201"><a class="ln" href="#L201">201</a><span>    · rintro ⟨x,hx,rfl⟩</span></span>
+<span class="line" id="L202"><a class="ln" href="#L202">202</a><span>      <span class="keyword">exact</span> ⟨⟨x,hx⟩,rfl⟩</span></span>
+<span class="line" id="L203"><a class="ln" href="#L203">203</a><span>  letI : Nonempty V.toScheme := ⟨⟨nonempty.choose,nonempty.choose_spec⟩⟩</span></span>
+<span class="line" id="L204"><a class="ln" href="#L204">204</a><span>  letI : IsIntegral V.toScheme := isIntegral_of_isOpenImmersion V.ι</span></span>
+<span class="line" id="L205"><a class="ln" href="#L205">205</a><span>  <span class="keyword">have</span> dimW : topologicalKrullDim W = 3 := <span class="keyword">by</span></span></span>
+<span class="line" id="L206"><a class="ln" href="#L206">206</a><span>    calc</span></span>
+<span class="line" id="L207"><a class="ln" href="#L207">207</a><span>      _ = topologicalKrullDim (closure W) := le_antisymm</span></span>
+<span class="line" id="L208"><a class="ln" href="#L208">208</a><span>        (topologicalKrullDim_le_of_subset subset_closure) (<span class="keyword">by</span></span></span>
+<span class="line" id="L209"><a class="ln" href="#L209">209</a><span>          <span class="keyword">rw</span> [← rangem]</span></span>
+<span class="line" id="L210"><a class="ln" href="#L210">210</a><span>          <span class="keyword">exact</span> MMP.Threefold.Bridges.topologicalKrullDim_closure_range_le_range p m)</span></span>
+<span class="line" id="L211"><a class="ln" href="#L211">211</a><span>      _ = 3 := closureW ▸ dim</span></span>
+<span class="line" id="L212"><a class="ln" href="#L212">212</a><span>  obtain ⟨a, ha, intD, _, drop⟩ :=</span></span>
+<span class="line" id="L213"><a class="ln" href="#L213">213</a><span>    exists_projected_integral_hyperplane g triangle (<span class="keyword">by</span> <span class="keyword">rw</span> [dim]; norm_num)</span></span>
+<span class="line" id="L214"><a class="ln" href="#L214">214</a><span>      W constr (<span class="keyword">by</span> <span class="keyword">rw</span> [dimW]; norm_num)</span></span>
+<span class="line" id="L215"><a class="ln" href="#L215">215</a><span>  <span class="keyword">let</span> D := hyperplaneSection g a</span></span>
+<span class="line" id="L216"><a class="ln" href="#L216">216</a><span>  <span class="keyword">let</span> g&#x27; := D.subschemeι ≫ g</span></span>
+<span class="line" id="L217"><a class="ln" href="#L217">217</a><span>  <span class="keyword">let</span> V&#x27; : Set D.subscheme := D.subschemeι ⁻¹&#x27; (V : Set U)</span></span>
+<span class="line" id="L218"><a class="ln" href="#L218">218</a><span>  <span class="keyword">let</span> W&#x27; : Set P := g&#x27; &#x27;&#x27; V&#x27;</span></span>
+<span class="line" id="L219"><a class="ln" href="#L219">219</a><span>  <span class="keyword">have</span> firstImage : W&#x27; = W ∩ ((Stacks.ProjectiveSpace.hyperplane (linearForm a)).support :</span></span>
+<span class="line" id="L220"><a class="ln" href="#L220">220</a><span>      Set P) := projected_image_hyperplaneSection g a V</span></span>
+<span class="line" id="L221"><a class="ln" href="#L221">221</a><span>  <span class="keyword">have</span> dimW&#x27; : topologicalKrullDim W&#x27; = 2 := <span class="keyword">by</span></span></span>
+<span class="line" id="L222"><a class="ln" href="#L222">222</a><span>    <span class="keyword">apply</span> two_of_add_one_eq_three</span></span>
+<span class="line" id="L223"><a class="ln" href="#L223">223</a><span>    <span class="keyword">rw</span> [firstImage, drop, dimW]</span></span>
+<span class="line" id="L224"><a class="ln" href="#L224">224</a><span>  <span class="keyword">have</span> properD : D ≠ ⊥ :=</span></span>
+<span class="line" id="L225"><a class="ln" href="#L225">225</a><span>    hyperplane_ne_bot_of_image_dimension_drop g a (Set.image_subset_range ..) 3 dimW drop</span></span>
+<span class="line" id="L226"><a class="ln" href="#L226">226</a><span>  <span class="keyword">have</span> constr&#x27; : Topology.IsConstructible W&#x27; := <span class="keyword">by</span></span></span>
+<span class="line" id="L227"><a class="ln" href="#L227">227</a><span>    <span class="keyword">rw</span> [firstImage]</span></span>
+<span class="line" id="L228"><a class="ln" href="#L228">228</a><span>    <span class="keyword">apply</span> constr.inter</span></span>
+<span class="line" id="L229"><a class="ln" href="#L229">229</a><span>    <span class="keyword">exact</span> Topology.isConstructible_compl.mp ((NoetherianSpace.isCompact _).isConstructible</span></span>
+<span class="line" id="L230"><a class="ln" href="#L230">230</a><span>      (Stacks.ProjectiveSpace.hyperplane (linearForm a)).support.isClosed.isOpen_compl)</span></span>
+<span class="line" id="L231"><a class="ln" href="#L231">231</a><span>  letI : IsIntegral D.subscheme := intD</span></span>
+<span class="line" id="L232"><a class="ln" href="#L232">232</a><span>  letI : D.subscheme.Over (Spec (.of k)) := ⟨D.subschemeι ≫ U ↘ Spec (.of k)⟩</span></span>
+<span class="line" id="L233"><a class="ln" href="#L233">233</a><span>  letI : IsVariety k (D.subscheme ↘ Spec (.of k)) :=</span></span>
+<span class="line" id="L234"><a class="ln" href="#L234">234</a><span>    (show IsVariety k (D.subschemeι ≫ U ↘ Spec (.of k)) from { toIsIntegral := intD })</span></span>
+<span class="line" id="L235"><a class="ln" href="#L235">235</a><span>  <span class="keyword">have</span> triangle&#x27; : g&#x27; ≫ p = D.subscheme ↘ Spec (.of k) := <span class="keyword">by</span></span></span>
+<span class="line" id="L236"><a class="ln" href="#L236">236</a><span>    change (D.subschemeι ≫ g) ≫ _ = D.subschemeι ≫ _</span></span>
+<span class="line" id="L237"><a class="ln" href="#L237">237</a><span>    <span class="keyword">rw</span> [Category.assoc,triangle]</span></span>
+<span class="line" id="L238"><a class="ln" href="#L238">238</a><span>  <span class="keyword">have</span> dim&#x27; : 2 ≤ topologicalKrullDim (closure (Set.range g&#x27;)) := <span class="keyword">by</span></span></span>
+<span class="line" id="L239"><a class="ln" href="#L239">239</a><span>    <span class="keyword">rw</span> [← dimW&#x27;]</span></span>
+<span class="line" id="L240"><a class="ln" href="#L240">240</a><span>    <span class="keyword">exact</span> topologicalKrullDim_le_of_subset</span></span>
+<span class="line" id="L241"><a class="ln" href="#L241">241</a><span>      (Set.Subset.trans (Set.image_subset_range ..) subset_closure)</span></span>
+<span class="line" id="L242"><a class="ln" href="#L242">242</a><span>  obtain ⟨b, hb, intC, hit, drop&#x27;⟩ :=</span></span>
+<span class="line" id="L243"><a class="ln" href="#L243">243</a><span>    exists_projected_integral_hyperplane g&#x27; triangle&#x27; dim&#x27; W&#x27; constr&#x27; (<span class="keyword">by</span> <span class="keyword">rw</span> [dimW&#x27;]; norm_num)</span></span>
+<span class="line" id="L244"><a class="ln" href="#L244">244</a><span>  <span class="keyword">have</span> properC := hyperplane_ne_bot_of_image_dimension_drop g&#x27; b</span></span>
+<span class="line" id="L245"><a class="ln" href="#L245">245</a><span>    (show W&#x27; ⊆ Set.range g&#x27; from Set.image_subset_range ..) 2 dimW&#x27; drop&#x27;</span></span>
+<span class="line" id="L246"><a class="ln" href="#L246">246</a><span>  obtain ⟨y,hy⟩ := hit</span></span>
+<span class="line" id="L247"><a class="ln" href="#L247">247</a><span>  <span class="keyword">rw</span> [← projected_image_hyperplaneSection g&#x27; b V&#x27;] at hy</span></span>
+<span class="line" id="L248"><a class="ln" href="#L248">248</a><span>  obtain ⟨z, hz, _⟩ := hy</span></span>
+<span class="line" id="L249"><a class="ln" href="#L249">249</a><span>  <span class="keyword">exact</span> ⟨a,b,ha,hb,intD,intC,properD,properC,z,hz⟩</span></span>
+<span class="line" id="L250"><a class="ln" href="#L250">250</a><span></span></span>
+<span class="line" id="L251"><a class="ln" href="#L251">251</a><span>public <span class="keyword">theorem</span> exists_integral_projected_pair_meeting_open</span></span>
+<span class="line" id="L252"><a class="ln" href="#L252">252</a><span>    {k : Type u} [Field k] [IsAlgClosed k] [CharZero k]</span></span>
+<span class="line" id="L253"><a class="ln" href="#L253">253</a><span>    {U : Scheme.{u}} [U.Over (Spec (.of k))] [IsVariety k (U ↘ Spec (.of k))] {n : ℕ}</span></span>
+<span class="line" id="L254"><a class="ln" href="#L254">254</a><span>    (g : U ⟶ AlgebraicGeometry.Proj (polyGrading k n))</span></span>
+<span class="line" id="L255"><a class="ln" href="#L255">255</a><span>    (triangle : g ≫ Stacks.ProjectiveCohomology.projModelToSpec k n = U ↘ Spec (.of k))</span></span>
+<span class="line" id="L256"><a class="ln" href="#L256">256</a><span>    (dim : topologicalKrullDim (closure (Set.range g)) = 3)</span></span>
+<span class="line" id="L257"><a class="ln" href="#L257">257</a><span>    (V : U.Opens) (nonempty : (V : Set U).Nonempty) :</span></span>
+<span class="line" id="L258"><a class="ln" href="#L258">258</a><span>    ∃ a b : Fin (n+1) → k, a ≠ 0 ∧ b ≠ 0 ∧</span></span>
+<span class="line" id="L259"><a class="ln" href="#L259">259</a><span>      <span class="keyword">let</span> D := hyperplaneSection g a</span></span>
+<span class="line" id="L260"><a class="ln" href="#L260">260</a><span>      <span class="keyword">let</span> C := hyperplaneSection (D.subschemeι ≫ g) b</span></span>
+<span class="line" id="L261"><a class="ln" href="#L261">261</a><span>      IsIntegral D.subscheme ∧ IsIntegral C.subscheme ∧</span></span>
+<span class="line" id="L262"><a class="ln" href="#L262">262</a><span>      ∃ z : C.subscheme, D.subschemeι (C.subschemeι z) ∈ V := <span class="keyword">by</span></span></span>
+<span class="line" id="L263"><a class="ln" href="#L263">263</a><span>  obtain ⟨a,b,ha,hb,hD,hC,_,_,hz⟩ :=</span></span>
+<span class="line" id="L264"><a class="ln" href="#L264">264</a><span>    exists_proper_integral_projected_pair_meeting_open g triangle dim V nonempty</span></span>
+<span class="line" id="L265"><a class="ln" href="#L265">265</a><span>  <span class="keyword">exact</span> ⟨a,b,ha,hb,hD,hC,hz⟩</span></span>
+<span class="line" id="L266"><a class="ln" href="#L266">266</a><span></span></span>
+<span class="line" id="L267"><a class="ln" href="#L267">267</a><span><span class="keyword">end</span> FanoThreefolds.PanelE</span></span>
+<span class="line" id="L268"><a class="ln" href="#L268">268</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L269"><a class="ln" href="#L269">269</a><span></span></span>
+<span class="line" id="L270"><a class="ln" href="#L270">270</a><span>section</span></span>
+<span class="line" id="L271"><a class="ln" href="#L271">271</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory CategoryTheory.Limits TopologicalSpace</span></span>
+<span class="line" id="L272"><a class="ln" href="#L272">272</a><span><span class="keyword">open</span> Stacks.AlgebraicGeometry.ProjPolyChart (polyGrading)</span></span>
+<span class="line" id="L273"><a class="ln" href="#L273">273</a><span><span class="keyword">open</span> Stacks.NonvanishingOpen (nonvanishingOpen)</span></span>
+<span class="line" id="L274"><a class="ln" href="#L274">274</a><span><span class="keyword">open</span> MMP.Threefold.Bridges</span></span>
+<span class="line" id="L275"><a class="ln" href="#L275">275</a><span></span></span>
+<span class="line" id="L276"><a class="ln" href="#L276">276</a><span>universe u</span></span>
+<span class="line" id="L277"><a class="ln" href="#L277">277</a><span></span></span>
+<span class="line" id="L278"><a class="ln" href="#L278">278</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelE</span></span>
+<span class="line" id="L279"><a class="ln" href="#L279">279</a><span></span></span>
+<span class="line" id="L280"><a class="ln" href="#L280">280</a><span>attribute [local <span class="keyword">instance</span>] MvPolynomial.gradedAlgebra</span></span>
+<span class="line" id="L281"><a class="ln" href="#L281">281</a><span>attribute [local <span class="keyword">instance</span>] MMP.Threefold.Bridges.isInvertible_of_isInvertibleModule</span></span>
+<span class="line" id="L282"><a class="ln" href="#L282">282</a><span></span></span>
+<span class="line" id="L283"><a class="ln" href="#L283">283</a><span>/<span class="comment">-- Choose a tuple spanning the *entire* vector space of hyperplanes through</span></span></span>
+<span class="line" id="L284"><a class="ln" href="#L284">284</a><span>the specified closed point. Their common support consists of this point</span></span>
+<span class="line" id="L285"><a class="ln" href="#L285">285</a><span>even when tested at nonclosed points. -/</span></span>
+<span class="line" id="L286"><a class="ln" href="#L286">286</a><span>public <span class="keyword">theorem</span> exists_projected_point_coordinates</span></span>
+<span class="line" id="L287"><a class="ln" href="#L287">287</a><span>    {k : Type u} [Field k] [IsAlgClosed k] {n : ℕ}</span></span>
+<span class="line" id="L288"><a class="ln" href="#L288">288</a><span>    (y : AlgebraicGeometry.Proj (polyGrading k n)) (hy : IsClosed ({y} : Set _)) :</span></span>
+<span class="line" id="L289"><a class="ln" href="#L289">289</a><span>    ∃ h : Fin (n+1) → (Fin (n+1) → k),</span></span>
+<span class="line" id="L290"><a class="ln" href="#L290">290</a><span>      (∀ v, v ∈ Submodule.span k (Set.range h) ↔</span></span>
+<span class="line" id="L291"><a class="ln" href="#L291">291</a><span>        (linearForm v : MvPolynomial (Fin (n+1)) k) ∈ y.asHomogeneousIdeal) ∧</span></span>
+<span class="line" id="L292"><a class="ln" href="#L292">292</a><span>      ∀ z : AlgebraicGeometry.Proj (polyGrading k n),</span></span>
+<span class="line" id="L293"><a class="ln" href="#L293">293</a><span>        (∀ i, (linearForm (h i) : MvPolynomial (Fin (n+1)) k) ∈ z.asHomogeneousIdeal) ↔ z = y := <span class="keyword">by</span></span></span>
+<span class="line" id="L294"><a class="ln" href="#L294">294</a><span>  classical</span></span>
+<span class="line" id="L295"><a class="ln" href="#L295">295</a><span>  <span class="keyword">let</span> V := Fin (n+1) → k</span></span>
+<span class="line" id="L296"><a class="ln" href="#L296">296</a><span>  <span class="keyword">let</span> b := Pi.basisFun k (Fin (n+1))</span></span>
+<span class="line" id="L297"><a class="ln" href="#L297">297</a><span>  <span class="keyword">let</span> e := MMP.Threefold.Bridges.projHomeomorph b</span></span>
+<span class="line" id="L298"><a class="ln" href="#L298">298</a><span>  <span class="keyword">let</span> S := fun z =&gt; ProjectiveSpaceOfModule.pointSubmodule k V (e z)</span></span>
+<span class="line" id="L299"><a class="ln" href="#L299">299</a><span>  <span class="keyword">have</span> mem (z) (v : V) : v ∈ S z ↔</span></span>
+<span class="line" id="L300"><a class="ln" href="#L300">300</a><span>      (linearForm v : MvPolynomial (Fin (n+1)) k) ∈ z.asHomogeneousIdeal := <span class="keyword">by</span></span></span>
+<span class="line" id="L301"><a class="ln" href="#L301">301</a><span>    <span class="keyword">have</span> h := MMP.Threefold.Bridges.ι_mem_projHomeomorph_iff b z v</span></span>
+<span class="line" id="L302"><a class="ln" href="#L302">302</a><span>    <span class="keyword">have</span> coeff : ⇑(b.repr v) = v := funext fun j =&gt; <span class="keyword">by</span> <span class="keyword">simp</span> [b]</span></span>
+<span class="line" id="L303"><a class="ln" href="#L303">303</a><span>    <span class="keyword">rw</span> [coeff] at h</span></span>
+<span class="line" id="L304"><a class="ln" href="#L304">304</a><span>    <span class="keyword">exact</span> (ProjectiveSpaceOfModule.mem_pointSubmodule_iff k V (e z) v).trans h</span></span>
+<span class="line" id="L305"><a class="ln" href="#L305">305</a><span>  <span class="keyword">let</span> W := S y</span></span>
+<span class="line" id="L306"><a class="ln" href="#L306">306</a><span>  obtain ⟨r,hr⟩ := W.subtype.exists_leftInverse_of_injective W.ker_subtype</span></span>
+<span class="line" id="L307"><a class="ln" href="#L307">307</a><span>  <span class="keyword">let</span> q : V →ₗ[k] V := W.subtype.comp r</span></span>
+<span class="line" id="L308"><a class="ln" href="#L308">308</a><span>  <span class="keyword">let</span> h := fun i =&gt; q (b i)</span></span>
+<span class="line" id="L309"><a class="ln" href="#L309">309</a><span>  <span class="keyword">let</span> M := Submodule.span k (Set.range h)</span></span>
+<span class="line" id="L310"><a class="ln" href="#L310">310</a><span>  <span class="keyword">have</span> spanEq : M = W := <span class="keyword">by</span></span></span>
+<span class="line" id="L311"><a class="ln" href="#L311">311</a><span>    refine le_antisymm (Submodule.span_le.mpr ?_) ?_</span></span>
+<span class="line" id="L312"><a class="ln" href="#L312">312</a><span>    · rintro _ ⟨i,rfl⟩</span></span>
+<span class="line" id="L313"><a class="ln" href="#L313">313</a><span>      <span class="keyword">exact</span> (r (b i)).property</span></span>
+<span class="line" id="L314"><a class="ln" href="#L314">314</a><span>    · <span class="keyword">intro</span> w hw</span></span>
+<span class="line" id="L315"><a class="ln" href="#L315">315</a><span>      <span class="keyword">have</span> fixed : q w = w := congrArg Subtype.val (LinearMap.congr_fun hr (⟨w,hw⟩ : W))</span></span>
+<span class="line" id="L316"><a class="ln" href="#L316">316</a><span>      <span class="keyword">have</span> decomposed : q w = ∑ i, b.repr w i • q (b i) := <span class="keyword">by</span></span></span>
+<span class="line" id="L317"><a class="ln" href="#L317">317</a><span>        conv_lhs =&gt; <span class="keyword">rw</span> [← b.sum_repr w]</span></span>
+<span class="line" id="L318"><a class="ln" href="#L318">318</a><span>        <span class="keyword">simp</span> only [map_sum,map_smul]</span></span>
+<span class="line" id="L319"><a class="ln" href="#L319">319</a><span>      <span class="keyword">rw</span> [← fixed,decomposed]</span></span>
+<span class="line" id="L320"><a class="ln" href="#L320">320</a><span>      <span class="keyword">exact</span> M.sum_mem fun i _ =&gt; M.smul_mem _ (Submodule.subset_span ⟨i,rfl⟩)</span></span>
+<span class="line" id="L321"><a class="ln" href="#L321">321</a><span>  <span class="keyword">have</span> ey : IsClosed ({e y} : Set _) := <span class="keyword">by</span></span></span>
+<span class="line" id="L322"><a class="ln" href="#L322">322</a><span>    <span class="keyword">rw</span> [← Set.image_singleton]</span></span>
+<span class="line" id="L323"><a class="ln" href="#L323">323</a><span>    <span class="keyword">exact</span> e.isClosedMap _ hy</span></span>
+<span class="line" id="L324"><a class="ln" href="#L324">324</a><span>  refine ⟨h,fun v =&gt; (show v ∈ M ↔ v ∈ W <span class="keyword">by</span> <span class="keyword">rw</span> [spanEq]).trans (mem y v),?_⟩</span></span>
+<span class="line" id="L325"><a class="ln" href="#L325">325</a><span>  <span class="keyword">intro</span> z</span></span>
+<span class="line" id="L326"><a class="ln" href="#L326">326</a><span>  <span class="keyword">have</span> cut : W ≤ S z ↔ z = y := <span class="keyword">by</span></span></span>
+<span class="line" id="L327"><a class="ln" href="#L327">327</a><span>    <span class="keyword">rw</span> [← ProjectiveSpaceOfModule.mem_linearSubspace_iff k V W (e z)]</span></span>
+<span class="line" id="L328"><a class="ln" href="#L328">328</a><span>    change e z ∈ ProjectiveSpaceOfModule.linearSubspace k V</span></span>
+<span class="line" id="L329"><a class="ln" href="#L329">329</a><span>      (ProjectiveSpaceOfModule.pointSubmodule k V (e y)) ↔ _</span></span>
+<span class="line" id="L330"><a class="ln" href="#L330">330</a><span>    <span class="keyword">rw</span> [ProjectiveSpaceOfModule.linearSubspace_pointSubmodule k V _ ey,Set.mem_singleton_iff]</span></span>
+<span class="line" id="L331"><a class="ln" href="#L331">331</a><span>    <span class="keyword">exact</span> e.injective.eq_iff</span></span>
+<span class="line" id="L332"><a class="ln" href="#L332">332</a><span>  <span class="keyword">rw</span> [← cut, ← spanEq]</span></span>
+<span class="line" id="L333"><a class="ln" href="#L333">333</a><span>  change (∀ i, _ ∈ z.asHomogeneousIdeal) ↔ Submodule.span k (Set.range h) ≤ S z</span></span>
+<span class="line" id="L334"><a class="ln" href="#L334">334</a><span>  <span class="keyword">rw</span> [Submodule.span_le, Set.range_subset_iff]</span></span>
+<span class="line" id="L335"><a class="ln" href="#L335">335</a><span>  <span class="keyword">exact</span> forall_congr&#x27; fun i =&gt; (mem z (h i)).symm</span></span>
+<span class="line" id="L336"><a class="ln" href="#L336">336</a><span></span></span>
+<span class="line" id="L337"><a class="ln" href="#L337">337</a><span>/<span class="comment">-- A section vanishing at the support of a residue-field point pulls back to</span></span></span>
+<span class="line" id="L338"><a class="ln" href="#L338">338</a><span>the zero section on its actual residue-field scheme. -/</span></span>
+<span class="line" id="L339"><a class="ln" href="#L339">339</a><span>public <span class="keyword">theorem</span> projected_vanishes_on_residue_point</span></span>
+<span class="line" id="L340"><a class="ln" href="#L340">340</a><span>    {X : Scheme.{u}} (L : X.Modules)</span></span>
+<span class="line" id="L341"><a class="ln" href="#L341">341</a><span>    [SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L]</span></span>
+<span class="line" id="L342"><a class="ln" href="#L342">342</a><span>    (v : Γ(L,⊤)) (y : X) (hy : y ∈ (zeroScheme X L v).support) :</span></span>
+<span class="line" id="L343"><a class="ln" href="#L343">343</a><span>    pullbackGlobalSections (X.fromSpecResidueField y) L v = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L344"><a class="ln" href="#L344">344</a><span>  <span class="keyword">let</span> I := zeroScheme X L v</span></span>
+<span class="line" id="L345"><a class="ln" href="#L345">345</a><span>  <span class="keyword">let</span> t := X.fromSpecResidueField y</span></span>
+<span class="line" id="L346"><a class="ln" href="#L346">346</a><span>  <span class="keyword">have</span> full : (I.comap t).support = ⊤ := <span class="keyword">by</span></span></span>
+<span class="line" id="L347"><a class="ln" href="#L347">347</a><span>    <span class="keyword">apply</span> top_le_iff.mp</span></span>
+<span class="line" id="L348"><a class="ln" href="#L348">348</a><span>    <span class="keyword">intro</span> x _</span></span>
+<span class="line" id="L349"><a class="ln" href="#L349">349</a><span>    <span class="keyword">rw</span> [Scheme.IdealSheafData.support_comap]</span></span>
+<span class="line" id="L350"><a class="ln" href="#L350">350</a><span>    change X.fromSpecResidueField y x ∈ I.support</span></span>
+<span class="line" id="L351"><a class="ln" href="#L351">351</a><span>    simpa only [Scheme.fromSpecResidueField_apply] using hy</span></span>
+<span class="line" id="L352"><a class="ln" href="#L352">352</a><span>  <span class="keyword">have</span> trivialIdeal := Scheme.IdealSheafData.support_eq_top_iff.mp full</span></span>
+<span class="line" id="L353"><a class="ln" href="#L353">353</a><span>  <span class="keyword">apply</span> (pullbackSection_eq_zero_iff_factorsThrough_zeroScheme X L v t).2</span></span>
+<span class="line" id="L354"><a class="ln" href="#L354">354</a><span>  <span class="keyword">apply</span> (factorsThrough_ideal_iff_ideal_le_ker I t).2</span></span>
+<span class="line" id="L355"><a class="ln" href="#L355">355</a><span>  <span class="keyword">rw</span> [← Scheme.IdealSheafData.map_bot,Scheme.IdealSheafData.le_map_iff_comap_le]</span></span>
+<span class="line" id="L356"><a class="ln" href="#L356">356</a><span>  <span class="keyword">exact</span> trivialIdeal.le</span></span>
+<span class="line" id="L357"><a class="ln" href="#L357">357</a><span></span></span>
+<span class="line" id="L358"><a class="ln" href="#L358">358</a><span>/<span class="comment">-- The marked linear coordinates are free off the fibre; each vanishes</span></span></span>
+<span class="line" id="L359"><a class="ln" href="#L359">359</a><span>scheme-theoretically on every test that factors over a residue-field point. -/</span></span>
+<span class="line" id="L360"><a class="ln" href="#L360">360</a><span>public <span class="keyword">theorem</span> exists_projected_coordinates_of_map</span></span>
+<span class="line" id="L361"><a class="ln" href="#L361">361</a><span>    {k : Type u} [Field k] [IsAlgClosed k] {X : Scheme.{u}} {n : ℕ}</span></span>
+<span class="line" id="L362"><a class="ln" href="#L362">362</a><span>    (f : X ⟶ AlgebraicGeometry.Proj (polyGrading k n))</span></span>
+<span class="line" id="L363"><a class="ln" href="#L363">363</a><span>    (y : AlgebraicGeometry.Proj (polyGrading k n)) (hy : IsClosed ({y} : Set _)) :</span></span>
+<span class="line" id="L364"><a class="ln" href="#L364">364</a><span>    ∃ h : Fin (n+1) → (Fin (n+1) → k),</span></span>
+<span class="line" id="L365"><a class="ln" href="#L365">365</a><span>      (∀ v, v ∈ Submodule.span k (Set.range h) ↔</span></span>
+<span class="line" id="L366"><a class="ln" href="#L366">366</a><span>        (linearForm v : MvPolynomial (Fin (n+1)) k) ∈ y.asHomogeneousIdeal) ∧</span></span>
+<span class="line" id="L367"><a class="ln" href="#L367">367</a><span>      <span class="keyword">let</span> L := twistOne k n</span></span>
+<span class="line" id="L368"><a class="ln" href="#L368">368</a><span>      <span class="keyword">let</span> G := (Scheme.Modules.pullback f).obj L</span></span>
+<span class="line" id="L369"><a class="ln" href="#L369">369</a><span>      <span class="keyword">let</span> v := fun i =&gt; pullbackGlobalSections f L (formSection (linearForm (h i)))</span></span>
+<span class="line" id="L370"><a class="ln" href="#L370">370</a><span>      (∀ x : X, (∃ i, x ∈ nonvanishingOpen X G (v i)) ↔ f x ≠ y) ∧</span></span>
+<span class="line" id="L371"><a class="ln" href="#L371">371</a><span>      ∀ {T : Scheme.{u}} (r : T ⟶ X) (a : T ⟶ Spec ((AlgebraicGeometry.Proj</span></span>
+<span class="line" id="L372"><a class="ln" href="#L372">372</a><span>          (polyGrading k n)).residueField y)),</span></span>
+<span class="line" id="L373"><a class="ln" href="#L373">373</a><span>        r ≫ f = a ≫ (AlgebraicGeometry.Proj (polyGrading k n)).fromSpecResidueField y →</span></span>
+<span class="line" id="L374"><a class="ln" href="#L374">374</a><span>        ∀ i, pullbackGlobalSections r G (v i) = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L375"><a class="ln" href="#L375">375</a><span>  classical</span></span>
+<span class="line" id="L376"><a class="ln" href="#L376">376</a><span>  <span class="keyword">let</span> P := AlgebraicGeometry.Proj (polyGrading k n)</span></span>
+<span class="line" id="L377"><a class="ln" href="#L377">377</a><span>  <span class="keyword">let</span> L := twistOne k n</span></span>
+<span class="line" id="L378"><a class="ln" href="#L378">378</a><span>  <span class="keyword">let</span> G := (Scheme.Modules.pullback f).obj L</span></span>
+<span class="line" id="L379"><a class="ln" href="#L379">379</a><span>  letI : Stacks.Ample.IsInvertibleModule X G :=</span></span>
+<span class="line" id="L380"><a class="ln" href="#L380">380</a><span>    Stacks.InvertiblePullback.isInvertibleModule_schemeModulesPullback f L</span></span>
+<span class="line" id="L381"><a class="ln" href="#L381">381</a><span>  obtain ⟨h,span,cut⟩ := exists_projected_point_coordinates y hy</span></span>
+<span class="line" id="L382"><a class="ln" href="#L382">382</a><span>  refine ⟨h,span,?_,?_⟩</span></span>
+<span class="line" id="L383"><a class="ln" href="#L383">383</a><span>  · <span class="keyword">intro</span> x</span></span>
+<span class="line" id="L384"><a class="ln" href="#L384">384</a><span>    <span class="keyword">simp</span> only [Stacks.AlgebraicGeometry.GeneratingSectionsRestrict.nonvanishingOpen_pullbackGlobalSections]</span></span>
+<span class="line" id="L385"><a class="ln" href="#L385">385</a><span>    change (∃ i, f x ∈ nonvanishingOpen P L (formSection (linearForm (h i)))) ↔ f x ≠ y</span></span>
+<span class="line" id="L386"><a class="ln" href="#L386">386</a><span>    <span class="keyword">have</span> offPoint := not_congr (cut (f x))</span></span>
+<span class="line" id="L387"><a class="ln" href="#L387">387</a><span>    <span class="keyword">simp</span> only [not_forall] at offPoint</span></span>
+<span class="line" id="L388"><a class="ln" href="#L388">388</a><span>    <span class="keyword">exact</span> (exists_congr fun i =&gt; mem_nonvanishingOpen_formSection_iff (linearForm (h i)) (f x)).trans offPoint</span></span>
+<span class="line" id="L389"><a class="ln" href="#L389">389</a><span>  · <span class="keyword">intro</span> T r a triangle i</span></span>
+<span class="line" id="L390"><a class="ln" href="#L390">390</a><span>    <span class="keyword">let</span> u := formSection (linearForm (h i))</span></span>
+<span class="line" id="L391"><a class="ln" href="#L391">391</a><span>    <span class="keyword">let</span> I := zeroScheme P L u</span></span>
+<span class="line" id="L392"><a class="ln" href="#L392">392</a><span>    <span class="keyword">let</span> point := P.fromSpecResidueField y</span></span>
+<span class="line" id="L393"><a class="ln" href="#L393">393</a><span>    <span class="keyword">have</span> mem : y ∈ I.support :=</span></span>
+<span class="line" id="L394"><a class="ln" href="#L394">394</a><span>      (MMP.Threefold.Bridges.mem_support_hyperplane_iff (linearForm (h i)) y).2 ((cut y).2 rfl i)</span></span>
+<span class="line" id="L395"><a class="ln" href="#L395">395</a><span>    <span class="keyword">apply</span> (Stacks.Divisors.pullbackGlobalSections_comp_eq_zero_iff r f L u).1</span></span>
+<span class="line" id="L396"><a class="ln" href="#L396">396</a><span>    <span class="keyword">rw</span> [triangle]</span></span>
+<span class="line" id="L397"><a class="ln" href="#L397">397</a><span>    <span class="keyword">exact</span> Stacks.Divisors.pullbackGlobalSections_comp_eq_zero a point L u</span></span>
+<span class="line" id="L398"><a class="ln" href="#L398">398</a><span>      (projected_vanishes_on_residue_point L u y mem)</span></span>
+<span class="line" id="L399"><a class="ln" href="#L399">399</a><span></span></span>
+<span class="line" id="L400"><a class="ln" href="#L400">400</a><span><span class="keyword">end</span> FanoThreefolds.PanelE</span></span>
+<span class="line" id="L401"><a class="ln" href="#L401">401</a><span><span class="keyword">end</span></span></span></code></pre></main></body></html>

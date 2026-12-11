@@ -1,0 +1,138 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>vendor/del-pezzo/DelPezzo/CastelnuovoIncidenceGraph.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../../../source.css"></head><body><header><a href="../../../../../../../">Birational Geometry in Lean</a><nav><a href="../../../../index.html">Source index</a> <a href="../../../../build.html">Build &amp; verification</a> <a href="../../../../source.tar.gz" download>Source archive</a> <a href="../../../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../../../index.html">Declaration index</a> · <a href="../../../../files/vendor/del-pezzo/DelPezzo/CastelnuovoIncidenceGraph.lean">Raw source</a></p><h1>vendor/del-pezzo/DelPezzo/CastelnuovoIncidenceGraph.lean</h1><p class="checkpoint">Accepted checkpoint fc6f8e173f0f3f6286ced2a20925c947f4568540</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> DelPezzo.CastelnuovoIncidence</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.Constructions.GeneratingSectionsRestrict</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.Divisors.ZeroSchemeFactorization</span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.ProjectiveFromSections.Ratio</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span></span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span><span class="keyword">open</span> CategoryTheory CategoryTheory.Limits AlgebraicGeometry</span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span><span class="keyword">open</span> Stacks.NonvanishingOpen (nonvanishingOpen)</span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span><span class="keyword">open</span> AlgebraicGeometry.SectionsEqualizer (pullbackGlobalSections_comp pullbackGlobalSections_smul)</span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span></span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span>universe u</span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span></span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span><span class="keyword">namespace</span> DelPezzo</span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span></span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span><span class="keyword">noncomputable</span> section</span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span></span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span>private local <span class="keyword">instance</span> invertibleForPencilZeroScheme {X : Scheme.{u}} (L : X.Modules)</span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span>    [h : Stacks.Ample.IsInvertibleModule X L] :</span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span>    SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L := h</span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span></span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span>/<span class="comment">-- The incidence condition on an arbitrary test scheme, with the same parameter function</span></span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span>that the morphism pulls back from the affine line. -/</span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span><span class="keyword">theorem</span> affinePencil_factors_iff {X Y : Scheme.{u}} (L : X.Modules)</span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span>    [SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L] (s t : Γ(L, ⊤))</span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span>    (j : Y ⟶ AffineSpace (ULift.{u} Unit) X) :</span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span>    <span class="keyword">let</span> Z := affinePencilIncidence L s t</span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span>    <span class="keyword">let</span> p := AffineSpace (ULift.{u} Unit) X ↘ X</span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span>    (∃ l : Y ⟶ Z.subscheme, l ≫ Z.subschemeι = j) ↔</span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span>      pullbackGlobalSections (j ≫ p) L s +</span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span>        j.appTop (AffineSpace.coord X (ULift.up ())) • pullbackGlobalSections (j ≫ p) L t = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span>  <span class="keyword">let</span> p := AffineSpace (ULift.{u} Unit) X ↘ X</span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span>  <span class="keyword">let</span> M := (Scheme.Modules.pullback p).obj L</span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span>  <span class="keyword">let</span> z := AffineSpace.coord X (ULift.up () : ULift.{u} Unit)</span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span>  <span class="keyword">let</span> w : Γ(M, ⊤) := ∑ i : Fin 2, (![1,z] i : Γ(AffineSpace (ULift.{u} Unit) X, ⊤)) •</span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span>    pullbackGlobalSections p L (![s,t] i)</span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span>  change (∃ l : Y ⟶ (zeroScheme _ M w).subscheme, l ≫ (zeroScheme _ M w).subschemeι = j) ↔ _</span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>  <span class="keyword">rw</span> [← pullbackSection_eq_zero_iff_factorsThrough_zeroScheme]</span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span>  <span class="keyword">let</span> e := (Scheme.Modules.pullbackComp j p).app L</span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span>  <span class="keyword">have</span> he : e.hom.app ⊤ (pullbackGlobalSections j M w) =</span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span>      pullbackGlobalSections (j ≫ p) L s + j.appTop z • pullbackGlobalSections (j ≫ p) L t := <span class="keyword">by</span></span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>    <span class="keyword">simp</span> [w, M, e, Fin.sum_univ_two, pullbackGlobalSections_smul, Scheme.Modules.Hom.app_smul]</span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>    <span class="keyword">exact</span> congrArg₂ (· + ·) (pullbackGlobalSections_comp j p L s)</span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span>      (congrArg (j.appTop z • ·) (pullbackGlobalSections_comp j p L t))</span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span>  <span class="keyword">rw</span> [← he]</span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span>  constructor</span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span>  · <span class="keyword">intro</span> hz</span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span>    <span class="keyword">rw</span> [hz, map_zero]</span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span>  · <span class="keyword">intro</span> hz</span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span>    <span class="keyword">apply</span> (ConcreteCategory.bijective_of_isIso (e.hom.app ⊤)).1</span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span>    rwa [map_zero]</span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span></span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span>/<span class="comment">-- Where t generates the line bundle, the unique point of the incidence above a test morphism</span></span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span>has affine coordinate −s/t. This uniqueness includes nonreduced test schemes. -/</span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span><span class="keyword">theorem</span> existsUnique_affinePencil_lift {X Y : Scheme.{u}} (L : X.Modules)</span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span>    [Stacks.Ample.IsInvertibleModule X L] (s t : Γ(L, ⊤)) (g : Y ⟶ X)</span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span>    (hg : g ⁻¹ᵁ nonvanishingOpen X L t = ⊤) :</span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span>    <span class="keyword">let</span> Z := affinePencilIncidence L s t</span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span>    ∃! l : Y ⟶ Z.subscheme, l ≫ Z.subschemeι ≫ (AffineSpace (ULift.{u} Unit) X ↘ X) = g := <span class="keyword">by</span></span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span>  <span class="keyword">let</span> M := (Scheme.Modules.pullback g).obj L</span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span>  <span class="keyword">let</span> v := pullbackGlobalSections g L t</span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span>  <span class="keyword">let</span> u := pullbackGlobalSections g L s</span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span>  <span class="keyword">have</span> hv : (⊤ : Y.Opens) ≤ nonvanishingOpen Y M v := <span class="keyword">by</span></span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span>    <span class="keyword">rw</span> [Stacks.AlgebraicGeometry.GeneratingSectionsRestrict.nonvanishingOpen_pullbackGlobalSections,</span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span>      hg]</span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span>  <span class="keyword">let</span> a := Stacks.ProjectiveFromSections.div v hv (-u)</span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span>  <span class="keyword">have</span> hres : Stacks.ProjectiveFromSections.resT ⊤ v = v := <span class="keyword">by</span></span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span>    change M.presheaf.map (𝟙 _) v = v</span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span>    <span class="keyword">exact</span> CategoryTheory.Functor.map_id_apply _ _ _</span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span>  <span class="keyword">have</span> ha : a • v = -u := <span class="keyword">by</span></span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span>    <span class="keyword">have</span> eqn := Stacks.ProjectiveFromSections.div_smul v hv (-u)</span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span>    <span class="keyword">rw</span> [hres] at eqn</span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span>    <span class="keyword">exact</span> eqn</span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span>  <span class="keyword">let</span> j := AffineSpace.homOfVector g (fun _ : ULift.{u} Unit =&gt; a)</span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span>  <span class="keyword">let</span> Z := affinePencilIncidence L s t</span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span>  <span class="keyword">have</span> hj := (affinePencil_factors_iff L s t j).2 (<span class="keyword">by</span></span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span>    dsimp only</span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span>    <span class="keyword">have</span> hbase : j ≫ (AffineSpace (ULift.{u} Unit) X ↘ X) = g := AffineSpace.homOfVector_over _ _</span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span>    <span class="keyword">have</span> hcoord : j.appTop (AffineSpace.coord X (ULift.up () : ULift.{u} Unit)) = a :=</span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span>      AffineSpace.homOfVector_appTop_coord _ _ _</span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span>    <span class="keyword">rw</span> [hbase, hcoord]</span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span>    <span class="keyword">exact</span> (congrArg (u + ·) ha).trans (add_neg_cancel u))</span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span>  obtain ⟨l, hl⟩ := hj</span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span>  refine ⟨l, ?_, ?_⟩</span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span>  · change l ≫ Z.subschemeι ≫ _ = g</span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span>    <span class="keyword">rw</span> [← Category.assoc, hl]</span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span>    <span class="keyword">exact</span> AffineSpace.homOfVector_over _ _</span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span>  <span class="keyword">intro</span> m hm</span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span>  <span class="keyword">apply</span> (cancel_mono Z.subschemeι).1</span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span>  <span class="keyword">rw</span> [hl]</span></span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a><span>  <span class="keyword">have</span> hm&#x27; : (m ≫ Z.subschemeι) ≫ (AffineSpace (ULift.{u} Unit) X ↘ X) = g := <span class="keyword">by</span></span></span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a><span>    simpa [Category.assoc] using hm</span></span>
+<span class="line" id="L91"><a class="ln" href="#L91">91</a><span>  <span class="keyword">have</span> h := (affinePencil_factors_iff L s t (m ≫ Z.subschemeι)).1 ⟨m, rfl⟩</span></span>
+<span class="line" id="L92"><a class="ln" href="#L92">92</a><span>  dsimp only at h</span></span>
+<span class="line" id="L93"><a class="ln" href="#L93">93</a><span>  <span class="keyword">rw</span> [hm&#x27;] at h</span></span>
+<span class="line" id="L94"><a class="ln" href="#L94">94</a><span>  <span class="keyword">let</span> b := (m ≫ Z.subschemeι).appTop (AffineSpace.coord X (ULift.up () : ULift.{u} Unit))</span></span>
+<span class="line" id="L95"><a class="ln" href="#L95">95</a><span>  change u + b • v = 0 at h</span></span>
+<span class="line" id="L96"><a class="ln" href="#L96">96</a><span>  <span class="keyword">have</span> hb : b • v = -u := eq_neg_iff_add_eq_zero.mpr ((add_comm _ _).trans h)</span></span>
+<span class="line" id="L97"><a class="ln" href="#L97">97</a><span>  <span class="keyword">apply</span> AffineSpace.hom_ext</span></span>
+<span class="line" id="L98"><a class="ln" href="#L98">98</a><span>  · <span class="keyword">exact</span> hm&#x27;.trans (AffineSpace.homOfVector_over g (fun _ : ULift.{u} Unit =&gt; a)).symm</span></span>
+<span class="line" id="L99"><a class="ln" href="#L99">99</a><span>  · <span class="keyword">intro</span> i</span></span>
+<span class="line" id="L100"><a class="ln" href="#L100">100</a><span>    <span class="keyword">rw</span> [Subsingleton.elim i (ULift.up ())]</span></span>
+<span class="line" id="L101"><a class="ln" href="#L101">101</a><span>    change b = j.appTop (AffineSpace.coord X (ULift.up ()))</span></span>
+<span class="line" id="L102"><a class="ln" href="#L102">102</a><span>    <span class="keyword">rw</span> [show j.appTop (AffineSpace.coord X (ULift.up () : ULift.{u} Unit)) = a from</span></span>
+<span class="line" id="L103"><a class="ln" href="#L103">103</a><span>      AffineSpace.homOfVector_appTop_coord _ _ _]</span></span>
+<span class="line" id="L104"><a class="ln" href="#L104">104</a><span>    <span class="keyword">apply</span> Stacks.ProjectiveFromSections.smul_injective v hv</span></span>
+<span class="line" id="L105"><a class="ln" href="#L105">105</a><span>    change b • Stacks.ProjectiveFromSections.resT ⊤ v = a • Stacks.ProjectiveFromSections.resT ⊤ v</span></span>
+<span class="line" id="L106"><a class="ln" href="#L106">106</a><span>    <span class="keyword">rw</span> [hres, hb, ha]</span></span>
+<span class="line" id="L107"><a class="ln" href="#L107">107</a><span></span></span>
+<span class="line" id="L108"><a class="ln" href="#L108">108</a><span>/<span class="comment">-- The projection of the closed incidence is an isomorphism over the open on which t is a</span></span></span>
+<span class="line" id="L109"><a class="ln" href="#L109">109</a><span>generator. This exhibits the graph even when the rest of the pencil has base points. -/</span></span>
+<span class="line" id="L110"><a class="ln" href="#L110">110</a><span><span class="keyword">theorem</span> isIso_affinePencil_projection_restrict {X : Scheme.{u}} (L : X.Modules)</span></span>
+<span class="line" id="L111"><a class="ln" href="#L111">111</a><span>    [Stacks.Ample.IsInvertibleModule X L] (s t : Γ(L, ⊤)) :</span></span>
+<span class="line" id="L112"><a class="ln" href="#L112">112</a><span>    <span class="keyword">let</span> Z := affinePencilIncidence L s t</span></span>
+<span class="line" id="L113"><a class="ln" href="#L113">113</a><span>    <span class="keyword">let</span> π := Z.subschemeι ≫ (AffineSpace (ULift.{u} Unit) X ↘ X)</span></span>
+<span class="line" id="L114"><a class="ln" href="#L114">114</a><span>    IsIso (π ∣_ nonvanishingOpen X L t) := <span class="keyword">by</span></span></span>
+<span class="line" id="L115"><a class="ln" href="#L115">115</a><span>  <span class="keyword">let</span> Z := affinePencilIncidence L s t</span></span>
+<span class="line" id="L116"><a class="ln" href="#L116">116</a><span>  <span class="keyword">let</span> π := Z.subschemeι ≫ (AffineSpace (ULift.{u} Unit) X ↘ X)</span></span>
+<span class="line" id="L117"><a class="ln" href="#L117">117</a><span>  <span class="keyword">let</span> U := nonvanishingOpen X L t</span></span>
+<span class="line" id="L118"><a class="ln" href="#L118">118</a><span>  <span class="keyword">let</span> V := π ⁻¹ᵁ U</span></span>
+<span class="line" id="L119"><a class="ln" href="#L119">119</a><span>  <span class="keyword">let</span> q := π ∣_ U</span></span>
+<span class="line" id="L120"><a class="ln" href="#L120">120</a><span>  <span class="keyword">have</span> htop : U.ι ⁻¹ᵁ U = ⊤ := <span class="keyword">by</span> <span class="keyword">simp</span></span></span>
+<span class="line" id="L121"><a class="ln" href="#L121">121</a><span>  obtain ⟨l, hl, uniq⟩ := existsUnique_affinePencil_lift L s t U.ι htop</span></span>
+<span class="line" id="L122"><a class="ln" href="#L122">122</a><span>  change l ≫ π = U.ι at hl</span></span>
+<span class="line" id="L123"><a class="ln" href="#L123">123</a><span>  <span class="keyword">let</span> pb := (isPullback_morphismRestrict π U).flip</span></span>
+<span class="line" id="L124"><a class="ln" href="#L124">124</a><span>  <span class="keyword">let</span> inv := pb.lift l (𝟙 _) (<span class="keyword">by</span> simpa using hl)</span></span>
+<span class="line" id="L125"><a class="ln" href="#L125">125</a><span>  <span class="keyword">have</span> hinv : inv ≫ V.ι = l := pb.lift_fst _ _ _</span></span>
+<span class="line" id="L126"><a class="ln" href="#L126">126</a><span>  <span class="keyword">have</span> hq : inv ≫ q = 𝟙 _ := pb.lift_snd _ _ _</span></span>
+<span class="line" id="L127"><a class="ln" href="#L127">127</a><span>  refine ⟨⟨inv, ?_, hq⟩⟩</span></span>
+<span class="line" id="L128"><a class="ln" href="#L128">128</a><span>  <span class="keyword">apply</span> (cancel_mono V.ι).1</span></span>
+<span class="line" id="L129"><a class="ln" href="#L129">129</a><span>  <span class="keyword">rw</span> [Category.assoc, hinv, Category.id_comp]</span></span>
+<span class="line" id="L130"><a class="ln" href="#L130">130</a><span>  <span class="keyword">have</span> hcomp : q ≫ U.ι = V.ι ≫ π := (morphismRestrict_ι π U)</span></span>
+<span class="line" id="L131"><a class="ln" href="#L131">131</a><span>  obtain ⟨w, _, hw⟩ := existsUnique_affinePencil_lift L s t (q ≫ U.ι) (<span class="keyword">by</span></span></span>
+<span class="line" id="L132"><a class="ln" href="#L132">132</a><span>    change q ⁻¹ᵁ (U.ι ⁻¹ᵁ U) = ⊤</span></span>
+<span class="line" id="L133"><a class="ln" href="#L133">133</a><span>    <span class="keyword">exact</span> (congrArg (fun V : U.toScheme.Opens =&gt; q ⁻¹ᵁ V) htop).trans (<span class="keyword">by</span> <span class="keyword">simp</span>))</span></span>
+<span class="line" id="L134"><a class="ln" href="#L134">134</a><span>  <span class="keyword">exact</span> (hw (q ≫ l) (<span class="keyword">by</span> change (q ≫ l) ≫ π = q ≫ U.ι; <span class="keyword">rw</span> [Category.assoc, hl])).trans (hw V.ι hcomp.symm).symm</span></span>
+<span class="line" id="L135"><a class="ln" href="#L135">135</a><span></span></span>
+<span class="line" id="L136"><a class="ln" href="#L136">136</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L137"><a class="ln" href="#L137">137</a><span></span></span>
+<span class="line" id="L138"><a class="ln" href="#L138">138</a><span><span class="keyword">end</span> DelPezzo</span></span></code></pre></main></body></html>

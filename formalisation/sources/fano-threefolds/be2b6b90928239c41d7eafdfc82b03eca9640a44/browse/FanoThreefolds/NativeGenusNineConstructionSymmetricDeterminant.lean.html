@@ -1,0 +1,78 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FanoThreefolds/NativeGenusNineConstructionSymmetricDeterminant.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/FanoThreefolds/NativeGenusNineConstructionSymmetricDeterminant.lean">Raw source</a></p><h1>FanoThreefolds/NativeGenusNineConstructionSymmetricDeterminant.lean</h1><p class="checkpoint">Accepted checkpoint be2b6b90928239c41d7eafdfc82b03eca9640a44</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> Mathlib.RingTheory.MvPolynomial.IrreducibleQuadratic</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span><span class="keyword">import</span> Mathlib.Algebra.MvPolynomial.Division</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span><span class="keyword">import</span> Mathlib.RingTheory.Polynomial.UniqueFactorization</span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span><span class="keyword">import</span> Mathlib.Tactic</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span></span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span><span class="keyword">open</span> MvPolynomial</span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span>universe u</span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelE.GenusNine.Boundary</span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span></span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span><span class="keyword">variable</span> {k : Type u} [Field k]</span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span></span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span>private <span class="keyword">def</span> Omits (i : Fin 6) (p : MvPolynomial (Fin 6) k) : Prop := i ∉ p.vars</span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span></span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span>private <span class="keyword">lemma</span> omitsX {i j : Fin 6} (h : i ≠ j) : Omits i (X (R := k) j) := <span class="keyword">by</span></span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span>  simpa [Omits, vars_X] using h</span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span></span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span>private <span class="keyword">lemma</span> omitsC (i : Fin 6) (a : k) : Omits i (C a) := <span class="keyword">by</span> <span class="keyword">simp</span> [Omits]</span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span></span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span>private <span class="keyword">lemma</span> omitsPow {i} {p : MvPolynomial (Fin 6) k} (a : Omits i p) (n : ℕ) :</span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span>    Omits i (p ^ n) := fun h =&gt; a (vars_pow p n h)</span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span></span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span>private <span class="keyword">lemma</span> omitsNeg {i} {p : MvPolynomial (Fin 6) k} (a : Omits i p) :</span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span>    Omits i (-p) := <span class="keyword">by</span> simpa only [Omits, vars_neg] using a</span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span></span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span>private <span class="keyword">lemma</span> omitsMul {i} {p q : MvPolynomial (Fin 6) k} (a : Omits i p) (b : Omits i q) :</span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span>    Omits i (p * q) := fun h =&gt; (Finset.mem_union.mp (vars_mul p q h)).elim a b</span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span></span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span>private <span class="keyword">lemma</span> omitsAdd {i} {p q : MvPolynomial (Fin 6) k} (a : Omits i p) (b : Omits i q) :</span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span>    Omits i (p + q) := fun h =&gt; (Finset.mem_union.mp (vars_add_subset p q h)).elim a b</span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span></span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span>private <span class="keyword">lemma</span> omitsSub {i} {p q : MvPolynomial (Fin 6) k} (a : Omits i p) (b : Omits i q) :</span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span>    Omits i (p - q) := fun h =&gt; (Finset.mem_union.mp (vars_sub_subset p (q := q) h)).elim a b</span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span></span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span><span class="keyword">noncomputable</span> <span class="keyword">def</span> symTwo (k : Type u) [Field k] (a b v : Fin 6) : MvPolynomial (Fin 6) k :=</span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span>  X a * X b - X v ^ 2</span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span></span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span>/<span class="comment">-- A principal two-by-two minor of the generic symmetric matrix is</span></span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span>irreducible, including in the polynomial ring with its unused variables. -/</span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span><span class="keyword">theorem</span> irreducible_symTwo (a b v : Fin 6) (hab : a ≠ b) (hav : a ≠ v) (hbv : b ≠ v) :</span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>    Irreducible (symTwo k a b v) := <span class="keyword">by</span></span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>  classical</span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span>  unfold symTwo</span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span>  <span class="keyword">rw</span> [sub_eq_add_neg]</span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span>  <span class="keyword">apply</span> irreducible_mul_X_add</span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span>  · <span class="keyword">exact</span> X_ne_zero a</span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span>  · <span class="keyword">exact</span> omitsX hab.symm</span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span>  · <span class="keyword">exact</span> omitsNeg (omitsPow (omitsX hbv) 2)</span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span>  · <span class="keyword">apply</span> (X_prime (R := k) (i := a)).irreducible.isRelPrime_iff_not_dvd.mpr</span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span>    <span class="keyword">intro</span> h</span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span>    <span class="keyword">let</span> z : Fin 6 → k := fun j =&gt; if j = v then 1 else 0</span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span>    <span class="keyword">have</span> d := (eval z).map_dvd h</span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span>    simpa [z, hav] using d</span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span></span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span><span class="keyword">noncomputable</span> <span class="keyword">def</span> cubicRemainder (k : Type u) [Field k] : MvPolynomial (Fin 6) k :=</span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span>  C (2 : k) * X 1 * X 2 * X 4 - X 3 * X 2 ^ 2 - X 0 * X 4 ^ 2</span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span></span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span><span class="keyword">noncomputable</span> <span class="keyword">def</span> symThree (k : Type u) [Field k] : MvPolynomial (Fin 6) k :=</span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span>  symTwo k 0 3 1 * X 5 + cubicRemainder k</span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span></span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span>/<span class="comment">-- Irreducibility of the determinant of the generic symmetric</span></span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span>three-<span class="keyword">by</span>-three matrix in upper-triangular row-major coordinates. -/</span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span><span class="keyword">theorem</span> irreducible_symThree : Irreducible (symThree k) := <span class="keyword">by</span></span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span>  classical</span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span>  <span class="keyword">have</span> irr := irreducible_symTwo (k := k) 0 3 1 (<span class="keyword">by</span> decide) (<span class="keyword">by</span> decide) (<span class="keyword">by</span> decide)</span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span>  <span class="keyword">apply</span> irreducible_mul_X_add</span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span>  · <span class="keyword">exact</span> irr.ne_zero</span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span>  · <span class="keyword">exact</span> omitsSub (omitsMul (omitsX (<span class="keyword">by</span> decide)) (omitsX (<span class="keyword">by</span> decide))) (omitsPow (omitsX (<span class="keyword">by</span> decide)) 2)</span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span>  · <span class="keyword">exact</span> omitsSub (omitsSub</span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span>      (omitsMul (omitsMul (omitsMul (omitsC 5 (2 : k)) (omitsX (<span class="keyword">by</span> decide))) (omitsX (<span class="keyword">by</span> decide))) (omitsX (<span class="keyword">by</span> decide)))</span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span>      (omitsMul (omitsX (<span class="keyword">by</span> decide)) (omitsPow (omitsX (<span class="keyword">by</span> decide)) 2)))</span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span>      (omitsMul (omitsX (<span class="keyword">by</span> decide)) (omitsPow (omitsX (<span class="keyword">by</span> decide)) 2))</span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span>  · <span class="keyword">apply</span> irr.isRelPrime_iff_not_dvd.mpr</span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span>    <span class="keyword">intro</span> h</span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span>    <span class="keyword">let</span> z : Fin 6 → k := ![1, 0, 0, 0, 1, 0]</span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span>    <span class="keyword">have</span> d := (eval z).map_dvd h</span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span>    simpa [z, symTwo, cubicRemainder] using d</span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span></span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span><span class="keyword">end</span> FanoThreefolds.PanelE.GenusNine.Boundary</span></span></code></pre></main></body></html>

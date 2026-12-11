@@ -1,0 +1,124 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FanoThreefolds/PanelEResidualMarkedPairPublicAudit.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/FanoThreefolds/PanelEResidualMarkedPairPublicAudit.lean">Raw source</a></p><h1>FanoThreefolds/PanelEResidualMarkedPairPublicAudit.lean</h1><p class="checkpoint">Accepted checkpoint be2b6b90928239c41d7eafdfc82b03eca9640a44</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> FanoThreefolds</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span></span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory TopologicalSpace</span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span><span class="keyword">open</span> FanoThreefolds FanoThreefolds.PanelE</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span><span class="keyword">open</span> Stacks.HomogeneousIdeal</span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span><span class="keyword">open</span> FanoThreefolds.PanelE.PointProjAtlas (equationsIdeal quotientInclusion)</span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span><span class="keyword">open</span> Stacks.AlgebraicGeometry.ProjPolyChart (polyGrading projToSpecCoeff)</span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span></span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span>universe u v w</span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span></span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelE.Audit.MarkedPair</span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span></span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span>attribute [local <span class="keyword">instance</span>] MvPolynomial.gradedAlgebra MvPolynomial.weightedGradedAlgebra</span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span>attribute [local <span class="keyword">instance</span>] FanoThreefolds.recognitionDivisorInvertible</span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span></span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span>#check @pointBase_transport_polarization</span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span>#check @PointProjAtlas.geometry_of_original_equation_model</span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span>#check @anticanonicalFailure_polarized_marked_witness</span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span>#check @threshold_first_blowup_codim_three</span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span>#check @resolved_system_lc_average</span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span></span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span>private <span class="keyword">noncomputable</span> <span class="keyword">abbrev</span> sectionsIdeal {X : Scheme.{u}} (L : X.Modules)</span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span>    [Stacks.Ample.IsInvertibleModule X L] : X.IdealSheafData :=</span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span>  ⨆ t : Γ(L, ⊤), zeroScheme X L t</span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span></span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span>example {X Y : Scheme.{u}} (e : X ≅ Y) (M : Y.Modules) (N : X.Modules)</span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span>    [Stacks.Ample.IsInvertibleModule Y M] [Stacks.Ample.IsInvertibleModule X N]</span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span>    (polarized : (Scheme.Modules.pullback e.hom).obj M ≅ N) :</span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span>    sectionsIdeal N = (sectionsIdeal M).comap e.hom ∧</span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span>      topologicalKrullDim (sectionsIdeal N).subscheme = topologicalKrullDim (sectionsIdeal M).subscheme ∧</span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span>      ∀ (x : X) (m : ℕ), AlgebraicGeometry.IdealSheafData.stalk (sectionsIdeal N) x ≤</span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span>        IsLocalRing.maximalIdeal (X.presheaf.stalk x) ^ m ↔</span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span>        AlgebraicGeometry.IdealSheafData.stalk (sectionsIdeal M) (e.hom x) ≤</span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span>          IsLocalRing.maximalIdeal (Y.presheaf.stalk (e.hom x)) ^ m :=</span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span>  pointBase_transport_polarization e M N polarized</span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span></span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span>example {E : Type u} [Field E] [IsAlgClosed E] (K : Type v) [Field K] [Algebra E K]</span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span>    (T : Type w) [Field T] [Algebra E T]</span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span>    {n l : ℕ} (deg : Fin l → ℕ) (F : ∀ j, polyGrading E n (deg j))</span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>    {X : Scheme.{v}} [IsIntegral X] (p : X ⟶ Spec (.of K)) [Smooth p]</span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>    (dimension : topologicalKrullDim X = 3) :</span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span>    <span class="keyword">let</span> A : ∀ j, polyGrading K n (deg j) := fun j =&gt;</span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span>      ⟨MvPolynomial.map (algebraMap E K) (F j).val, (F j).property.map _⟩</span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span>    <span class="keyword">let</span> B : ∀ j, polyGrading T n (deg j) := fun j =&gt;</span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span>      ⟨MvPolynomial.map (algebraMap E T) (F j).val, (F j).property.map _⟩</span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span>    <span class="keyword">let</span> I := equationsIdeal deg F</span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span>    <span class="keyword">let</span> J := equationsIdeal deg A</span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span>    <span class="keyword">let</span> B&#x27; := equationsIdeal deg B</span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span>    ∀ e : X ≅ AlgebraicGeometry.Proj (quotientGrading J),</span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span>      e.hom ≫ (quotientInclusion J ≫ projToSpecCoeff K n) = p →</span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span>        (IsProjectiveVariety E (quotientInclusion I ≫ projToSpecCoeff E n) ∧</span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span>          Smooth (quotientInclusion I ≫ projToSpecCoeff E n) ∧</span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span>          topologicalKrullDim (AlgebraicGeometry.Proj (quotientGrading I)) = 3) ∧</span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span>        (IsProjectiveVariety T (quotientInclusion B&#x27; ≫ projToSpecCoeff T n) ∧</span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span>          Smooth (quotientInclusion B&#x27; ≫ projToSpecCoeff T n) ∧</span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span>          topologicalKrullDim (AlgebraicGeometry.Proj (quotientGrading B&#x27;)) = 3) :=</span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span>  <span class="keyword">by</span></span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span>    <span class="keyword">intro</span> A B I J BT e triangle</span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span>    <span class="keyword">exact</span> PointProjAtlas.geometry_of_original_equation_model deg F K T p dimension e triangle</span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span></span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span>example {k : Type u} [Field k] [IsAlgClosed k] [CharZero k] {X : Scheme.{u}}</span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span>    (p : X ⟶ Spec (.of k)) [IsProjectiveVariety k p] [Smooth p] (hd : topologicalKrullDim X = 3) :</span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span>    <span class="keyword">let</span> L := sheafDual (Scheme.Hom.relativeDifferentialForms p 3)</span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span>    letI line := PanelG.threefoldAnticanonicalInvertible p hd</span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span>    <span class="keyword">let</span> c := X.picardClass L ((Stacks.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ L).2 line)</span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span>    Scheme.Modules.IsAmple X L → MMP.Mori.picardNumber p = 1 →</span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span>      IsGreatest {r : ℤ | 0 &lt; r ∧ ∃ M : X.picardGroup, c = r • M} 1 →</span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span>      ¬ Stacks.ProjectiveFromSections.GeneratesStalks (id : Γ(L, ⊤) → Γ(L, ⊤)) →</span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span>      topologicalKrullDim (sectionsIdeal L).subscheme ≤ 1 ∧</span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span>        ∃ (a : Γ(L, ⊤)) (_ : a ≠ 0) (x : X) (_ : IsClosed ({x} : Set X)),</span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span>          AlgebraicGeometry.IdealSheafData.stalk (sectionsIdeal L) x ≤</span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span>            IsLocalRing.maximalIdeal (X.presheaf.stalk x) ^ 2 ∧</span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span>          ∃ (m : ℕ) (_ : 0 &lt; m) (N : ℕ) (j : X ⟶ AlgebraicGeometry.Proj (polyGrading k N)),</span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span>            IsClosedImmersion j ∧ j ≫ projToSpecCoeff k N = p ∧</span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span>              Nonempty (Stacks.Ample.tensorPowModule X L (m : ℤ) ≅ smallAmpleHyperplane j) :=</span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span>  anticanonicalFailure_polarized_marked_witness p hd</span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span></span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span><span class="keyword">open</span> MMP.Mori</span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span></span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span>example {k : Type u} [Field k] [IsAlgClosed k] [CharZero k] {X : Scheme.{u}} [IsIntegral X]</span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span>    [IsLocallyNoetherian X] [IsNormal X] (p : X ⟶ Spec (.of k)) (variety : AlgebraicGeometry.IsVariety k p)</span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span>    [Smooth p] {n : ℕ} {K : Divisor X} (canonical : K.IsCanonicalDivisor p n)</span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span>    (Z : IrreducibleCloseds X) (height : codimension Z = 3)</span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span>    (regular : MMP.Resolution.IsSmoothBlowup p</span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span>      (Scheme.IdealSheafData.vanishingIdeal (⟨(Z : Set X), Z.isClosed⟩ : Closeds X))) :</span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span>    ∃ v : DivisorOver k p, v.IsExceptional ∧ v.f v.E.genericPoint = Z.isIrreducible.genericPoint ∧</span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span>      IsDiscrepancy p n K (0 : QDivisor X) v (2 : ℚ) :=</span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span>  threshold_first_blowup_codim_three p variety canonical Z height regular</span></span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a><span></span></span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a><span>example {k : Type u} [Field k] [IsAlgClosed k] [CharZero k] {X : Scheme.{u}}</span></span>
+<span class="line" id="L91"><a class="ln" href="#L91">91</a><span>    [IsLocallyNoetherian X] [IsNormal X] [CompactSpace X] [IsIntegral X]</span></span>
+<span class="line" id="L92"><a class="ln" href="#L92">92</a><span>    {p : X ⟶ Spec (.of k)} [QuasiCompact p] {Y : Scheme.{u}}</span></span>
+<span class="line" id="L93"><a class="ln" href="#L93">93</a><span>    [IsLocallyNoetherian Y] [IsNormal Y] [CompactSpace Y] {f : Y ⟶ X}</span></span>
+<span class="line" id="L94"><a class="ln" href="#L94">94</a><span>    {n m l : ℕ} {K D : Divisor X} {a : ℚ} {E : Fin l → MMP.Mori.PrimeDivisor Y}</span></span>
+<span class="line" id="L95"><a class="ln" href="#L95">95</a><span>    {discr coef : Fin l → ℚ} {mult : Fin l → ℕ} (dimension : 2 ≤ n)</span></span>
+<span class="line" id="L96"><a class="ln" href="#L96">96</a><span>    (adapted : IsBasepointFreeAdaptedResolution p n K 0 D a m f E discr coef mult)</span></span>
+<span class="line" id="L97"><a class="ln" href="#L97">97</a><span>    (base : ¬ (m • D).IsBasepointFree) :</span></span>
+<span class="line" id="L98"><a class="ln" href="#L98">98</a><span>    ∃ (q : ℚ) (a b : (m • D).divisorialSubmodule ⊤) (ha : a ≠ 0) (hb : b ≠ 0),</span></span>
+<span class="line" id="L99"><a class="ln" href="#L99">99</a><span>      <span class="keyword">let</span> B := (min q 2 / 2) • Divisor.toQDivisor ((m • D).zeroDivisor a ha + (m • D).zeroDivisor b hb)</span></span>
+<span class="line" id="L100"><a class="ln" href="#L100">100</a><span>      0 &lt; q ∧ IsLcPair p n K B ∧</span></span>
+<span class="line" id="L101"><a class="ln" href="#L101">101</a><span>        (q ≤ 2 → ∃ v : DivisorOver k p, IsDiscrepancy p n K B v (-1) ∧</span></span>
+<span class="line" id="L102"><a class="ln" href="#L102">102</a><span>          (v.center : Set X) ⊆ ((m • D).baseLocus : Set X)) :=</span></span>
+<span class="line" id="L103"><a class="ln" href="#L103">103</a><span>  resolved_system_lc_average dimension adapted base</span></span>
+<span class="line" id="L104"><a class="ln" href="#L104">104</a><span></span></span>
+<span class="line" id="L105"><a class="ln" href="#L105">105</a><span><span class="keyword">end</span> FanoThreefolds.PanelE.Audit.MarkedPair</span></span>
+<span class="line" id="L106"><a class="ln" href="#L106">106</a><span></span></span>
+<span class="line" id="L107"><a class="ln" href="#L107">107</a><span>#print axioms FanoThreefolds.PanelE.PointProjAtlas.integral_of_smooth_presentedIso</span></span>
+<span class="line" id="L108"><a class="ln" href="#L108">108</a><span>#print axioms FanoThreefolds.PanelE.PointProjAtlas.integral_coefficientExtension_of_isAlgClosed</span></span>
+<span class="line" id="L109"><a class="ln" href="#L109">109</a><span>#print axioms FanoThreefolds.PanelE.PointProjAtlas.geometry_of_original_equation_model</span></span>
+<span class="line" id="L110"><a class="ln" href="#L110">110</a><span>#print axioms FanoThreefolds.PanelE.PointProjAtlas.actualThreeForms_restrict_d</span></span>
+<span class="line" id="L111"><a class="ln" href="#L111">111</a><span>#print axioms FanoThreefolds.PanelE.pointBase_fixedIdeal_of_iso</span></span>
+<span class="line" id="L112"><a class="ln" href="#L112">112</a><span>#print axioms FanoThreefolds.PanelE.pointBase_transport_polarization</span></span>
+<span class="line" id="L113"><a class="ln" href="#L113">113</a><span>#print axioms FanoThreefolds.PanelE.anticanonicalFailure_polarized_marked_witness</span></span>
+<span class="line" id="L114"><a class="ln" href="#L114">114</a><span>#print axioms FanoThreefolds.PanelE.residualMixed_denominator</span></span>
+<span class="line" id="L115"><a class="ln" href="#L115">115</a><span>#print axioms FanoThreefolds.PanelE.residualMixed_weil_equalities</span></span>
+<span class="line" id="L116"><a class="ln" href="#L116">116</a><span>#print axioms FanoThreefolds.PanelE.residualMixed_members_class</span></span>
+<span class="line" id="L117"><a class="ln" href="#L117">117</a><span>#print axioms FanoThreefolds.PanelE.productDatum_smoothVariety</span></span>
+<span class="line" id="L118"><a class="ln" href="#L118">118</a><span>#print axioms FanoThreefolds.PanelE.productDatum_exists_divisor</span></span>
+<span class="line" id="L119"><a class="ln" href="#L119">119</a><span>#print axioms FanoThreefolds.PanelE.productDatum_multiplicity</span></span>
+<span class="line" id="L120"><a class="ln" href="#L120">120</a><span>#print axioms FanoThreefolds.PanelE.threshold_lc_of_resolved_crepant</span></span>
+<span class="line" id="L121"><a class="ln" href="#L121">121</a><span>#print axioms FanoThreefolds.PanelE.threshold_first_blowup_codim_three</span></span>
+<span class="line" id="L122"><a class="ln" href="#L122">122</a><span>#print axioms FanoThreefolds.PanelE.resolved_system_lc_average</span></span>
+<span class="line" id="L123"><a class="ln" href="#L123">123</a><span>#print axioms FanoThreefolds.PanelE.resolved_system_two_original_snc_members</span></span>
+<span class="line" id="L124"><a class="ln" href="#L124">124</a><span>#print axioms FanoThreefolds.PanelE.exists_nonzero_of_complete_base_dimension_lt</span></span></code></pre></main></body></html>
