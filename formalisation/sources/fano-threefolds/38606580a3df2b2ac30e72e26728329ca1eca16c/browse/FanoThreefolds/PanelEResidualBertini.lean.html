@@ -1,0 +1,107 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FanoThreefolds/PanelEResidualBertini.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/FanoThreefolds/PanelEResidualBertini.lean">Raw source</a></p><h1>FanoThreefolds/PanelEResidualBertini.lean</h1><p class="checkpoint">Accepted checkpoint 38606580a3df2b2ac30e72e26728329ca1eca16c</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> FanoThreefolds.PanelEResidualGeneration</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span><span class="keyword">import</span> FanoThreefolds.PanelEProjectedSystems</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span></span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span><span class="keyword">open</span> Stacks.NonvanishingOpen (nonvanishingOpen)</span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span><span class="keyword">open</span> Stacks.AlgebraicGeometry.ProjectiveSpaceGeneratingSections (globalSectionsModule morphismOfGeneratingSections)</span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span><span class="keyword">open</span> MMP.Threefold.Bridges (systemSection systemSection_apply coefficientSpace coefficientPoint)</span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span></span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span>universe u</span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelE</span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span></span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span>attribute [local <span class="keyword">instance</span>] globalSectionsModule recognitionDivisorInvertible</span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span>set_option backward.isDefEq.respectTransparency false</span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span>set_option backward.isDefEq.respectTransparency.types false</span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span>set_option maxHeartbeats 900000</span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span></span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span>/<span class="comment">-- A linear system on a Cohen--Macaulay integral surface has an integral</span></span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span>original-field member if it generates off closed points and has two-dimensional</span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span>image there. Both the Cartier divisor and its integrality live on the full surface. -/</span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span><span class="keyword">theorem</span> exists_integralResidualMember_of_surfaceImage</span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span>    {k : Type u} [Field k] [IsAlgClosed k] [CharZero k] {S : Scheme.{u}}</span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span>    [S.Over (Spec (.of k))] [IsVariety k (S ↘ Spec (.of k))]</span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span>    (ds : topologicalKrullDim S = 2) (cm : IsCohenMacaulay S)</span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span>    (M : S.Modules) [Stacks.Ample.IsInvertibleModule S M] {n : ℕ}</span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span>    (v : Fin (n+1) → Γ(M,⊤)) (U : S.Opens) (openNe : (U : Set S).Nonempty)</span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span>    (outside : ∀ x : S, x ∉ U → IsClosed ({x} : Set S)) :</span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span>    letI : U.toScheme.Over (Spec (.of k)) := ⟨U.ι ≫ S ↘ Spec (.of k)⟩</span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span>    <span class="keyword">let</span> L := (Scheme.Modules.pullback U.ι).obj M</span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span>    letI := isInvertible_pullbackObj U.ι M</span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span>    <span class="keyword">let</span> b i := pullbackGlobalSections U.ι M (v i)</span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span>    ∀ free : ⨆ c : Fin (n+1) → k, nonvanishingOpen U.toScheme L (systemSection b c) = ⊤,</span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span>      2 ≤ topologicalKrullDim (Set.range</span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span>        (morphismOfGeneratingSections k (Fin (n+1) → k) L (systemSection b) free)) →</span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span>      ∃ c : Fin (n+1) → k, systemSection v c ≠ 0 ∧ IsIntegral (zeroScheme S M (systemSection v c)).subscheme := <span class="keyword">by</span></span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span>  classical</span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>  <span class="keyword">let</span> p := S ↘ Spec (.of k)</span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span>  letI : IsIntegral S := (inferInstance : IsVariety k p).toIsIntegral</span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span>  letI : IsLocallyNoetherian S := LocallyOfFiniteType.isLocallyNoetherian p</span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span>  letI : CompactSpace S := QuasiCompact.compactSpace_of_compactSpace p</span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>  letI : IsNoetherian S := {}</span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>  letI : U.toScheme.Over (Spec (.of k)) := ⟨U.ι ≫ p⟩</span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span>  letI : Nonempty U.toScheme := ⟨⟨_,openNe.choose_spec⟩⟩</span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span>  letI : IsIntegral U.toScheme := isIntegral_of_isOpenImmersion U.ι</span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span>  letI : IsVariety k (U.toScheme ↘ Spec (.of k)) :=</span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span>    (show IsVariety k (U.ι ≫ p) from { toIsIntegral := inferInstance })</span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span>  <span class="keyword">let</span> L := (Scheme.Modules.pullback U.ι).obj M</span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span>  letI : Stacks.Ample.IsInvertibleModule U.toScheme L := isInvertible_pullbackObj U.ι M</span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span>  <span class="keyword">let</span> b (i : Fin (n+1)) := pullbackGlobalSections U.ι M (v i)</span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span>  dsimp only</span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span>  <span class="keyword">intro</span> free dim</span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span>  <span class="keyword">let</span> r := Stacks.AlgebraicGeometry.GeneratingSectionsRestrict.pullbackSectionsₗ k U.ι M</span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span>    (rfl : U.ι ≫ p = U.toScheme ↘ Spec (.of k))</span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span>  <span class="keyword">have</span> natural (c : Fin (n+1) → k) :</span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span>      pullbackGlobalSections U.ι M (systemSection v c) = systemSection b c := <span class="keyword">by</span></span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span>    change r (systemSection v c) = systemSection b c</span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span>    <span class="keyword">simp</span> only [systemSection_apply, map_sum, map_smul]</span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span>    rfl</span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span>  letI : Nonempty (coefficientSpace k n) := ⟨coefficientPoint 0⟩</span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span>  obtain ⟨O,dense,good⟩ := (MMP.Threefold.Bridges.exists_dense_open_geometricallyIntegral_zeroScheme b free dim).1</span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span>  obtain ⟨x,hx⟩ := dense.nonempty</span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span>  obtain ⟨_,⟨Q,rfl⟩,hxQ,sub⟩ := PrimeSpectrum.isTopologicalBasis_basic_opens.exists_subset_of_mem_open hx O.isOpen</span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span>  <span class="keyword">have</span> qne : Q ≠ 0 := fun eq =&gt; (PrimeSpectrum.mem_basicOpen Q x).mp hxQ (eq ▸ Ideal.zero_mem _)</span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span>  <span class="keyword">have</span> small : LinearMap.ker (systemSection (k := k) b) ≠ ⊤ := <span class="keyword">by</span></span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span>    <span class="keyword">intro</span> all</span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span>    <span class="keyword">let</span> y := Classical.choice (inferInstance : Nonempty U.toScheme)</span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span>    obtain ⟨c,h⟩ := Opens.mem_iSup.mp (free.symm ▸ (show y ∈ (⊤ : U.toScheme.Opens) from trivial))</span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span>    <span class="keyword">have</span> mem : c ∈ LinearMap.ker (systemSection (k := k) b) := all ▸ Submodule.mem_top</span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span>    <span class="keyword">have</span> hv := (Stacks.NonvanishingSpelling.mem_nonvanishingOpen_iff _ L _ y).1 h</span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span>    <span class="keyword">rw</span> [LinearMap.mem_ker.mp mem, map_zero] at hv</span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span>    <span class="keyword">exact</span> hv (Submodule.zero_mem _)</span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span>  obtain ⟨c,hQ,nz⟩ := fixedReducedPair_coefficientAvoidance Q qne</span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span>    (fun _ : Unit =&gt; LinearMap.ker (systemSection (k := k) b)) (fun _ =&gt; small)</span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span>  <span class="keyword">have</span> hO : coefficientPoint c ∈ O := sub (show Q ∉ RingHom.ker (MvPolynomial.eval c) from</span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span>    fun zero =&gt; hQ (RingHom.mem_ker.mp zero))</span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span>  <span class="keyword">have</span> nonzero : systemSection v c ≠ 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span>    <span class="keyword">intro</span> zero</span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span>    <span class="keyword">apply</span> nz () (LinearMap.mem_ker.mpr ?_)</span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span>    <span class="keyword">rw</span> [← natural, zero]</span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span>    <span class="keyword">exact</span> map_zero r</span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span>  <span class="keyword">let</span> C := zeroScheme S M (systemSection v c)</span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span>  <span class="keyword">let</span> CU := C.comap U.ι</span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span>  <span class="keyword">have</span> ident : CU = zeroScheme U.toScheme L (systemSection b c) :=</span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span>    (Stacks.Divisors.zeroScheme_pullback U.ι M _).symm.trans (congrArg (zeroScheme U.toScheme L) (natural c))</span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span>  letI : IsIntegral CU.subscheme := ident ▸ (good c hO).2</span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span>  <span class="keyword">let</span> e := C.comapIso U.ι</span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span>  <span class="keyword">let</span> j := e.hom ≫ pullback.snd U.ι C.subschemeι</span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span>  letI : IsOpenImmersion j := inferInstanceAs (IsOpenImmersion (e.hom ≫ pullback.snd U.ι C.subschemeι))</span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span>  letI : IsIntegral j.opensRange.toScheme := IsIntegral.of_isIso j.isoOpensRange.hom</span></span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a><span>  <span class="keyword">have</span> jr : Set.range j = C.subschemeι ⁻¹&#x27; Set.range U.ι :=</span></span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a><span>    (e.hom.surjective.range_comp (pullback.snd U.ι C.subschemeι)).trans (Scheme.Pullback.range_snd U.ι C.subschemeι)</span></span>
+<span class="line" id="L91"><a class="ln" href="#L91">91</a><span>  <span class="keyword">have</span> rel : RelativeDimension p 2 := (relativeDimension_iff_forall_topologicalKrullDimAt p 2).2 fun x =&gt;</span></span>
+<span class="line" id="L92"><a class="ln" href="#L92">92</a><span>    (topologicalKrullDimAt_eq_fiber_of_subsingleton p x).symm.trans</span></span>
+<span class="line" id="L93"><a class="ln" href="#L93">93</a><span>      ((topologicalKrullDim_eq_topologicalKrullDimAt_of_irreducible k S p x).symm.trans ds)</span></span>
+<span class="line" id="L94"><a class="ln" href="#L94">94</a><span>  refine ⟨c,nonzero,cartier_integral_of_integral_open p 0 rel cm C</span></span>
+<span class="line" id="L95"><a class="ln" href="#L95">95</a><span>    (isEffectiveCartierDivisor_zeroScheme_of_ne_zero M _ nonzero) j.opensRange ?_⟩</span></span>
+<span class="line" id="L96"><a class="ln" href="#L96">96</a><span>  <span class="keyword">intro</span> z hz</span></span>
+<span class="line" id="L97"><a class="ln" href="#L97">97</a><span>  <span class="keyword">have</span> notIn : C.subschemeι z ∉ U := <span class="keyword">by</span></span></span>
+<span class="line" id="L98"><a class="ln" href="#L98">98</a><span>    <span class="keyword">intro</span> mem</span></span>
+<span class="line" id="L99"><a class="ln" href="#L99">99</a><span>    <span class="keyword">apply</span> hz</span></span>
+<span class="line" id="L100"><a class="ln" href="#L100">100</a><span>    change z ∈ Set.range j</span></span>
+<span class="line" id="L101"><a class="ln" href="#L101">101</a><span>    <span class="keyword">rw</span> [jr]</span></span>
+<span class="line" id="L102"><a class="ln" href="#L102">102</a><span>    <span class="keyword">exact</span> ⟨⟨_,mem⟩,rfl⟩</span></span>
+<span class="line" id="L103"><a class="ln" href="#L103">103</a><span>  <span class="keyword">have</span> closed := (outside _ notIn).preimage C.subschemeι.continuous</span></span>
+<span class="line" id="L104"><a class="ln" href="#L104">104</a><span>  <span class="keyword">have</span> eq : C.subschemeι ⁻¹&#x27; ({C.subschemeι z} : Set S) = {z} := <span class="keyword">by</span></span></span>
+<span class="line" id="L105"><a class="ln" href="#L105">105</a><span>    ext y; <span class="keyword">exact</span> C.subschemeι.isClosedEmbedding.injective.eq_iff</span></span>
+<span class="line" id="L106"><a class="ln" href="#L106">106</a><span>  <span class="keyword">exact</span> eq ▸ closed</span></span>
+<span class="line" id="L107"><a class="ln" href="#L107">107</a><span><span class="keyword">end</span> FanoThreefolds.PanelE</span></span></code></pre></main></body></html>

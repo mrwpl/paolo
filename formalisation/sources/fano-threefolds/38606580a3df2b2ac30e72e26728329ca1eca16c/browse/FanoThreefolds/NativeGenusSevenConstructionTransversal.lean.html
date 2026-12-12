@@ -1,0 +1,95 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FanoThreefolds/NativeGenusSevenConstructionTransversal.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/FanoThreefolds/NativeGenusSevenConstructionTransversal.lean">Raw source</a></p><h1>FanoThreefolds/NativeGenusSevenConstructionTransversal.lean</h1><p class="checkpoint">Accepted checkpoint 38606580a3df2b2ac30e72e26728329ca1eca16c</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> FanoThreefolds.NativeGenusSevenConstructionOrthogonalChartFamilies</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span><span class="keyword">import</span> Mathlib.LinearAlgebra.LinearIndependent.Lemmas</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span><span class="keyword">import</span> Mathlib.LinearAlgebra.Matrix.Rank</span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span><span class="keyword">import</span> Mathlib.LinearAlgebra.Matrix.NonsingularInverse</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span></span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span><span class="keyword">open</span> Matrix Submodule</span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span><span class="keyword">open</span> scoped Matrix</span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelE.GenusSeven.Orthogonal</span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span><span class="keyword">variable</span> {K : Type*} [Field K]</span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span></span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span>/<span class="comment">-- The dimension of the intersection of the row space with the second</span></span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span>coordinate maximal isotropic plane, expressed as the nullity of the first</span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span>coordinate projection in a full-rank frame. -/</span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span><span class="keyword">noncomputable</span> <span class="keyword">def</span> oppositeNullity (M : Matrix (Fin 5) (Fin 10) K) : ℕ :=</span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span>  5 - (M.submatrix id e).rank</span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span></span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span>private <span class="keyword">theorem</span> polar_row (M : Matrix (Fin 5) (Fin 10) K) (iso : TotallyIsotropic M)</span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span>    (w : Fin 5 → K) (r : Fin 5) : splitPolar (w ᵥ* M) (M r) = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span>  <span class="keyword">let</span> v : Fin 5 → K := Pi.single r 1</span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span>  <span class="keyword">have</span> row : v ᵥ* M = M r := <span class="keyword">by</span></span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span>    funext j</span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span>    <span class="keyword">simp</span> [v,Matrix.vecMul,dotProduct,Pi.single_apply]</span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span>  <span class="keyword">have</span> h := iso (w+v)</span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span>  <span class="keyword">rw</span> [Matrix.add_vecMul,norm_add,iso w,iso v,zero_add,zero_add,row] at h</span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span>  <span class="keyword">exact</span> h</span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span></span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span>/<span class="comment">-- A full-rank isotropic matrix admits a transversal basis over its own field.</span></span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span>The number of second-half pivots in this basis is exactly the nullity of the</span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span>first coordinate projection. In particular the sign of the component is read</span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span>from the original plane even when the given native frame is not transversal. -/</span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span><span class="keyword">theorem</span> exists_transversal_of_isotropic (M : Matrix (Fin 5) (Fin 10) K)</span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span>    (c₀ : Fin 5 → Fin 10) (normalized : ∀ r i, M r (c₀ i) = if r=i then 1 else 0)</span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span>    (iso : TotallyIsotropic M) :</span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span>    ∃ m : Fin 5 → Bool, IsUnit (M.submatrix id (chosen m)).det ∧</span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span>      (Finset.univ.filter (fun i =&gt; m i = true)).card = oppositeNullity M := <span class="keyword">by</span></span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>  classical</span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span>  <span class="keyword">let</span> A (i : Fin 5) : Fin 5 → K := fun r =&gt; M r (e i)</span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span>  obtain ⟨J,_,_,spanJ,indJ⟩ := exists_linearIndepOn_extension (v := A)</span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span>    (linearIndepOn_empty K A) (Set.empty_subset (Set.univ : Set (Fin 5)))</span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>  <span class="keyword">have</span> inSpan (i : Fin 5) : A i ∈ span K (A &#x27;&#x27; J) := spanJ ⟨i,Set.mem_univ i,rfl⟩</span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>  <span class="keyword">let</span> m : Fin 5 → Bool := fun i =&gt; decide (i ∉ J)</span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span>  <span class="keyword">let</span> B := M.submatrix id (chosen m)</span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span>  <span class="keyword">have</span> kernel (w : Fin 5 → K) (hz : w ᵥ* B = 0) : w = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span>    <span class="keyword">let</span> u := w ᵥ* M</span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span>    <span class="keyword">have</span> good (i : Fin 5) : u (chosen m i) = 0 := congrFun hz i</span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span>    <span class="keyword">have</span> dotJ (i : Fin 5) (hi : i ∈ J) : u (e i) = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span>      simpa [chosen,m,hi] using good i</span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span>    <span class="keyword">have</span> yoff (i : Fin 5) (hi : i ∉ J) : u (f i) = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span>      simpa [chosen,m,hi] using good i</span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span>    <span class="keyword">let</span> l : (Fin 5 → K) →ₗ[K] K := dotProductBilin K K w</span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span>    <span class="keyword">have</span> sub : span K (A &#x27;&#x27; J) ≤ LinearMap.ker l := <span class="keyword">by</span></span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span>      <span class="keyword">apply</span> span_le.mpr</span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span>      rintro _ ⟨i,hi,rfl⟩</span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span>      <span class="keyword">exact</span> dotJ i hi</span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span>    <span class="keyword">have</span> ez (i : Fin 5) : u (e i) = 0 := sub (inSpan i)</span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span>    <span class="keyword">have</span> allsum : ∑ i : Fin 5, u (f i) • A i = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span>      funext r</span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span>      <span class="keyword">have</span> h := polar_row M iso w r</span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span>      change ∑ i, (u (e i) * M r (f i) + u (f i) * M r (e i)) = 0 at h</span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span>      simpa only [Finset.sum_apply,Pi.smul_apply,smul_eq_mul,Pi.zero_apply,A,ez,zero_mul,zero_add] using h</span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span>    <span class="keyword">have</span> otherSum : ∑ i : {a : Fin 5 // a ∉ J}, u (f i.val) • A i.val = 0 :=</span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span>      Finset.sum_eq_zero (fun i _ =&gt; <span class="keyword">by</span> <span class="keyword">rw</span> [yoff _ i.property, zero_smul])</span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span>    <span class="keyword">have</span> split := Fintype.sum_subtype_add_sum_subtype (fun i : Fin 5 =&gt; i ∈ J) (fun i =&gt; u (f i) • A i)</span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span>    <span class="keyword">rw</span> [otherSum,add_zero,allsum] at split</span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span>    <span class="keyword">have</span> yz (i : Fin 5) : u (f i) = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span>      by_cases hi : i ∈ J</span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span>      · <span class="keyword">exact</span> Fintype.linearIndependent_iff.mp indJ (fun a : J =&gt; u (f a.val)) split ⟨i,hi⟩</span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span>      · <span class="keyword">exact</span> yoff i hi</span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span>    <span class="keyword">have</span> all (a : Fin 10) : u a = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span>      <span class="keyword">have</span> h : a = e (pair a) ∨ a = f (pair a) := <span class="keyword">by</span> fin_cases a &lt;;&gt; decide</span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span>      <span class="keyword">exact</span> h.elim (fun t =&gt; (congrArg u t).trans (ez _)) (fun t =&gt; (congrArg u t).trans (yz _))</span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span>    funext i</span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span>    <span class="keyword">have</span> hv : u (c₀ i) = w i := <span class="keyword">by</span> <span class="keyword">simp</span> [u,Matrix.vecMul,dotProduct,normalized]</span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span>    <span class="keyword">exact</span> hv.symm.trans (all _)</span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span>  <span class="keyword">have</span> bij : Function.Injective B.vecMul := <span class="keyword">by</span></span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span>    <span class="keyword">intro</span> w v eqn</span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span>    <span class="keyword">apply</span> sub_eq_zero.mp</span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span>    <span class="keyword">apply</span> kernel</span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span>    <span class="keyword">exact</span> (B.vecMulLinear.map_sub w v).trans (sub_eq_zero.mpr eqn)</span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span>  <span class="keyword">have</span> unitB : IsUnit B := (Matrix.vecMul_injective_iff_isUnit (A := B)).mp bij</span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span>  refine ⟨m,(Matrix.isUnit_iff_isUnit_det B).mp unitB,?_⟩</span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span>  <span class="keyword">have</span> sp : span K (A &#x27;&#x27; J) = span K (Set.range A) := le_antisymm</span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span>    (span_mono (Set.image_subset_range A J)) (span_le.mpr (<span class="keyword">by</span> rintro _ ⟨i,rfl⟩; <span class="keyword">exact</span> inSpan i))</span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span>  <span class="keyword">have</span> rk : (M.submatrix id e).rank = Fintype.card J := <span class="keyword">by</span></span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span>    <span class="keyword">rw</span> [Matrix.rank_eq_finrank_span_cols]</span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span>    change Module.finrank K (span K (Set.range A)) = _</span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span>    <span class="keyword">rw</span> [←sp,Set.image_eq_range]</span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span>    <span class="keyword">exact</span> finrank_span_eq_card indJ</span></span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a><span>  calc</span></span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a><span>    _ = Fintype.card {i : Fin 5 // i ∉ J} :=</span></span>
+<span class="line" id="L91"><a class="ln" href="#L91">91</a><span>      (Fintype.card_of_subtype (Finset.univ.filter (fun i =&gt; m i = true)) (fun i =&gt; <span class="keyword">by</span> <span class="keyword">simp</span> [m])).symm</span></span>
+<span class="line" id="L92"><a class="ln" href="#L92">92</a><span>    _ = 5 - Fintype.card J := <span class="keyword">by</span> <span class="keyword">rw</span> [Fintype.card_subtype_compl,Fintype.card_fin]</span></span>
+<span class="line" id="L93"><a class="ln" href="#L93">93</a><span>    _ = oppositeNullity M := congrArg (5 - ·) rk.symm</span></span>
+<span class="line" id="L94"><a class="ln" href="#L94">94</a><span></span></span>
+<span class="line" id="L95"><a class="ln" href="#L95">95</a><span><span class="keyword">end</span> FanoThreefolds.PanelE.GenusSeven.Orthogonal</span></span></code></pre></main></body></html>
