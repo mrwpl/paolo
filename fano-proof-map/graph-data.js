@@ -3,9 +3,9 @@ window.FANO_GRAPH = {
   "meta": {
     "title": "The rank-one Fano proof map",
     "scope": "A curated mathematical roadmap toward the 17 deformation families of smooth complex Fano threefolds with numerical Picard number one.",
-    "snapshot": "2026-12-12T13:06:40.383732+00:00 · accepted source snapshot",
-    "checkpoint": "38606580a3df2b2ac30e72e26728329ca1eca16c",
-    "updatedAt": "2026-12-12T13:06:40.383732+00:00",
+    "snapshot": "2026-12-12T18:22:41.612555+00:00 · accepted source snapshot",
+    "checkpoint": "c249cc95c04476d3b8322940c4824ba9e2debece",
+    "updatedAt": "2026-12-12T18:22:41.612555+00:00",
     "fieldScope": "Final classification over ℂ. Many verified local algebraic theorems hold over algebraically closed fields of characteristic zero at arbitrary Lean universe u; the regular-pair cancellation and chart theorem hold over any field.",
     "versionPins": {
       "Lean": "v4.35.0",
@@ -4341,7 +4341,7 @@ window.FANO_GRAPH = {
         }
       ],
       "caveats": [
-        "This is the supplied smooth-model theorem. Nonempty parameter existence, intrinsic recognition and connected deformation-family classification remain separate open obligations. Historical checks reuse pinned cached dependencies; no fresh downloaded-source rebuild is claimed."
+        "This is the supplied smooth-model theorem. Nonempty parameter existence is verified separately at g7-existence. Intrinsic recognition and connected deformation-family classification remain open. Historical checks reuse pinned cached dependencies; no fresh downloaded-source rebuild is claimed."
       ],
       "dependencies": [],
       "alternativeDependencies": []
@@ -4393,37 +4393,34 @@ window.FANO_GRAPH = {
     {
       "id": "g7-existence",
       "title": "g=7: nonempty smooth model locus",
-      "statement": "There is a nonempty parameter locus of admissible smooth genus-7 models with the stated rank-one Fano invariants.",
+      "statement": "Over every original algebraically closed characteristic-zero field, the actual affine 112-coefficient space of seven half-spin hyperplanes contains an open with an original-field rational tuple. Every stated geometric tuple in the open gives seven independent forms, a nonempty smooth three-dimensional Cartan spinor section and its full polarized genus-seven invariants.",
       "hypotheses": [
-        "Ground field ℂ; the corresponding model and its admissibility conditions."
+        "Original algebraically closed characteristic-zero field k, at arbitrary Lean universe u.",
+        "The actual coefficient scheme Spec k[cᵢⱼ], with 7 × 16 = 112 coefficients and literal Cartan spinor fibres.",
+        "Geometric-point conclusion for the stated algebraically closed characteristic-zero extension fields at the retained universe."
       ],
-      "conclusion": "There is a nonempty parameter locus of admissible smooth genus-7 models with the stated rank-one Fano invariants.",
-      "status": "planned",
-      "origin": "unassigned",
+      "conclusion": "Over every original algebraically closed characteristic-zero field, the actual affine 112-coefficient space of seven half-spin hyperplanes contains an open with an original-field rational tuple. Every stated geometric tuple in the open gives seven independent forms, a nonempty smooth three-dimensional Cartan spinor section and its full polarized genus-seven invariants.",
+      "status": "verified",
+      "origin": "project",
       "panels": [
         "E",
         "F"
       ],
       "family": "index1",
-      "details": "Existence is separate from universal recognition and from showing all presentations lie in one deformation class.",
-      "leanDeclarations": [],
+      "details": "Universal coefficient forms specialize to the literal Cartan intersections. Relative Jacobian minors define local smooth charts; properness removes the image of their bad complement. Regular coordinate-row shortening supplies a smooth witness, coefficient minors impose independence, and projective intersection ensures nonemptiness. The supplied-model theorem gives the full anticanonical, Picard and numerical package.",
+      "leanDeclarations": [
+        "FanoThreefolds.PanelE.GenusSeven.Existence.genusSevenExistenceStatement_proved",
+        "FanoThreefolds.PanelE.GenusSeven.Existence.genusSevenExistence_public_expanded"
+      ],
       "evidence": [
         {
-          "label": "Project source and documentation records retained locally.",
-          "kind": "source"
-        },
-        {
-          "label": "De Biase–Fatighenti–Tanturri, Fano 3-folds from homogeneous vector bundles over Grassmannians",
-          "url": "https://arxiv.org/abs/2009.13382",
-          "kind": "literature"
-        },
-        {
-          "label": "Bayer–Kuznetsov–Macrì, Mukai models of Fano varieties",
-          "url": "https://arxiv.org/abs/2501.16157",
-          "kind": "literature"
+          "kind": "verification",
+          "label": "Accepted c249cc9 on 12 December 2026: 105 normal closure checks, public-root build, named/expanded arbitrary-universe statements and separate direct public audit passed. Both transitive axiom inventories use only the standard three."
         }
       ],
-      "caveats": [],
+      "caveats": [
+        "This proves parameter existence and the invariant-bearing geometric fibres. Intrinsic recognition and connected deformation-family classification remain separate open obligations. Historical checks reuse cached pinned dependencies; no fresh downloaded-release build is claimed."
+      ],
       "dependencies": [
         "g7-construction"
       ],
