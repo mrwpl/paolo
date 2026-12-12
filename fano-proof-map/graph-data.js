@@ -3,9 +3,9 @@ window.FANO_GRAPH = {
   "meta": {
     "title": "The rank-one Fano proof map",
     "scope": "A curated mathematical roadmap toward the 17 deformation families of smooth complex Fano threefolds with numerical Picard number one.",
-    "snapshot": "2026-12-11T03:14:21.125127+00:00 · accepted source snapshot",
-    "checkpoint": "be2b6b90928239c41d7eafdfc82b03eca9640a44",
-    "updatedAt": "2026-12-11T03:14:21.125127+00:00",
+    "snapshot": "2026-12-12T13:06:40.383732+00:00 · accepted source snapshot",
+    "checkpoint": "38606580a3df2b2ac30e72e26728329ca1eca16c",
+    "updatedAt": "2026-12-12T13:06:40.383732+00:00",
     "fieldScope": "Final classification over ℂ. Many verified local algebraic theorems hold over algebraically closed fields of characteristic zero at arbitrary Lean universe u; the regular-pair cancellation and chart theorem hold over any field.",
     "versionPins": {
       "Lean": "v4.35.0",
@@ -4315,36 +4315,34 @@ window.FANO_GRAPH = {
     {
       "id": "g7-construction",
       "title": "g=7: Spinor linear section invariants",
-      "statement": "An admissible smooth model of the following form: a smooth section of OGr₊(5,10)⊂ℙ¹⁵ by ℙ⁸ has primitive −K=H, H³=12, Pic=ℤ[H] and ρ=1.",
+      "statement": "Every supplied smooth expected-dimensional seven-hyperplane section of the split spinor tenfold OGr₊(5,10) ⊂ P15 over the original algebraically closed characteristic-zero field is projective integral, with canonical O(−1), ample anticanonical hyperplane H, H³ = (−K)³ = 12, Pic = Z[H], numerical Picard number one, exact index one and genus seven.",
       "hypotheses": [
-        "Ground field ℂ; an admissible expected-dimensional smooth model in the indicated presentation is supplied."
+        "Original algebraically closed characteristic-zero field k, at arbitrary Lean universe u.",
+        "The literal ten-Cartan-quadric scheme, identified with the positive component of the split orthogonal Grassmannian in its half-spin embedding.",
+        "Seven hyperplanes with supplied smooth scheme-theoretic cut of dimension three."
       ],
-      "conclusion": "An admissible smooth model of the following form: a smooth section of OGr₊(5,10)⊂ℙ¹⁵ by ℙ⁸ has primitive −K=H, H³=12, Pic=ℤ[H] and ρ=1.",
-      "status": "planned",
-      "origin": "unassigned",
+      "conclusion": "Every supplied smooth expected-dimensional seven-hyperplane section of the split spinor tenfold OGr₊(5,10) ⊂ P15 over the original algebraically closed characteristic-zero field is projective integral, with canonical O(−1), ample anticanonical hyperplane H, H³ = (−K)³ = 12, Pic = Z[H], numerical Picard number one, exact index one and genus seven.",
+      "status": "verified",
+      "origin": "project",
       "panels": [
         "E"
       ],
       "family": "index1",
-      "details": "Construction includes actual scheme, polarization, canonical bundle, intersection degree and Picard generator comparisons. The exact admissibility predicate is still to be formalised.",
-      "leanDeclarations": [],
+      "details": "Sixteen polynomial affine charts identify the actual spinor tenfold. The integral hyperplane boundary generates its Picard group; chart volume transitions compute canonical O(−8). An explicit finite étale ten-hyperplane slice has length twelve. Recombined smooth flags transfer degree, adjunction and Picard restriction to the supplied threefold. The positive-component comparison is checked for actual families over test schemes, as well as field charts.",
+      "leanDeclarations": [
+        "FanoThreefolds.PanelE.GenusSeven.genusSevenConstructionStatement_proved",
+        "FanoThreefolds.PanelE.GenusSeven.genusSevenConstruction_public_expanded",
+        "FanoThreefolds.PanelE.GenusSeven.Orthogonal.spinorIdeal_identifies_positive_orthogonal_grassmannian"
+      ],
       "evidence": [
         {
-          "label": "Project source and documentation records retained locally.",
-          "kind": "source"
-        },
-        {
-          "label": "De Biase–Fatighenti–Tanturri, Fano 3-folds from homogeneous vector bundles over Grassmannians",
-          "url": "https://arxiv.org/abs/2009.13382",
-          "kind": "literature"
-        },
-        {
-          "label": "Bayer–Kuznetsov–Macrì, Mukai models of Fano varieties",
-          "url": "https://arxiv.org/abs/2501.16157",
-          "kind": "literature"
+          "kind": "verification",
+          "label": "Accepted source 3860658: 100 selected closure checks, canonical public-root build, named/expanded arbitrary-universe statements and separate direct Lean public audit passed on 12 December 2026. Three matching standard-only axiom inventories."
         }
       ],
-      "caveats": [],
+      "caveats": [
+        "This is the supplied smooth-model theorem. Nonempty parameter existence, intrinsic recognition and connected deformation-family classification remain separate open obligations. Historical checks reuse pinned cached dependencies; no fresh downloaded-source rebuild is claimed."
+      ],
       "dependencies": [],
       "alternativeDependencies": []
     },
