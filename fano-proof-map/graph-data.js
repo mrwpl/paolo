@@ -3,9 +3,9 @@ window.FANO_GRAPH = {
   "meta": {
     "title": "The rank-one Fano proof map",
     "scope": "A curated mathematical roadmap toward the 17 deformation families of smooth complex Fano threefolds with numerical Picard number one.",
-    "snapshot": "2026-12-12T18:22:41.612555+00:00 · accepted source snapshot",
-    "checkpoint": "c249cc95c04476d3b8322940c4824ba9e2debece",
-    "updatedAt": "2026-12-12T18:22:41.612555+00:00",
+    "snapshot": "2026-12-13T09:47:54.343602+00:00 · accepted source snapshot",
+    "checkpoint": "dc551c0bfcc1f45c9861b4e27840ab7858318628",
+    "updatedAt": "2026-12-13T09:47:54.343602+00:00",
     "fieldScope": "Final classification over ℂ. Many verified local algebraic theorems hold over algebraically closed fields of characteristic zero at arbitrary Lean universe u; the regular-pair cancellation and chart theorem hold over any field.",
     "versionPins": {
       "Lean": "v4.35.0",
@@ -4188,39 +4188,40 @@ window.FANO_GRAPH = {
     {
       "id": "g6-construction",
       "title": "g=6: Gushel–Mukai threefold invariants",
-      "statement": "An admissible smooth model of the following form: an admissible quadric section of a linear section of the cone over Gr(2,5) has primitive −K=H, H³=10, Pic=ℤ[H] and ρ=1.",
+      "statement": "Every supplied smooth expected-dimensional quadric section of a three-hyperplane section of the cone over Gr(2,5), in both ordinary and special cases, is projective integral with canonical O(−1), ample anticanonical hyperplane H, H³ = (−K)³ = 10, Pic = Z[H], numerical Picard number one, exact integral index one and genus six.",
       "hypotheses": [
-        "Ground field ℂ; an admissible expected-dimensional smooth model in the indicated presentation is supplied."
+        "Original algebraically closed characteristic-zero field k, at arbitrary Lean universe u.",
+        "A supplied closed immersion into P¹⁰ with kernel equal to the literal cone intersection with three independent linear forms and an actual section of the restricted O(2).",
+        "The supplied scheme is smooth of dimension three. The linear space may contain the cone vertex or avoid it; both cases are included."
       ],
-      "conclusion": "An admissible smooth model of the following form: an admissible quadric section of a linear section of the cone over Gr(2,5) has primitive −K=H, H³=10, Pic=ℤ[H] and ρ=1.",
-      "status": "planned",
-      "origin": "unassigned",
+      "conclusion": "Every supplied smooth expected-dimensional quadric section of a three-hyperplane section of the cone over Gr(2,5), in both ordinary and special cases, is projective integral with canonical O(−1), ample anticanonical hyperplane H, H³ = (−K)³ = 10, Pic = Z[H], numerical Picard number one, exact integral index one and genus six.",
+      "status": "verified",
+      "origin": "project",
       "panels": [
         "E"
       ],
       "family": "index1",
-      "details": "Construction includes actual scheme, polarization, canonical bundle, intersection degree and Picard generator comparisons. The exact admissibility predicate is still to be formalised.",
-      "leanDeclarations": [],
+      "details": "The actual source and all polarization comparisons are retained over the original field. The ordinary branch projects to a mixed Grassmannian quadric section and extends its fixed pencil to a smooth net. The special branch constructs a finite flat rank-two cover of the degree-five direction threefold, with the actual hyperplane pushforward splitting, branch and ramification comparisons. Cohomology reflection identifies the canonical line. Ramification restriction and the norm show that twice each Picard class is pulled back; the integral cube ten then gives the genuine Picard generator and exact index.",
+      "leanDeclarations": [
+        "FanoThreefolds.PanelE.GenusSix.genusSixConstructionStatement_proved",
+        "FanoThreefolds.PanelE.GenusSix.genusSixConstruction_public_expanded"
+      ],
       "evidence": [
         {
-          "label": "Project source and documentation records retained locally.",
-          "kind": "source"
-        },
-        {
-          "label": "De Biase–Fatighenti–Tanturri, Fano 3-folds from homogeneous vector bundles over Grassmannians",
-          "url": "https://arxiv.org/abs/2009.13382",
-          "kind": "literature"
-        },
-        {
-          "label": "Bayer–Kuznetsov–Macrì, Mukai models of Fano varieties",
-          "url": "https://arxiv.org/abs/2501.16157",
-          "kind": "literature"
+          "kind": "verification",
+          "label": "Accepted dc551c0 on 13 December 2026: all 83 normal module checks, public-library build, named and independently expanded arbitrary-universe public audit and separate direct Lean audit passed. Both endpoint inventories use only propext, Classical.choice and Quot.sound."
         }
       ],
       "caveats": [
-        "Admissibility must include ordinary and special Gushel–Mukai members."
+        "This is the supplied-model theorem for both ordinary and special presentations. Nonempty coefficient loci, recognition of every intrinsic genus-six input and connected deformation-family classification remain separate open obligations.",
+        "Recorded checks reused pinned cached dependencies. No fresh downloaded-release rebuild, Linux comparator or independently implemented proof-kernel check is claimed."
       ],
-      "dependencies": [],
+      "dependencies": [
+        "d5-construction",
+        "adjunction-interface",
+        "picard-numerical",
+        "mathlib-linear"
+      ],
       "alternativeDependencies": []
     },
     {
