@@ -4,7 +4,7 @@ window.FANO_GRAPH = {
     "title": "The rank-one Fano proof map",
     "scope": "A curated mathematical roadmap toward the 17 deformation families of smooth complex Fano threefolds with numerical Picard number one.",
     "snapshot": "2026-12-13T09:47:54.343602+00:00 · accepted source snapshot",
-    "checkpoint": "dc551c0bfcc1f45c9861b4e27840ab7858318628",
+    "checkpoint": "2e10948700d1e7b77f85115b1f40a4349c252c8f",
     "updatedAt": "2026-12-13T09:47:54.343602+00:00",
     "fieldScope": "Final classification over ℂ. Many verified local algebraic theorems hold over algebraically closed fields of characteristic zero at arbitrary Lean universe u; the regular-pair cancellation and chart theorem hold over any field.",
     "versionPins": {
@@ -4213,7 +4213,7 @@ window.FANO_GRAPH = {
         }
       ],
       "caveats": [
-        "This is the supplied-model theorem for both ordinary and special presentations. Nonempty coefficient loci, recognition of every intrinsic genus-six input and connected deformation-family classification remain separate open obligations.",
+        "The supplied-model theorem and nonempty ordinary/special coefficient loci are verified in separate boxes. Intrinsic genus-six recognition and connected deformation-family classification remain open.",
         "Recorded checks reused pinned cached dependencies. No fresh downloaded-release rebuild, Linux comparator or independently implemented proof-kernel check is claimed."
       ],
       "dependencies": [
@@ -4275,38 +4275,34 @@ window.FANO_GRAPH = {
     {
       "id": "g6-existence",
       "title": "g=6: nonempty smooth model locus",
-      "statement": "There is a nonempty parameter locus of admissible smooth genus-6 models with the stated rank-one Fano invariants.",
+      "statement": "The actual 99-parameter ordinary and 96-parameter special Gushel–Mukai coefficient spaces have nonempty open subsets with rational points over every original algebraically closed characteristic-zero field. Every geometric point in these opens gives a smooth genus-six threefold with the required vertex position and full polarized rank-one Fano invariants.",
       "hypotheses": [
-        "Ground field ℂ; the corresponding model and its admissibility conditions."
+        "Original algebraically closed characteristic-zero field k at arbitrary Lean universe u.",
+        "The literal affine coefficient schemes of dimensions 99 and 96 for ordinary and special models, respectively.",
+        "Every algebraically closed field extension K/k and every geometric coefficient tuple in the specified open subset are covered."
       ],
-      "conclusion": "There is a nonempty parameter locus of admissible smooth genus-6 models with the stated rank-one Fano invariants.",
-      "status": "planned",
-      "origin": "unassigned",
+      "conclusion": "The actual 99-parameter ordinary and 96-parameter special Gushel–Mukai coefficient spaces have nonempty open subsets with rational points over every original algebraically closed characteristic-zero field. Every geometric point in these opens gives a smooth genus-six threefold with the required vertex position and full polarized rank-one Fano invariants.",
+      "status": "verified",
+      "origin": "project",
       "panels": [
         "E",
         "F"
       ],
       "family": "index1",
-      "details": "Existence is separate from universal recognition and from showing all presentations lie in one deformation class.",
-      "leanDeclarations": [],
+      "details": "The proof works on the literal projective cone over Gr(2,5). It uses ten cone charts and coefficient elimination to obtain a dense open where the fibres are geometrically smooth of dimension three. The ordinary locus excludes the vertex from the linear space. The special locus contains the vertex in the linear space but has a nonzero vertex-square coefficient, so the quadric section avoids it. Rational coefficient tuples exist over the original field. The accepted ordinary and special construction theorem then transfers the canonical, anticanonical, Picard, numerical-rank and exact-index package.",
+      "leanDeclarations": [
+        "FanoThreefolds.PanelE.GenusSix.Existence.genusSixExistenceStatement_proved",
+        "FanoThreefolds.PanelE.GenusSix.Existence.genusSixExistence_public_expanded"
+      ],
       "evidence": [
         {
-          "label": "Project source and documentation records retained locally.",
-          "kind": "source"
-        },
-        {
-          "label": "De Biase–Fatighenti–Tanturri, Fano 3-folds from homogeneous vector bundles over Grassmannians",
-          "url": "https://arxiv.org/abs/2009.13382",
-          "kind": "literature"
-        },
-        {
-          "label": "Bayer–Kuznetsov–Macrì, Mukai models of Fano varieties",
-          "url": "https://arxiv.org/abs/2501.16157",
-          "kind": "literature"
+          "kind": "verification",
+          "label": "Accepted 2e10948 on 13 December 2026. Genus-six ordinary and special coefficient-open existence passed 16 source-matched normal task checks, the public-root build, named and independently expanded public audit and separate direct Lean audit on 13 December 2026. Both public inventories are exactly propext, Classical.choice and Quot.sound; all twelve pins are unchanged."
         }
       ],
       "caveats": [
-        "Admissibility must include ordinary and special Gushel–Mukai members."
+        "This proves nonempty parameter opens and the full supplied-model invariant package in both presentations. Recognition of all intrinsic genus-six inputs and connected deformation-family classification remain separate open boxes.",
+        "Saved checks reuse pinned cached upstream dependencies; no new downloaded-release rebuild or independently implemented proof-kernel audit is claimed."
       ],
       "dependencies": [
         "g6-construction"
