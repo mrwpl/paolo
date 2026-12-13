@@ -4,7 +4,7 @@ window.FANO_GRAPH = {
     "title": "The rank-one Fano proof map",
     "scope": "A curated mathematical roadmap toward the 17 deformation families of smooth complex Fano threefolds with numerical Picard number one.",
     "snapshot": "2026-12-13T09:47:54.343602+00:00 · accepted source snapshot",
-    "checkpoint": "2e10948700d1e7b77f85115b1f40a4349c252c8f",
+    "checkpoint": "3409713657f82107dff1c771e70d8405b657c2cb",
     "updatedAt": "2026-12-13T09:47:54.343602+00:00",
     "fieldScope": "Final classification over ℂ. Many verified local algebraic theorems hold over algebraically closed fields of characteristic zero at arbitrary Lean universe u; the regular-pair cancellation and chart theorem hold over any field.",
     "versionPins": {
@@ -4650,37 +4650,39 @@ window.FANO_GRAPH = {
     {
       "id": "g10-construction",
       "title": "g=10: G₂ linear section invariants",
-      "statement": "An admissible smooth model of the following form: a smooth section of the adjoint G₂ variety in ℙ¹³ by ℙ¹¹ has primitive −K=H, H³=18, Pic=ℤ[H] and ρ=1.",
+      "statement": "Every supplied smooth three-dimensional section of the literal split adjoint G₂ model in P¹³ by two independent hyperplanes has canonical O(−1), ample anticanonical hyperplane H, H³ = (−K)³ = 18, Pic = Z[H], numerical Picard number one and exact integral index one, hence genus ten.",
       "hypotheses": [
-        "Ground field ℂ; an admissible expected-dimensional smooth model in the indicated presentation is supplied."
+        "Original algebraically closed characteristic-zero field k at arbitrary Lean universe u.",
+        "A supplied closed immersion X into P¹³ over k whose actual kernel is the literal split adjoint G₂ section ideal for two linearly independent hyperplanes.",
+        "The supplied structure morphism is smooth and X has dimension three."
       ],
-      "conclusion": "An admissible smooth model of the following form: a smooth section of the adjoint G₂ variety in ℙ¹³ by ℙ¹¹ has primitive −K=H, H³=18, Pic=ℤ[H] and ρ=1.",
-      "status": "planned",
-      "origin": "unassigned",
+      "conclusion": "Every supplied smooth three-dimensional section of the literal split adjoint G₂ model in P¹³ by two independent hyperplanes has canonical O(−1), ample anticanonical hyperplane H, H³ = (−K)³ = 18, Pic = Z[H], numerical Picard number one and exact integral index one, hence genus ten.",
+      "status": "verified",
+      "origin": "project",
       "panels": [
         "E"
       ],
       "family": "index1",
-      "details": "Construction includes actual scheme, polarization, canonical bundle, intersection degree and Picard generator comparisons. The exact admissibility predicate is still to be formalised.",
-      "leanDeclarations": [],
+      "details": "The scheme is defined by the split contraction and its literal Pfaffian equations, followed by the supplied two hyperplanes. The proof compares the actual supplied scheme, structure morphism and polarization with that section over the original field, proves the ambient chart and smooth-flag geometry, and transfers canonical, Picard and degree comparisons to the supplied smooth expected-dimensional section.",
+      "leanDeclarations": [
+        "FanoThreefolds.PanelE.GenusTen.genusTenConstructionStatement_proved",
+        "FanoThreefolds.PanelE.GenusTen.genusTenConstruction_public_expanded"
+      ],
       "evidence": [
         {
-          "label": "Project source and documentation records retained locally.",
-          "kind": "source"
-        },
-        {
-          "label": "De Biase–Fatighenti–Tanturri, Fano 3-folds from homogeneous vector bundles over Grassmannians",
-          "url": "https://arxiv.org/abs/2009.13382",
-          "kind": "literature"
-        },
-        {
-          "label": "Bayer–Kuznetsov–Macrì, Mukai models of Fano varieties",
-          "url": "https://arxiv.org/abs/2501.16157",
-          "kind": "literature"
+          "kind": "verification",
+          "label": "Accepted 3409713 on 13 December 2026. Genus-ten supplied split adjoint G₂ linear-section construction passed 40 source-matched normal task-module checks, the public-root build, the named and independently expanded arbitrary-universe public audit, and separate direct Lean audit on 13 December 2026. Both public inventories contain exactly propext, Classical.choice and Quot.sound, and all twelve pins are unchanged."
         }
       ],
-      "caveats": [],
-      "dependencies": [],
+      "caveats": [
+        "This is the full supplied-model invariant theorem. Existence of a nonempty parameter locus, intrinsic recognition and connected deformation-family classification are separate open boxes.",
+        "Every final check must have guard exit zero; the earlier interrupted inner Lake success is excluded from acceptance. Historical cached checks do not constitute an artifact-cleared or downloaded-release rebuild."
+      ],
+      "dependencies": [
+        "adjunction-interface",
+        "picard-numerical",
+        "mathlib-linear"
+      ],
       "alternativeDependencies": []
     },
     {
