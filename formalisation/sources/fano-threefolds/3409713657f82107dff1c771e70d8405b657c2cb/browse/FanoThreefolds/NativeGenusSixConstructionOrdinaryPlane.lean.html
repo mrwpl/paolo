@@ -1,0 +1,157 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FanoThreefolds/NativeGenusSixConstructionOrdinaryPlane.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/FanoThreefolds/NativeGenusSixConstructionOrdinaryPlane.lean">Raw source</a></p><h1>FanoThreefolds/NativeGenusSixConstructionOrdinaryPlane.lean</h1><p class="checkpoint">Accepted checkpoint 3409713657f82107dff1c771e70d8405b657c2cb</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> FanoThreefolds.NativeGenusSixConstructionOrdinaryGraph</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span><span class="keyword">import</span> FanoThreefolds.NativeGenusSixConstructionMarkedPoint</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span><span class="keyword">import</span> FanoThreefolds.NativeGenusSixConstructionVertexCoefficient</span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.Divisors.SplitClosedImmersionIdeal</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span></span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory MvPolynomial TopologicalSpace</span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span><span class="keyword">open</span> FanoThreefolds.PanelB.LinearSection</span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span><span class="keyword">open</span> Stacks.AlgebraicGeometry.ProjPolyChart (polyGrading projToSpecCoeff)</span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span></span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span>universe u</span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span></span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelE.GenusSix.Ordinary</span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span></span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span>attribute [local <span class="keyword">instance</span>] MvPolynomial.gradedAlgebra</span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span><span class="keyword">variable</span> {k : Type u} [Field k]</span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span></span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span>/<span class="comment">-- A plane missing the actual affine-chart vertex has a row which solves for X₀. -/</span></span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span><span class="keyword">theorem</span> exists_pivot_of_vertex_not_mem (L : Fin 3 → One k 10)</span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span>    (outside : Vertex.point k ∉ (linearIdeal L).support) :</span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span>    ∃ p : Fin 3, Direction.vertexCoefficient (L p) ≠ 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span>  classical</span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span>  by_contra missing</span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span>  <span class="keyword">apply</span> outside</span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span>  change Vertex.point k ∈ (⨆ i, PanelG.RegularCut.equationIdeal (L i)).support</span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span>  <span class="keyword">rw</span> [Scheme.IdealSheafData.support_iSup, Closeds.mem_iInf]</span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span>  <span class="keyword">intro</span> i</span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span>  <span class="keyword">have</span> vanishes : Direction.vertexCoefficient (L i) = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span>    by_contra h</span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span>    <span class="keyword">exact</span> missing ⟨i, h⟩</span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span>  <span class="keyword">let</span> v := Vertex.point k</span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span>  <span class="keyword">have</span> contained : Ideal.span ((MvPolynomial.X : Fin 11 → MvPolynomial (Fin 11) k) &#x27;&#x27;</span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span>      Set.range (Fin.succ : Fin 10 → Fin 11)) ≤ v.asHomogeneousIdeal.toIdeal := <span class="keyword">by</span></span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span>    <span class="keyword">apply</span> Ideal.span_le.mpr</span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span>    rintro _ ⟨_, ⟨a, rfl⟩, rfl⟩</span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span>    <span class="keyword">exact</span> Coordinates.vertex_direction_mem a</span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>  <span class="keyword">have</span> atVertex : (L i).val ∈ v.asHomogeneousIdeal.toIdeal := contained</span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span>    (Coordinates.mem_direction_ideal_of_pure_coefficient_zero (L i).val (L i).property vanishes)</span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span>  <span class="keyword">have</span> support : ((PanelG.RegularCut.equationIdeal (L i)).support : Set (Vertex.ambient k)) =</span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span>      ((Proj.basicOpen (polyGrading k 10) (L i).val : Set (Vertex.ambient k)))ᶜ :=</span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>    AlgebraicGeometry.ProjectiveSpectrum.Proj.support_zeroScheme_degreeSection_one</span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>      (polyGrading k 10) (MvPolynomial.adjoin_homogeneousSubmodule_one_eq_top (Fin 11) k) (L i)</span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span>  <span class="keyword">exact</span> (Set.ext_iff.mp support v).mpr (fun onOpen =&gt; onOpen atVertex)</span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span></span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span><span class="keyword">noncomputable</span> <span class="keyword">abbrev</span> graph (F : One k 10) :=</span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span>  embedding (graphRows (solvedForm F)) (graphRows_span (solvedForm F))</span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span></span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span><span class="keyword">noncomputable</span> <span class="keyword">abbrev</span> residualRows (L : Fin 3 → One k 10) (p : Fin 3) (i : Fin 2) : One k 9 :=</span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span>  linearPart (graphRows (solvedForm (L p))) (L (p.succAbove i))</span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span></span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span><span class="keyword">noncomputable</span> <span class="keyword">def</span> residualPlane (L : Fin 3 → One k 10) (p : Fin 3) :</span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span>    (AlgebraicGeometry.Proj (polyGrading k 9)).IdealSheafData :=</span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span>  ⨆ i : Fin 2, PanelG.RegularCut.equationIdeal (residualRows L p i)</span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span></span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span><span class="keyword">theorem</span> graph_ideal (F : One k 10) (hc : Direction.vertexCoefficient F ≠ 0) :</span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span>    (graph F).ker = PanelG.RegularCut.equationIdeal F := <span class="keyword">by</span></span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span>  <span class="keyword">let</span> b := graphRows (solvedForm F)</span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span>  <span class="keyword">have</span> kernel : RingHom.ker (substitution b).toRingHom =</span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span>      Ideal.span (Set.range fun _ : Unit =&gt; F.val) := <span class="keyword">by</span></span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span>    <span class="keyword">rw</span> [Set.range_const]</span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span>    <span class="keyword">exact</span> graph_polynomial_kernel F hc</span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span>  change (embedding b (graphRows_span _)).ker = _</span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span>  calc</span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span>    _ = PanelB.LinearSection.equationIdeal 10 1 F := <span class="keyword">by</span></span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span>      simpa only [iSup_const] using embedding_kernel b (graphRows_span _) (fun _ : Unit =&gt; F) kernel</span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span>    _ = PanelG.RegularCut.equationIdeal F := <span class="keyword">by</span></span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span>      unfold PanelB.LinearSection.equationIdeal PanelG.RegularCut.equationIdeal</span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span>      rfl</span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span></span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span>/<span class="comment">-- The five original cone equations restrict on the solved graph to the five</span></span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span>frozen Plücker equations in the original ten directions. -/</span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span><span class="keyword">theorem</span> comap_cone_on_graph (g : One k 9) :</span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span>    (coneIdeal k).comap (embedding (graphRows g) (graphRows_span g)) = PanelB.pluckerIdeal k := <span class="keyword">by</span></span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span>  <span class="keyword">let</span> b := graphRows g</span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span>  <span class="keyword">let</span> a := embedding b (graphRows_span g)</span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span>  change (⨆ i, PanelG.RegularCut.equationIdeal (coneQuadric k i)).comap a =</span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span>    ⨆ i, PanelB.formIdeal k 2 (PanelB.pluckerQuadrics k i)</span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span>  <span class="keyword">rw</span> [(Scheme.IdealSheafData.map_gc a).l_iSup]</span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span>  <span class="keyword">apply</span> iSup_congr</span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span>  <span class="keyword">intro</span> i</span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span>  <span class="keyword">have</span> form : restrictForm b (coneQuadric k i) = PanelB.pluckerQuadrics k i :=</span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span>    Subtype.ext (graph_substitution_directions g (PanelB.pluckerQuadrics k i).val)</span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span>  <span class="keyword">exact</span> (equation_comap b (graphRows_span g) (coneQuadric k i)).trans</span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span>    (congrArg (PanelB.formIdeal k 2) form)</span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span></span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span><span class="keyword">theorem</span> comap_plane_on_graph (L : Fin 3 → One k 10) (p : Fin 3)</span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span>    (hc : Direction.vertexCoefficient (L p) ≠ 0) :</span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span>    (linearIdeal L).comap (graph (L p)) = residualPlane L p := <span class="keyword">by</span></span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span>  <span class="keyword">let</span> a := graph (L p)</span></span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a><span>  <span class="keyword">let</span> E (i : Fin 3) := PanelG.RegularCut.equationIdeal (L i)</span></span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a><span>  <span class="keyword">let</span> R (i : Fin 2) := PanelG.RegularCut.equationIdeal (residualRows L p i)</span></span>
+<span class="line" id="L91"><a class="ln" href="#L91">91</a><span>  <span class="keyword">have</span> pivot : (E p).comap a ≤ ⊥ := <span class="keyword">by</span></span></span>
+<span class="line" id="L92"><a class="ln" href="#L92">92</a><span>    <span class="keyword">have</span> bound := Scheme.IdealSheafData.comap_map_le</span></span>
+<span class="line" id="L93"><a class="ln" href="#L93">93</a><span>      (⊥ : (AlgebraicGeometry.Proj (polyGrading k 9)).IdealSheafData) a</span></span>
+<span class="line" id="L94"><a class="ln" href="#L94">94</a><span>    <span class="keyword">rw</span> [Scheme.IdealSheafData.map_bot] at bound</span></span>
+<span class="line" id="L95"><a class="ln" href="#L95">95</a><span>    <span class="keyword">have</span> same : E p = a.ker := (graph_ideal (L p) hc).symm</span></span>
+<span class="line" id="L96"><a class="ln" href="#L96">96</a><span>    <span class="keyword">exact</span> (Scheme.IdealSheafData.comap_mono a same.le).trans bound</span></span>
+<span class="line" id="L97"><a class="ln" href="#L97">97</a><span>  <span class="keyword">have</span> restrict (i : Fin 2) : (E (p.succAbove i)).comap a = R i :=</span></span>
+<span class="line" id="L98"><a class="ln" href="#L98">98</a><span>    equation_comap (graphRows (solvedForm (L p))) (graphRows_span _) (L (p.succAbove i))</span></span>
+<span class="line" id="L99"><a class="ln" href="#L99">99</a><span>  change (⨆ i, E i).comap a = ⨆ i, R i</span></span>
+<span class="line" id="L100"><a class="ln" href="#L100">100</a><span>  <span class="keyword">rw</span> [(Scheme.IdealSheafData.map_gc a).l_iSup]</span></span>
+<span class="line" id="L101"><a class="ln" href="#L101">101</a><span>  <span class="keyword">apply</span> le_antisymm</span></span>
+<span class="line" id="L102"><a class="ln" href="#L102">102</a><span>  · <span class="keyword">apply</span> iSup_le</span></span>
+<span class="line" id="L103"><a class="ln" href="#L103">103</a><span>    <span class="keyword">intro</span> i</span></span>
+<span class="line" id="L104"><a class="ln" href="#L104">104</a><span>    by_cases eqp : i = p</span></span>
+<span class="line" id="L105"><a class="ln" href="#L105">105</a><span>    · subst i</span></span>
+<span class="line" id="L106"><a class="ln" href="#L106">106</a><span>      <span class="keyword">exact</span> pivot.trans bot_le</span></span>
+<span class="line" id="L107"><a class="ln" href="#L107">107</a><span>    · obtain ⟨r, hr⟩ := Fin.exists_succAbove_eq eqp</span></span>
+<span class="line" id="L108"><a class="ln" href="#L108">108</a><span>      <span class="keyword">rw</span> [← hr, restrict]</span></span>
+<span class="line" id="L109"><a class="ln" href="#L109">109</a><span>      <span class="keyword">exact</span> le_iSup R r</span></span>
+<span class="line" id="L110"><a class="ln" href="#L110">110</a><span>  · <span class="keyword">exact</span> iSup_le fun r =&gt; (restrict r).symm.le.trans</span></span>
+<span class="line" id="L111"><a class="ln" href="#L111">111</a><span>      (le_iSup (fun i =&gt; (E i).comap a) (p.succAbove r))</span></span>
+<span class="line" id="L112"><a class="ln" href="#L112">112</a><span></span></span>
+<span class="line" id="L113"><a class="ln" href="#L113">113</a><span>/<span class="comment">-- Projection from the vertex identifies the supplied plane avoiding it with</span></span></span>
+<span class="line" id="L114"><a class="ln" href="#L114">114</a><span>the two independent residual hyperplanes in P⁹. Its inverse is the graph of</span></span>
+<span class="line" id="L115"><a class="ln" href="#L115">115</a><span>the solved linear form. Both triangles and the <span class="keyword">structure</span> map are recorded. -/</span></span>
+<span class="line" id="L116"><a class="ln" href="#L116">116</a><span><span class="keyword">theorem</span> exists_ordinary_plane_over (L : Fin 3 → One k 10) (ind : LinearIndependent k L)</span></span>
+<span class="line" id="L117"><a class="ln" href="#L117">117</a><span>    (outside : Vertex.point k ∉ (linearIdeal L).support) :</span></span>
+<span class="line" id="L118"><a class="ln" href="#L118">118</a><span>    ∃ p : Fin 3, Direction.vertexCoefficient (L p) ≠ 0 ∧ LinearIndependent k (residualRows L p) ∧</span></span>
+<span class="line" id="L119"><a class="ln" href="#L119">119</a><span>      ∃ e : (residualPlane L p).subscheme ≅ (linearIdeal L).subscheme,</span></span>
+<span class="line" id="L120"><a class="ln" href="#L120">120</a><span>        e.hom ≫ (linearIdeal L).subschemeι = (residualPlane L p).subschemeι ≫ graph (L p) ∧</span></span>
+<span class="line" id="L121"><a class="ln" href="#L121">121</a><span>        (e.inv ≫ (residualPlane L p).subschemeι) ≫ graph (L p) = (linearIdeal L).subschemeι ∧</span></span>
+<span class="line" id="L122"><a class="ln" href="#L122">122</a><span>        e.hom ≫ ((linearIdeal L).subschemeι ≫ projToSpecCoeff k 10) =</span></span>
+<span class="line" id="L123"><a class="ln" href="#L123">123</a><span>          (residualPlane L p).subschemeι ≫ projToSpecCoeff k 9 := <span class="keyword">by</span></span></span>
+<span class="line" id="L124"><a class="ln" href="#L124">124</a><span>  obtain ⟨p, hc⟩ := exists_pivot_of_vertex_not_mem L outside</span></span>
+<span class="line" id="L125"><a class="ln" href="#L125">125</a><span>  <span class="keyword">let</span> I := linearIdeal L</span></span>
+<span class="line" id="L126"><a class="ln" href="#L126">126</a><span>  <span class="keyword">let</span> D := residualPlane L p</span></span>
+<span class="line" id="L127"><a class="ln" href="#L127">127</a><span>  <span class="keyword">let</span> a := graph (L p)</span></span>
+<span class="line" id="L128"><a class="ln" href="#L128">128</a><span>  letI : IsClosedImmersion a := inferInstanceAs</span></span>
+<span class="line" id="L129"><a class="ln" href="#L129">129</a><span>    (IsClosedImmersion (embedding (graphRows (solvedForm (L p))) (graphRows_span _)))</span></span>
+<span class="line" id="L130"><a class="ln" href="#L130">130</a><span>  <span class="keyword">have</span> contained : a.ker ≤ I := (graph_ideal (L p) hc).le.trans</span></span>
+<span class="line" id="L131"><a class="ln" href="#L131">131</a><span>    (le_iSup (fun i =&gt; PanelG.RegularCut.equationIdeal (L i)) p)</span></span>
+<span class="line" id="L132"><a class="ln" href="#L132">132</a><span>  <span class="keyword">have</span> pushed : D.map a = I := calc</span></span>
+<span class="line" id="L133"><a class="ln" href="#L133">133</a><span>    _ = (I.comap a).map a := congrArg (fun J =&gt; Scheme.IdealSheafData.map J a)</span></span>
+<span class="line" id="L134"><a class="ln" href="#L134">134</a><span>      (comap_plane_on_graph L p hc).symm</span></span>
+<span class="line" id="L135"><a class="ln" href="#L135">135</a><span>    _ = I ⊔ a.ker := Stacks.IdealSheaf.map_comap_of_isClosedImmersion a I</span></span>
+<span class="line" id="L136"><a class="ln" href="#L136">136</a><span>    _ = I := sup_eq_left.mpr contained</span></span>
+<span class="line" id="L137"><a class="ln" href="#L137">137</a><span>  <span class="keyword">let</span> m := D.subschemeι ≫ a</span></span>
+<span class="line" id="L138"><a class="ln" href="#L138">138</a><span>  letI : IsClosedImmersion m := inferInstanceAs (IsClosedImmersion (D.subschemeι ≫ a))</span></span>
+<span class="line" id="L139"><a class="ln" href="#L139">139</a><span>  <span class="keyword">have</span> same : I.subschemeι.ker = m.ker := I.ker_subschemeι.trans pushed.symm</span></span>
+<span class="line" id="L140"><a class="ln" href="#L140">140</a><span>  <span class="keyword">let</span> f := IsClosedImmersion.lift I.subschemeι m same.le</span></span>
+<span class="line" id="L141"><a class="ln" href="#L141">141</a><span>  letI : IsIso f := IsClosedImmersion.isIso_lift I.subschemeι m same</span></span>
+<span class="line" id="L142"><a class="ln" href="#L142">142</a><span>  <span class="keyword">let</span> e : D.subscheme ≅ I.subscheme := asIso f</span></span>
+<span class="line" id="L143"><a class="ln" href="#L143">143</a><span>  <span class="keyword">have</span> triangle : e.hom ≫ I.subschemeι = D.subschemeι ≫ a :=</span></span>
+<span class="line" id="L144"><a class="ln" href="#L144">144</a><span>    IsClosedImmersion.lift_fac I.subschemeι m same.le</span></span>
+<span class="line" id="L145"><a class="ln" href="#L145">145</a><span>  refine ⟨p, hc, residual_rows_independent L ind p hc, e, triangle, ?_, ?_⟩</span></span>
+<span class="line" id="L146"><a class="ln" href="#L146">146</a><span>  · calc</span></span>
+<span class="line" id="L147"><a class="ln" href="#L147">147</a><span>      _ = e.inv ≫ (D.subschemeι ≫ a) := Category.assoc _ _ _</span></span>
+<span class="line" id="L148"><a class="ln" href="#L148">148</a><span>      _ = e.inv ≫ (e.hom ≫ I.subschemeι) := congrArg (fun f =&gt; e.inv ≫ f) triangle.symm</span></span>
+<span class="line" id="L149"><a class="ln" href="#L149">149</a><span>      _ = I.subschemeι := e.inv_hom_id_assoc I.subschemeι</span></span>
+<span class="line" id="L150"><a class="ln" href="#L150">150</a><span>  · calc</span></span>
+<span class="line" id="L151"><a class="ln" href="#L151">151</a><span>      _ = (e.hom ≫ I.subschemeι) ≫ projToSpecCoeff k 10 := (Category.assoc _ _ _).symm</span></span>
+<span class="line" id="L152"><a class="ln" href="#L152">152</a><span>      _ = (D.subschemeι ≫ a) ≫ projToSpecCoeff k 10 := congrArg (fun f =&gt; f ≫ projToSpecCoeff k 10) triangle</span></span>
+<span class="line" id="L153"><a class="ln" href="#L153">153</a><span>      _ = D.subschemeι ≫ (a ≫ projToSpecCoeff k 10) := Category.assoc _ _ _</span></span>
+<span class="line" id="L154"><a class="ln" href="#L154">154</a><span>      _ = _ := congrArg (fun f =&gt; D.subschemeι ≫ f)</span></span>
+<span class="line" id="L155"><a class="ln" href="#L155">155</a><span>        (embedding_over (graphRows (solvedForm (L p))) (graphRows_span _))</span></span>
+<span class="line" id="L156"><a class="ln" href="#L156">156</a><span></span></span>
+<span class="line" id="L157"><a class="ln" href="#L157">157</a><span><span class="keyword">end</span> FanoThreefolds.PanelE.GenusSix.Ordinary</span></span></code></pre></main></body></html>

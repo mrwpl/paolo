@@ -1,0 +1,6 @@
+import FanoThreefolds.APIFanoVanishingProof
+universe u
+open FanoThreefolds.PanelG.API20261207
+example : FanoStructureSheafVanishingStatement.{u} := fanoStructureSheafVanishingStatement_proved
+example : ExpandedFanoStructureSheafVanishingStatement.{u} := fanoStructureSheafVanishingStatement_proved
+#print axioms FanoThreefolds.PanelG.API20261207.fanoStructureSheafVanishingStatement_proved
