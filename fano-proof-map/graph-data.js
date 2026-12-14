@@ -3,9 +3,9 @@ window.FANO_GRAPH = {
   "meta": {
     "title": "The rank-one Fano proof map",
     "scope": "A curated mathematical roadmap toward the 17 deformation families of smooth complex Fano threefolds with numerical Picard number one.",
-    "snapshot": "2026-12-14T11:49:39.174044+00:00 · accepted source snapshot",
-    "checkpoint": "dd7761c22f083ec542eac60ad174e26142af2a67",
-    "updatedAt": "2026-12-14T11:49:39.174044+00:00",
+    "snapshot": "2026-12-14T15:43:15.658791+00:00 · accepted source snapshot",
+    "checkpoint": "e4e578a29c26a1dbf4e877d21b39fb3d0d1a32bf",
+    "updatedAt": "2026-12-14T15:43:15.658791+00:00",
     "fieldScope": "Final classification over ℂ. Many verified local algebraic theorems hold over algebraically closed fields of characteristic zero at arbitrary Lean universe u; the regular-pair cancellation and chart theorem hold over any field.",
     "versionPins": {
       "Lean": "v4.35.0",
@@ -53,7 +53,7 @@ window.FANO_GRAPH = {
       "Low-genus actual graded-ring presentations are verified at 917b89b. General Fano structure-sheaf vanishing is now verified without Picard-rank or index assumptions; genus bounds, higher-genus recognition and deformation certificates remain separate.",
       "The general Fano vanishing endpoint passed public-root and independently expanded checks at 7e1ccac; no fresh downloaded-source build or separately implemented kernel check is claimed."
     ],
-    "mainCheckpoint": "All individual genus-six through genus-twelve constructions and their nonempty model loci are verified. Two Panel F workstreams are assigned: aggregation of all seventeen existence labels and comparison of special/ordinary supplied presentations.",
+    "mainCheckpoint": "Every one of the seventeen numerical labels is realized by an actual Fano model, retaining the individual existence certificates. Special/ordinary supplied-model comparison is in public verification; all-branch model-family connectedness is assigned.",
     "bookPdfPages": 149,
     "bookPdfSha256": "b6fa1dc9112ca6403b45d306945660505547f567e7ce967e4e586a09ddbeeba9",
     "workstreamUpdatedAt": "2026-12-13T23:59:17.000503+00:00"
@@ -4985,23 +4985,26 @@ window.FANO_GRAPH = {
     {
       "id": "all-existence",
       "title": "Every one of the 17 labels occurs",
-      "statement": "Nonempty smooth model families exist for all seventeen conventional numerical labels: indices four and three, the five index-two degrees and the ten index-one genera, with actual rank-one Fano schemes and the specified invariants over the original algebraically closed characteristic-zero field at arbitrary universe.",
+      "statement": "Every one of the seventeen conventional numerical labels is realized over each original algebraically closed characteristic-zero field, at arbitrary Lean universe, by an actual smooth projective integral rank-one Fano threefold in the stated model. The theorem retains all seventeen individual existence or nonempty model-family certificates, exact integral index and anticanonical volume r³d, including both genus-six presentation loci.",
       "hypotheses": [
         "Original algebraically closed characteristic-zero field k, at arbitrary Lean universe u."
       ],
-      "conclusion": "Nonempty smooth model families exist for all seventeen conventional numerical labels: indices four and three, the five index-two degrees and the ten index-one genera, with actual rank-one Fano schemes and the specified invariants over the original algebraically closed characteristic-zero field at arbitrary universe.",
-      "status": "in_progress",
+      "conclusion": "Every one of the seventeen conventional numerical labels is realized over each original algebraically closed characteristic-zero field, at arbitrary Lean universe, by an actual smooth projective integral rank-one Fano threefold in the stated model. The theorem retains all seventeen individual existence or nonempty model-family certificates, exact integral index and anticanonical volume r³d, including both genus-six presentation loci.",
+      "status": "verified",
       "origin": "project",
       "panels": [
         "F"
       ],
       "family": "deformation",
-      "details": "Assigned aggregation of the accepted individual constructions and nonempty parameter loci, retaining actual witnesses and family certificates for every label. The full finite-list theorem and its public audits remain to be proved.",
-      "leanDeclarations": [],
+      "details": "The literal seventeen-key list has cardinality seventeen: indices four and three, five index-two degrees and ten index-one genera. The proof constructs the concrete witnesses in projective space, the quadric, weighted sextic, double covers, complete intersections and the six higher-genus section models. Common adapters identify the actual integral anticanonical Picard divisibility, numerical Picard rank and cubic intersection on the original structure morphisms; the same witnesses realize every listed key.",
+      "leanDeclarations": [
+        "FanoThreefolds.PanelF.AllLabelsExistence.allLabelsExistenceStatement_proved",
+        "FanoThreefolds.PanelF.AllLabelsExistence.allLabelsExistence_public_expanded"
+      ],
       "evidence": [
         {
-          "kind": "source",
-          "label": "Assigned workstream, 14 December 2026. The aggregate or family-comparison endpoint is not yet accepted."
+          "kind": "verification",
+          "label": "Accepted at e4e578a on 14 December 2026, 15:43 GMT. All-label existence passed 13 source-matched normal task-module builds, the public-root build, named and independently expanded public audits, transitive standard-three axiom inventories and separate direct Lean replay on 14 December 2026. All twelve dependency pins and 150 pre-existing worktree entries were preserved."
         },
         {
           "label": "Iskovskikh–Prokhorov, Fano Varieties (1999)",
@@ -5010,8 +5013,9 @@ window.FANO_GRAPH = {
         }
       ],
       "caveats": [
-        "Work in progress; the stated endpoint is not yet verified. A workstream label does not assert continuous agent activity.",
-        "No exhaustion of arbitrary rank-one Fano threefolds is claimed."
+        "The theorem proves actual occurrence and retains the existing individual family certificates. It does not assert exhaustion of all rank-one Fanos or connectedness of every model family.",
+        "Different presentations of one numerical branch do not add numerical labels. Genus eleven is absent from the explicit list; nonexistence in genus eleven is a separate theorem.",
+        "The normal build and separate direct audit use the same Lean implementation and cached pinned upstream objects. No independently implemented proof-kernel or Linux comparison is claimed."
       ],
       "dependencies": [
         "p3-construction",
@@ -5078,23 +5082,24 @@ window.FANO_GRAPH = {
     {
       "id": "connected-families",
       "title": "One deformation class per label",
-      "statement": "For every allowed numerical label, any two models in that branch are deformation equivalent through the required smooth proper families.",
+      "statement": "For each of the seventeen allowed numerical labels, any two admissible supplied models in that branch are deformation equivalent through actual smooth proper Fano families over their original algebraically closed characteristic-zero field, at arbitrary universe.",
       "hypotheses": [
-        "All admissible smooth models for one fixed numerical label over ℂ."
+        "Original algebraically closed characteristic-zero field k, at arbitrary Lean universe u.",
+        "Actual admissible supplied models belonging to the same one of the seventeen branches; intrinsic high-genus recognition is not assumed proved."
       ],
-      "conclusion": "For every allowed numerical label, any two models in that branch are deformation equivalent through the required smooth proper families.",
-      "status": "planned",
-      "origin": "unassigned",
+      "conclusion": "For each of the seventeen allowed numerical labels, any two admissible supplied models in that branch are deformation equivalent through actual smooth proper Fano families over their original algebraically closed characteristic-zero field, at arbitrary universe.",
+      "status": "in_progress",
+      "origin": "project",
       "panels": [
         "F"
       ],
       "family": "deformation",
-      "details": "Nonempty open subsets of irreducible parameter spaces help in simple equation cases, but model presentations and special loci require comparison. A generic-model theorem is not enough.",
+      "details": "New assigned workstream following all-label existence and the supplied special/ordinary comparison. Prove connected parameter-family comparisons covering every supplied smooth member, actual rational fibre identifications and the full Fano condition. The continuing comparison receives verification priority; this assignment label does not assert continuous proof-worker activity.",
       "leanDeclarations": [],
       "evidence": [
         {
-          "label": "Project source and documentation records retained locally.",
-          "kind": "source"
+          "kind": "source",
+          "label": "Assigned workstream, 14 December 2026. No accepted all-branch connectedness endpoint is claimed."
         },
         {
           "label": "Iskovskikh–Prokhorov, Fano Varieties (1999)",
@@ -5102,7 +5107,10 @@ window.FANO_GRAPH = {
           "kind": "literature"
         }
       ],
-      "caveats": [],
+      "caveats": [
+        "The all-branch comparison remains unverified. A connected dense existence subopen alone would not cover every supplied member.",
+        "Exhaustion and intrinsic high-genus recognition remain separate tasks."
+      ],
       "dependencies": [
         "deformation-relation",
         "special-family-comparison",
