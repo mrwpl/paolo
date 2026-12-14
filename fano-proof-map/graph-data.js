@@ -3,9 +3,9 @@ window.FANO_GRAPH = {
   "meta": {
     "title": "The rank-one Fano proof map",
     "scope": "A curated mathematical roadmap toward the 17 deformation families of smooth complex Fano threefolds with numerical Picard number one.",
-    "snapshot": "2026-12-14T09:06:03.394540+00:00 · accepted source snapshot",
-    "checkpoint": "a4399edd725cee5c7c7899595232e8cefef6c849",
-    "updatedAt": "2026-12-14T09:06:03.394540+00:00",
+    "snapshot": "2026-12-14T11:49:39.174044+00:00 · accepted source snapshot",
+    "checkpoint": "dd7761c22f083ec542eac60ad174e26142af2a67",
+    "updatedAt": "2026-12-14T11:49:39.174044+00:00",
     "fieldScope": "Final classification over ℂ. Many verified local algebraic theorems hold over algebraically closed fields of characteristic zero at arbitrary Lean universe u; the regular-pair cancellation and chart theorem hold over any field.",
     "versionPins": {
       "Lean": "v4.35.0",
@@ -53,7 +53,7 @@ window.FANO_GRAPH = {
       "Low-genus actual graded-ring presentations are verified at 917b89b. General Fano structure-sheaf vanishing is now verified without Picard-rank or index assumptions; genus bounds, higher-genus recognition and deformation certificates remain separate.",
       "The general Fano vanishing endpoint passed public-root and independently expanded checks at 7e1ccac; no fresh downloaded-source build or separately implemented kernel check is claimed."
     ],
-    "mainCheckpoint": "Genus-six, seven, eight, nine and ten supplied constructions and parameter existence are verified. Genus-twelve construction is verified; its parameter-existence box is in progress.",
+    "mainCheckpoint": "All individual genus-six through genus-twelve constructions and their nonempty model loci are verified. Two Panel F workstreams are assigned: aggregation of all seventeen existence labels and comparison of special/ordinary supplied presentations.",
     "bookPdfPages": 149,
     "bookPdfSha256": "b6fa1dc9112ca6403b45d306945660505547f567e7ce967e4e586a09ddbeeba9",
     "workstreamUpdatedAt": "2026-12-13T23:59:17.000503+00:00"
@@ -4815,7 +4815,7 @@ window.FANO_GRAPH = {
       ],
       "caveats": [
         "The geometric rank-six condition holds for every nonzero net combination after the specified algebraically closed field extensions. Smoothness and dimension three are supplied-model hypotheses.",
-        "Nonempty parameter-locus existence, intrinsic recognition and connected deformation-family classification are separate boxes.",
+        "Nonempty parameter-locus existence is now separately verified. Intrinsic recognition and connected deformation-family classification remain separate boxes.",
         "The public build and direct audit use the same Lean implementation and pinned cached upstream objects. No separate Linux comparator or independently implemented proof kernel is asserted."
       ],
       "dependencies": [],
@@ -4870,25 +4870,27 @@ window.FANO_GRAPH = {
     {
       "id": "g12-existence",
       "title": "g=12: nonempty smooth model locus",
-      "statement": "Construct a nonempty coefficient open of admissible nets of alternating forms on the seven-dimensional space, with a rational tuple over every original algebraically closed characteristic-zero field at arbitrary universe, whose geometric members are nonempty smooth threefolds with the full polarized genus-twelve invariants.",
+      "statement": "Over every original algebraically closed characteristic-zero field at arbitrary Lean universe, the affine 63-dimensional coefficient scheme of three ordered alternating forms on a seven-dimensional space has a nonempty open with an original-field rational witness. Every geometric tuple in this open remains rank-six admissible under further field extension and its common-isotropic Plücker fibre is a nonempty smooth integral Fano threefold with anticanonical hyperplane, cube twenty-two, integral Picard group ℤ[H], numerical Picard number one, exact index one and genus twelve.",
       "hypotheses": [
-        "Original algebraically closed characteristic-zero field k, at arbitrary Lean universe u.",
-        "An actual coefficient parameter scheme for ordered nets; admissibility, smoothness and a rational witness are to be proved."
+        "Original algebraically closed characteristic-zero field k, at arbitrary Lean universe u."
       ],
-      "conclusion": "Construct a nonempty coefficient open of admissible nets of alternating forms on the seven-dimensional space, with a rational tuple over every original algebraically closed characteristic-zero field at arbitrary universe, whose geometric members are nonempty smooth threefolds with the full polarized genus-twelve invariants.",
-      "status": "in_progress",
+      "conclusion": "Over every original algebraically closed characteristic-zero field at arbitrary Lean universe, the affine 63-dimensional coefficient scheme of three ordered alternating forms on a seven-dimensional space has a nonempty open with an original-field rational witness. Every geometric tuple in this open remains rank-six admissible under further field extension and its common-isotropic Plücker fibre is a nonempty smooth integral Fano threefold with anticanonical hyperplane, cube twenty-two, integral Picard group ℤ[H], numerical Picard number one, exact index one and genus twelve.",
+      "status": "verified",
       "origin": "project",
       "panels": [
         "E",
         "F"
       ],
       "family": "index1",
-      "details": "Assigned workstream from the accepted genus-twelve construction. Prepare the literal coefficient model and independently expanded statement, construct a nonempty smooth admissible open and an original-field rational witness, then transfer the complete invariant package to every geometric member. This dated workstream label does not claim that an agent runs continuously.",
-      "leanDeclarations": [],
+      "details": "The literal affine coefficient space has 63 coordinates, recording the independent entries of three alternating seven-by-seven matrices. Rank-locus elimination and the explicit reference minors give an admissible open containing a rational reference tuple. The actual smooth proper family identifies the geometric Plücker fibres and supplies their nonemptiness and dimension three. The accepted supplied-model theorem then gives the full polarized genus-twelve package for every geometric member.",
+      "leanDeclarations": [
+        "FanoThreefolds.PanelE.GenusTwelve.Existence.genusTwelveExistenceStatement_proved",
+        "FanoThreefolds.PanelE.GenusTwelve.Existence.genusTwelveExistence_public_expanded"
+      ],
       "evidence": [
         {
-          "kind": "source",
-          "label": "Assigned workstream, 14 December 2026. No accepted parameter-existence endpoint is claimed."
+          "kind": "verification",
+          "label": "Accepted at dd7761c on 14 December 2026, 11:49 GMT. Genus-twelve parameter existence passed all 12 source-matched normal task-module builds, the public-root build, the named and independently expanded public audit, and a separate direct Lean audit on 14 December 2026. Both endpoint inventories contain exactly propext, Classical.choice and Quot.sound; all twelve pins and 150 pre-existing worktree entries were preserved."
         },
         {
           "label": "De Biase–Fatighenti–Tanturri, Fano 3-folds from homogeneous vector bundles over Grassmannians",
@@ -4902,7 +4904,8 @@ window.FANO_GRAPH = {
         }
       ],
       "caveats": [
-        "The parameter-existence endpoint remains unverified. Intrinsic recognition and connected deformation-family classification remain separate tasks."
+        "This proves a nonempty open of actual smooth models, including an original-field rational witness. Intrinsic recognition, connected deformation-family comparison and exhaustion are separate boxes.",
+        "The public build and separate direct audit use the same Lean implementation and cached pinned upstream objects. No independently implemented proof kernel or Linux comparator is claimed."
       ],
       "dependencies": [
         "g12-construction"
@@ -4982,23 +4985,23 @@ window.FANO_GRAPH = {
     {
       "id": "all-existence",
       "title": "Every one of the 17 labels occurs",
-      "statement": "Nonempty smooth model families exist for indices four and three, the five index-two degrees and the ten index-one genera.",
+      "statement": "Nonempty smooth model families exist for all seventeen conventional numerical labels: indices four and three, the five index-two degrees and the ten index-one genera, with actual rank-one Fano schemes and the specified invariants over the original algebraically closed characteristic-zero field at arbitrary universe.",
       "hypotheses": [
-        "Ground field ℂ; the chosen model-family parameter spaces."
+        "Original algebraically closed characteristic-zero field k, at arbitrary Lean universe u."
       ],
-      "conclusion": "Nonempty smooth model families exist for indices four and three, the five index-two degrees and the ten index-one genera.",
-      "status": "planned",
-      "origin": "unassigned",
+      "conclusion": "Nonempty smooth model families exist for all seventeen conventional numerical labels: indices four and three, the five index-two degrees and the ten index-one genera, with actual rank-one Fano schemes and the specified invariants over the original algebraically closed characteristic-zero field at arbitrary universe.",
+      "status": "in_progress",
+      "origin": "project",
       "panels": [
         "F"
       ],
       "family": "deformation",
-      "details": "Individual construction and nonemptiness certificates must be supplied for every label.",
+      "details": "Assigned aggregation of the accepted individual constructions and nonempty parameter loci, retaining actual witnesses and family certificates for every label. The full finite-list theorem and its public audits remain to be proved.",
       "leanDeclarations": [],
       "evidence": [
         {
-          "label": "Project source and documentation records retained locally.",
-          "kind": "source"
+          "kind": "source",
+          "label": "Assigned workstream, 14 December 2026. The aggregate or family-comparison endpoint is not yet accepted."
         },
         {
           "label": "Iskovskikh–Prokhorov, Fano Varieties (1999)",
@@ -5007,7 +5010,8 @@ window.FANO_GRAPH = {
         }
       ],
       "caveats": [
-        "Degrees four and two supply explicit verified smooth examples, including the full supplied-model invariants. These endpoints do not prove connected parameter families or deformation equivalence."
+        "Work in progress; the stated endpoint is not yet verified. A workstream label does not assert continuous agent activity.",
+        "No exhaustion of arbitrary rank-one Fano threefolds is claimed."
       ],
       "dependencies": [
         "p3-construction",
@@ -5034,23 +5038,24 @@ window.FANO_GRAPH = {
     {
       "id": "special-family-comparison",
       "title": "Connect special and ordinary presentations",
-      "statement": "Show the genus-three double-quadric and quartic presentations, and the ordinary/special genus-six presentations, lie in their respective single deformation branches.",
+      "statement": "Every supplied admissible genus-three quartic or double-quadric model lies in the same genus-three deformation branch; every supplied admissible ordinary or special genus-six Gushel–Mukai model lies in the same genus-six deformation branch, over the original algebraically closed characteristic-zero field at arbitrary universe.",
       "hypotheses": [
-        "Admissible smooth complex models in the genus-three and genus-six branches."
+        "Original algebraically closed characteristic-zero field k, at arbitrary Lean universe u.",
+        "All supplied admissible smooth members of the indicated genus-three or genus-six presentations."
       ],
-      "conclusion": "Show the genus-three double-quadric and quartic presentations, and the ordinary/special genus-six presentations, lie in their respective single deformation branches.",
-      "status": "planned",
-      "origin": "unassigned",
+      "conclusion": "Every supplied admissible genus-three quartic or double-quadric model lies in the same genus-three deformation branch; every supplied admissible ordinary or special genus-six Gushel–Mukai model lies in the same genus-six deformation branch, over the original algebraically closed characteristic-zero field at arbitrary universe.",
+      "status": "in_progress",
+      "origin": "project",
       "panels": [
         "F"
       ],
       "family": "deformation",
-      "details": "This prevents accidentally overcounting special presentations or proving only the generic part of the classification.",
+      "details": "Assigned supplied-model comparison using actual smooth proper Fano families, rational fibre identifications, the accepted genus-three bridge and connected coefficient loci. This is not intrinsic genus-six recognition and does not compare different genera.",
       "leanDeclarations": [],
       "evidence": [
         {
-          "label": "Project source and documentation records retained locally.",
-          "kind": "source"
+          "kind": "source",
+          "label": "Assigned workstream, 14 December 2026. The aggregate or family-comparison endpoint is not yet accepted."
         },
         {
           "label": "Iskovskikh–Prokhorov, Fano Varieties (1999)",
@@ -5058,11 +5063,15 @@ window.FANO_GRAPH = {
           "kind": "literature"
         }
       ],
-      "caveats": [],
+      "caveats": [
+        "Work in progress; the stated endpoint is not yet verified. A workstream label does not assert continuous agent activity.",
+        "No exhaustion of arbitrary rank-one Fano threefolds is claimed."
+      ],
       "dependencies": [
         "deformation-relation",
         "g3-special",
-        "g6-special"
+        "g6-construction",
+        "g6-existence"
       ],
       "alternativeDependencies": []
     },
