@@ -1,0 +1,118 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FanoThreefolds/NativeGenusTwelveExistenceFamilyOpen.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/FanoThreefolds/NativeGenusTwelveExistenceFamilyOpen.lean">Raw source</a></p><h1>FanoThreefolds/NativeGenusTwelveExistenceFamilyOpen.lean</h1><p class="checkpoint">Accepted checkpoint dd7761c22f083ec542eac60ad174e26142af2a67</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> FanoThreefolds.NativeGenusTwelveExistenceCoefficients</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span><span class="keyword">import</span> FanoThreefolds.NativeGenusTwelveConstructionFamilySmooth</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span><span class="keyword">import</span> FanoThreefolds.NativeGenusTwelveConstructionReferenceIntegral</span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span><span class="keyword">import</span> FanoThreefolds.ClaudeGenusEightExistenceUnit06</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span><span class="keyword">import</span> Mathlib.AlgebraicGeometry.Morphisms.UniversallyOpen</span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span></span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory MvPolynomial</span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span><span class="keyword">open</span> FanoThreefolds.PanelE.Claude20261209.GenusEight.Locus</span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span><span class="keyword">open</span> FanoThreefolds.PanelE.API20261208.GenusEight.Jets (Full)</span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span><span class="keyword">open</span> Stacks.AlgebraicGeometry.ProjPolyChart (projToSpecCoeff)</span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span>universe u</span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelE.GenusTwelve.Existence</span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span><span class="keyword">noncomputable</span> section</span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span>attribute [local <span class="keyword">instance</span>] MvPolynomial.gradedAlgebra</span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span></span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span>private <span class="keyword">theorem</span> smooth_range {X B : Scheme.{u}} (g : X ⟶ B) [Smooth g] :</span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span>    IsOpen (Set.range g) := <span class="keyword">by</span></span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span>  <span class="keyword">let</span> op : UniversallyOpen g := UniversallyOpen.of_flat g</span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span>  <span class="keyword">exact</span> g.isOpenMap.isOpen_range</span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span></span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span>/<span class="comment">-- Intersect the complement of the proper image of the bad locus with the</span></span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span><span class="keyword">open</span> image of the smooth locus. This second condition retains nonemptiness. -/</span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span>private <span class="keyword">theorem</span> open_of_witness {X B : Scheme.{u}} (f : X ⟶ B) [IsProper f]</span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span>    [LocallyOfFinitePresentation f] (b : B)</span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span>    (localGood : ∀ x : X, f x = b → ∃ V : X.Opens, x ∈ V ∧</span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span>      SmoothOfRelativeDimension 3 (V.ι ≫ f)) (hit : ∃ x : X, f x = b) :</span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span>    ∃ U : B.Opens, b ∈ U ∧</span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span>      ∀ {K : Type u} [Field K] (p : Spec (.of K) ⟶ B), p (IsLocalRing.closedPoint K) ∈ U →</span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span>        ∀ {Y : Scheme.{u}} (i : Y ⟶ X) (s : Y ⟶ Spec (.of K)),</span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span>          IsPullback i s f p → Nonempty Y ∧ SmoothOfRelativeDimension 3 s := <span class="keyword">by</span></span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span>  <span class="keyword">let</span> D := goodOpen f 3</span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span>  <span class="keyword">let</span> rel : SmoothOfRelativeDimension 3 (D.ι ≫ f) := smoothOfRelativeDimension_goodOpen f 3</span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span>  <span class="keyword">let</span> sm : Smooth (D.ι ≫ f) := SmoothOfRelativeDimension.smooth 3 _</span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span>  <span class="keyword">let</span> image : B.Opens := ⟨Set.range (D.ι ≫ f),smooth_range (D.ι ≫ f)⟩</span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span>  <span class="keyword">have</span> allGood (x : X) (h : f x = b) : x ∈ D := <span class="keyword">by</span></span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>    obtain ⟨V,hV,sm⟩ := localGood x h</span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span>    <span class="keyword">exact</span> mem_goodOpen f 3 sm hV</span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span>  obtain ⟨x,hx⟩ := hit</span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span>  refine ⟨avoidOpen f D ⊓ image, ⟨(mem_avoidOpen_iff f D b).mpr allGood,</span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>    ⟨⟨x,allGood x hx⟩,hx⟩⟩,?_⟩</span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>  <span class="keyword">intro</span> K _ p mem Y i s sq</span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span>  obtain ⟨avoid,⟨y,hy⟩⟩ := mem</span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span>  <span class="keyword">exact</span> ⟨nonempty_of_isPullback_image f D p i s sq ⟨D.ι y,y.2,hy⟩,</span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span>    smoothOfRelativeDimension_of_isPullback_avoid f D 3 p</span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span>      (fun z =&gt; <span class="keyword">by</span> <span class="keyword">rw</span> [Subsingleton.elim z (IsLocalRing.closedPoint K)]; <span class="keyword">exact</span> avoid) i s sq⟩</span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span></span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span><span class="keyword">variable</span> (k : Type u) [Field k]</span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span></span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span>/<span class="comment">-- The Cartesian comparison uses the actual frozen section ideal in the</span></span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span>projective space over K. It holds without surjectivity of evaluation. -/</span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span><span class="keyword">theorem</span> coefficient_fibre {K : Type u} [Field K] [Algebra k K] (a : Index → K) :</span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span>    <span class="keyword">let</span> I := sectionIdeal (netOf a)</span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span>    ∃ g : I.subscheme ⟶ Family.total (universal k),</span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span>      IsPullback g (I.subschemeι ≫ projToSpecCoeff K orderedDimension)</span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span>        (Family.project (universal k)) (coefficientPoint k a) := <span class="keyword">by</span></span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span>  <span class="keyword">let</span> I := sectionIdeal (netOf a)</span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span>  <span class="keyword">let</span> φ := eval₂Hom (algebraMap k K) a</span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span>  <span class="keyword">have</span> ker : I.subschemeι.ker = familyIdeal (mapNet φ (universal k)) := <span class="keyword">by</span></span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span>    dsimp only [φ]</span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span>    <span class="keyword">rw</span> [Scheme.IdealSheafData.ker_subschemeι,specialize,familyIdeal_eq]</span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span>  obtain ⟨g,sq,_⟩ := Family.fibre (universal k) φ I.subschemeι ker</span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span>  <span class="keyword">exact</span> ⟨g,sq⟩</span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span></span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span><span class="keyword">variable</span> [IsAlgClosed k] [CharZero k]</span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span></span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span>private <span class="keyword">theorem</span> reference_good (x : Family.total (universal k))</span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span>    (hx : Family.project (universal k) x =</span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span>      coefficientPoint k (referenceTuple k) (IsLocalRing.closedPoint k)) :</span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span>    ∃ V : (Family.total (universal k)).Opens, x ∈ V ∧</span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span>      SmoothOfRelativeDimension 3 (V.ι ≫ Family.project (universal k)) := <span class="keyword">by</span></span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span>  <span class="keyword">let</span> φ := eval₂Hom (algebraMap k k) (referenceTuple k)</span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span>  <span class="keyword">have</span> onto : Function.Surjective φ :=</span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span>    fun y =&gt; ⟨C y,eval₂Hom_C (algebraMap k k) (referenceTuple k) y⟩</span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span>  <span class="keyword">let</span> rel := Reference.smooth_three k</span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span>  <span class="keyword">let</span> sm := SmoothOfRelativeDimension.smooth 3 (Reference.structureMap k)</span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span>  <span class="keyword">have</span> full : ∀ c, Full (equations (mapNet φ (universal k)) c) := <span class="keyword">by</span></span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span>    dsimp only [φ]</span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span>    <span class="keyword">rw</span> [specialize,netOf_referenceTuple]</span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span>    <span class="keyword">exact</span> full_of_supplied (Reference.inclusion k) (Reference.net k)</span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span>      ((Reference.memberKer k).trans (familyIdeal_eq _)) (Reference.dimension k).le</span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span>  <span class="keyword">exact</span> Family.smooth_near (universal k) φ onto full x hx</span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span></span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span>omit [IsAlgClosed k] in</span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span>private <span class="keyword">theorem</span> reference_hit :</span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span>    ∃ x : Family.total (universal k), Family.project (universal k) x =</span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span>      coefficientPoint k (referenceTuple k) (IsLocalRing.closedPoint k) := <span class="keyword">by</span></span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span>  <span class="keyword">let</span> φ := eval₂Hom (algebraMap k k) (referenceTuple k)</span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span>  <span class="keyword">have</span> ker : (Reference.inclusion k).ker = familyIdeal (mapNet φ (universal k)) := <span class="keyword">by</span></span></span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a><span>    dsimp only [φ]</span></span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a><span>    <span class="keyword">rw</span> [specialize,netOf_referenceTuple]</span></span>
+<span class="line" id="L91"><a class="ln" href="#L91">91</a><span>    <span class="keyword">exact</span> Reference.memberKer k</span></span>
+<span class="line" id="L92"><a class="ln" href="#L92">92</a><span>  obtain ⟨g,sq,_⟩ := Family.fibre (universal k) φ (Reference.inclusion k) ker</span></span>
+<span class="line" id="L93"><a class="ln" href="#L93">93</a><span>  obtain ⟨z,_⟩ := Reference.common_point k</span></span>
+<span class="line" id="L94"><a class="ln" href="#L94">94</a><span>  refine ⟨g z,?_⟩</span></span>
+<span class="line" id="L95"><a class="ln" href="#L95">95</a><span>  change Family.project (universal k) (g z) = Family.changeBase φ (IsLocalRing.closedPoint k)</span></span>
+<span class="line" id="L96"><a class="ln" href="#L96">96</a><span>  <span class="keyword">rw</span> [← Scheme.Hom.comp_apply,sq.w,Scheme.Hom.comp_apply]</span></span>
+<span class="line" id="L97"><a class="ln" href="#L97">97</a><span>  <span class="keyword">exact</span> congrArg (Family.changeBase φ) (Subsingleton.elim _ _)</span></span>
+<span class="line" id="L98"><a class="ln" href="#L98">98</a><span></span></span>
+<span class="line" id="L99"><a class="ln" href="#L99">99</a><span>/<span class="comment">-- A neighbourhood of the explicit tuple, valid over every extension. -/</span></span></span>
+<span class="line" id="L100"><a class="ln" href="#L100">100</a><span><span class="keyword">theorem</span> smooth_open :</span></span>
+<span class="line" id="L101"><a class="ln" href="#L101">101</a><span>    ∃ U : (Space k).Opens, coefficientPoint k (referenceTuple k) (IsLocalRing.closedPoint k) ∈ U ∧</span></span>
+<span class="line" id="L102"><a class="ln" href="#L102">102</a><span>      ∀ (K : Type u) [Field K] [Algebra k K] (a : Index → K),</span></span>
+<span class="line" id="L103"><a class="ln" href="#L103">103</a><span>        coefficientPoint k a (IsLocalRing.closedPoint K) ∈ U →</span></span>
+<span class="line" id="L104"><a class="ln" href="#L104">104</a><span>        <span class="keyword">let</span> I := sectionIdeal (netOf a)</span></span>
+<span class="line" id="L105"><a class="ln" href="#L105">105</a><span>        Nonempty I.subscheme ∧</span></span>
+<span class="line" id="L106"><a class="ln" href="#L106">106</a><span>          SmoothOfRelativeDimension 3 (I.subschemeι ≫ projToSpecCoeff K orderedDimension) := <span class="keyword">by</span></span></span>
+<span class="line" id="L107"><a class="ln" href="#L107">107</a><span>  <span class="keyword">let</span> proper := Family.proper (universal k)</span></span>
+<span class="line" id="L108"><a class="ln" href="#L108">108</a><span>  <span class="keyword">let</span> presentation := Family.presentation (universal k)</span></span>
+<span class="line" id="L109"><a class="ln" href="#L109">109</a><span>  obtain ⟨U,mem,good⟩ := open_of_witness (Family.project (universal k))</span></span>
+<span class="line" id="L110"><a class="ln" href="#L110">110</a><span>    (coefficientPoint k (referenceTuple k) (IsLocalRing.closedPoint k))</span></span>
+<span class="line" id="L111"><a class="ln" href="#L111">111</a><span>    (reference_good k) (reference_hit k)</span></span>
+<span class="line" id="L112"><a class="ln" href="#L112">112</a><span>  refine ⟨U,mem,?_⟩</span></span>
+<span class="line" id="L113"><a class="ln" href="#L113">113</a><span>  <span class="keyword">intro</span> K _ _ a inside</span></span>
+<span class="line" id="L114"><a class="ln" href="#L114">114</a><span>  obtain ⟨g,sq⟩ := coefficient_fibre k a</span></span>
+<span class="line" id="L115"><a class="ln" href="#L115">115</a><span>  <span class="keyword">exact</span> good (coefficientPoint k a) inside g _ sq</span></span>
+<span class="line" id="L116"><a class="ln" href="#L116">116</a><span></span></span>
+<span class="line" id="L117"><a class="ln" href="#L117">117</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L118"><a class="ln" href="#L118">118</a><span><span class="keyword">end</span> FanoThreefolds.PanelE.GenusTwelve.Existence</span></span></code></pre></main></body></html>
