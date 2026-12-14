@@ -3,9 +3,9 @@ window.FANO_GRAPH = {
   "meta": {
     "title": "The rank-one Fano proof map",
     "scope": "A curated mathematical roadmap toward the 17 deformation families of smooth complex Fano threefolds with numerical Picard number one.",
-    "snapshot": "2026-12-13T21:12:18.524420+00:00 · accepted source snapshot",
-    "checkpoint": "3409713657f82107dff1c771e70d8405b657c2cb",
-    "updatedAt": "2026-12-13T21:12:18.524420+00:00",
+    "snapshot": "2026-12-14T02:03:51.589992+00:00 · accepted source snapshot",
+    "checkpoint": "0758ca0c477124ced2ad49886f4765b9125128a8",
+    "updatedAt": "2026-12-14T02:03:51.589992+00:00",
     "fieldScope": "Final classification over ℂ. Many verified local algebraic theorems hold over algebraically closed fields of characteristic zero at arbitrary Lean universe u; the regular-pair cancellation and chart theorem hold over any field.",
     "versionPins": {
       "Lean": "v4.35.0",
@@ -53,7 +53,7 @@ window.FANO_GRAPH = {
       "Low-genus actual graded-ring presentations are verified at 917b89b. General Fano structure-sheaf vanishing is now verified without Picard-rank or index assumptions; genus bounds, higher-genus recognition and deformation certificates remain separate.",
       "The general Fano vanishing endpoint passed public-root and independently expanded checks at 7e1ccac; no fresh downloaded-source build or separately implemented kernel check is claimed."
     ],
-    "mainCheckpoint": "Ordinary and special genus-six Gushel–Mukai construction and coefficient-open existence, genus-seven spinor construction and existence, genus-eight Grassmannian construction and existence, genus-nine Lagrangian construction and existence, and supplied genus-ten split adjoint G₂ invariants are verified. Genus-ten coefficient-open existence is an assigned open workstream. Higher-genus recognition, remaining model loci and connected deformation-family classification remain open.",
+    "mainCheckpoint": "Genus-six, seven, eight, nine and ten supplied constructions and parameter-existence theorems verified. Genus-twelve supplied-model construction is in progress.",
     "bookPdfPages": 149,
     "bookPdfSha256": "b6fa1dc9112ca6403b45d306945660505547f567e7ce967e4e586a09ddbeeba9",
     "workstreamUpdatedAt": "2026-12-13T23:59:17.000503+00:00"
@@ -4676,7 +4676,7 @@ window.FANO_GRAPH = {
         }
       ],
       "caveats": [
-        "This is the full supplied-model invariant theorem. Existence of a nonempty parameter locus, intrinsic recognition and connected deformation-family classification are separate open boxes.",
+        "The full supplied-model invariant theorem and the nonempty smooth coefficient-open existence theorem are verified in separate boxes. Intrinsic recognition and connected deformation-family classification remain open.",
         "Every final check must have guard exit zero; the earlier interrupted inner Lake success is excluded from acceptance. Historical cached checks do not constitute an artifact-cleared or downloaded-release rebuild."
       ],
       "dependencies": [
@@ -4733,29 +4733,28 @@ window.FANO_GRAPH = {
     {
       "id": "g10-existence",
       "title": "g=10: nonempty smooth model locus",
-      "statement": "The affine coefficient scheme of dimension 28 of two ordered hyperplanes of the split adjoint G₂ model has a nonempty open with a rational point over each original algebraically closed characteristic-zero field; every geometric tuple in that open defines a smooth threefold with the full polarized genus-ten invariants.",
+      "statement": "The actual affine space of dimension 28 of ordered pairs of hyperplanes of the split adjoint G₂ model has a nonempty open with a rational point over every original algebraically closed characteristic-zero field, at arbitrary Lean universe. Every geometric tuple on this open gives an independent pair and a nonempty smooth threefold with the full polarized genus-ten Fano invariants.",
       "hypotheses": [
         "Original algebraically closed characteristic-zero field k, at arbitrary Lean universe u.",
         "The actual affine coefficient scheme for two ordered linear forms on the 14 homogeneous coordinates of the accepted split adjoint G₂ model."
       ],
-      "conclusion": "The affine coefficient scheme of dimension 28 of two ordered hyperplanes of the split adjoint G₂ model has a nonempty open with a rational point over each original algebraically closed characteristic-zero field; every geometric tuple in that open defines a smooth threefold with the full polarized genus-ten invariants.",
-      "status": "in_progress",
+      "conclusion": "The actual affine space of dimension 28 of ordered pairs of hyperplanes of the split adjoint G₂ model has a nonempty open with a rational point over every original algebraically closed characteristic-zero field, at arbitrary Lean universe. Every geometric tuple on this open gives an independent pair and a nonempty smooth threefold with the full polarized genus-ten Fano invariants.",
+      "status": "verified",
       "origin": "project",
       "panels": [
         "E",
         "F"
       ],
       "family": "index1",
-      "details": "Assigned workstream: construct the nonempty coefficient open, an original-field rational witness, independence of the two hyperplanes and smooth relative dimension three for every geometric member. The full polarized invariant package then uses the accepted genus-ten construction theorem. This is a dated workstream label, not live agent monitoring.",
-      "leanDeclarations": [],
+      "details": "The proof works with 28 coefficients for the two hyperplanes. A nonzero first-minor condition gives independence. Six affine charts give nonzero coefficient polynomials excluding critical points; their product defines an open with a rational point over the original field. Every geometric member is nonempty and smooth of dimension three. The accepted supplied-model construction transfers the actual polarization, canonical and anticanonical sheaves, cube eighteen, integral Picard generator, numerical rank one and exact index one.",
+      "leanDeclarations": [
+        "FanoThreefolds.PanelE.GenusTen.Existence.genusTenExistenceStatement_proved",
+        "FanoThreefolds.PanelE.GenusTen.Existence.genusTenExistence_public_expanded"
+      ],
       "evidence": [
         {
-          "kind": "source",
-          "label": "Assigned workstream on 13 December 2026. The approved contract on 28 coefficients has passed its checks; proof development is underway. No accepted existence endpoint is claimed."
-        },
-        {
-          "label": "Project source and documentation records retained locally.",
-          "kind": "source"
+          "kind": "verification",
+          "label": "Accepted at 0758ca0 on 14 December 2026, 02:03 GMT. Genus-ten coefficient-open existence passed twelve source-matched normal task-module builds, the public-root build, the named and independently expanded public audit, and a separate direct Lean audit on 14 December 2026. Both public inventories contain exactly propext, Classical.choice and Quot.sound; all twelve pins and 150 pre-existing worktree entries were preserved."
         },
         {
           "label": "De Biase–Fatighenti–Tanturri, Fano 3-folds from homogeneous vector bundles over Grassmannians",
@@ -4769,7 +4768,8 @@ window.FANO_GRAPH = {
         }
       ],
       "caveats": [
-        "The existence endpoint remains unverified at this snapshot. Intrinsic recognition and connected deformation-family classification are separate tasks."
+        "This verifies existence of a nonempty smooth coefficient open and the full invariant package for its geometric members. Intrinsic genus-ten recognition and connected deformation-family classification remain separate boxes.",
+        "The recorded normal builds and direct audit use the same Lean implementation and cached pinned upstream objects; publication does not rerun the proofs."
       ],
       "dependencies": [
         "g10-construction"
@@ -4779,23 +4779,25 @@ window.FANO_GRAPH = {
     {
       "id": "g12-construction",
       "title": "g=12: Net-of-forms model invariants",
-      "statement": "An admissible smooth model of the following form: the smooth projective threefold of common isotropic three-planes for an admissible net of alternating forms on ℂ⁷, inside Gr(3,7) has primitive −K=H, H³=22, Pic=ℤ[H] and ρ=1.",
+      "statement": "A supplied smooth three-dimensional common-isotropic locus of a geometrically rank-six net of alternating forms on a seven-dimensional space has canonical O(−1), ample anticanonical hyperplane H, H³ = (−K)³ = 22, Pic = ℤ[H], numerical Picard number one and exact integral index one.",
       "hypotheses": [
-        "Ground field ℂ; an admissible expected-dimensional smooth model in the indicated presentation is supplied."
+        "Original algebraically closed characteristic-zero field k, at arbitrary Lean universe u.",
+        "A net of alternating forms such that every nonzero linear combination has rank six after every specified algebraically closed extension.",
+        "The supplied scheme has exactly the common-isotropic ideal in the literal Plücker Grassmannian model, and is smooth of dimension three."
       ],
-      "conclusion": "An admissible smooth model of the following form: the smooth projective threefold of common isotropic three-planes for an admissible net of alternating forms on ℂ⁷, inside Gr(3,7) has primitive −K=H, H³=22, Pic=ℤ[H] and ρ=1.",
-      "status": "planned",
-      "origin": "unassigned",
+      "conclusion": "A supplied smooth three-dimensional common-isotropic locus of a geometrically rank-six net of alternating forms on a seven-dimensional space has canonical O(−1), ample anticanonical hyperplane H, H³ = (−K)³ = 22, Pic = ℤ[H], numerical Picard number one and exact integral index one.",
+      "status": "in_progress",
+      "origin": "project",
       "panels": [
         "E"
       ],
       "family": "index1",
-      "details": "Construction includes actual scheme, polarization, canonical bundle, intersection degree and Picard generator comparisons. The exact admissibility predicate is still to be formalised.",
+      "details": "Assigned workstream. The literal Grassmannian model, full invariant statement and independently expanded type comparison have passed Lean checks. Initial contraction and chart-comparison helpers have compiled. The complete canonical, Picard, degree and supplied-model transport proof remains under development. This dated label does not assert that an agent is continuously active.",
       "leanDeclarations": [],
       "evidence": [
         {
-          "label": "Project source and documentation records retained locally.",
-          "kind": "source"
+          "kind": "source",
+          "label": "Assigned workstream, 14 December 2026. The full endpoint is not yet verified."
         },
         {
           "label": "De Biase–Fatighenti–Tanturri, Fano 3-folds from homogeneous vector bundles over Grassmannians",
@@ -4809,7 +4811,8 @@ window.FANO_GRAPH = {
         }
       ],
       "caveats": [
-        "The net varies. This is not a linear section of one fixed homogeneous threefold; admissibility must ensure expected dimension and smoothness."
+        "Geometric rank-six admissibility is a precise hypothesis; supplied smoothness and dimension three are separate assumptions. The full invariant endpoint remains unverified.",
+        "Parameter-locus existence, intrinsic recognition and connected deformation-family classification are separate boxes."
       ],
       "dependencies": [],
       "alternativeDependencies": []
