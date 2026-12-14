@@ -3,9 +3,9 @@ window.FANO_GRAPH = {
   "meta": {
     "title": "The rank-one Fano proof map",
     "scope": "A curated mathematical roadmap toward the 17 deformation families of smooth complex Fano threefolds with numerical Picard number one.",
-    "snapshot": "2026-12-14T02:03:51.589992+00:00 · accepted source snapshot",
-    "checkpoint": "0758ca0c477124ced2ad49886f4765b9125128a8",
-    "updatedAt": "2026-12-14T02:03:51.589992+00:00",
+    "snapshot": "2026-12-14T09:06:03.394540+00:00 · accepted source snapshot",
+    "checkpoint": "a4399edd725cee5c7c7899595232e8cefef6c849",
+    "updatedAt": "2026-12-14T09:06:03.394540+00:00",
     "fieldScope": "Final classification over ℂ. Many verified local algebraic theorems hold over algebraically closed fields of characteristic zero at arbitrary Lean universe u; the regular-pair cancellation and chart theorem hold over any field.",
     "versionPins": {
       "Lean": "v4.35.0",
@@ -53,7 +53,7 @@ window.FANO_GRAPH = {
       "Low-genus actual graded-ring presentations are verified at 917b89b. General Fano structure-sheaf vanishing is now verified without Picard-rank or index assumptions; genus bounds, higher-genus recognition and deformation certificates remain separate.",
       "The general Fano vanishing endpoint passed public-root and independently expanded checks at 7e1ccac; no fresh downloaded-source build or separately implemented kernel check is claimed."
     ],
-    "mainCheckpoint": "Genus-six, seven, eight, nine and ten supplied constructions and parameter-existence theorems verified. Genus-twelve supplied-model construction is in progress.",
+    "mainCheckpoint": "Genus-six, seven, eight, nine and ten supplied constructions and parameter existence are verified. Genus-twelve construction is verified; its parameter-existence box is in progress.",
     "bookPdfPages": 149,
     "bookPdfSha256": "b6fa1dc9112ca6403b45d306945660505547f567e7ce967e4e586a09ddbeeba9",
     "workstreamUpdatedAt": "2026-12-13T23:59:17.000503+00:00"
@@ -4779,25 +4779,28 @@ window.FANO_GRAPH = {
     {
       "id": "g12-construction",
       "title": "g=12: Net-of-forms model invariants",
-      "statement": "A supplied smooth three-dimensional common-isotropic locus of a geometrically rank-six net of alternating forms on a seven-dimensional space has canonical O(−1), ample anticanonical hyperplane H, H³ = (−K)³ = 22, Pic = ℤ[H], numerical Picard number one and exact integral index one.",
+      "statement": "Every supplied smooth three-dimensional common-isotropic Plücker locus of a geometrically rank-six net of alternating forms on a seven-dimensional space, over its original algebraically closed characteristic-zero field at arbitrary Lean universe, has canonical sheaf O(−1), ample anticanonical hyperplane H, both cubes twenty-two, integral Picard group ℤ[H], numerical Picard number one and exact integral index one, hence genus twelve.",
       "hypotheses": [
         "Original algebraically closed characteristic-zero field k, at arbitrary Lean universe u.",
         "A net of alternating forms such that every nonzero linear combination has rank six after every specified algebraically closed extension.",
         "The supplied scheme has exactly the common-isotropic ideal in the literal Plücker Grassmannian model, and is smooth of dimension three."
       ],
-      "conclusion": "A supplied smooth three-dimensional common-isotropic locus of a geometrically rank-six net of alternating forms on a seven-dimensional space has canonical O(−1), ample anticanonical hyperplane H, H³ = (−K)³ = 22, Pic = ℤ[H], numerical Picard number one and exact integral index one.",
-      "status": "in_progress",
+      "conclusion": "Every supplied smooth three-dimensional common-isotropic Plücker locus of a geometrically rank-six net of alternating forms on a seven-dimensional space, over its original algebraically closed characteristic-zero field at arbitrary Lean universe, has canonical sheaf O(−1), ample anticanonical hyperplane H, both cubes twenty-two, integral Picard group ℤ[H], numerical Picard number one and exact integral index one, hence genus twelve.",
+      "status": "verified",
       "origin": "project",
       "panels": [
         "E"
       ],
       "family": "index1",
-      "details": "Assigned workstream. The literal Grassmannian model, full invariant statement and independently expanded type comparison have passed Lean checks. Initial contraction and chart-comparison helpers have compiled. The complete canonical, Picard, degree and supplied-model transport proof remains under development. This dated label does not assert that an agent is continuously active.",
-      "leanDeclarations": [],
+      "details": "The proof identifies the literal global Plücker contractions with the nine local alternating pairings on charts. For an explicit smooth integral reference member it establishes the Picard generator and computes the cube twenty-two through three regular hyperplane cuts and a finite coordinate algebra of dimension twenty-two. Volume-form comparisons give the reference canonical bundle. A pencil and the actual smooth proper family comparisons transport the polarized conclusions to the supplied member, retaining the original field and arbitrary universe.",
+      "leanDeclarations": [
+        "FanoThreefolds.PanelE.GenusTwelve.genusTwelveConstructionStatement_proved",
+        "FanoThreefolds.PanelE.GenusTwelve.genusTwelveConstruction_public_expanded"
+      ],
       "evidence": [
         {
-          "kind": "source",
-          "label": "Assigned workstream, 14 December 2026. The full endpoint is not yet verified."
+          "kind": "verification",
+          "label": "Accepted at a4399ed on 14 December 2026, 09:06 GMT. Genus-twelve supplied-model construction passed all 46 source-matched normal task-module builds, the public-root build, the named and independently expanded public audit, and a separate direct Lean audit on 14 December 2026. Both endpoint inventories contain exactly propext, Classical.choice and Quot.sound; all twelve pins and 150 pre-existing worktree entries were preserved."
         },
         {
           "label": "De Biase–Fatighenti–Tanturri, Fano 3-folds from homogeneous vector bundles over Grassmannians",
@@ -4811,8 +4814,9 @@ window.FANO_GRAPH = {
         }
       ],
       "caveats": [
-        "Geometric rank-six admissibility is a precise hypothesis; supplied smoothness and dimension three are separate assumptions. The full invariant endpoint remains unverified.",
-        "Parameter-locus existence, intrinsic recognition and connected deformation-family classification are separate boxes."
+        "The geometric rank-six condition holds for every nonzero net combination after the specified algebraically closed field extensions. Smoothness and dimension three are supplied-model hypotheses.",
+        "Nonempty parameter-locus existence, intrinsic recognition and connected deformation-family classification are separate boxes.",
+        "The public build and direct audit use the same Lean implementation and pinned cached upstream objects. No separate Linux comparator or independently implemented proof kernel is asserted."
       ],
       "dependencies": [],
       "alternativeDependencies": []
@@ -4866,24 +4870,25 @@ window.FANO_GRAPH = {
     {
       "id": "g12-existence",
       "title": "g=12: nonempty smooth model locus",
-      "statement": "There is a nonempty parameter locus of admissible smooth genus-12 models with the stated rank-one Fano invariants.",
+      "statement": "Construct a nonempty coefficient open of admissible nets of alternating forms on the seven-dimensional space, with a rational tuple over every original algebraically closed characteristic-zero field at arbitrary universe, whose geometric members are nonempty smooth threefolds with the full polarized genus-twelve invariants.",
       "hypotheses": [
-        "Ground field ℂ; the corresponding model and its admissibility conditions."
+        "Original algebraically closed characteristic-zero field k, at arbitrary Lean universe u.",
+        "An actual coefficient parameter scheme for ordered nets; admissibility, smoothness and a rational witness are to be proved."
       ],
-      "conclusion": "There is a nonempty parameter locus of admissible smooth genus-12 models with the stated rank-one Fano invariants.",
-      "status": "planned",
-      "origin": "unassigned",
+      "conclusion": "Construct a nonempty coefficient open of admissible nets of alternating forms on the seven-dimensional space, with a rational tuple over every original algebraically closed characteristic-zero field at arbitrary universe, whose geometric members are nonempty smooth threefolds with the full polarized genus-twelve invariants.",
+      "status": "in_progress",
+      "origin": "project",
       "panels": [
         "E",
         "F"
       ],
       "family": "index1",
-      "details": "Existence is separate from universal recognition and from showing all presentations lie in one deformation class.",
+      "details": "Assigned workstream from the accepted genus-twelve construction. Prepare the literal coefficient model and independently expanded statement, construct a nonempty smooth admissible open and an original-field rational witness, then transfer the complete invariant package to every geometric member. This dated workstream label does not claim that an agent runs continuously.",
       "leanDeclarations": [],
       "evidence": [
         {
-          "label": "Project source and documentation records retained locally.",
-          "kind": "source"
+          "kind": "source",
+          "label": "Assigned workstream, 14 December 2026. No accepted parameter-existence endpoint is claimed."
         },
         {
           "label": "De Biase–Fatighenti–Tanturri, Fano 3-folds from homogeneous vector bundles over Grassmannians",
@@ -4897,7 +4902,7 @@ window.FANO_GRAPH = {
         }
       ],
       "caveats": [
-        "The net varies. This is not a linear section of one fixed homogeneous threefold; admissibility must ensure expected dimension and smoothness."
+        "The parameter-existence endpoint remains unverified. Intrinsic recognition and connected deformation-family classification remain separate tasks."
       ],
       "dependencies": [
         "g12-construction"
