@@ -3,9 +3,9 @@ window.FANO_GRAPH = {
   "meta": {
     "title": "The rank-one Fano proof map",
     "scope": "A curated mathematical roadmap toward the 17 deformation families of smooth complex Fano threefolds with numerical Picard number one.",
-    "snapshot": "2026-12-14T17:41:02.908377+00:00 · accepted source snapshot",
-    "checkpoint": "d088bd89b831178ce80ceb4b4731a08f45b39dc4",
-    "updatedAt": "2026-12-14T17:41:02.908377+00:00",
+    "snapshot": "2026-12-14T22:33:38.199746+00:00 · accepted source snapshot",
+    "checkpoint": "c817fde4d86de264d735833038b8b7cf2e4af628",
+    "updatedAt": "2026-12-14T22:33:38.199746+00:00",
     "fieldScope": "Final classification over ℂ. Many verified local algebraic theorems hold over algebraically closed fields of characteristic zero at arbitrary Lean universe u; the regular-pair cancellation and chart theorem hold over any field.",
     "versionPins": {
       "Lean": "v4.35.0",
@@ -53,7 +53,7 @@ window.FANO_GRAPH = {
       "Low-genus actual graded-ring presentations are verified at 917b89b. General Fano structure-sheaf vanishing is now verified without Picard-rank or index assumptions; genus bounds, higher-genus recognition and deformation certificates remain separate.",
       "The general Fano vanishing endpoint passed public-root and independently expanded checks at 7e1ccac; no fresh downloaded-source build or separately implemented kernel check is claimed."
     ],
-    "mainCheckpoint": "Every numerical label has an actual model. All supplied genus-three quartic/double-quadric and ordinary/special genus-six models are connected within their respective branches. All-branch model-family connectedness is the new assigned workstream.",
+    "mainCheckpoint": "Every numerical label has an actual model, and every pair of supplied models in each of the seventeen branches is deformation equivalent. The intrinsic sharp genus bound is the next assigned workstream; high-genus recognition and exhaustion remain open.",
     "bookPdfPages": 149,
     "bookPdfSha256": "b6fa1dc9112ca6403b45d306945660505547f567e7ce967e4e586a09ddbeeba9",
     "workstreamUpdatedAt": "2026-12-13T23:59:17.000503+00:00"
@@ -3290,7 +3290,7 @@ window.FANO_GRAPH = {
     {
       "id": "genus-bound",
       "title": "Allowed genera and exclusion of eleven",
-      "statement": "A smooth complex rank-one index-one Fano has g∈{2,3,4,5,6,7,8,9,10,12}; in particular g=11 and g>12 do not occur.",
+      "statement": "Every smooth projective integral rank-one exact-index-one Fano threefold over its original algebraically closed characteristic-zero field has actual anticanonical genus in {2,3,4,5,6,7,8,9,10,12}, at arbitrary Lean universe; genus eleven and genera above twelve do not occur.",
       "hypotheses": [
         "X is a smooth projective integral threefold over an algebraically closed field k of characteristic zero.",
         "Statements are intended at arbitrary Lean universe u unless this node explicitly restricts to ℂ.",
@@ -3299,16 +3299,20 @@ window.FANO_GRAPH = {
         "r=1 and H³=2g−2.",
         "X is Fano: its actual anticanonical invertible sheaf ω_X⁻¹ is ample."
       ],
-      "conclusion": "A smooth complex rank-one index-one Fano has g∈{2,3,4,5,6,7,8,9,10,12}; in particular g=11 and g>12 do not occur.",
-      "status": "planned",
-      "origin": "unassigned",
+      "conclusion": "Every smooth projective integral rank-one exact-index-one Fano threefold over its original algebraically closed characteristic-zero field has actual anticanonical genus in {2,3,4,5,6,7,8,9,10,12}, at arbitrary Lean universe; genus eleven and genera above twelve do not occur.",
+      "status": "in_progress",
+      "origin": "project",
       "panels": [
         "E"
       ],
       "family": "index1",
-      "details": "The range is an exhaustion theorem to prove, not an assumption defining the input class.",
+      "details": "Assigned on 14 December 2026 following model-family connectedness. The target is the intrinsic original-field arbitrary-universe sharp genus range. No accepted genus-bound endpoint is claimed; current genus numerics and K3 sections do not by themselves exclude eleven or genera above twelve.",
       "leanDeclarations": [],
       "evidence": [
+        {
+          "kind": "source",
+          "label": "Assigned workstream, 14 December 2026. Frozen statement review and guarded proof admission are separate from mathematical acceptance."
+        },
         {
           "label": "Project source and documentation records retained locally.",
           "kind": "source"
@@ -5085,24 +5089,27 @@ window.FANO_GRAPH = {
     {
       "id": "connected-families",
       "title": "One deformation class per label",
-      "statement": "For each of the seventeen allowed numerical labels, any two admissible supplied models in that branch are deformation equivalent through actual smooth proper Fano families over their original algebraically closed characteristic-zero field, at arbitrary universe.",
+      "statement": "For each of the seventeen numerical branches, the complete supplied-model predicate is inhabited, every supplied member has the actual smooth projective integral rank-one Fano package, and any two supplied members are deformation equivalent through actual smooth proper Fano families over their original algebraically closed characteristic-zero field, at arbitrary Lean universe. Both genus-three quartic/double-quadric and ordinary/special genus-six presentations are included.",
       "hypotheses": [
         "Original algebraically closed characteristic-zero field k, at arbitrary Lean universe u.",
-        "Actual admissible supplied models belonging to the same one of the seventeen branches; intrinsic high-genus recognition is not assumed proved."
+        "Any two admissible supplied smooth models in the same one of the seventeen numerical branches. All supplied members are covered, not only a chosen witness or an existence subopen."
       ],
-      "conclusion": "For each of the seventeen allowed numerical labels, any two admissible supplied models in that branch are deformation equivalent through actual smooth proper Fano families over their original algebraically closed characteristic-zero field, at arbitrary universe.",
-      "status": "in_progress",
+      "conclusion": "For each of the seventeen numerical branches, the complete supplied-model predicate is inhabited, every supplied member has the actual smooth projective integral rank-one Fano package, and any two supplied members are deformation equivalent through actual smooth proper Fano families over their original algebraically closed characteristic-zero field, at arbitrary Lean universe. Both genus-three quartic/double-quadric and ordinary/special genus-six presentations are included.",
+      "status": "verified",
       "origin": "project",
       "panels": [
         "F"
       ],
       "family": "deformation",
-      "details": "New assigned workstream following all-label existence and the supplied special/ordinary comparison. Prove connected parameter-family comparisons covering every supplied smooth member, actual rational fibre identifications and the full Fano condition. The continuing comparison receives verification priority; this assignment label does not assert continuous proof-worker activity.",
-      "leanDeclarations": [],
+      "details": "Actual parameter-family and fibre-scheme comparisons cover the projective, hypersurface, complete-intersection, cyclic/weighted-cover and homogeneous-section branches. Connected-family arguments retain the marked rational endpoints and the Fano condition on every rational fibre. The accepted special-presentation comparisons connect both genus-three alternatives and ordinary/special genus-six inputs.",
+      "leanDeclarations": [
+        "FanoThreefolds.PanelF.ConnectedFamilies.connectedFamiliesStatement_proved",
+        "FanoThreefolds.PanelF.ConnectedFamilies.connectedFamilies_public_expanded"
+      ],
       "evidence": [
         {
-          "kind": "source",
-          "label": "Assigned workstream, 14 December 2026. No accepted all-branch connectedness endpoint is claimed."
+          "kind": "verification",
+          "label": "Accepted at c817fde on 14 December 2026. All-branch model-family connectedness passed all 18 source-matched normal task-module builds, the public-root build, named and independently expanded public audit, matching transitive standard-three axiom inventories and a separate direct Lean replay on 14 December 2026. All twelve pins and 150 protected worktree entries were preserved."
         },
         {
           "label": "Iskovskikh–Prokhorov, Fano Varieties (1999)",
@@ -5111,8 +5118,8 @@ window.FANO_GRAPH = {
         }
       ],
       "caveats": [
-        "The all-branch comparison remains unverified. A connected dense existence subopen alone would not cover every supplied member.",
-        "Exhaustion and intrinsic high-genus recognition remain separate tasks."
+        "This proves connectedness of all supplied model branches. Intrinsic high-genus recognition, the sharp genus bound and exhaustion of all rank-one Fano threefolds remain separate open tasks.",
+        "The normal build and separate direct audit use the same Lean implementation and cached pinned upstream objects. No independently implemented proof kernel or Linux comparator is claimed."
       ],
       "dependencies": [
         "deformation-relation",
