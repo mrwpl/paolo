@@ -3,9 +3,9 @@ window.FANO_GRAPH = {
   "meta": {
     "title": "The rank-one Fano proof map",
     "scope": "A curated mathematical roadmap toward the 17 deformation families of smooth complex Fano threefolds with numerical Picard number one.",
-    "snapshot": "2026-12-14T15:43:15.658791+00:00 · accepted source snapshot",
-    "checkpoint": "e4e578a29c26a1dbf4e877d21b39fb3d0d1a32bf",
-    "updatedAt": "2026-12-14T15:43:15.658791+00:00",
+    "snapshot": "2026-12-14T17:41:02.908377+00:00 · accepted source snapshot",
+    "checkpoint": "d088bd89b831178ce80ceb4b4731a08f45b39dc4",
+    "updatedAt": "2026-12-14T17:41:02.908377+00:00",
     "fieldScope": "Final classification over ℂ. Many verified local algebraic theorems hold over algebraically closed fields of characteristic zero at arbitrary Lean universe u; the regular-pair cancellation and chart theorem hold over any field.",
     "versionPins": {
       "Lean": "v4.35.0",
@@ -53,7 +53,7 @@ window.FANO_GRAPH = {
       "Low-genus actual graded-ring presentations are verified at 917b89b. General Fano structure-sheaf vanishing is now verified without Picard-rank or index assumptions; genus bounds, higher-genus recognition and deformation certificates remain separate.",
       "The general Fano vanishing endpoint passed public-root and independently expanded checks at 7e1ccac; no fresh downloaded-source build or separately implemented kernel check is claimed."
     ],
-    "mainCheckpoint": "Every one of the seventeen numerical labels is realized by an actual Fano model, retaining the individual existence certificates. Special/ordinary supplied-model comparison is in public verification; all-branch model-family connectedness is assigned.",
+    "mainCheckpoint": "Every numerical label has an actual model. All supplied genus-three quartic/double-quadric and ordinary/special genus-six models are connected within their respective branches. All-branch model-family connectedness is the new assigned workstream.",
     "bookPdfPages": 149,
     "bookPdfSha256": "b6fa1dc9112ca6403b45d306945660505547f567e7ce967e4e586a09ddbeeba9",
     "workstreamUpdatedAt": "2026-12-13T23:59:17.000503+00:00"
@@ -5042,24 +5042,27 @@ window.FANO_GRAPH = {
     {
       "id": "special-family-comparison",
       "title": "Connect special and ordinary presentations",
-      "statement": "Every supplied admissible genus-three quartic or double-quadric model lies in the same genus-three deformation branch; every supplied admissible ordinary or special genus-six Gushel–Mukai model lies in the same genus-six deformation branch, over the original algebraically closed characteristic-zero field at arbitrary universe.",
+      "statement": "Every pair of supplied smooth genus-three quartic or double-quadric models is deformation equivalent within genus three; every pair of supplied smooth ordinary or special genus-six Gushel–Mukai models is deformation equivalent within genus six. Both comparisons use actual smooth proper Fano families over connected separated finite-type bases, with rational fibre identifications over the original algebraically closed characteristic-zero field at arbitrary Lean universe.",
       "hypotheses": [
         "Original algebraically closed characteristic-zero field k, at arbitrary Lean universe u.",
-        "All supplied admissible smooth members of the indicated genus-three or genus-six presentations."
+        "Any two supplied admissible smooth quartic/double-quadric models in genus three, or any two smooth dimension-three cone-section models in genus six; the genus-six quadric is a section on its actual linear space."
       ],
-      "conclusion": "Every supplied admissible genus-three quartic or double-quadric model lies in the same genus-three deformation branch; every supplied admissible ordinary or special genus-six Gushel–Mukai model lies in the same genus-six deformation branch, over the original algebraically closed characteristic-zero field at arbitrary universe.",
-      "status": "in_progress",
+      "conclusion": "Every pair of supplied smooth genus-three quartic or double-quadric models is deformation equivalent within genus three; every pair of supplied smooth ordinary or special genus-six Gushel–Mukai models is deformation equivalent within genus six. Both comparisons use actual smooth proper Fano families over connected separated finite-type bases, with rational fibre identifications over the original algebraically closed characteristic-zero field at arbitrary Lean universe.",
+      "status": "verified",
       "origin": "project",
       "panels": [
         "F"
       ],
       "family": "deformation",
-      "details": "Assigned supplied-model comparison using actual smooth proper Fano families, rational fibre identifications, the accepted genus-three bridge and connected coefficient loci. This is not intrinsic genus-six recognition and does not compare different genera.",
-      "leanDeclarations": [],
+      "details": "The genus-three proof combines the accepted double-quadric bridge with the smooth quartic parameter-family comparison. In genus six an arbitrary quadratic section on the three-hyperplane space is lifted while preserving its actual ideal. A pencil through the two supplied cone intersections admits a smooth proper family over a connected open containing both marked rational endpoints. Rank minors, incidence charts, smoothness and fibre kernels are checked on that open; every rational fibre has the Fano condition. Every supplied endpoint is retained.",
+      "leanDeclarations": [
+        "FanoThreefolds.PanelF.SpecialFamilyComparison.specialFamilyComparisonStatement_proved",
+        "FanoThreefolds.PanelF.SpecialFamilyComparison.specialFamilyComparison_public_expanded"
+      ],
       "evidence": [
         {
-          "kind": "source",
-          "label": "Assigned workstream, 14 December 2026. The aggregate or family-comparison endpoint is not yet accepted."
+          "kind": "verification",
+          "label": "Accepted at d088bd8 on 14 December 2026. Special-presentation comparison passed all 18 source-matched normal task-module builds, the public-root build, named and independently expanded public audit, matching transitive standard-three axiom inventories and a separate direct Lean replay on 14 December 2026. All twelve pins and 150 protected worktree entries were preserved."
         },
         {
           "label": "Iskovskikh–Prokhorov, Fano Varieties (1999)",
@@ -5068,8 +5071,8 @@ window.FANO_GRAPH = {
         }
       ],
       "caveats": [
-        "Work in progress; the stated endpoint is not yet verified. A workstream label does not assert continuous agent activity.",
-        "No exhaustion of arbitrary rank-one Fano threefolds is claimed."
+        "This compares every supplied presentation within each indicated genus. It does not prove intrinsic genus-six recognition, compare different genera or exhaust all rank-one Fanos.",
+        "The normal build and separate direct audit use the same Lean implementation and cached pinned upstream objects. No independently implemented proof kernel or Linux comparator is claimed."
       ],
       "dependencies": [
         "deformation-relation",
