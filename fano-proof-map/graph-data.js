@@ -3,9 +3,9 @@ window.FANO_GRAPH = {
   "meta": {
     "title": "The rank-one Fano proof map",
     "scope": "A curated mathematical roadmap toward the 17 deformation families of smooth complex Fano threefolds with numerical Picard number one.",
-    "snapshot": "2026-12-13T09:47:54.343602+00:00 · accepted source snapshot",
+    "snapshot": "2026-12-13T21:12:18.524420+00:00 · accepted source snapshot",
     "checkpoint": "3409713657f82107dff1c771e70d8405b657c2cb",
-    "updatedAt": "2026-12-13T09:47:54.343602+00:00",
+    "updatedAt": "2026-12-13T21:12:18.524420+00:00",
     "fieldScope": "Final classification over ℂ. Many verified local algebraic theorems hold over algebraically closed fields of characteristic zero at arbitrary Lean universe u; the regular-pair cancellation and chart theorem hold over any field.",
     "versionPins": {
       "Lean": "v4.35.0",
@@ -53,9 +53,10 @@ window.FANO_GRAPH = {
       "Low-genus actual graded-ring presentations are verified at 917b89b. General Fano structure-sheaf vanishing is now verified without Picard-rank or index assumptions; genus bounds, higher-genus recognition and deformation certificates remain separate.",
       "The general Fano vanishing endpoint passed public-root and independently expanded checks at 7e1ccac; no fresh downloaded-source build or separately implemented kernel check is claimed."
     ],
-    "mainCheckpoint": "Full supplied genus-nine Lagrangian linear-section invariants and a nonempty smooth coefficient open with an original-field rational point are verified. Genus-eight invariants and its coefficient open, numerical deformation invariance and distinct-label separation remain verified. Higher-genus recognition, remaining model loci and connected deformation-family classification remain open.",
-    "bookPdfPages": 141,
-    "bookPdfSha256": "cf0d2115e2dfb8c41e6a550e89599fea1e82dc858691c354bccc779b6fd1eb68"
+    "mainCheckpoint": "Ordinary and special genus-six Gushel–Mukai construction and coefficient-open existence, genus-seven spinor construction and existence, genus-eight Grassmannian construction and existence, genus-nine Lagrangian construction and existence, and supplied genus-ten split adjoint G₂ invariants are verified. Genus-ten coefficient-open existence is an assigned open workstream. Higher-genus recognition, remaining model loci and connected deformation-family classification remain open.",
+    "bookPdfPages": 149,
+    "bookPdfSha256": "b6fa1dc9112ca6403b45d306945660505547f567e7ce967e4e586a09ddbeeba9",
+    "workstreamUpdatedAt": "2026-12-13T23:59:17.000503+00:00"
   },
   "panels": [
     {
@@ -4732,21 +4733,26 @@ window.FANO_GRAPH = {
     {
       "id": "g10-existence",
       "title": "g=10: nonempty smooth model locus",
-      "statement": "There is a nonempty parameter locus of admissible smooth genus-10 models with the stated rank-one Fano invariants.",
+      "statement": "The affine coefficient scheme of dimension 28 of two ordered hyperplanes of the split adjoint G₂ model has a nonempty open with a rational point over each original algebraically closed characteristic-zero field; every geometric tuple in that open defines a smooth threefold with the full polarized genus-ten invariants.",
       "hypotheses": [
-        "Ground field ℂ; the corresponding model and its admissibility conditions."
+        "Original algebraically closed characteristic-zero field k, at arbitrary Lean universe u.",
+        "The actual affine coefficient scheme for two ordered linear forms on the 14 homogeneous coordinates of the accepted split adjoint G₂ model."
       ],
-      "conclusion": "There is a nonempty parameter locus of admissible smooth genus-10 models with the stated rank-one Fano invariants.",
-      "status": "planned",
-      "origin": "unassigned",
+      "conclusion": "The affine coefficient scheme of dimension 28 of two ordered hyperplanes of the split adjoint G₂ model has a nonempty open with a rational point over each original algebraically closed characteristic-zero field; every geometric tuple in that open defines a smooth threefold with the full polarized genus-ten invariants.",
+      "status": "in_progress",
+      "origin": "project",
       "panels": [
         "E",
         "F"
       ],
       "family": "index1",
-      "details": "Existence is separate from universal recognition and from showing all presentations lie in one deformation class.",
+      "details": "Assigned workstream: construct the nonempty coefficient open, an original-field rational witness, independence of the two hyperplanes and smooth relative dimension three for every geometric member. The full polarized invariant package then uses the accepted genus-ten construction theorem. This is a dated workstream label, not live agent monitoring.",
       "leanDeclarations": [],
       "evidence": [
+        {
+          "kind": "source",
+          "label": "Assigned workstream on 13 December 2026. The approved contract on 28 coefficients has passed its checks; proof development is underway. No accepted existence endpoint is claimed."
+        },
         {
           "label": "Project source and documentation records retained locally.",
           "kind": "source"
@@ -4762,7 +4768,9 @@ window.FANO_GRAPH = {
           "kind": "literature"
         }
       ],
-      "caveats": [],
+      "caveats": [
+        "The existence endpoint remains unverified at this snapshot. Intrinsic recognition and connected deformation-family classification are separate tasks."
+      ],
       "dependencies": [
         "g10-construction"
       ],
