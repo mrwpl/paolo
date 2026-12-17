@@ -3,9 +3,9 @@ window.FANO_GRAPH = {
   "meta": {
     "title": "The rank-one Fano proof map",
     "scope": "A curated mathematical roadmap toward the 17 deformation families of smooth complex Fano threefolds with numerical Picard number one.",
-    "snapshot": "2026-12-14T22:33:38.199746+00:00 · accepted source snapshot",
-    "checkpoint": "c817fde4d86de264d735833038b8b7cf2e4af628",
-    "updatedAt": "2026-12-14T22:33:38.199746+00:00",
+    "snapshot": "2026-12-17T07:33:41.747170+00:00 · accepted source snapshot",
+    "checkpoint": "65471c8c58ce938e5575336a021961843e55305f",
+    "updatedAt": "2026-12-17T07:33:41.747170+00:00",
     "fieldScope": "Final classification over ℂ. Many verified local algebraic theorems hold over algebraically closed fields of characteristic zero at arbitrary Lean universe u; the regular-pair cancellation and chart theorem hold over any field.",
     "versionPins": {
       "Lean": "v4.35.0",
@@ -14,6 +14,7 @@ window.FANO_GRAPH = {
       "MMP": "1f9ade367087ec711a2ce1382bad279a5a0284c3"
     },
     "limitations": [
+      "Historical dated evidence below retains its original endpoint scope. Current acceptance is stated above.",
       "This is a curated mathematical dependency and planning graph, not an exhaustive kernel-extracted graph of every Lean constant.",
       "A solid arrow means selected mathematical support → result. It is not a claim that the current Lean file imports exactly that declaration. Dashed arrows describe alternative proof routes.",
       "Verified status applies only to the stated hypotheses and recorded local evidence. It does not mean every imported definition has received a separate semantic audit.",
@@ -53,10 +54,10 @@ window.FANO_GRAPH = {
       "Low-genus actual graded-ring presentations are verified at 917b89b. General Fano structure-sheaf vanishing is now verified without Picard-rank or index assumptions; genus bounds, higher-genus recognition and deformation certificates remain separate.",
       "The general Fano vanishing endpoint passed public-root and independently expanded checks at 7e1ccac; no fresh downloaded-source build or separately implemented kernel check is claimed."
     ],
-    "mainCheckpoint": "Every numerical label has an actual model, and every pair of supplied models in each of the seventeen branches is deformation equivalent. The intrinsic sharp genus bound is the next assigned workstream; high-genus recognition and exhaustion remain open.",
+    "mainCheckpoint": "The intrinsic genus bound is proved: exact-index-one rank-one Fano threefolds have genus 2 through 10 or 12, excluding eleven. All seventeen supplied branches have existence and connectedness. Intrinsic recognition in genera 6–10 and 12 and final exhaustion/classification assembly remain open.",
     "bookPdfPages": 149,
     "bookPdfSha256": "b6fa1dc9112ca6403b45d306945660505547f567e7ce967e4e586a09ddbeeba9",
-    "workstreamUpdatedAt": "2026-12-13T23:59:17.000503+00:00"
+    "workstreamUpdatedAt": "2026-12-17T07:33:41.747170+00:00"
   },
   "panels": [
     {
@@ -3290,32 +3291,29 @@ window.FANO_GRAPH = {
     {
       "id": "genus-bound",
       "title": "Allowed genera and exclusion of eleven",
-      "statement": "Every smooth projective integral rank-one exact-index-one Fano threefold over its original algebraically closed characteristic-zero field has actual anticanonical genus in {2,3,4,5,6,7,8,9,10,12}, at arbitrary Lean universe; genus eleven and genera above twelve do not occur.",
+      "statement": "Every smooth projective integral Fano threefold with numerical Picard number one and exact integral index one, over its original algebraically closed characteristic-zero field at arbitrary Lean universe, has anticanonical genus in {2,3,4,5,6,7,8,9,10,12}. The actual anticanonical class generates the integral Picard group, its cube is 2g−2, and its finite-dimensional space of sections has dimension g+2. Genus eleven and all genera above twelve are excluded.",
       "hypotheses": [
-        "X is a smooth projective integral threefold over an algebraically closed field k of characteristic zero.",
-        "Statements are intended at arbitrary Lean universe u unless this node explicitly restricts to ℂ.",
-        "The conventional numerical Picard number ρ(X) is one.",
-        "Pic(X)=ℤ[H], with H primitive and ample; −K_X = rH.",
-        "r=1 and H³=2g−2.",
-        "X is Fano: its actual anticanonical invertible sheaf ω_X⁻¹ is ample."
+        "Original algebraically closed characteristic-zero field k, at arbitrary Lean universe u.",
+        "X is a smooth projective integral threefold over k.",
+        "The actual anticanonical invertible sheaf is ample.",
+        "The conventional numerical Picard number is one and the greatest positive integral anticanonical divisibility is exactly one."
       ],
-      "conclusion": "Every smooth projective integral rank-one exact-index-one Fano threefold over its original algebraically closed characteristic-zero field has actual anticanonical genus in {2,3,4,5,6,7,8,9,10,12}, at arbitrary Lean universe; genus eleven and genera above twelve do not occur.",
-      "status": "in_progress",
+      "conclusion": "Every smooth projective integral Fano threefold with numerical Picard number one and exact integral index one, over its original algebraically closed characteristic-zero field at arbitrary Lean universe, has anticanonical genus in {2,3,4,5,6,7,8,9,10,12}. The actual anticanonical class generates the integral Picard group, its cube is 2g−2, and its finite-dimensional space of sections has dimension g+2. Genus eleven and all genera above twelve are excluded.",
+      "status": "verified",
       "origin": "project",
       "panels": [
         "E"
       ],
       "family": "index1",
-      "details": "Assigned on 14 December 2026 following model-family connectedness. The target is the intrinsic original-field arbitrary-universe sharp genus range. No accepted genus-bound endpoint is claimed; current genus numerics and K3 sections do not by themselves exclude eleven or genera above twelve.",
-      "leanDeclarations": [],
+      "details": "The proof excludes anticanonical volumes 20 and at least 24 by line/conic projections, realized section-product inequalities and a minimal subsystem. A smooth polarized image is forced to have anticanonical class 2L; a primitive del Pezzo hyperplane section supplies a line, contradicting the strict product bound. The integral Picard generator and both numerical formulas are conclusions, with no supplied-model, assumed-line, K3 Picard-rank or Brill–Noether hypothesis.",
+      "leanDeclarations": [
+        "FanoThreefolds.PanelE.GenusBound.genusBoundStatement_proved",
+        "FanoThreefolds.PanelE.GenusBound.genusBound_public_expanded"
+      ],
       "evidence": [
         {
-          "kind": "source",
-          "label": "Assigned workstream, 14 December 2026. Frozen statement review and guarded proof admission are separate from mathematical acceptance."
-        },
-        {
-          "label": "Project source and documentation records retained locally.",
-          "kind": "source"
+          "kind": "verification",
+          "label": "Accepted at 65471c8 on 17 December 2026. The intrinsic genus bound passed all 239 source-matched ordinary task-module builds, the full public-library build, named and independently expanded arbitrary-universe public audit and a separate direct Lean replay on 17 December 2026. Both public endpoint axiom inventories contain exactly propext, Classical.choice and Quot.sound. The acceptance records 240 closure sources, including the separate public audit, and preserves all twelve pins and 150 pre-existing worktree entries."
         },
         {
           "label": "Iskovskikh–Prokhorov, Fano Varieties (1999)",
@@ -3323,9 +3321,14 @@ window.FANO_GRAPH = {
           "kind": "literature"
         }
       ],
-      "caveats": [],
+      "caveats": [
+        "This is the exhaustive intrinsic numerical genus range. It does not itself recognise the higher-genus model or finish the seventeen-family classification.",
+        "The normal builds and separate direct replay use the same Lean implementation and cached pinned upstream proofs. No fresh downloaded-release build, Linux comparator or independently implemented proof-kernel check is claimed."
+      ],
       "dependencies": [
-        "genus-numerics"
+        "genus-numerics",
+        "anticanonical-map",
+        "adjunction-interface"
       ],
       "alternativeDependencies": []
     },
@@ -5118,7 +5121,7 @@ window.FANO_GRAPH = {
         }
       ],
       "caveats": [
-        "This proves connectedness of all supplied model branches. Intrinsic high-genus recognition, the sharp genus bound and exhaustion of all rank-one Fano threefolds remain separate open tasks.",
+        "This proves connectedness of all supplied model branches. The intrinsic sharp genus bound is separately verified. Intrinsic high-genus recognition and exhaustion of all rank-one Fano threefolds remain open.",
         "The normal build and separate direct audit use the same Lean implementation and cached pinned upstream objects. No independently implemented proof kernel or Linux comparator is claimed."
       ],
       "dependencies": [
