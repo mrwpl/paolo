@@ -55,8 +55,8 @@ window.FANO_GRAPH = {
       "The general Fano vanishing endpoint passed public-root and independently expanded checks at 7e1ccac; no fresh downloaded-source build or separately implemented kernel check is claimed."
     ],
     "mainCheckpoint": "The intrinsic genus bound is proved: exact-index-one rank-one Fano threefolds have genus 2 through 10 or 12, excluding eleven. All seventeen supplied branches have existence and connectedness. Intrinsic recognition in genera 6–10 and 12 and final exhaustion/classification assembly remain open.",
-    "bookPdfPages": 149,
-    "bookPdfSha256": "b6fa1dc9112ca6403b45d306945660505547f567e7ce967e4e586a09ddbeeba9",
+    "bookPdfPages": 152,
+    "bookPdfSha256": "0772cae25a48ad296b83c9bebcfafee60a4eb7161194e8bb19f6f9503b556976",
     "workstreamUpdatedAt": "2026-12-17T07:33:41.747170+00:00"
   },
   "panels": [
