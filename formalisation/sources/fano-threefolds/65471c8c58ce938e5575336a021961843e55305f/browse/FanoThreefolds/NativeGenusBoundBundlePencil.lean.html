@@ -1,0 +1,143 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FanoThreefolds/NativeGenusBoundBundlePencil.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/FanoThreefolds/NativeGenusBoundBundlePencil.lean">Raw source</a></p><h1>FanoThreefolds/NativeGenusBoundBundlePencil.lean</h1><p class="checkpoint">Accepted checkpoint 65471c8c58ce938e5575336a021961843e55305f</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> FanoThreefolds.RecognitionSectionsMember</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span><span class="keyword">import</span> StacksFrontier.Algebra.Category.ModuleCat.Sheaf.TwistActionLinear</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.Divisors.InvertibleSheafPullback</span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.Divisors.TensorPower</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.Divisors.ZeroSchemeExactSequenceTwist</span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.FiberRank.Basic</span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.GlobalSectionsOverField.Basic</span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.InvertibleLocallyFree.Basic</span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.Modules.SectionsLeftExact</span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span></span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span>/-! Division <span class="keyword">by</span> a pencil member for a finite locally free module.</span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span>The same bilinear map is used for the restricted hyperplane sections</span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span>and for the twisted conormal bundle of the curve. -/</span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span></span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory CategoryTheory.Limits MonoidalCategory Opposite</span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span><span class="keyword">open</span> Stacks.SheafOfModules (sectionsOfTop sectionsOfTop_eval_top tensorSectionsAt)</span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span></span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span>universe u</span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelE.GenusBound.Ratio</span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span></span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span>attribute [local <span class="keyword">instance</span>] recognitionDivisorInvertible</span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span>@[instance_reducible] <span class="keyword">noncomputable</span> local <span class="keyword">instance</span> pencilTensor (X : Scheme.{u}) :</span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span>    MonoidalCategory X.Modules :=</span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span>  Stacks.SheafOfModules.sheafTensorMonoidal X.sheaf.obj X.ringCatSheaf.property</span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span></span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span>set_option backward.isDefEq.respectTransparency false</span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span>set_option backward.isDefEq.respectTransparency.types false</span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span></span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span><span class="keyword">noncomputable</span> section</span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span></span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span><span class="keyword">variable</span> {k : Type u} [Field k] {X : Scheme.{u}} (s : X ⟶ Spec (.of k))</span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span>    (F L : X.Modules)</span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span></span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span>private <span class="keyword">def</span> timesSection (t : L.sections) : F ⟶ F ⊗ L :=</span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span>  (ρ_ F).inv ≫ F ◁ L.unitHomEquiv.symm t</span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span></span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span>private <span class="keyword">theorem</span> section_factor (t : L.sections) (v : Γ(F,⊤)) :</span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span>    (timesSection F L t).app ⊤ v =</span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span>      tensorSectionsAt X.sheaf.obj X.ringCatSheaf.property (op ⊤) F L v (t.eval (op ⊤)) := <span class="keyword">by</span></span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>  <span class="keyword">let</span> O := SheafOfModules.unit X.ringCatSheaf</span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>  <span class="keyword">let</span> a : Γ(O,⊤) := (1 : Γ(X,⊤))</span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span>  <span class="keyword">let</span> q := tensorSectionsAt X.sheaf.obj X.ringCatSheaf.property (op ⊤) F O v a</span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span>  <span class="keyword">have</span> r : (ρ_ F).hom.val.app (op ⊤) q = v :=</span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span>    Stacks.SheafOfModules.tensorSections_rightUnitorAt X.sheaf.obj X.ringCatSheaf.property</span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span>      (op ⊤) F v</span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span>  <span class="keyword">have</span> qv : (ρ_ F).inv.val.app (op ⊤) v = q :=</span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span>    (congrArg (fun z : Γ(F,⊤) =&gt; (ρ_ F).inv.val.app (op ⊤) z) r.symm).trans</span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span>      (congrArg (fun m : F ⊗ O ⟶ F ⊗ O =&gt; m.val.app (op ⊤) q) (ρ_ F).hom_inv_id)</span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span>  <span class="keyword">have</span> t1 : (L.unitHomEquiv.symm t).val.app (op ⊤) a = t.eval (op ⊤) := <span class="keyword">by</span></span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span>    <span class="keyword">rw</span> [show (L.unitHomEquiv.symm t).val.app (op ⊤) a =</span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span>      (1 : Γ(X,⊤)) • L.presheaf.map (homOfLE (le_top : (⊤ : X.Opens) ≤ ⊤)).op</span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span>        (t.eval (op ⊤)) from Scheme.Modules.unitHomEquiv_symm_app_apply L t ⊤ 1,one_smul]</span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span>    <span class="keyword">exact</span> L.presheaf.map_id_apply _ _</span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span>  change (F ◁ L.unitHomEquiv.symm t).val.app (op ⊤)</span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span>    ((ρ_ F).inv.val.app (op ⊤) v) = _</span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span>  <span class="keyword">rw</span> [qv]</span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span>  refine (congrArg (fun m : F ⊗ O ⟶ F ⊗ L =&gt; m.val.app (op ⊤) q)</span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span>    (MonoidalCategory.id_tensorHom F (L.unitHomEquiv.symm t)).symm).trans ?_</span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span>  <span class="keyword">exact</span> (Stacks.SheafOfModules.tensorSections_tensorMapAt X.sheaf.obj</span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span>    X.ringCatSheaf.property (op ⊤) F F O L (𝟙 F) (L.unitHomEquiv.symm t) v a).trans</span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span>      (congrArg (tensorSectionsAt X.sheaf.obj X.ringCatSheaf.property (op ⊤) F L v) t1)</span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span></span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span>private <span class="keyword">def</span> sectionArrow (t : globalSectionsOverField k s L) :</span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span>    globalSectionsOverField k s F →ₗ[k] globalSectionsOverField k s (F ⊗ L) :=</span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span>  (globalSectionsOverFieldMap k s (timesSection F L (sectionsOfTop L t))).hom</span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span></span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span>private <span class="keyword">theorem</span> sectionArrow_apply (t : globalSectionsOverField k s L)</span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span>    (v : globalSectionsOverField k s F) :</span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span>    sectionArrow s F L t v =</span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span>      tensorSectionsAt X.sheaf.obj X.ringCatSheaf.property (op ⊤) F L v t :=</span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span>  (section_factor F L (sectionsOfTop L t) v).trans</span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span>    (congrArg (tensorSectionsAt X.sheaf.obj X.ringCatSheaf.property (op ⊤) F L v)</span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span>      (sectionsOfTop_eval_top L t))</span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span></span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span><span class="keyword">def</span> sectionPencil : globalSectionsOverField k s L →ₗ[k] globalSectionsOverField k s F →ₗ[k]</span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span>    globalSectionsOverField k s (F ⊗ L) <span class="keyword">where</span></span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span>  toFun := sectionArrow s F L</span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span>  map_add&#x27; x y := <span class="keyword">by</span></span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span>    <span class="keyword">apply</span> LinearMap.ext</span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span>    <span class="keyword">intro</span> w</span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span>    <span class="keyword">rw</span> [LinearMap.add_apply,sectionArrow_apply,sectionArrow_apply,sectionArrow_apply]</span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span>    <span class="keyword">exact</span> Stacks.SheafOfModules.TwistAction.tensorSectionsAt_add_right X.sheaf.obj</span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span>      X.ringCatSheaf.property (op ⊤) F L w x y</span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span>  map_smul&#x27; c x := <span class="keyword">by</span></span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span>    <span class="keyword">apply</span> LinearMap.ext</span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span>    <span class="keyword">intro</span> w</span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span>    change sectionArrow s F L (c • x) w = c • sectionArrow s F L x w</span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span>    <span class="keyword">rw</span> [sectionArrow_apply,sectionArrow_apply]</span></span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a><span>    <span class="keyword">exact</span> Stacks.TwistActionLinear.tensorSectionsAt_smul_right X.sheaf.obj</span></span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a><span>      X.ringCatSheaf.property (op ⊤) F L (((Scheme.ΓSpecIso (.of k)).inv ≫</span></span>
+<span class="line" id="L91"><a class="ln" href="#L91">91</a><span>        s.appLE ⊤ ⊤ le_top).hom c) w x</span></span>
+<span class="line" id="L92"><a class="ln" href="#L92">92</a><span></span></span>
+<span class="line" id="L93"><a class="ln" href="#L93">93</a><span>private <span class="keyword">theorem</span> free_preserves {n : ℕ}</span></span>
+<span class="line" id="L94"><a class="ln" href="#L94">94</a><span>    [SheafOfModules.IsFiniteLocallyFreeOfRank.{u,u,u} F n] :</span></span>
+<span class="line" id="L95"><a class="ln" href="#L95">95</a><span>    PreservesFiniteLimits (tensorLeft F) := <span class="keyword">by</span></span></span>
+<span class="line" id="L96"><a class="ln" href="#L96">96</a><span>  letI : Stacks.FiniteLocallyFree.IsFiniteLocallyFree.{u,u,u} (R := X.ringCatSheaf) F :=</span></span>
+<span class="line" id="L97"><a class="ln" href="#L97">97</a><span>    Stacks.InvertibleLocallyFree.finiteLocallyFree_isFiniteLocallyFree_of_isFiniteLocallyFreeOfRank</span></span>
+<span class="line" id="L98"><a class="ln" href="#L98">98</a><span>      X.sheaf.obj X.ringCatSheaf.property F n</span></span>
+<span class="line" id="L99"><a class="ln" href="#L99">99</a><span>  <span class="keyword">have</span> flat := Scheme.Modules.isFlat_of_isFiniteLocallyFree F</span></span>
+<span class="line" id="L100"><a class="ln" href="#L100">100</a><span>  <span class="keyword">let</span> c := Stacks.SheafOfModules.Invertible.tensorLeftIsoTensorRight</span></span>
+<span class="line" id="L101"><a class="ln" href="#L101">101</a><span>    X.sheaf.obj X.ringCatSheaf.property F</span></span>
+<span class="line" id="L102"><a class="ln" href="#L102">102</a><span>  <span class="keyword">exact</span> @preservesFiniteLimits_of_natIso _ _ _ _ _ _ c.symm flat.1</span></span>
+<span class="line" id="L103"><a class="ln" href="#L103">103</a><span></span></span>
+<span class="line" id="L104"><a class="ln" href="#L104">104</a><span><span class="keyword">variable</span> [IsIntegral X] [Stacks.Ample.IsInvertibleModule X L]</span></span>
+<span class="line" id="L105"><a class="ln" href="#L105">105</a><span></span></span>
+<span class="line" id="L106"><a class="ln" href="#L106">106</a><span>private <span class="keyword">theorem</span> timesSection_mono {n : ℕ} [SheafOfModules.IsFiniteLocallyFreeOfRank.{u,u,u} F n]</span></span>
+<span class="line" id="L107"><a class="ln" href="#L107">107</a><span>    (t : L.sections) (ne : t.eval (op ⊤) ≠ 0) : Mono (timesSection F L t) := <span class="keyword">by</span></span></span>
+<span class="line" id="L108"><a class="ln" href="#L108">108</a><span>  letI : PreservesFiniteLimits (tensorLeft F) := free_preserves F (n:=n)</span></span>
+<span class="line" id="L109"><a class="ln" href="#L109">109</a><span>  letI : Mono (L.unitHomEquiv.symm t) := isRegularSection_of_eval_top_ne_zero L t ne</span></span>
+<span class="line" id="L110"><a class="ln" href="#L110">110</a><span>  letI : Mono (F ◁ L.unitHomEquiv.symm t) := (tensorLeft F).map_mono (L.unitHomEquiv.symm t)</span></span>
+<span class="line" id="L111"><a class="ln" href="#L111">111</a><span>  unfold timesSection</span></span>
+<span class="line" id="L112"><a class="ln" href="#L112">112</a><span>  infer_instance</span></span>
+<span class="line" id="L113"><a class="ln" href="#L113">113</a><span></span></span>
+<span class="line" id="L114"><a class="ln" href="#L114">114</a><span>/<span class="comment">-- Multiplication by a nonzero member of an invertible system is</span></span></span>
+<span class="line" id="L115"><a class="ln" href="#L115">115</a><span>injective on sections of a vector bundle. Its image is exactly the</span></span>
+<span class="line" id="L116"><a class="ln" href="#L116">116</a><span>sections vanishing on the corresponding closed subscheme. -/</span></span>
+<span class="line" id="L117"><a class="ln" href="#L117">117</a><span><span class="keyword">theorem</span> sectionPencil_exact {n : ℕ} [SheafOfModules.IsFiniteLocallyFreeOfRank.{u,u,u} F n]</span></span>
+<span class="line" id="L118"><a class="ln" href="#L118">118</a><span>    (a : globalSectionsOverField k s L) (ne : a ≠ 0) :</span></span>
+<span class="line" id="L119"><a class="ln" href="#L119">119</a><span>    <span class="keyword">let</span> i := (zeroScheme X L a).subschemeι</span></span>
+<span class="line" id="L120"><a class="ln" href="#L120">120</a><span>    Function.Injective (sectionPencil s F L a) ∧</span></span>
+<span class="line" id="L121"><a class="ln" href="#L121">121</a><span>      ∀ b, b ∈ LinearMap.range (sectionPencil s F L a) ↔</span></span>
+<span class="line" id="L122"><a class="ln" href="#L122">122</a><span>        pullbackGlobalSections i (F ⊗ L) b = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L123"><a class="ln" href="#L123">123</a><span>  <span class="keyword">let</span> t := sectionsOfTop L a</span></span>
+<span class="line" id="L124"><a class="ln" href="#L124">124</a><span>  <span class="keyword">have</span> ev : t.eval (op ⊤) = a := sectionsOfTop_eval_top L a</span></span>
+<span class="line" id="L125"><a class="ln" href="#L125">125</a><span>  <span class="keyword">let</span> i := (zeroScheme X L (t.eval (op ⊤))).subschemeι</span></span>
+<span class="line" id="L126"><a class="ln" href="#L126">126</a><span>  <span class="keyword">let</span> g := (Scheme.Modules.pullbackPushforwardAdjunction i).unit.app (F ⊗ L)</span></span>
+<span class="line" id="L127"><a class="ln" href="#L127">127</a><span>  <span class="keyword">let</span> f := timesSection F L t</span></span>
+<span class="line" id="L128"><a class="ln" href="#L128">128</a><span>  letI : Mono f := timesSection_mono F L (n:=n) t (ev.trans_ne ne)</span></span>
+<span class="line" id="L129"><a class="ln" href="#L129">129</a><span>  obtain ⟨e,he⟩ := exists_cokernelIso_unit_zeroScheme_twist&#x27; X L t F</span></span>
+<span class="line" id="L130"><a class="ln" href="#L130">130</a><span>  obtain ⟨w,seq⟩ := ShortComplex.shortExact_of_cokernelIso f inferInstance (g:=g) e he</span></span>
+<span class="line" id="L131"><a class="ln" href="#L131">131</a><span>  refine ⟨Stacks.AlgebraicGeometry.Modules.injective_app_of_mono f ⊤,fun b =&gt; ?_⟩</span></span>
+<span class="line" id="L132"><a class="ln" href="#L132">132</a><span>  <span class="keyword">have</span> same : (zeroScheme X L a) = zeroScheme X L (t.eval (op ⊤)) :=</span></span>
+<span class="line" id="L133"><a class="ln" href="#L133">133</a><span>    congrArg (zeroScheme X L) ev.symm</span></span>
+<span class="line" id="L134"><a class="ln" href="#L134">134</a><span>  <span class="keyword">rw</span> [same,pullbackGlobalSections_eq_unit]</span></span>
+<span class="line" id="L135"><a class="ln" href="#L135">135</a><span>  change (∃ v : globalSectionsOverField k s F, f.app ⊤ v = b) ↔ g.app ⊤ b = 0</span></span>
+<span class="line" id="L136"><a class="ln" href="#L136">136</a><span>  constructor</span></span>
+<span class="line" id="L137"><a class="ln" href="#L137">137</a><span>  · rintro ⟨v,rfl⟩</span></span>
+<span class="line" id="L138"><a class="ln" href="#L138">138</a><span>    <span class="keyword">exact</span> congrArg (fun h : F ⟶ (Scheme.Modules.pushforward i).obj</span></span>
+<span class="line" id="L139"><a class="ln" href="#L139">139</a><span>      ((Scheme.Modules.pullback i).obj (F ⊗ L)) =&gt; h.app ⊤ v) w</span></span>
+<span class="line" id="L140"><a class="ln" href="#L140">140</a><span>  · <span class="keyword">exact</span> Stacks.AlgebraicGeometry.Modules.exists_app_eq_of_exact f g w seq.<span class="keyword">exact</span> ⊤ b</span></span>
+<span class="line" id="L141"><a class="ln" href="#L141">141</a><span></span></span>
+<span class="line" id="L142"><a class="ln" href="#L142">142</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L143"><a class="ln" href="#L143">143</a><span><span class="keyword">end</span> FanoThreefolds.PanelE.GenusBound.Ratio</span></span></code></pre></main></body></html>

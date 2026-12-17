@@ -1,0 +1,183 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FanoThreefolds/NativeGenusBoundResolvedMap.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/FanoThreefolds/NativeGenusBoundResolvedMap.lean">Raw source</a></p><h1>FanoThreefolds/NativeGenusBoundResolvedMap.lean</h1><p class="checkpoint">Accepted checkpoint 65471c8c58ce938e5575336a021961843e55305f</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> MMP.AlgebraicGeometry.MMP.Abundance.Basic</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span><span class="keyword">import</span> MMP.AlgebraicGeometry.Morphisms.HProjective</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span><span class="keyword">import</span> MMP.AlgebraicGeometry.Resolution.Blowup.SncValuationExtraction</span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span><span class="keyword">import</span> MMP.AlgebraicGeometry.Resolution.Blowup.VarietyProjective</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span><span class="keyword">import</span> MMP.AlgebraicGeometry.Resolution.SmoothCentreBlowup</span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span><span class="keyword">import</span> MMP.AlgebraicGeometry.Singularities.Discrepancy.Valuation</span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.Blowup.RegularSurfaceBlowupGlobal</span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.SchemeTheoreticImage.Variety</span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span></span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span>/-! Resolve a dominant rational map on its original source. Take</span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span>the scheme-theoretic image of the graph, then dominate its first</span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span>projection <span class="keyword">by</span> a sequence of blowups along smooth centres. -/</span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span></span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory TopologicalSpace</span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span></span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span>universe u</span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelE.GenusBound.Ratio</span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span><span class="keyword">noncomputable</span> section</span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span></span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span>set_option backward.isDefEq.respectTransparency false</span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span>set_option backward.isDefEq.respectTransparency.types false</span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span></span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span><span class="keyword">variable</span> {k : Type u} [Field k] {Y Z G : Scheme.{u}}</span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span></span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span>private <span class="keyword">theorem</span> graph_section [IsIntegral G] [IsIntegral Y]</span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span>    (r : G ⟶ Y) [IsSeparated r] (U : Y.Opens) [Nonempty U]</span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span>    (j : U.toScheme ⟶ G) [IsDominant j] (sectionEq : j ≫ r = U.ι) :</span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span>    MMP.Mori.IsBirationalMorphism r ∧ ∀ {W : Scheme.{u}} (a : W ⟶ G),</span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span>      Surjective (a ≫ r) → IsDominant a := <span class="keyword">by</span></span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span>  <span class="keyword">let</span> V := r ⁻¹ᵁ U</span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span>  <span class="keyword">have</span> mem (x : U) : j x ∈ V := <span class="keyword">by</span></span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span>    change r (j x) ∈ U</span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span>    <span class="keyword">rw</span> [← Scheme.Hom.comp_apply,sectionEq]</span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span>    <span class="keyword">exact</span> x.property</span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span>  <span class="keyword">have</span> inside : Set.range j ⊆ Set.range V.ι := <span class="keyword">by</span></span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>    <span class="keyword">rw</span> [Scheme.Opens.range_ι]</span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span>    rintro _ ⟨x,rfl⟩</span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span>    <span class="keyword">exact</span> mem x</span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span>  <span class="keyword">let</span> h := IsOpenImmersion.lift V.ι j inside</span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>  <span class="keyword">have</span> fac : h ≫ V.ι = j := IsOpenImmersion.lift_fac _ _ _</span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>  letI : IsDominant (h ≫ V.ι) := <span class="keyword">by</span> <span class="keyword">rw</span> [fac]; infer_instance</span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span>  letI : IsDominant h := IsDominant.of_comp_of_isOpenImmersion h V.ι</span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span>  <span class="keyword">let</span> b := r.resLE U V le_rfl</span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span>  <span class="keyword">have</span> base : b ≫ U.ι = V.ι ≫ r := Scheme.Hom.resLE_comp_ι r (U:=U) (V:=V) le_rfl</span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span>  <span class="keyword">have</span> sec : h ≫ b = 𝟙 _ := <span class="keyword">by</span></span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span>    <span class="keyword">rw</span> [← cancel_mono U.ι,Category.assoc,base,← Category.assoc,fac,sectionEq,Category.id_comp]</span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span>  <span class="keyword">have</span> agree : b ≫ j = V.ι := <span class="keyword">by</span></span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span>    refine ext_of_isDominant_of_isSeparated r ?_ h ?_</span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span>    · <span class="keyword">rw</span> [Category.assoc,sectionEq,base]</span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span>    · <span class="keyword">rw</span> [← Category.assoc,sec,Category.id_comp,fac]</span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span>  <span class="keyword">have</span> inv : b ≫ h = 𝟙 _ := <span class="keyword">by</span></span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span>    <span class="keyword">rw</span> [← cancel_mono V.ι,Category.assoc,fac,agree,Category.id_comp]</span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span>  letI : IsIso b := ⟨h,inv,sec⟩</span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span>  obtain ⟨x⟩ : Nonempty U := inferInstance</span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span>  refine ⟨MMP.Flips.isBirationalMorphism_of_isIso_resLE r V U ⟨j x,mem x⟩</span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span>    ⟨x.val,x.property⟩ le_rfl (inferInstanceAs (IsIso b)),?_⟩</span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span>  <span class="keyword">intro</span> W a sur</span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span>  letI := sur</span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span>  refine ⟨Dense.mono ?_ j.denseRange⟩</span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span>  rintro _ ⟨u,rfl⟩</span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span>  obtain ⟨w,hw⟩ := (a ≫ r).surjective (U.ι u)</span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span>  <span class="keyword">let</span> v : V := ⟨a w,show (a ≫ r) w ∈ U <span class="keyword">by</span> <span class="keyword">rw</span> [hw]; <span class="keyword">exact</span> u.property⟩</span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span>  <span class="keyword">have</span> val : b v = u := <span class="keyword">by</span></span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span>    <span class="keyword">apply</span> U.ι.isOpenEmbedding.injective</span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span>    <span class="keyword">rw</span> [← Scheme.Hom.comp_apply,base,Scheme.Hom.comp_apply]</span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span>    <span class="keyword">exact</span> hw</span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span>  refine ⟨w,?_⟩</span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span>  change V.ι v = j u</span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span>  <span class="keyword">rw</span> [← agree,Scheme.Hom.comp_apply,val]</span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span></span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span>set_option maxHeartbeats 450000 in</span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span>private <span class="keyword">theorem</span> graph_datum (s : Y ⟶ Spec (.of k)) [vy : IsProjectiveVariety k s]</span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span>    (q : Z ⟶ Spec (.of k)) [vz : IsProjectiveVariety k q]</span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span>    (U : Y.Opens) [Nonempty U] (g : U.toScheme ⟶ Z) [IsDominant g] (tri : g ≫ q = U.ι ≫ s) :</span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span>    ∃ (T : Scheme.{u}) (r : T ⟶ Y) (l : T ⟶ Z), IsIntegral T ∧ IsProjectiveMorphism r ∧</span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span>      MMP.Mori.IsBirationalMorphism r ∧ IsDominant l ∧ l ≫ q = r ≫ s ∧</span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span>      ∀ {W : Scheme.{u}} (a : W ⟶ T), Surjective (a ≫ r) → IsDominant a := <span class="keyword">by</span></span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span>  letI : IsIntegral Y := vy.toIsVariety.toIsIntegral</span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span>  letI : IsProper s := isProper_of_isProjectiveMorphism s vy.isProjective</span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span>  letI : IsProper q := isProper_of_isProjectiveMorphism q vz.isProjective</span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span>  letI : IsLocallyNoetherian Y := LocallyOfFiniteType.isLocallyNoetherian s</span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span>  letI : CompactSpace Y := QuasiCompact.compactSpace_of_compactSpace s</span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span>  letI : IsNoetherian Y := ⟨⟩</span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span>  letI : NoetherianSpace Y := AlgebraicGeometry.IsNoetherian.noetherianSpace (X := Y)</span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span>  letI : NoetherianSpace U := NoetherianSpace.set (U : Set Y)</span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span>  <span class="keyword">let</span> f : U.toScheme ⟶ Limits.pullback q s := Limits.pullback.lift g U.ι tri</span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span>  letI : QuasiCompact f := quasiCompact_of_noetherianSpace_source f</span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span>  <span class="keyword">let</span> r := f.imageι ≫ Limits.pullback.snd q s</span></span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a><span>  <span class="keyword">let</span> l := f.imageι ≫ Limits.pullback.fst q s</span></span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a><span>  <span class="keyword">have</span> proj : IsProjectiveMorphism r :=</span></span>
+<span class="line" id="L91"><a class="ln" href="#L91">91</a><span>    (MMP.isProjectiveMorphism_of_isClosedImmersion f.imageι).comp (vz.isProjective.baseChange s)</span></span>
+<span class="line" id="L92"><a class="ln" href="#L92">92</a><span>  letI : IsProper r := isProper_of_isProjectiveMorphism r proj</span></span>
+<span class="line" id="L93"><a class="ln" href="#L93">93</a><span>  letI : IsIntegral f.image := (Scheme.Hom.isVariety_image k f (Limits.pullback.snd q s ≫ s)).toIsIntegral</span></span>
+<span class="line" id="L94"><a class="ln" href="#L94">94</a><span>  <span class="keyword">have</span> sectionEq : f.toImage ≫ r = U.ι := <span class="keyword">by</span></span></span>
+<span class="line" id="L95"><a class="ln" href="#L95">95</a><span>    unfold r</span></span>
+<span class="line" id="L96"><a class="ln" href="#L96">96</a><span>    <span class="keyword">rw</span> [← Category.assoc,Scheme.Hom.toImage_imageι]</span></span>
+<span class="line" id="L97"><a class="ln" href="#L97">97</a><span>    <span class="keyword">exact</span> Limits.pullback.lift_snd _ _ _</span></span>
+<span class="line" id="L98"><a class="ln" href="#L98">98</a><span>  <span class="keyword">have</span> maps : f.toImage ≫ l = g := <span class="keyword">by</span></span></span>
+<span class="line" id="L99"><a class="ln" href="#L99">99</a><span>    unfold l</span></span>
+<span class="line" id="L100"><a class="ln" href="#L100">100</a><span>    <span class="keyword">rw</span> [← Category.assoc,Scheme.Hom.toImage_imageι]</span></span>
+<span class="line" id="L101"><a class="ln" href="#L101">101</a><span>    <span class="keyword">exact</span> Limits.pullback.lift_fst _ _ _</span></span>
+<span class="line" id="L102"><a class="ln" href="#L102">102</a><span>  letI : IsDominant (f.toImage ≫ l) := <span class="keyword">by</span> <span class="keyword">rw</span> [maps]; infer_instance</span></span>
+<span class="line" id="L103"><a class="ln" href="#L103">103</a><span>  obtain ⟨bir,dom⟩ := graph_section r U f.toImage sectionEq</span></span>
+<span class="line" id="L104"><a class="ln" href="#L104">104</a><span>  refine ⟨_,r,l,inferInstance,proj,bir,IsDominant.of_comp f.toImage l,?_,dom⟩</span></span>
+<span class="line" id="L105"><a class="ln" href="#L105">105</a><span>  unfold l r</span></span>
+<span class="line" id="L106"><a class="ln" href="#L106">106</a><span>  <span class="keyword">rw</span> [Category.assoc,Category.assoc,Limits.pullback.condition]</span></span>
+<span class="line" id="L107"><a class="ln" href="#L107">107</a><span></span></span>
+<span class="line" id="L108"><a class="ln" href="#L108">108</a><span>private <span class="keyword">abbrev</span> smoothStep (k : Type u) [Field k] : MorphismProperty Scheme.{u} :=</span></span>
+<span class="line" id="L109"><a class="ln" href="#L109">109</a><span>  fun X T f =&gt; ∃ (t : T ⟶ Spec (.of k)) (I : T.IdealSheafData),</span></span>
+<span class="line" id="L110"><a class="ln" href="#L110">110</a><span>    MMP.Mori.IsVariety k t ∧ MMP.Resolution.IsSmoothBlowup t I ∧ I.support ≠ ⊤ ∧</span></span>
+<span class="line" id="L111"><a class="ln" href="#L111">111</a><span>      ∃ e : X ≅ blowUp I, e.hom ≫ blowUpToBase I = f</span></span>
+<span class="line" id="L112"><a class="ln" href="#L112">112</a><span></span></span>
+<span class="line" id="L113"><a class="ln" href="#L113">113</a><span>private <span class="keyword">theorem</span> smooth_sequence (B : MMP.Resolution.ClosedBlowupSequence Y) :</span></span>
+<span class="line" id="L114"><a class="ln" href="#L114">114</a><span>    ∀ (s : Y ⟶ Spec (.of k)), IsVariety k s → B.IsSmooth s → Nonempty B.target →</span></span>
+<span class="line" id="L115"><a class="ln" href="#L115">115</a><span>      (smoothStep k).multiplicativeClosure B.toBase ∧ IsVariety k (B.toBase ≫ s) ∧</span></span>
+<span class="line" id="L116"><a class="ln" href="#L116">116</a><span>        IsProper B.toBase := <span class="keyword">by</span></span></span>
+<span class="line" id="L117"><a class="ln" href="#L117">117</a><span>  induction B with</span></span>
+<span class="line" id="L118"><a class="ln" href="#L118">118</a><span>  | nil X =&gt;</span></span>
+<span class="line" id="L119"><a class="ln" href="#L119">119</a><span>    <span class="keyword">intro</span> s v _ _</span></span>
+<span class="line" id="L120"><a class="ln" href="#L120">120</a><span>    refine ⟨MorphismProperty.multiplicativeClosure.id X,?_,?_⟩</span></span>
+<span class="line" id="L121"><a class="ln" href="#L121">121</a><span>    · change IsVariety k (𝟙 X ≫ s)</span></span>
+<span class="line" id="L122"><a class="ln" href="#L122">122</a><span>      rwa [Category.id_comp]</span></span>
+<span class="line" id="L123"><a class="ln" href="#L123">123</a><span>    · <span class="keyword">exact</span> inferInstanceAs (IsProper (𝟙 X))</span></span>
+<span class="line" id="L124"><a class="ln" href="#L124">124</a><span>  | cons I B ih =&gt;</span></span>
+<span class="line" id="L125"><a class="ln" href="#L125">125</a><span>    <span class="keyword">intro</span> s v sm ne</span></span>
+<span class="line" id="L126"><a class="ln" href="#L126">126</a><span>    obtain ⟨ambient,centre,tail⟩ := sm</span></span>
+<span class="line" id="L127"><a class="ln" href="#L127">127</a><span>    <span class="keyword">have</span> nz : I ≠ ⊥ := <span class="keyword">by</span></span></span>
+<span class="line" id="L128"><a class="ln" href="#L128">128</a><span>      rintro rfl</span></span>
+<span class="line" id="L129"><a class="ln" href="#L129">129</a><span>      <span class="keyword">exact</span> (isEmpty_blowUp_bot _).false (B.toBase ne.some)</span></span>
+<span class="line" id="L130"><a class="ln" href="#L130">130</a><span>    letI := v</span></span>
+<span class="line" id="L131"><a class="ln" href="#L131">131</a><span>    obtain ⟨variety,proj,_⟩ :=</span></span>
+<span class="line" id="L132"><a class="ln" href="#L132">132</a><span>      MMP.Flips.ResolutionInputs.isVariety_blowUp_and_isProjective_and_isBirational s I nz</span></span>
+<span class="line" id="L133"><a class="ln" href="#L133">133</a><span>    obtain ⟨steps,target,proper⟩ := ih (blowUpToBase I ≫ s) variety tail ne</span></span>
+<span class="line" id="L134"><a class="ln" href="#L134">134</a><span>    letI := v.toIsIntegral</span></span>
+<span class="line" id="L135"><a class="ln" href="#L135">135</a><span>    <span class="keyword">have</span> properCentre : I.support ≠ ⊤ := mt Scheme.IdealSheafData.support_eq_top_iff.mp nz</span></span>
+<span class="line" id="L136"><a class="ln" href="#L136">136</a><span>    refine ⟨.comp_of _ _ steps ⟨s,I,v,⟨ambient,centre⟩,properCentre,Iso.refl _,Category.id_comp _⟩,?_,?_⟩</span></span>
+<span class="line" id="L137"><a class="ln" href="#L137">137</a><span>    · change IsVariety k ((B.toBase ≫ blowUpToBase I) ≫ s)</span></span>
+<span class="line" id="L138"><a class="ln" href="#L138">138</a><span>      rwa [Category.assoc]</span></span>
+<span class="line" id="L139"><a class="ln" href="#L139">139</a><span>    · letI := proj.isProper</span></span>
+<span class="line" id="L140"><a class="ln" href="#L140">140</a><span>      letI := proper</span></span>
+<span class="line" id="L141"><a class="ln" href="#L141">141</a><span>      <span class="keyword">exact</span> inferInstanceAs (IsProper (B.toBase ≫ blowUpToBase I))</span></span>
+<span class="line" id="L142"><a class="ln" href="#L142">142</a><span></span></span>
+<span class="line" id="L143"><a class="ln" href="#L143">143</a><span>set_option maxHeartbeats 500000 in</span></span>
+<span class="line" id="L144"><a class="ln" href="#L144">144</a><span>/<span class="comment">-- A proper source over the original field where the dominant</span></span></span>
+<span class="line" id="L145"><a class="ln" href="#L145">145</a><span>rational map to Z is everywhere defined. The direct image of the</span></span>
+<span class="line" id="L146"><a class="ln" href="#L146">146</a><span><span class="keyword">structure</span> sheaf along its map to Y has no higher cohomology sheaves. -/</span></span>
+<span class="line" id="L147"><a class="ln" href="#L147">147</a><span><span class="keyword">theorem</span> resolve_dominant [CharZero k]</span></span>
+<span class="line" id="L148"><a class="ln" href="#L148">148</a><span>    (s : Y ⟶ Spec (.of k)) [vy : IsProjectiveVariety k s] [Smooth s]</span></span>
+<span class="line" id="L149"><a class="ln" href="#L149">149</a><span>    (q : Z ⟶ Spec (.of k)) [vz : IsProjectiveVariety k q]</span></span>
+<span class="line" id="L150"><a class="ln" href="#L150">150</a><span>    (U : Y.Opens) (g : U.toScheme ⟶ Z) [IsDominant g] (tri : g ≫ q = U.ι ≫ s) :</span></span>
+<span class="line" id="L151"><a class="ln" href="#L151">151</a><span>    ∃ (W : Scheme.{u}) (b : W ⟶ Y) (f : W ⟶ Z),</span></span>
+<span class="line" id="L152"><a class="ln" href="#L152">152</a><span>      IsVariety k (b ≫ s) ∧ IsProper b ∧ IsProper f ∧ IsDominant f ∧</span></span>
+<span class="line" id="L153"><a class="ln" href="#L153">153</a><span>      f ≫ q = b ≫ s ∧ IsIso b.c ∧</span></span>
+<span class="line" id="L154"><a class="ln" href="#L154">154</a><span>      ∀ i : ℕ, 0 &lt; i → Limits.IsZero (((Scheme.Modules.pushforward b).rightDerived i).obj</span></span>
+<span class="line" id="L155"><a class="ln" href="#L155">155</a><span>        (SheafOfModules.unit W.ringCatSheaf)) := <span class="keyword">by</span></span></span>
+<span class="line" id="L156"><a class="ln" href="#L156">156</a><span>  letI : IsIntegral Y := vy.toIsVariety.toIsIntegral</span></span>
+<span class="line" id="L157"><a class="ln" href="#L157">157</a><span>  letI : IsIntegral Z := vz.toIsVariety.toIsIntegral</span></span>
+<span class="line" id="L158"><a class="ln" href="#L158">158</a><span>  letI : IsProper s := isProper_of_isProjectiveMorphism s vy.isProjective</span></span>
+<span class="line" id="L159"><a class="ln" href="#L159">159</a><span>  letI : IsProper q := isProper_of_isProjectiveMorphism q vz.isProjective</span></span>
+<span class="line" id="L160"><a class="ln" href="#L160">160</a><span>  letI : Nonempty U := g.denseRange.nonempty</span></span>
+<span class="line" id="L161"><a class="ln" href="#L161">161</a><span>  obtain ⟨T,r,l,intT,proj,bir,dom,eq,transfer⟩ := graph_datum s q U g tri</span></span>
+<span class="line" id="L162"><a class="ln" href="#L162">162</a><span>  letI := intT</span></span>
+<span class="line" id="L163"><a class="ln" href="#L163">163</a><span>  letI := dom</span></span>
+<span class="line" id="L164"><a class="ln" href="#L164">164</a><span>  obtain ⟨_,_,B,a,sm,bb,fa⟩ := MMP.Resolution.exists_iso_blowUp_of_isSmoothScheme s</span></span>
+<span class="line" id="L165"><a class="ln" href="#L165">165</a><span>    (IsProjectiveVariety.isQuasiProjectiveVariety k s) ((MMP.Mori.isSmoothScheme_iff s).2</span></span>
+<span class="line" id="L166"><a class="ln" href="#L166">166</a><span>      (inferInstanceAs (Smooth s))) r proj bir</span></span>
+<span class="line" id="L167"><a class="ln" href="#L167">167</a><span>  <span class="keyword">have</span> ne : Nonempty B.target := <span class="keyword">by</span></span></span>
+<span class="line" id="L168"><a class="ln" href="#L168">168</a><span>    obtain ⟨e,_⟩ := bb</span></span>
+<span class="line" id="L169"><a class="ln" href="#L169">169</a><span>    obtain ⟨y,hy⟩ := e.dense_target.nonempty</span></span>
+<span class="line" id="L170"><a class="ln" href="#L170">170</a><span>    <span class="keyword">exact</span> ⟨(e.iso.inv ⟨y,hy⟩).val⟩</span></span>
+<span class="line" id="L171"><a class="ln" href="#L171">171</a><span>  obtain ⟨chain,variety,proper⟩ := smooth_sequence B s vy.toIsVariety sm ne</span></span>
+<span class="line" id="L172"><a class="ln" href="#L172">172</a><span>  letI := proper</span></span>
+<span class="line" id="L173"><a class="ln" href="#L173">173</a><span>  letI : IsDominant B.toBase := bb.isDominant</span></span>
+<span class="line" id="L174"><a class="ln" href="#L174">174</a><span>  letI : IsDominant a := transfer a (<span class="keyword">by</span> <span class="keyword">rw</span> [fa]; infer_instance)</span></span>
+<span class="line" id="L175"><a class="ln" href="#L175">175</a><span>  <span class="keyword">have</span> square : (a ≫ l) ≫ q = B.toBase ≫ s := <span class="keyword">by</span></span></span>
+<span class="line" id="L176"><a class="ln" href="#L176">176</a><span>    <span class="keyword">rw</span> [Category.assoc,eq,← Category.assoc,fa]</span></span>
+<span class="line" id="L177"><a class="ln" href="#L177">177</a><span>  letI : IsProper ((a ≫ l) ≫ q) := <span class="keyword">by</span> <span class="keyword">rw</span> [square]; infer_instance</span></span>
+<span class="line" id="L178"><a class="ln" href="#L178">178</a><span>  obtain ⟨unit,acyclic⟩ :=</span></span>
+<span class="line" id="L179"><a class="ln" href="#L179">179</a><span>    MMP.LcBpf.isIso_c_and_isZero_rightDerived_of_multiplicativeClosure_smoothBlowup k B.toBase chain</span></span>
+<span class="line" id="L180"><a class="ln" href="#L180">180</a><span>  <span class="keyword">exact</span> ⟨B.target,B.toBase,a ≫ l,variety,proper,IsProper.of_comp _ q,inferInstance,square,unit,acyclic⟩</span></span>
+<span class="line" id="L181"><a class="ln" href="#L181">181</a><span></span></span>
+<span class="line" id="L182"><a class="ln" href="#L182">182</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L183"><a class="ln" href="#L183">183</a><span><span class="keyword">end</span> FanoThreefolds.PanelE.GenusBound.Ratio</span></span></code></pre></main></body></html>

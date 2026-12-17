@@ -1,0 +1,105 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FanoThreefolds/NativeGenusSixConstructionOrdinaryPolynomial.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/FanoThreefolds/NativeGenusSixConstructionOrdinaryPolynomial.lean">Raw source</a></p><h1>FanoThreefolds/NativeGenusSixConstructionOrdinaryPolynomial.lean</h1><p class="checkpoint">Accepted checkpoint 65471c8c58ce938e5575336a021961843e55305f</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> FanoThreefolds.NativeGenusSixConstructionOrdinarySection</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span><span class="keyword">import</span> FanoThreefolds.NativeGenusSixConstructionQuotientCoordinates</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.ProjectiveSpace.Cohomology.TwistGlobalSectionsPolynomial</span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span></span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory</span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span><span class="keyword">open</span> AlgebraicGeometry.ProjectiveSpectrum.Proj (twistingSheaf degreeSection)</span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span><span class="keyword">open</span> Stacks.AlgebraicGeometry.ProjPolyChart (polyGrading projToSpecCoeff)</span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span><span class="keyword">open</span> FanoThreefolds.PanelB.LinearSection</span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span><span class="keyword">open</span> FanoThreefolds.PanelG.RegularCut (cutTwist)</span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span></span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span>universe u</span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span></span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelE.GenusSix.Ordinary</span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span></span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span>attribute [local <span class="keyword">instance</span>] MvPolynomial.gradedAlgebra</span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span></span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span><span class="keyword">variable</span> {k : Type u} [Field k]</span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span></span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span>private <span class="keyword">theorem</span> eq_ideals_of_iso_comap {X Y : Scheme.{u}} (e : X ≅ Y)</span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span>    {I J : Y.IdealSheafData} (eq : I.comap e.hom = J.comap e.hom) : I = J := <span class="keyword">by</span></span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span>  <span class="keyword">have</span> undo (D : Y.IdealSheafData) : (D.comap e.hom).comap e.inv = D :=</span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span>    (Scheme.IdealSheafData.comap_comp D e.inv e.hom).symm.trans</span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span>      ((congrArg (fun h =&gt; D.comap h) e.inv_hom_id).trans D.comap_id)</span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span>  <span class="keyword">exact</span> (undo I).symm.trans ((congrArg (fun D : X.IdealSheafData =&gt; D.comap e.inv) eq).trans (undo J))</span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span></span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span>/<span class="comment">-- Every relative quadratic section of the two-row plane is cut out by an actual</span></span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span>ambient homogeneous quadric over the original field, including a zero section. -/</span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span><span class="keyword">theorem</span> ambient_quadric_for_plane_section (K : Fin 2 → One k 9) (ind : LinearIndependent k K)</span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span>    (D : (AlgebraicGeometry.Proj (polyGrading k 9)).IdealSheafData)</span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span>    (plane : D = ⨆ i, PanelG.RegularCut.equationIdeal (K i)) (t : Γ(cutTwist D.subschemeι 2, ⊤)) :</span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span>    ∃ F : polyGrading k 9 2, residualQuadricZero D t = (PanelG.RegularCut.equationIdeal F).comap D.subschemeι := <span class="keyword">by</span></span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span>  obtain ⟨b,hb,_,kernel⟩ := Coordinates.exists_row_substitution (n := 7) K ind (<span class="keyword">by</span> decide)</span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span>  <span class="keyword">let</span> m := embedding b hb</span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span>  letI : IsClosedImmersion m := inferInstanceAs (IsClosedImmersion (embedding b hb))</span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span>  <span class="keyword">have</span> image : m.ker = D := (embedding_kernel b hb K kernel).trans plane.symm</span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>  <span class="keyword">let</span> f := IsClosedImmersion.lift D.subschemeι m (D.ker_subschemeι.trans image.symm).le</span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span>  letI : IsIso f := IsClosedImmersion.isIso_lift D.subschemeι m (D.ker_subschemeι.trans image.symm)</span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span>  <span class="keyword">let</span> e := asIso f</span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span>  <span class="keyword">have</span> triangle : e.hom ≫ D.subschemeι = m := IsClosedImmersion.lift_fac _ _ _</span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>  <span class="keyword">let</span> M := cutTwist D.subschemeι 2</span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>  <span class="keyword">let</span> P := AlgebraicGeometry.Proj (polyGrading k 7)</span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span>  <span class="keyword">let</span> T : P.Modules := twistingSheaf (polyGrading k 7) (2 : ℤ)</span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span>  <span class="keyword">let</span> O := twistingSheaf (polyGrading k 9) (2 : ℤ)</span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span>  <span class="keyword">let</span> E : (Scheme.Modules.pullback e.hom).obj M ≅ T :=</span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span>    (Scheme.Modules.pullbackComp e.hom D.subschemeι).app O ≪≫</span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span>      (Scheme.Modules.pullbackCongr triangle).app O ≪≫ twistIso b hb 2</span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span>  letI : AlgebraicGeometry.SheafOfModules.IsInvertible D.subscheme.sheaf.obj D.subscheme.ringCatSheaf.property M :=</span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span>    @FanoThreefolds.recognitionDivisorInvertible _ _ (PanelG.RegularCut.cutTwistInvertible D.subschemeι 2)</span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span>  letI : AlgebraicGeometry.SheafOfModules.IsInvertible P.sheaf.obj P.ringCatSheaf.property T :=</span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span>    @FanoThreefolds.recognitionDivisorInvertible _ _ (PanelG.RegularCut.cutBaseInvertible k 7 2)</span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span>  letI : AlgebraicGeometry.SheafOfModules.IsInvertible P.sheaf.obj P.ringCatSheaf.property</span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span>      ((Scheme.Modules.pullback e.hom).obj M) := Stacks.Divisors.pullback_isInvertible e.hom M</span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span>  <span class="keyword">let</span> t&#x27; := pullbackGlobalSections e.hom M t</span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span>  obtain ⟨F,hF⟩ := Stacks.ProjectiveSpace.Cohomology.surjective_degreeSection k 7 2</span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span>    (Scheme.Modules.Hom.app E.hom ⊤ t&#x27;)</span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span>  <span class="keyword">have</span> pull : (residualQuadricZero D t).comap e.hom = PanelG.RegularCut.equationIdeal F :=</span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span>    (Stacks.Divisors.zeroScheme_pullback e.hom M t).symm.trans</span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span>      ((Stacks.Divisors.zeroScheme_congr_iso E t&#x27;).symm.trans</span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span>        (congrArg (fun w : Γ(T,⊤) =&gt; AlgebraicGeometry.zeroScheme P T w) hF.symm))</span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span>  obtain ⟨c,splits⟩ := exists_splitting b (linearPart_surjective b hb)</span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span>  <span class="keyword">let</span> A := restrictForm c F</span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span>  <span class="keyword">have</span> restricts : restrictForm b A = F := Subtype.ext (RingHom.congr_fun splits F.val)</span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span>  refine ⟨A, eq_ideals_of_iso_comap e (pull.trans ?_)⟩</span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span>  <span class="keyword">let</span> I := PanelG.RegularCut.equationIdeal A</span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span>  calc</span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span>    PanelG.RegularCut.equationIdeal F = PanelG.RegularCut.equationIdeal (restrictForm b A) :=</span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span>      congrArg (fun z : polyGrading k 7 2 =&gt; PanelG.RegularCut.equationIdeal z) restricts.symm</span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span>    _ = I.comap m := (equation_comap b hb A).symm</span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span>    _ = I.comap (e.hom ≫ D.subschemeι) := congrArg (fun v =&gt; I.comap v) triangle.symm</span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span>    _ = _ := Scheme.IdealSheafData.comap_comp _ _ _</span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span></span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span>/<span class="comment">-- The original ordinary section has a polarized presentation in P⁹ by the</span></span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span>Grassmannian ideal, two independent linear equations and one actual quadric. -/</span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span><span class="keyword">theorem</span> exists_ordinary_polynomial_presentation {X : Scheme.{u}} (s : X ⟶ Spec (.of k))</span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span>    (j : X ⟶ AlgebraicGeometry.Proj (polyGrading k 10)) [IsClosedImmersion j]</span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span>    (L : Fin 3 → One k 10) (Q : QuadraticSection L) (ind : LinearIndependent k L)</span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span>    (outside : Vertex.point k ∉ (linearIdeal L).support)</span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span>    (overField : j ≫ projToSpecCoeff k 10 = s) (image : j.ker = sectionIdeal L Q) :</span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span>    ∃ (v : X ⟶ AlgebraicGeometry.Proj (polyGrading k 9)) (K : Fin 2 → One k 9)</span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span>      (F : polyGrading k 9 2), IsClosedImmersion v ∧ LinearIndependent k K ∧</span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span>      v ≫ projToSpecCoeff k 9 = s ∧</span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span>      v.ker = (PanelB.pluckerIdeal k ⊔ (⨆ i, PanelG.RegularCut.equationIdeal (K i))) ⊔</span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span>        PanelG.RegularCut.equationIdeal F ∧ Nonempty (cutTwist j 1 ≅ cutTwist v 1) := <span class="keyword">by</span></span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span>  obtain ⟨p,hi,_,_,t,h,_,_,_,closed,_,base,kerH,polarization⟩ :=</span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span>    exists_ordinary_section s j L Q ind outside overField image</span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span>  <span class="keyword">let</span> D := residualPlane L p</span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span>  <span class="keyword">let</span> v := h ≫ D.subschemeι</span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span>  letI : IsClosedImmersion h := closed</span></span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a><span>  obtain ⟨F,hF⟩ := ambient_quadric_for_plane_section (residualRows L p) hi D rfl t</span></span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a><span>  <span class="keyword">let</span> A := PanelB.pluckerIdeal k</span></span>
+<span class="line" id="L91"><a class="ln" href="#L91">91</a><span>  <span class="keyword">let</span> J := PanelG.RegularCut.equationIdeal F</span></span>
+<span class="line" id="L92"><a class="ln" href="#L92">92</a><span>  <span class="keyword">have</span> kernel : h.ker = (A ⊔ J).comap D.subschemeι :=</span></span>
+<span class="line" id="L93"><a class="ln" href="#L93">93</a><span>    kerH.trans ((congrArg (fun I : D.subscheme.IdealSheafData =&gt; A.comap D.subschemeι ⊔ I) hF).trans</span></span>
+<span class="line" id="L94"><a class="ln" href="#L94">94</a><span>      (Scheme.IdealSheafData.comap_sup A J D.subschemeι).symm)</span></span>
+<span class="line" id="L95"><a class="ln" href="#L95">95</a><span>  refine ⟨v, residualRows L p, F, inferInstanceAs (IsClosedImmersion (h ≫ D.subschemeι)), hi,</span></span>
+<span class="line" id="L96"><a class="ln" href="#L96">96</a><span>    (Category.assoc h D.subschemeι _).trans base, ?_, polarization⟩</span></span>
+<span class="line" id="L97"><a class="ln" href="#L97">97</a><span>  calc</span></span>
+<span class="line" id="L98"><a class="ln" href="#L98">98</a><span>    v.ker = ((A ⊔ J).comap D.subschemeι).map D.subschemeι :=</span></span>
+<span class="line" id="L99"><a class="ln" href="#L99">99</a><span>      (Scheme.Hom.ker_comp h D.subschemeι).trans (congrArg (fun I =&gt; Scheme.IdealSheafData.map I D.subschemeι) kernel)</span></span>
+<span class="line" id="L100"><a class="ln" href="#L100">100</a><span>    _ = (A ⊔ J) ⊔ D := (Stacks.IdealSheaf.map_comap_of_isClosedImmersion D.subschemeι (A ⊔ J)).trans</span></span>
+<span class="line" id="L101"><a class="ln" href="#L101">101</a><span>      (congrArg (fun I =&gt; (A ⊔ J) ⊔ I) D.ker_subschemeι)</span></span>
+<span class="line" id="L102"><a class="ln" href="#L102">102</a><span>    _ = (A ⊔ D) ⊔ J := sup_right_comm _ _ _</span></span>
+<span class="line" id="L103"><a class="ln" href="#L103">103</a><span></span></span>
+<span class="line" id="L104"><a class="ln" href="#L104">104</a><span><span class="keyword">end</span> FanoThreefolds.PanelE.GenusSix.Ordinary</span></span>
+<span class="line" id="L105"><a class="ln" href="#L105">105</a><span></span></span></code></pre></main></body></html>

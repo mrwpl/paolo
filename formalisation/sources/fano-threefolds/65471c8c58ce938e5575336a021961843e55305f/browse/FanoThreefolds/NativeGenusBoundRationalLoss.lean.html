@@ -1,0 +1,213 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FanoThreefolds/NativeGenusBoundRationalLoss.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/FanoThreefolds/NativeGenusBoundRationalLoss.lean">Raw source</a></p><h1>FanoThreefolds/NativeGenusBoundRationalLoss.lean</h1><p class="checkpoint">Accepted checkpoint 65471c8c58ce938e5575336a021961843e55305f</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> FanoThreefolds.NativeGenusBoundCurveCoordinates</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span><span class="keyword">import</span> FanoThreefolds.NativeGenusBoundPencilLoss</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span></span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span>/-! Projecting a critical image from a smooth rational line or conic.</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span>The normal derivative comes from the original subsystem. The loss</span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span>of products also applies to the complete linear system. -/</span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span></span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory MonoidalCategory Module</span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span><span class="keyword">open</span> MMP.Mori (degreeOn)</span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span><span class="keyword">open</span> Stacks.AlgebraicGeometry.ProjPolyChart (polyGrading projToSpecCoeff)</span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span><span class="keyword">open</span> FanoThreefolds.PanelG.RegularCut (cutTwist)</span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span></span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span>universe u v w z</span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelE.GenusBound.Ratio</span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span><span class="keyword">open</span> Point</span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span><span class="keyword">noncomputable</span> section</span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span></span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span>attribute [local <span class="keyword">instance</span>] recognitionDivisorInvertible</span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span>attribute [local <span class="keyword">instance</span>] MvPolynomial.gradedAlgebra MvPolynomial.weightedGradedAlgebra</span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span>attribute [local <span class="keyword">instance</span>] PanelG.RegularCut.cutTwistInvertible PanelG.RegularCut.cutBaseInvertible</span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span>attribute [local <span class="keyword">instance</span>] Stacks.ProjCoherentCohomologyFinite.isProper_projToSpecCoeff</span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span>@[instance_reducible] <span class="keyword">noncomputable</span> local <span class="keyword">instance</span> rationalLossTensor (X : Scheme.{u}) :</span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span>    MonoidalCategory X.Modules :=</span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span>  Stacks.SheafOfModules.sheafTensorMonoidal X.sheaf.obj X.ringCatSheaf.property</span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span></span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span>set_option backward.isDefEq.respectTransparency false</span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span>set_option backward.isDefEq.respectTransparency.types false</span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span></span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span><span class="keyword">variable</span> {k : Type u} [Field k] {X C : Scheme.{u}} {m : ℕ}</span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span>    {V : Type v} [AddCommGroup V] [Module k V] [FiniteDimensional k V]</span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span>    {W : Type w} [AddCommGroup W] [Module k W] [FiniteDimensional k W]</span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span>    {H : Type z} [AddCommGroup H] [Module k H] [FiniteDimensional k H]</span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span></span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span>private <span class="keyword">theorem</span> sections_rank {B : Type*} [AddCommGroup B] [Module k B] (r : V →ₗ[k] B)</span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span>    (e : ℕ) (h : finrank k B = e + 1) :</span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>    finrank k V ≤ finrank k (LinearMap.ker r) + e + 1 ∧</span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span>    (Function.Surjective r → finrank k V = finrank k (LinearMap.ker r) + e + 1) := <span class="keyword">by</span></span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span>  letI : Module.Finite k B := Module.finite_of_finrank_pos (<span class="keyword">by</span> omega)</span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span>  <span class="keyword">have</span> eq := r.finrank_range_add_finrank_ker</span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>  <span class="keyword">have</span> low := (LinearMap.range r).finrank_le</span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>  refine ⟨<span class="keyword">by</span> omega,fun sur =&gt; ?_⟩</span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span>  <span class="keyword">rw</span> [LinearMap.range_eq_top.mpr sur,finrank_top] at eq</span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span>  omega</span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span></span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span><span class="keyword">variable</span> [IsAlgClosed k] [CharZero k]</span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span></span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span>private <span class="keyword">theorem</span> curve_ranks (s : X ⟶ Spec (.of k)) (i : C ⟶ X)</span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span>    [IsClosedImmersion i] [IsIntegral C] [IsProper (i ≫ s)]</span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span>    (M : X.Modules) [Stacks.Ample.IsInvertibleModule X M]</span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span>    (R : V →ₗ[k] globalSectionsOverField k s M)</span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span>    (T : W →ₗ[k] globalSectionsOverField k s (M ⊗ M))</span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span>    (charts : FullCharts s M R) (d : topologicalKrullDim C ≤ 1) (zero : genus (i ≫ s) = 0)</span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span>    (e : ℕ) (pos : 1 ≤ e) (small : e ≤ 2) (deg : degreeOn k s i d M = (e : ℤ)) :</span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span>    Function.Surjective (curveForms s i M R) ∧</span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span>    finrank k V = finrank k (LinearMap.ker (curveForms s i M R)) + e + 1 ∧</span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span>    finrank k W ≤ finrank k (curveKernel s i M T) + 2 * e + 1 := <span class="keyword">by</span></span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span>  letI : Stacks.Ample.IsInvertibleModule X (M ⊗ M) :=</span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span>    inferInstanceAs (Stacks.Ample.IsInvertibleModule X (Scheme.Modules.tensorObj M M))</span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span>  <span class="keyword">have</span> onto := rational_coordinates s i M R charts d zero e pos small deg</span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span>  <span class="keyword">have</span> rank := rational_sections (i ≫ s) d zero ((Scheme.Modules.pullback i).obj M) e pos deg</span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span>  <span class="keyword">have</span> twice := square_degree s i d M</span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span>  <span class="keyword">rw</span> [deg] at twice</span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span>  <span class="keyword">have</span> rank₂ := rational_sections (i ≫ s) d zero ((Scheme.Modules.pullback i).obj (M ⊗ M))</span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span>    (2*e) (<span class="keyword">by</span> omega) (twice.trans (<span class="keyword">by</span> push_cast &lt;;&gt; rfl))</span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span>  <span class="keyword">exact</span> ⟨onto,(sections_rank (curveForms s i M R) e rank).2 onto,</span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span>    (sections_rank ((recognitionRestriction s (M ⊗ M) i).comp T) (2*e) rank₂).1⟩</span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span></span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span><span class="keyword">variable</span> (s : X ⟶ Spec (.of k)) [vx : IsProjectiveVariety k s] [Smooth s]</span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span>    (dx : topologicalKrullDim X = 3)</span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span>    (M : X.Modules) [Stacks.Ample.IsInvertibleModule X M]</span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span></span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span>set_option maxHeartbeats 650000 in</span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span>/<span class="comment">-- The section and derivative conditions at the centre impose at</span></span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span>least 6e+5−a independent conditions, also after enlarging the space</span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span>of quadrics. Here a denotes the actual anticanonical degree. -/</span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span><span class="keyword">theorem</span> rational_loss (μ : V →ₗ[k] V →ₗ[k] W) (crit : Critical μ)</span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span>    (swap : ∀ x y, μ x y = μ y x)</span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span>    (R : V →ₗ[k] globalSectionsOverField k s M)</span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span>    (T : W →ₗ[k] globalSectionsOverField k s (M ⊗ M))</span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span>    (prod : ∀ x y, T (μ x y) = productMap s M (R x) (R y))</span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span>    (charts : ChartGeneration s M R) (full : FullCharts s M R)</span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span>    (D : X.IdealSheafData) [IsIntegral D.subscheme] [IsProper (D.subschemeι ≫ s)]</span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span>    [Smooth (D.subschemeι ≫ s)] (d : topologicalKrullDim D.subscheme = 1)</span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span>    (zero : genus (D.subschemeι ≫ s) = 0) (e : ℕ) (pos : 1 ≤ e) (small : e ≤ 2)</span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span>    (deg : degreeOn k s D.subschemeι d.le M = (e : ℤ))</span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span>    (ν : W →ₗ[k] H) (G : Submodule k H)</span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span>    (link : ∀ w, ν w ∈ G → T w ∈ doubleSpace s D.subschemeι M) :</span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span>    <span class="keyword">let</span> A := sheafDual (canonicalBundle s)</span></span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a><span>    letI := PanelG.threefoldAnticanonicalInvertible s dx</span></span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a><span>    <span class="keyword">let</span> i := D.subschemeι</span></span>
+<span class="line" id="L91"><a class="ln" href="#L91">91</a><span>    <span class="keyword">let</span> E := twistedConormal i (M ⊗ M)</span></span>
+<span class="line" id="L92"><a class="ln" href="#L92">92</a><span>    finrank k V = finrank k (LinearMap.ker (curveForms s i M R)) + e + 1 ∧</span></span>
+<span class="line" id="L93"><a class="ln" href="#L93">93</a><span>    ((finrank k G : ℤ) + 6 * e + 5 - degreeOn k s i d.le A ≤ (finrank k H : ℤ)) ∧</span></span>
+<span class="line" id="L94"><a class="ln" href="#L94">94</a><span>    ∃ δ : curveKernel s i M T →ₗ[k] globalSectionsOverField k (i ≫ s) E,</span></span>
+<span class="line" id="L95"><a class="ln" href="#L95">95</a><span>      TestsJets s M i T E δ ∧ Function.Surjective δ := <span class="keyword">by</span></span></span>
+<span class="line" id="L96"><a class="ln" href="#L96">96</a><span>  <span class="keyword">let</span> A := sheafDual (canonicalBundle s)</span></span>
+<span class="line" id="L97"><a class="ln" href="#L97">97</a><span>  letI := PanelG.threefoldAnticanonicalInvertible s dx</span></span>
+<span class="line" id="L98"><a class="ln" href="#L98">98</a><span>  <span class="keyword">let</span> i := D.subschemeι</span></span>
+<span class="line" id="L99"><a class="ln" href="#L99">99</a><span>  <span class="keyword">let</span> E := twistedConormal i (M ⊗ M)</span></span>
+<span class="line" id="L100"><a class="ln" href="#L100">100</a><span>  letI : IsIntegral X := vx.toIsVariety.toIsIntegral</span></span>
+<span class="line" id="L101"><a class="ln" href="#L101">101</a><span>  letI : IsProper s := isProper_of_isProjectiveMorphism s vx.isProjective</span></span>
+<span class="line" id="L102"><a class="ln" href="#L102">102</a><span>  letI : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian s</span></span>
+<span class="line" id="L103"><a class="ln" href="#L103">103</a><span>  letI : IsLocallyNoetherian D.subscheme := LocallyOfFiniteType.isLocallyNoetherian i</span></span>
+<span class="line" id="L104"><a class="ln" href="#L104">104</a><span>  letI : IsCurve k (i ≫ s) := { toIsIntegral := inferInstance, topologicalKrullDim_eq_one := d }</span></span>
+<span class="line" id="L105"><a class="ln" href="#L105">105</a><span>  obtain ⟨onto,rank,cut⟩ := curve_ranks s i M R T full d.le zero e pos small deg</span></span>
+<span class="line" id="L106"><a class="ln" href="#L106">106</a><span>  obtain ⟨Q,hQ,degQ,x,y,xn,yn⟩ := rational_pencil (i ≫ s) d.le zero</span></span>
+<span class="line" id="L107"><a class="ln" href="#L107">107</a><span>  letI := hQ</span></span>
+<span class="line" id="L108"><a class="ln" href="#L108">108</a><span>  obtain ⟨free,finite,lower⟩ := rational_normal_bound s dx i d zero M</span></span>
+<span class="line" id="L109"><a class="ln" href="#L109">109</a><span>  letI : SheafOfModules.IsFiniteLocallyFreeOfRank.{u,u,u} E 2 := free</span></span>
+<span class="line" id="L110"><a class="ln" href="#L110">110</a><span>  letI : FiniteDimensional k (globalSectionsOverField k (i ≫ s) E) := finite</span></span>
+<span class="line" id="L111"><a class="ln" href="#L111">111</a><span>  obtain ⟨δ,jet⟩ := derivative_exists s M D T</span></span>
+<span class="line" id="L112"><a class="ln" href="#L112">112</a><span>  obtain ⟨sur,loss⟩ := pencil_loss s M i μ crit swap R T prod charts e pos small onto rank cut</span></span>
+<span class="line" id="L113"><a class="ln" href="#L113">113</a><span>    d.le Q degQ x y xn yn E δ jet ν G link</span></span>
+<span class="line" id="L114"><a class="ln" href="#L114">114</a><span>  refine ⟨rank,?_,δ,jet,sur⟩</span></span>
+<span class="line" id="L115"><a class="ln" href="#L115">115</a><span>  <span class="keyword">have</span> lb : 4 * (e : ℤ) + 4 - degreeOn k s i d.le A ≤</span></span>
+<span class="line" id="L116"><a class="ln" href="#L116">116</a><span>      (finrank k (globalSectionsOverField k (i ≫ s) E) : ℤ) := <span class="keyword">by</span></span></span>
+<span class="line" id="L117"><a class="ln" href="#L117">117</a><span>    <span class="keyword">rw</span> [← deg]</span></span>
+<span class="line" id="L118"><a class="ln" href="#L118">118</a><span>    <span class="keyword">exact</span> lower</span></span>
+<span class="line" id="L119"><a class="ln" href="#L119">119</a><span>  change (finrank k G : ℤ) + 6 * e + 5 - degreeOn k s i d.le A ≤ (finrank k H : ℤ)</span></span>
+<span class="line" id="L120"><a class="ln" href="#L120">120</a><span>  omega</span></span>
+<span class="line" id="L121"><a class="ln" href="#L121">121</a><span></span></span>
+<span class="line" id="L122"><a class="ln" href="#L122">122</a><span>private <span class="keyword">theorem</span> loss_forces_degree (μ : V →ₗ[k] V →ₗ[k] W) (crit : Critical μ)</span></span>
+<span class="line" id="L123"><a class="ln" href="#L123">123</a><span>    (U : Submodule k V) (e : ℕ) (small : e ≤ 2) (rank : finrank k V = finrank k U + e + 1)</span></span>
+<span class="line" id="L124"><a class="ln" href="#L124">124</a><span>    (a : ℤ) (loss : (finrank k (pairSpace μ U) : ℤ) + 6 * e + 5 - a ≤ (finrank k W : ℤ)) :</span></span>
+<span class="line" id="L125"><a class="ln" href="#L125">125</a><span>    (e : ℤ) + 1 ≤ a := <span class="keyword">by</span></span></span>
+<span class="line" id="L126"><a class="ln" href="#L126">126</a><span>  obtain ⟨size,upper,lower⟩ := crit</span></span>
+<span class="line" id="L127"><a class="ln" href="#L127">127</a><span>  <span class="keyword">have</span> bound := lower U (<span class="keyword">by</span> omega) (<span class="keyword">by</span> omega)</span></span>
+<span class="line" id="L128"><a class="ln" href="#L128">128</a><span>  omega</span></span>
+<span class="line" id="L129"><a class="ln" href="#L129">129</a><span></span></span>
+<span class="line" id="L130"><a class="ln" href="#L130">130</a><span>/<span class="comment">-- The useful numerical comparisons on a polarized threefold.</span></span></span>
+<span class="line" id="L131"><a class="ln" href="#L131">131</a><span>The first inequality is on the anticanonical degree, and the last</span></span>
+<span class="line" id="L132"><a class="ln" href="#L132">132</a><span>two assertions use the complete space of sections. -/</span></span>
+<span class="line" id="L133"><a class="ln" href="#L133">133</a><span><span class="keyword">def</span> CurveEstimates (D : X.IdealSheafData) [IsProper (D.subschemeι ≫ s)]</span></span>
+<span class="line" id="L134"><a class="ln" href="#L134">134</a><span>    (d : topologicalKrullDim D.subscheme = 1) (e : ℕ) : Prop :=</span></span>
+<span class="line" id="L135"><a class="ln" href="#L135">135</a><span>  <span class="keyword">let</span> A := sheafDual (canonicalBundle s)</span></span>
+<span class="line" id="L136"><a class="ln" href="#L136">136</a><span>  letI := PanelG.threefoldAnticanonicalInvertible s dx</span></span>
+<span class="line" id="L137"><a class="ln" href="#L137">137</a><span>  <span class="keyword">let</span> a := degreeOn k s D.subschemeι d.le A</span></span>
+<span class="line" id="L138"><a class="ln" href="#L138">138</a><span>  (e : ℤ) + 1 ≤ a ∧</span></span>
+<span class="line" id="L139"><a class="ln" href="#L139">139</a><span>  finrank k (globalSectionsOverField k s M) =</span></span>
+<span class="line" id="L140"><a class="ln" href="#L140">140</a><span>    finrank k (LinearMap.ker (recognitionRestriction s M D.subschemeι)) + e + 1 ∧</span></span>
+<span class="line" id="L141"><a class="ln" href="#L141">141</a><span>  (finrank k (doubleSpace s D.subschemeι M) : ℤ) + 6 * e + 5 - a ≤</span></span>
+<span class="line" id="L142"><a class="ln" href="#L142">142</a><span>    (finrank k (globalSectionsOverField k s (M ⊗ M)) : ℤ)</span></span>
+<span class="line" id="L143"><a class="ln" href="#L143">143</a><span></span></span>
+<span class="line" id="L144"><a class="ln" href="#L144">144</a><span>set_option maxHeartbeats 600000 in</span></span>
+<span class="line" id="L145"><a class="ln" href="#L145">145</a><span><span class="keyword">theorem</span> critical_curve_estimates (μ : V →ₗ[k] V →ₗ[k] W) (crit : Critical μ)</span></span>
+<span class="line" id="L146"><a class="ln" href="#L146">146</a><span>    (swap : ∀ x y, μ x y = μ y x)</span></span>
+<span class="line" id="L147"><a class="ln" href="#L147">147</a><span>    (R : V →ₗ[k] globalSectionsOverField k s M)</span></span>
+<span class="line" id="L148"><a class="ln" href="#L148">148</a><span>    (T : W →ₗ[k] globalSectionsOverField k s (M ⊗ M))</span></span>
+<span class="line" id="L149"><a class="ln" href="#L149">149</a><span>    (prod : ∀ x y, T (μ x y) = productMap s M (R x) (R y))</span></span>
+<span class="line" id="L150"><a class="ln" href="#L150">150</a><span>    (charts : ChartGeneration s M R) (full : FullCharts s M R)</span></span>
+<span class="line" id="L151"><a class="ln" href="#L151">151</a><span>    (D : X.IdealSheafData) [IsIntegral D.subscheme] [IsProper (D.subschemeι ≫ s)]</span></span>
+<span class="line" id="L152"><a class="ln" href="#L152">152</a><span>    [Smooth (D.subschemeι ≫ s)] (d : topologicalKrullDim D.subscheme = 1)</span></span>
+<span class="line" id="L153"><a class="ln" href="#L153">153</a><span>    (zero : genus (D.subschemeι ≫ s) = 0) (e : ℕ) (pos : 1 ≤ e) (small : e ≤ 2)</span></span>
+<span class="line" id="L154"><a class="ln" href="#L154">154</a><span>    (deg : degreeOn k s D.subschemeι d.le M = (e : ℤ)) :</span></span>
+<span class="line" id="L155"><a class="ln" href="#L155">155</a><span>    CurveEstimates s dx M D d e := <span class="keyword">by</span></span></span>
+<span class="line" id="L156"><a class="ln" href="#L156">156</a><span>  letI : IsProper s := isProper_of_isProjectiveMorphism s vx.isProjective</span></span>
+<span class="line" id="L157"><a class="ln" href="#L157">157</a><span>  letI : Stacks.Ample.IsInvertibleModule X (M ⊗ M) :=</span></span>
+<span class="line" id="L158"><a class="ln" href="#L158">158</a><span>    inferInstanceAs (Stacks.Ample.IsInvertibleModule X (Scheme.Modules.tensorObj M M))</span></span>
+<span class="line" id="L159"><a class="ln" href="#L159">159</a><span>  letI : M.IsCoherent := SheafOfModules.isCoherent_of_isInvertible k s M</span></span>
+<span class="line" id="L160"><a class="ln" href="#L160">160</a><span>  letI : (M ⊗ M : X.Modules).IsCoherent := SheafOfModules.isCoherent_of_isInvertible k s (M ⊗ M)</span></span>
+<span class="line" id="L161"><a class="ln" href="#L161">161</a><span>  letI : FiniteDimensional k (globalSectionsOverField k s M) := recognitionSectionsFinite s M</span></span>
+<span class="line" id="L162"><a class="ln" href="#L162">162</a><span>  letI : FiniteDimensional k (globalSectionsOverField k s (M ⊗ M)) := recognitionSectionsFinite s (M ⊗ M)</span></span>
+<span class="line" id="L163"><a class="ln" href="#L163">163</a><span>  <span class="keyword">let</span> i := D.subschemeι</span></span>
+<span class="line" id="L164"><a class="ln" href="#L164">164</a><span>  <span class="keyword">let</span> U := LinearMap.ker (curveForms s i M R)</span></span>
+<span class="line" id="L165"><a class="ln" href="#L165">165</a><span>  <span class="keyword">have</span> link (w : W) (hw : (LinearMap.id : W →ₗ[k] W) w ∈ pairSpace μ U) :</span></span>
+<span class="line" id="L166"><a class="ln" href="#L166">166</a><span>      T w ∈ doubleSpace s i M := map_into_double s i M μ R T prod hw</span></span>
+<span class="line" id="L167"><a class="ln" href="#L167">167</a><span>  obtain ⟨rank,loss,_⟩ := rational_loss s dx M μ crit swap R T prod charts full D d zero</span></span>
+<span class="line" id="L168"><a class="ln" href="#L168">168</a><span>    e pos small deg (LinearMap.id : W →ₗ[k] W) (pairSpace μ U) link</span></span>
+<span class="line" id="L169"><a class="ln" href="#L169">169</a><span>  obtain ⟨_,all_loss,_⟩ := rational_loss s dx M μ crit swap R T prod charts full D d zero</span></span>
+<span class="line" id="L170"><a class="ln" href="#L170">170</a><span>    e pos small deg T (doubleSpace s i M) (fun _ h =&gt; h)</span></span>
+<span class="line" id="L171"><a class="ln" href="#L171">171</a><span>  <span class="keyword">have</span> onto : Function.Surjective (recognitionRestriction s M i) := <span class="keyword">by</span></span></span>
+<span class="line" id="L172"><a class="ln" href="#L172">172</a><span>    <span class="keyword">intro</span> v</span></span>
+<span class="line" id="L173"><a class="ln" href="#L173">173</a><span>    obtain ⟨u,h⟩ := rational_coordinates s i M R full d.le zero e pos small deg v</span></span>
+<span class="line" id="L174"><a class="ln" href="#L174">174</a><span>    <span class="keyword">exact</span> ⟨R u,h⟩</span></span>
+<span class="line" id="L175"><a class="ln" href="#L175">175</a><span>  <span class="keyword">have</span> rankAll := rational_sections (i ≫ s) d.le zero ((Scheme.Modules.pullback i).obj M) e pos deg</span></span>
+<span class="line" id="L176"><a class="ln" href="#L176">176</a><span>  <span class="keyword">exact</span> ⟨loss_forces_degree μ crit U e small rank _ loss,</span></span>
+<span class="line" id="L177"><a class="ln" href="#L177">177</a><span>    (sections_rank (recognitionRestriction s M i) e rankAll).2 onto,all_loss⟩</span></span>
+<span class="line" id="L178"><a class="ln" href="#L178">178</a><span></span></span>
+<span class="line" id="L179"><a class="ln" href="#L179">179</a><span>section Embedded</span></span>
+<span class="line" id="L180"><a class="ln" href="#L180">180</a><span></span></span>
+<span class="line" id="L181"><a class="ln" href="#L181">181</a><span><span class="keyword">variable</span> {Y : Scheme.{u}} (q : Y ⟶ Spec (.of k)) [IsProjectiveVariety k q] [Smooth q]</span></span>
+<span class="line" id="L182"><a class="ln" href="#L182">182</a><span>    (dy : topologicalKrullDim Y = 3)</span></span>
+<span class="line" id="L183"><a class="ln" href="#L183">183</a><span></span></span>
+<span class="line" id="L184"><a class="ln" href="#L184">184</a><span>set_option maxHeartbeats 550000 in</span></span>
+<span class="line" id="L185"><a class="ln" href="#L185">185</a><span>/<span class="comment">-- Specialize to the actual projective image and the original</span></span></span>
+<span class="line" id="L186"><a class="ln" href="#L186">186</a><span>product coordinates of a minimal failure on the Fano threefold. -/</span></span>
+<span class="line" id="L187"><a class="ln" href="#L187">187</a><span><span class="keyword">theorem</span> image_curve_estimates (μ : V →ₗ[k] V →ₗ[k] W) (real : Realized q dy μ)</span></span>
+<span class="line" id="L188"><a class="ln" href="#L188">188</a><span>    (crit : Critical μ) (b : Basis (Fin (m+1)) k V)</span></span>
+<span class="line" id="L189"><a class="ln" href="#L189">189</a><span>    (j : X ⟶ AlgebraicGeometry.Proj (polyGrading k m)) [IsClosedImmersion j]</span></span>
+<span class="line" id="L190"><a class="ln" href="#L190">190</a><span>    [vx&#x27; : IsProjectiveVariety k (j ≫ projToSpecCoeff k m)] [Smooth (j ≫ projToSpecCoeff k m)]</span></span>
+<span class="line" id="L191"><a class="ln" href="#L191">191</a><span>    (dt : topologicalKrullDim X = 3) (products : ∀ l, ChartProducts μ b j l)</span></span>
+<span class="line" id="L192"><a class="ln" href="#L192">192</a><span>    (D : X.IdealSheafData) [IsIntegral D.subscheme]</span></span>
+<span class="line" id="L193"><a class="ln" href="#L193">193</a><span>    [IsProper (D.subschemeι ≫ j ≫ projToSpecCoeff k m)]</span></span>
+<span class="line" id="L194"><a class="ln" href="#L194">194</a><span>    [Smooth (D.subschemeι ≫ j ≫ projToSpecCoeff k m)] (d : topologicalKrullDim D.subscheme = 1)</span></span>
+<span class="line" id="L195"><a class="ln" href="#L195">195</a><span>    (zero : genus (D.subschemeι ≫ j ≫ projToSpecCoeff k m) = 0)</span></span>
+<span class="line" id="L196"><a class="ln" href="#L196">196</a><span>    (e : ℕ) (pos : 1 ≤ e) (small : e ≤ 2)</span></span>
+<span class="line" id="L197"><a class="ln" href="#L197">197</a><span>    (deg : degreeOn k (j ≫ projToSpecCoeff k m) D.subschemeι d.le (cutTwist j 1) = (e : ℤ)) :</span></span>
+<span class="line" id="L198"><a class="ln" href="#L198">198</a><span>    CurveEstimates (j ≫ projToSpecCoeff k m) dt (cutTwist j 1) D d e := <span class="keyword">by</span></span></span>
+<span class="line" id="L199"><a class="ln" href="#L199">199</a><span>  letI : IsIntegral X := vx&#x27;.toIsVariety.toIsIntegral</span></span>
+<span class="line" id="L200"><a class="ln" href="#L200">200</a><span>  letI : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian (j ≫ projToSpecCoeff k m)</span></span>
+<span class="line" id="L201"><a class="ln" href="#L201">201</a><span>  obtain ⟨R,T,_,inj,fac⟩ := real</span></span>
+<span class="line" id="L202"><a class="ln" href="#L202">202</a><span>  letI := PanelG.threefoldAnticanonicalInvertible q dy</span></span>
+<span class="line" id="L203"><a class="ln" href="#L203">203</a><span>  <span class="keyword">have</span> swap (x y) : μ x y = μ y x :=</span></span>
+<span class="line" id="L204"><a class="ln" href="#L204">204</a><span>    inj ((fac x y).trans ((productMap_comm q (sheafDual (canonicalBundle q))</span></span>
+<span class="line" id="L205"><a class="ln" href="#L205">205</a><span>      (R x) (R y)).trans (fac y x).symm))</span></span>
+<span class="line" id="L206"><a class="ln" href="#L206">206</a><span>  obtain ⟨_,B,prod⟩ := imageLinear_products b j μ products</span></span>
+<span class="line" id="L207"><a class="ln" href="#L207">207</a><span>  <span class="keyword">exact</span> critical_curve_estimates (j ≫ projToSpecCoeff k m) dt (cutTwist j 1) μ crit swap</span></span>
+<span class="line" id="L208"><a class="ln" href="#L208">208</a><span>    (imageLinear b j) B prod (imageLinear_charts b j dt) (imageLinear_full b j)</span></span>
+<span class="line" id="L209"><a class="ln" href="#L209">209</a><span>    D d zero e pos small deg</span></span>
+<span class="line" id="L210"><a class="ln" href="#L210">210</a><span></span></span>
+<span class="line" id="L211"><a class="ln" href="#L211">211</a><span><span class="keyword">end</span> Embedded</span></span>
+<span class="line" id="L212"><a class="ln" href="#L212">212</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L213"><a class="ln" href="#L213">213</a><span><span class="keyword">end</span> FanoThreefolds.PanelE.GenusBound.Ratio</span></span></code></pre></main></body></html>
