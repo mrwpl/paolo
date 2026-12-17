@@ -1,0 +1,189 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FanoThreefolds/NativeGenusBoundChartProducts.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/FanoThreefolds/NativeGenusBoundChartProducts.lean">Raw source</a></p><h1>FanoThreefolds/NativeGenusBoundChartProducts.lean</h1><p class="checkpoint">Accepted checkpoint 8d5708e01db01510b4a621edf89953137322ff93</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> FanoThreefolds.NativeGenusBoundRatioDimension</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span><span class="keyword">import</span> FanoThreefolds.NativeGenusBoundProductLift</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span><span class="keyword">import</span> FanoThreefolds.PanelECenteredImageCoordinates</span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span><span class="keyword">import</span> FanoThreefolds.PanelEResidualSmallAmpleHyperplaneCharts</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.SectionProduct.Tensor</span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span></span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span>/-! Multiplication of sections on a complete embedding can be read on</span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span>the affine chart <span class="keyword">by</span> dividing <span class="keyword">by</span> the square of the pivot. Changing the</span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span>denominator to a member of the subsystem preserves the products. -/</span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span></span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory MonoidalCategory Opposite TopologicalSpace</span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span><span class="keyword">open</span> Stacks.ProjectiveFromSections (resO resT nvOpen eq_div div_smul resM_smul)</span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span><span class="keyword">open</span> Stacks.ProjectiveChart (subschemeChart)</span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span><span class="keyword">open</span> Stacks.AlgebraicGeometry.ProjPolyChart (polyGrading projToSpecCoeff)</span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span><span class="keyword">open</span> AlgebraicGeometry.ProjectiveSpectrum.Proj (twistingSheaf degreeSection)</span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span><span class="keyword">open</span> FanoThreefolds.PanelB (polarizationProduct)</span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span><span class="keyword">open</span> FanoThreefolds.PanelB.LinearSection (One)</span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span><span class="keyword">open</span> FanoThreefolds.PanelE.PointProjAtlas (openCoeffHom)</span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span><span class="keyword">open</span> FanoThreefolds.PanelG.RegularCut (cutTwist)</span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span></span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span>universe u v w</span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelE.GenusBound.Ratio</span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span><span class="keyword">open</span> Point GenericLine LowGenus</span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span></span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span>attribute [local <span class="keyword">instance</span>] MvPolynomial.gradedAlgebra MvPolynomial.weightedGradedAlgebra</span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span>attribute [local <span class="keyword">instance</span>] PanelG.RegularCut.cutTwistInvertible PanelG.RegularCut.cutBaseInvertible</span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span>@[instance_reducible] <span class="keyword">noncomputable</span> local <span class="keyword">instance</span> chartProductTensor (X : Scheme.{u}) :</span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span>    MonoidalCategory X.Modules :=</span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span>  Stacks.SheafOfModules.sheafTensorMonoidal X.sheaf.obj X.ringCatSheaf.property</span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span></span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span>set_option backward.isDefEq.respectTransparency false</span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span>set_option backward.isDefEq.respectTransparency.types false</span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span></span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span><span class="keyword">noncomputable</span> section</span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span><span class="keyword">variable</span> {k : Type u} [Field k] {Y : Scheme.{u}} {m : ℕ}</span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>    {V : Type v} [AddCommGroup V] [Module k V]</span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span>    {W : Type w} [AddCommGroup W] [Module k W]</span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span></span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span>private <span class="keyword">def</span> readFrame (q : Y ⟶ Spec (.of k)) (M : Y.Modules)</span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>    [Stacks.Ample.IsInvertibleModule Y M] (s : Γ(M, ⊤)) {U : Y.Opens} (hu : U ≤ nvOpen M s) :</span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>    letI := (openCoeffHom q U).hom.toAlgebra</span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span>    globalSectionsOverField k q M →ₗ[k] Γ(Y,U) := <span class="keyword">by</span></span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span>  letI := (openCoeffHom q U).hom.toAlgebra</span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span>  refine { toFun := fun x =&gt; Stacks.ProjectiveFromSections.div s hu (resT (L:=M) U x)</span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span>           map_add&#x27; := ?_</span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span>           map_smul&#x27; := ?_ }</span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span>  · <span class="keyword">intro</span> x y</span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span>    symm</span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span>    <span class="keyword">apply</span> eq_div</span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span>    <span class="keyword">rw</span> [add_smul,div_smul,div_smul]</span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span>    <span class="keyword">exact</span> (map_add (M.presheaf.map (homOfLE (le_top : U ≤ ⊤)).op).hom x y).symm</span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span>  · <span class="keyword">intro</span> a x</span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span>    symm</span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span>    <span class="keyword">apply</span> eq_div</span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span>    <span class="keyword">let</span> c : Γ(Y,⊤) := ((Scheme.ΓSpecIso (.of k)).inv ≫ q.appLE ⊤ ⊤ le_top).hom a</span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span>    <span class="keyword">have</span> tri : q.appLE ⊤ ⊤ le_top ≫ Y.presheaf.map (homOfLE (le_top : U ≤ ⊤)).op =</span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span>        q.appLE ⊤ U le_top := q.appLE_map le_top (homOfLE (le_top : U ≤ ⊤)).op</span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span>    <span class="keyword">have</span> scalar : (openCoeffHom q U).hom a = resO (le_top : U ≤ ⊤) c :=</span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span>      (ConcreteCategory.congr_hom tri ((Scheme.ΓSpecIso (CommRingCat.of k)).inv a)).symm</span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span>    change ((openCoeffHom q U).hom a * Stacks.ProjectiveFromSections.div s hu (resT (L:=M) U x)) •</span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span>      resT U s = resT (L:=M) U (c • (show Γ(M,⊤) from x))</span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span>    <span class="keyword">rw</span> [scalar,mul_smul,div_smul]</span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span>    <span class="keyword">exact</span> (resM_smul (le_top : U ≤ ⊤) c (show Γ(M,⊤) from x)).symm</span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span></span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span><span class="keyword">variable</span> [IsIntegral Y] [IsLocallyNoetherian Y]</span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span></span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span>private <span class="keyword">theorem</span> readFrame_injective (q : Y ⟶ Spec (.of k)) (M : Y.Modules)</span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span>    [Stacks.Ample.IsInvertibleModule Y M] (s : Γ(M, ⊤)) {U : Y.Opens} [hne : Nonempty U]</span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span>    (hu : U ≤ nvOpen M s) : Function.Injective (readFrame q M s hu) := <span class="keyword">by</span></span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span>  letI := (openCoeffHom q U).hom.toAlgebra</span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span>  <span class="keyword">rw</span> [injective_iff_map_eq_zero]</span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span>  <span class="keyword">intro</span> v eq</span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span>  <span class="keyword">have</span> van : resT U (show Γ(M,⊤) from v) = 0 :=</span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span>    (div_smul s hu (resT (L:=M) U v)).symm.trans</span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span>      ((congrArg (fun a : Γ(Y,U) =&gt; a • resT U s) eq).trans (zero_smul _ _))</span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span>  by_contra nz</span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span>  <span class="keyword">apply</span> Stacks.AlgebraicGeometry.ReflexiveModules.Γgerm_genericPoint_ne_zero_of_ne_zero</span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span>    M (show (show Γ(M,⊤) from v) ≠ 0 from nz)</span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span>  <span class="keyword">have</span> mem : genericPoint Y ∈ U :=</span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span>    ((genericPoint_spec Y).mem_open_set_iff U.isOpen).mpr</span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span>      ⟨(Classical.choice hne).1,trivial,(Classical.choice hne).2⟩</span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span>  <span class="keyword">have</span> e := M.presheaf.Γgerm_res_apply (i := homOfLE (le_top : U ≤ ⊤))</span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span>    (genericPoint Y) mem (show Γ(M,⊤) from v)</span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span>  <span class="keyword">exact</span> e.symm.trans ((congrArg (fun w =&gt; M.presheaf.germ U (genericPoint Y) mem w) van).trans</span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span>    (map_zero _))</span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span></span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span>private <span class="keyword">theorem</span> square_read (q : Y ⟶ Spec (.of k)) (M : Y.Modules)</span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span>    [Stacks.Ample.IsInvertibleModule Y M] (s : Γ(M, ⊤)) {U : Y.Opens} [Nonempty U]</span></span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a><span>    (hu : U ≤ nvOpen M s) :</span></span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a><span>    letI := (openCoeffHom q U).hom.toAlgebra</span></span>
+<span class="line" id="L91"><a class="ln" href="#L91">91</a><span>    ∃ T : globalSectionsOverField k q (M ⊗ M) →ₗ[k] Γ(Y,U), Function.Injective T ∧</span></span>
+<span class="line" id="L92"><a class="ln" href="#L92">92</a><span>      ∀ x y, T (productMap q M x y) = readFrame q M s hu x * readFrame q M s hu y := <span class="keyword">by</span></span></span>
+<span class="line" id="L93"><a class="ln" href="#L93">93</a><span>  letI := (openCoeffHom q U).hom.toAlgebra</span></span>
+<span class="line" id="L94"><a class="ln" href="#L94">94</a><span>  <span class="keyword">let</span> N : Y.Modules := Scheme.Modules.tensorObj M M</span></span>
+<span class="line" id="L95"><a class="ln" href="#L95">95</a><span>  letI : Stacks.Ample.IsInvertibleModule Y N :=</span></span>
+<span class="line" id="L96"><a class="ln" href="#L96">96</a><span>    inferInstanceAs (Stacks.Ample.IsInvertibleModule Y (Scheme.Modules.tensorObj M M))</span></span>
+<span class="line" id="L97"><a class="ln" href="#L97">97</a><span>  <span class="keyword">let</span> z : Γ(N,⊤) := polarizationProduct M s s</span></span>
+<span class="line" id="L98"><a class="ln" href="#L98">98</a><span>  <span class="keyword">have</span> hz : U ≤ nvOpen N z := (le_inf hu hu).trans</span></span>
+<span class="line" id="L99"><a class="ln" href="#L99">99</a><span>    (Stacks.SectionProduct.nvOpen_tensorSectionsAt M M s s).ge</span></span>
+<span class="line" id="L100"><a class="ln" href="#L100">100</a><span>  refine ⟨readFrame q N z hz,readFrame_injective q N z hz,?_⟩</span></span>
+<span class="line" id="L101"><a class="ln" href="#L101">101</a><span>  <span class="keyword">intro</span> x y</span></span>
+<span class="line" id="L102"><a class="ln" href="#L102">102</a><span>  <span class="keyword">rw</span> [productMap_apply]</span></span>
+<span class="line" id="L103"><a class="ln" href="#L103">103</a><span>  <span class="keyword">have</span> eq := Stacks.SectionProduct.map_tensorSectionsAt M M</span></span>
+<span class="line" id="L104"><a class="ln" href="#L104">104</a><span>    (homOfLE (le_top : U ≤ ⊤)) (show Γ(M,⊤) from x) (show Γ(M,⊤) from y)</span></span>
+<span class="line" id="L105"><a class="ln" href="#L105">105</a><span>  <span class="keyword">exact</span> (congrArg (Stacks.ProjectiveFromSections.div (L := N) z hz) eq).trans</span></span>
+<span class="line" id="L106"><a class="ln" href="#L106">106</a><span>    (Stacks.SectionProduct.div_tensorSectionsAt M M s s hu hu (resT U x) (resT U y))</span></span>
+<span class="line" id="L107"><a class="ln" href="#L107">107</a><span></span></span>
+<span class="line" id="L108"><a class="ln" href="#L108">108</a><span><span class="keyword">variable</span> (j : Y ⟶ AlgebraicGeometry.Proj (polyGrading k m)) (a : Fin (m+1))</span></span>
+<span class="line" id="L109"><a class="ln" href="#L109">109</a><span></span></span>
+<span class="line" id="L110"><a class="ln" href="#L110">110</a><span>private <span class="keyword">theorem</span> pivot_read (L : One k m) :</span></span>
+<span class="line" id="L111"><a class="ln" href="#L111">111</a><span>    readFrame (j ≫ projToSpecCoeff k m) (cutTwist j 1) (smallAmplePivotSection j a)</span></span>
+<span class="line" id="L112"><a class="ln" href="#L112">112</a><span>      (smallAmplePivot_open j a).le (restrictForms j 1 L) = normalized j a L.val := <span class="keyword">by</span></span></span>
+<span class="line" id="L113"><a class="ln" href="#L113">113</a><span>  <span class="keyword">let</span> H := cutTwist j 1</span></span>
+<span class="line" id="L114"><a class="ln" href="#L114">114</a><span>  <span class="keyword">let</span> U := subschemeChart j a</span></span>
+<span class="line" id="L115"><a class="ln" href="#L115">115</a><span>  <span class="keyword">let</span> P : (AlgebraicGeometry.Proj (polyGrading k m)).Modules := twistingSheaf (polyGrading k m) 1</span></span>
+<span class="line" id="L116"><a class="ln" href="#L116">116</a><span>  <span class="keyword">let</span> t := degreeSection (polyGrading k m) 1 L</span></span>
+<span class="line" id="L117"><a class="ln" href="#L117">117</a><span>  <span class="keyword">have</span> eq : resT U (show Γ(H,⊤) from restrictForms j 1 L) =</span></span>
+<span class="line" id="L118"><a class="ln" href="#L118">118</a><span>      normalized j a L.val • resT U (smallAmplePivotSection j a) :=</span></span>
+<span class="line" id="L119"><a class="ln" href="#L119">119</a><span>    (congrArg (fun x : Γ(H,⊤) =&gt; resT U x)</span></span>
+<span class="line" id="L120"><a class="ln" href="#L120">120</a><span>      (pullbackGlobalSections_eq_pullbackSectionTop j P t).symm).trans</span></span>
+<span class="line" id="L121"><a class="ln" href="#L121">121</a><span>        (imageLinearForm_on_standardChart j a L)</span></span>
+<span class="line" id="L122"><a class="ln" href="#L122">122</a><span>  <span class="keyword">exact</span> (eq_div (smallAmplePivotSection j a) (smallAmplePivot_open j a).le eq.symm).symm</span></span>
+<span class="line" id="L123"><a class="ln" href="#L123">123</a><span></span></span>
+<span class="line" id="L124"><a class="ln" href="#L124">124</a><span><span class="keyword">variable</span> [Nonempty (subschemeChart j a)]</span></span>
+<span class="line" id="L125"><a class="ln" href="#L125">125</a><span></span></span>
+<span class="line" id="L126"><a class="ln" href="#L126">126</a><span>/<span class="comment">-- The comparison is computed with the supplied polarization isomorphism. -/</span></span></span>
+<span class="line" id="L127"><a class="ln" href="#L127">127</a><span><span class="keyword">theorem</span> chart_products (s : Y ⟶ Spec (.of k)) (face : j ≫ projToSpecCoeff k m = s)</span></span>
+<span class="line" id="L128"><a class="ln" href="#L128">128</a><span>    (H : Y.Modules) [Stacks.Ample.IsInvertibleModule Y H] (e : cutTwist j 1 ≅ H) :</span></span>
+<span class="line" id="L129"><a class="ln" href="#L129">129</a><span>    letI := chartAlgebra j a</span></span>
+<span class="line" id="L130"><a class="ln" href="#L130">130</a><span>    ∃ S : globalSectionsOverField k s (H ⊗ H) →ₗ[k] chart j a, Function.Injective S ∧</span></span>
+<span class="line" id="L131"><a class="ln" href="#L131">131</a><span>      ∀ L L&#x27; : One k m, S (productMap s H (e.hom.app ⊤ (restrictForms j 1 L))</span></span>
+<span class="line" id="L132"><a class="ln" href="#L132">132</a><span>        (e.hom.app ⊤ (restrictForms j 1 L&#x27;))) =</span></span>
+<span class="line" id="L133"><a class="ln" href="#L133">133</a><span>          normalized j a L.val * normalized j a L&#x27;.val := <span class="keyword">by</span></span></span>
+<span class="line" id="L134"><a class="ln" href="#L134">134</a><span>  subst s</span></span>
+<span class="line" id="L135"><a class="ln" href="#L135">135</a><span>  letI := chartAlgebra j a</span></span>
+<span class="line" id="L136"><a class="ln" href="#L136">136</a><span>  <span class="keyword">let</span> q := j ≫ projToSpecCoeff k m</span></span>
+<span class="line" id="L137"><a class="ln" href="#L137">137</a><span>  <span class="keyword">let</span> M := cutTwist j 1</span></span>
+<span class="line" id="L138"><a class="ln" href="#L138">138</a><span>  obtain ⟨R,T,_,inj,acts,prod⟩ := mono_products q H M e.inv</span></span>
+<span class="line" id="L139"><a class="ln" href="#L139">139</a><span>  obtain ⟨D,idD,sq⟩ := square_read q M (smallAmplePivotSection j a) (smallAmplePivot_open j a).le</span></span>
+<span class="line" id="L140"><a class="ln" href="#L140">140</a><span>  <span class="keyword">let</span> r := readFrame q M (smallAmplePivotSection j a) (smallAmplePivot_open j a).le</span></span>
+<span class="line" id="L141"><a class="ln" href="#L141">141</a><span>  <span class="keyword">have</span> works (L : One k m) :</span></span>
+<span class="line" id="L142"><a class="ln" href="#L142">142</a><span>      r (R (e.hom.app ⊤ (restrictForms j 1 L))) = normalized j a L.val :=</span></span>
+<span class="line" id="L143"><a class="ln" href="#L143">143</a><span>    (congrArg r ((acts _).trans (Scheme.Modules.app_inv_app e ⊤ (restrictForms j 1 L)))).trans</span></span>
+<span class="line" id="L144"><a class="ln" href="#L144">144</a><span>      (pivot_read j a L)</span></span>
+<span class="line" id="L145"><a class="ln" href="#L145">145</a><span>  refine ⟨D.comp T,idD.comp inj,?_⟩</span></span>
+<span class="line" id="L146"><a class="ln" href="#L146">146</a><span>  <span class="keyword">intro</span> L L&#x27;</span></span>
+<span class="line" id="L147"><a class="ln" href="#L147">147</a><span>  <span class="keyword">exact</span> (congrArg D (prod _ _)).trans ((sq _ _).trans (congrArg₂ (· * ·) (works L) (works L&#x27;)))</span></span>
+<span class="line" id="L148"><a class="ln" href="#L148">148</a><span></span></span>
+<span class="line" id="L149"><a class="ln" href="#L149">149</a><span>private <span class="keyword">theorem</span> square_denominator {A : Type u} [CommRing A] [IsDomain A] [Algebra k A]</span></span>
+<span class="line" id="L150"><a class="ln" href="#L150">150</a><span>    (d : A) (nz : d ≠ 0) :</span></span>
+<span class="line" id="L151"><a class="ln" href="#L151">151</a><span>    ∃ E : A →ₗ[k] Localization.Away d, Function.Injective E ∧</span></span>
+<span class="line" id="L152"><a class="ln" href="#L152">152</a><span>      ∀ x y, E (x * y) = divide k d x * divide k d y := <span class="keyword">by</span></span></span>
+<span class="line" id="L153"><a class="ln" href="#L153">153</a><span>  <span class="keyword">let</span> B := Localization.Away d</span></span>
+<span class="line" id="L154"><a class="ln" href="#L154">154</a><span>  <span class="keyword">let</span> c : B := IsLocalization.Away.invSelf d</span></span>
+<span class="line" id="L155"><a class="ln" href="#L155">155</a><span>  <span class="keyword">let</span> E : A →ₗ[k] B := c • divide k d</span></span>
+<span class="line" id="L156"><a class="ln" href="#L156">156</a><span>  <span class="keyword">have</span> cancel (x : A) : algebraMap A B d * E x = divide k d x := <span class="keyword">by</span></span></span>
+<span class="line" id="L157"><a class="ln" href="#L157">157</a><span>    change algebraMap A B d * (c * divide k d x) = _</span></span>
+<span class="line" id="L158"><a class="ln" href="#L158">158</a><span>    <span class="keyword">rw</span> [← mul_assoc,show algebraMap A B d * c = 1 from IsLocalization.Away.mul_invSelf d,one_mul]</span></span>
+<span class="line" id="L159"><a class="ln" href="#L159">159</a><span>  refine ⟨E,fun x y h =&gt; divide_injective (k:=k) nz</span></span>
+<span class="line" id="L160"><a class="ln" href="#L160">160</a><span>    ((cancel x).symm.trans ((congrArg (algebraMap A B d * ·) h).trans (cancel y))),?_⟩</span></span>
+<span class="line" id="L161"><a class="ln" href="#L161">161</a><span>  <span class="keyword">intro</span> x y</span></span>
+<span class="line" id="L162"><a class="ln" href="#L162">162</a><span>  change c * divide k d (x * y) = _</span></span>
+<span class="line" id="L163"><a class="ln" href="#L163">163</a><span>  <span class="keyword">rw</span> [divide_apply,divide_apply,divide_apply,map_mul]</span></span>
+<span class="line" id="L164"><a class="ln" href="#L164">164</a><span>  unfold c</span></span>
+<span class="line" id="L165"><a class="ln" href="#L165">165</a><span>  ring</span></span>
+<span class="line" id="L166"><a class="ln" href="#L166">166</a><span></span></span>
+<span class="line" id="L167"><a class="ln" href="#L167">167</a><span>/<span class="comment">-- Read an arbitrary product system divided by a nonzero member squared.</span></span></span>
+<span class="line" id="L168"><a class="ln" href="#L168">168</a><span>Both its linear system and the target of its products may be proper subspaces. -/</span></span>
+<span class="line" id="L169"><a class="ln" href="#L169">169</a><span><span class="keyword">theorem</span> normalized_products (s : Y ⟶ Spec (.of k)) (face : j ≫ projToSpecCoeff k m = s)</span></span>
+<span class="line" id="L170"><a class="ln" href="#L170">170</a><span>    (H : Y.Modules) [Stacks.Ample.IsInvertibleModule Y H] (e : cutTwist j 1 ≅ H)</span></span>
+<span class="line" id="L171"><a class="ln" href="#L171">171</a><span>    (f : V →ₗ[k] One k m) (u : V) (nz : normalized j a (f u).val ≠ 0)</span></span>
+<span class="line" id="L172"><a class="ln" href="#L172">172</a><span>    (μ : V →ₗ[k] V →ₗ[k] W) (T : W →ₗ[k] globalSectionsOverField k s (H ⊗ H))</span></span>
+<span class="line" id="L173"><a class="ln" href="#L173">173</a><span>    (inj : Function.Injective T)</span></span>
+<span class="line" id="L174"><a class="ln" href="#L174">174</a><span>    (prod : ∀ x y, T (μ x y) = productMap s H (e.hom.app ⊤ (restrictForms j 1 (f x)))</span></span>
+<span class="line" id="L175"><a class="ln" href="#L175">175</a><span>      (e.hom.app ⊤ (restrictForms j 1 (f y)))) :</span></span>
+<span class="line" id="L176"><a class="ln" href="#L176">176</a><span>    letI := chartAlgebra j a</span></span>
+<span class="line" id="L177"><a class="ln" href="#L177">177</a><span>    ∃ S : W →ₗ[k] Localization.Away (normalized j a (f u).val), Function.Injective S ∧</span></span>
+<span class="line" id="L178"><a class="ln" href="#L178">178</a><span>      ∀ x y, S (μ x y) = ratios j a f u x * ratios j a f u y := <span class="keyword">by</span></span></span>
+<span class="line" id="L179"><a class="ln" href="#L179">179</a><span>  letI := chartAlgebra j a</span></span>
+<span class="line" id="L180"><a class="ln" href="#L180">180</a><span>  obtain ⟨D,idD,dprod⟩ := chart_products j a s face H e</span></span>
+<span class="line" id="L181"><a class="ln" href="#L181">181</a><span>  obtain ⟨E,idE,eprod⟩ := square_denominator (k:=k) _ nz</span></span>
+<span class="line" id="L182"><a class="ln" href="#L182">182</a><span>  refine ⟨E.comp (D.comp T),idE.comp (idD.comp inj),?_⟩</span></span>
+<span class="line" id="L183"><a class="ln" href="#L183">183</a><span>  <span class="keyword">intro</span> x y</span></span>
+<span class="line" id="L184"><a class="ln" href="#L184">184</a><span>  <span class="keyword">exact</span> (congrArg E ((congrArg D (prod x y)).trans (dprod (f x) (f y)))).trans</span></span>
+<span class="line" id="L185"><a class="ln" href="#L185">185</a><span>    ((eprod _ _).trans (congrArg₂ (· * ·) (ratios_apply j a f u x).symm</span></span>
+<span class="line" id="L186"><a class="ln" href="#L186">186</a><span>      (ratios_apply j a f u y).symm))</span></span>
+<span class="line" id="L187"><a class="ln" href="#L187">187</a><span></span></span>
+<span class="line" id="L188"><a class="ln" href="#L188">188</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L189"><a class="ln" href="#L189">189</a><span><span class="keyword">end</span> FanoThreefolds.PanelE.GenusBound.Ratio</span></span></code></pre></main></body></html>

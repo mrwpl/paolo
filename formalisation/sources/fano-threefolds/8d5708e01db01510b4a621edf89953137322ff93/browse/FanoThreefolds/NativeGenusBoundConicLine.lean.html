@@ -1,0 +1,219 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FanoThreefolds/NativeGenusBoundConicLine.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/FanoThreefolds/NativeGenusBoundConicLine.lean">Raw source</a></p><h1>FanoThreefolds/NativeGenusBoundConicLine.lean</h1><p class="checkpoint">Accepted checkpoint 8d5708e01db01510b4a621edf89953137322ff93</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> FanoThreefolds.NativeGenusBoundConicImmersion</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span><span class="keyword">import</span> FanoThreefolds.NativeGenusBoundCurveAlternative</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span><span class="keyword">import</span> FanoThreefolds.NativeGenusBoundIntersectionLength</span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span></span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span>/-! A positive-dimensional fibre of the complete conic projection gives a</span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span>curve of degree one on the original threefold. The complementary case is</span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span>ampleness of the anticanonical sheaf on the same smooth conic blowup. -/</span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span></span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory CategoryTheory.Limits MonoidalCategory TopologicalSpace</span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span><span class="keyword">open</span> Stacks.AlgebraicGeometry.ProjPolyChart (polyGrading projToSpecCoeff)</span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span><span class="keyword">open</span> Stacks.Divisors (divisorSheaf)</span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span><span class="keyword">open</span> MMP.Mori (degreeOn)</span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span><span class="keyword">open</span> MMP.Threefold.Bridges (twistOne)</span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span><span class="keyword">open</span> FanoThreefolds.PanelG.RegularCut (cutTwist)</span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span></span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span>universe u</span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelE.GenusBound.Conic</span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span><span class="keyword">open</span> GenericNormal Point LowGenus</span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span></span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span>attribute [local <span class="keyword">instance</span>] MvPolynomial.gradedAlgebra recognitionDivisorInvertible</span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span>attribute [local <span class="keyword">instance</span>] Stacks.ProjCoherentCohomologyFinite.isProper_projToSpecCoeff</span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span>@[instance_reducible] <span class="keyword">noncomputable</span> local <span class="keyword">instance</span> conicLineTensor (X : Scheme.{u}) :</span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span>    MonoidalCategory X.Modules :=</span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span>  Stacks.SheafOfModules.sheafTensorMonoidal X.sheaf.obj X.ringCatSheaf.property</span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span></span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span>set_option backward.isDefEq.respectTransparency false</span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span>set_option backward.isDefEq.respectTransparency.types false</span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span></span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span><span class="keyword">variable</span> {k : Type u} [Field k] {C X Y T : Scheme.{u}} {m n : ℕ}</span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span></span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span>/<span class="comment">-- No auxiliary extension or covering degree is used in the definition. -/</span></span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span><span class="keyword">def</span> HasLine (s : Y ⟶ Spec (.of k)) [IsProper s] (H : Y.Modules)</span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span>    [Stacks.Ample.IsInvertibleModule Y H] : Prop :=</span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span>  ∃ (D : Y.IdealSheafData) (d : topologicalKrullDim D.subscheme = 1),</span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span>    IsIntegral D.subscheme ∧ degreeOn k s D.subschemeι d.le H = 1</span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span></span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span>private <span class="keyword">theorem</span> two_points [IsIntegral C] (d : topologicalKrullDim C = 1) :</span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span>    ∃ x y : C, x ≠ y := <span class="keyword">by</span></span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span>  by_contra! all</span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>  letI : Subsingleton C := ⟨all⟩</span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>  <span class="keyword">have</span> dz : topologicalKrullDim C = 0 := topologicalKrullDim_eq_zero_of_subsingleton</span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span>  <span class="keyword">exact</span> (<span class="keyword">by</span> decide : (1 : WithBot ℕ∞) ≠ 0) (d.symm.trans dz)</span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span></span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span>private <span class="keyword">theorem</span> leaves_exceptional [IsIntegral C] (I : Y.IdealSheafData)</span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span>    (j : blowUp I ⟶ T) [IsClosedImmersion ((exceptionalIdeal I).subschemeι ≫ j)]</span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span>    (i : C ⟶ blowUp I) [IsClosedImmersion i] (d : topologicalKrullDim C = 1)</span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span>    (t : T) (pt : Set.range (i ≫ j) = {t}) :</span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span>    ∃ c : C, (i ≫ blowUpToBase I) c ∉ I.support := <span class="keyword">by</span></span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span>  <span class="keyword">let</span> E := exceptionalIdeal I</span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span>  by_contra! all</span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span>  <span class="keyword">have</span> hit (x : C) : i x ∈ E.support := <span class="keyword">by</span></span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span>    change i x ∈ (I.comap (blowUpToBase I)).support</span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span>    <span class="keyword">rw</span> [Scheme.IdealSheafData.support_comap]</span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span>    <span class="keyword">exact</span> all x</span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span>  <span class="keyword">let</span> a (x : C) : E.subscheme := ⟨i x,hit x⟩</span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span>  <span class="keyword">have</span> eq (x : C) : j (i x) = t := <span class="keyword">by</span></span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span>    <span class="keyword">have</span> mem : (i ≫ j) x ∈ Set.range (i ≫ j) := ⟨x,rfl⟩</span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span>    <span class="keyword">rw</span> [pt,Set.mem_singleton_iff] at mem</span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span>    <span class="keyword">exact</span> mem</span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span>  obtain ⟨x,y,ne⟩ := two_points d</span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span>  <span class="keyword">have</span> xy : a x = a y :=</span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span>    (E.subschemeι ≫ j).isClosedEmbedding.injective ((eq x).trans (eq y).symm)</span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span>  <span class="keyword">exact</span> ne (i.isClosedEmbedding.injective (congrArg (fun z : E.subscheme =&gt; E.subschemeι z) xy))</span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span></span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span>private <span class="keyword">theorem</span> nonconstant_on_open [IsIntegral C] (g : C ⟶ Y)</span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span>    (d : topologicalKrullDim C = 1) (U : Y.Opens) [IsClosedImmersion (g ∣_ U)]</span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span>    (meet : ∃ x : C, g x ∈ U) : ¬ ∃ y : Y, Set.range g = {y} := <span class="keyword">by</span></span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span>  rintro ⟨y,hy⟩</span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span>  obtain ⟨x,hx⟩ := meet</span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span>  <span class="keyword">have</span> same (c : C) : g c = y := <span class="keyword">by</span></span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span>    <span class="keyword">have</span> mem : g c ∈ Set.range g := ⟨c,rfl⟩</span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span>    rwa [hy,Set.mem_singleton_iff] at mem</span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span>  <span class="keyword">rw</span> [same x] at hx</span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span>  <span class="keyword">let</span> a (c : C) : (g ⁻¹ᵁ U).toScheme := ⟨c,show g c ∈ U <span class="keyword">by</span> <span class="keyword">rw</span> [same]; <span class="keyword">exact</span> hx⟩</span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span>  obtain ⟨c,b,ne⟩ := two_points d</span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span>  <span class="keyword">have</span> eq : (g ∣_ U) (a c) = (g ∣_ U) (a b) := <span class="keyword">by</span></span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span>    <span class="keyword">apply</span> Subtype.ext</span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span>    <span class="keyword">exact</span> (morphismRestrict_base_coe g U (a c)).trans</span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span>      (((same c).trans (same b).symm).trans (morphismRestrict_base_coe g U (a b)).symm)</span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span>  <span class="keyword">exact</span> ne (congrArg (fun z : (g ⁻¹ᵁ U).toScheme =&gt; (g ⁻¹ᵁ U).ι z)</span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span>    ((g ∣_ U).isClosedEmbedding.injective eq))</span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span></span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span>set_option maxHeartbeats 550000 in</span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span><span class="keyword">theorem</span> contracted_line [IsAlgClosed k] [IsIntegral C]</span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span>    (s : Y ⟶ Spec (.of k)) [IsProper s] (I : Y.IdealSheafData)</span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span>    (H : Y.Modules) [Stacks.Ample.IsInvertibleModule Y H] (amp : Scheme.Modules.IsAmple Y H)</span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span>    (A : (blowUp I).Modules) [Stacks.Ample.IsInvertibleModule (blowUp I) A]</span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span>    (e : A ⊗ divisorSheaf (exceptionalIdeal I) ≅ (Scheme.Modules.pullback (blowUpToBase I)).obj H)</span></span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a><span>    [IsProper (blowUpToBase I ≫ s)]</span></span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a><span>    (r : T ⟶ Spec (.of k)) [IsProper r] (j : blowUp I ⟶ T)</span></span>
+<span class="line" id="L91"><a class="ln" href="#L91">91</a><span>    (tr : j ≫ r = blowUpToBase I ≫ s) [IsClosedImmersion ((exceptionalIdeal I).subschemeι ≫ j)]</span></span>
+<span class="line" id="L92"><a class="ln" href="#L92">92</a><span>    (i : C ⟶ blowUp I) [IsClosedImmersion i] (d : topologicalKrullDim C = 1)</span></span>
+<span class="line" id="L93"><a class="ln" href="#L93">93</a><span>    (t : T) (cl : IsClosed ({t} : Set T)) (pt : Set.range (i ≫ j) = {t})</span></span>
+<span class="line" id="L94"><a class="ln" href="#L94">94</a><span>    (zero : degreeOn k (blowUpToBase I ≫ s) i d.le A = 0) : HasLine s H := <span class="keyword">by</span></span></span>
+<span class="line" id="L95"><a class="ln" href="#L95">95</a><span>  <span class="keyword">let</span> f := blowUpToBase I</span></span>
+<span class="line" id="L96"><a class="ln" href="#L96">96</a><span>  <span class="keyword">let</span> q := f ≫ s</span></span>
+<span class="line" id="L97"><a class="ln" href="#L97">97</a><span>  <span class="keyword">let</span> E := exceptionalIdeal I</span></span>
+<span class="line" id="L98"><a class="ln" href="#L98">98</a><span>  <span class="keyword">let</span> φ := i ≫ f</span></span>
+<span class="line" id="L99"><a class="ln" href="#L99">99</a><span>  <span class="keyword">let</span> B := (Scheme.Modules.pullback f).obj H</span></span>
+<span class="line" id="L100"><a class="ln" href="#L100">100</a><span>  letI : IsProper q := inferInstanceAs (IsProper (blowUpToBase I ≫ s))</span></span>
+<span class="line" id="L101"><a class="ln" href="#L101">101</a><span>  letI : IsProper (i ≫ q) := inferInstance</span></span>
+<span class="line" id="L102"><a class="ln" href="#L102">102</a><span>  letI cp : IsProper (φ ≫ s) := <span class="keyword">by</span></span></span>
+<span class="line" id="L103"><a class="ln" href="#L103">103</a><span>    dsimp only [φ]</span></span>
+<span class="line" id="L104"><a class="ln" href="#L104">104</a><span>    <span class="keyword">rw</span> [Category.assoc]</span></span>
+<span class="line" id="L105"><a class="ln" href="#L105">105</a><span>    <span class="keyword">exact</span> inferInstanceAs (IsProper (i ≫ q))</span></span>
+<span class="line" id="L106"><a class="ln" href="#L106">106</a><span>  letI : UniversallyClosed (φ ≫ s) := cp.toUniversallyClosed</span></span>
+<span class="line" id="L107"><a class="ln" href="#L107">107</a><span>  letI : IsProper φ := IsProper.of_comp φ s</span></span>
+<span class="line" id="L108"><a class="ln" href="#L108">108</a><span>  letI : IsProper (φ.imageι ≫ s) := isProper_imageι_comp φ s</span></span>
+<span class="line" id="L109"><a class="ln" href="#L109">109</a><span>  letI := Stacks.Blowup.isEffectiveCartierDivisor_exceptionalIdeal I</span></span>
+<span class="line" id="L110"><a class="ln" href="#L110">110</a><span>  letI := Stacks.Divisors.isInvertible_divisorSheaf E</span></span>
+<span class="line" id="L111"><a class="ln" href="#L111">111</a><span>  letI : Stacks.Ample.IsInvertibleModule (blowUp I) B := isInvertible_pullbackObj f H</span></span>
+<span class="line" id="L112"><a class="ln" href="#L112">112</a><span>  <span class="keyword">let</span> U : Y.Opens := ⟨I.supportᶜ,I.support.isClosed.isOpen_compl⟩</span></span>
+<span class="line" id="L113"><a class="ln" href="#L113">113</a><span>  letI : IsIso (f ∣_ U) := isIso_blowUp_restrict_compl_support I</span></span>
+<span class="line" id="L114"><a class="ln" href="#L114">114</a><span>  letI emb : IsClosedImmersion (φ ∣_ U) := <span class="keyword">by</span></span></span>
+<span class="line" id="L115"><a class="ln" href="#L115">115</a><span>    dsimp only [φ]</span></span>
+<span class="line" id="L116"><a class="ln" href="#L116">116</a><span>    <span class="keyword">rw</span> [morphismRestrict_comp]</span></span>
+<span class="line" id="L117"><a class="ln" href="#L117">117</a><span>    infer_instance</span></span>
+<span class="line" id="L118"><a class="ln" href="#L118">118</a><span>  <span class="keyword">have</span> meet : ∃ c : C, φ c ∈ U := leaves_exceptional I j i d t pt</span></span>
+<span class="line" id="L119"><a class="ln" href="#L119">119</a><span>  <span class="keyword">have</span> nc := nonconstant_on_open φ d U meet</span></span>
+<span class="line" id="L120"><a class="ln" href="#L120">120</a><span>  obtain ⟨intB,_,pos,d&#x27;,deg⟩ := degree_image_eq s φ d nc U emb meet H amp</span></span>
+<span class="line" id="L121"><a class="ln" href="#L121">121</a><span>  <span class="keyword">have</span> rel := residual_degree_tensor_add q i d.le A (divisorSheaf E) B e</span></span>
+<span class="line" id="L122"><a class="ln" href="#L122">122</a><span>  <span class="keyword">have</span> pull : degreeOn k q i d.le B = degreeOn k s φ d.le H :=</span></span>
+<span class="line" id="L123"><a class="ln" href="#L123">123</a><span>    MMP.Mori.degreeOn_pullback_eq_degreeOn_comp q s f i rfl d.le H</span></span>
+<span class="line" id="L124"><a class="ln" href="#L124">124</a><span>  change degreeOn k q i d.le A = 0 at zero</span></span>
+<span class="line" id="L125"><a class="ln" href="#L125">125</a><span>  <span class="keyword">rw</span> [zero,zero_add,pull] at rel</span></span>
+<span class="line" id="L126"><a class="ln" href="#L126">126</a><span>  <span class="keyword">have</span> posE : 0 &lt; degreeOn k q i d.le (divisorSheaf E) := lt_of_lt_of_eq pos rel.symm</span></span>
+<span class="line" id="L127"><a class="ln" href="#L127">127</a><span>  <span class="keyword">have</span> one := contracted_intersection_one q r j tr i d t cl pt E posE</span></span>
+<span class="line" id="L128"><a class="ln" href="#L128">128</a><span>  <span class="keyword">exact</span> ⟨φ.ker,d&#x27;,intB,deg.trans (rel.symm.trans one)⟩</span></span>
+<span class="line" id="L129"><a class="ln" href="#L129">129</a><span></span></span>
+<span class="line" id="L130"><a class="ln" href="#L130">130</a><span>set_option maxHeartbeats 550000 in</span></span>
+<span class="line" id="L131"><a class="ln" href="#L131">131</a><span><span class="keyword">theorem</span> conic_alternative [IsAlgClosed k]</span></span>
+<span class="line" id="L132"><a class="ln" href="#L132">132</a><span>    (s : Y ⟶ Spec (.of k)) [IsProper s] (I : Y.IdealSheafData)</span></span>
+<span class="line" id="L133"><a class="ln" href="#L133">133</a><span>    (H : Y.Modules) [Stacks.Ample.IsInvertibleModule Y H] (amp : Scheme.Modules.IsAmple Y H)</span></span>
+<span class="line" id="L134"><a class="ln" href="#L134">134</a><span>    (A : (blowUp I).Modules) [Stacks.Ample.IsInvertibleModule (blowUp I) A]</span></span>
+<span class="line" id="L135"><a class="ln" href="#L135">135</a><span>    (e : A ⊗ divisorSheaf (exceptionalIdeal I) ≅ (Scheme.Modules.pullback (blowUpToBase I)).obj H)</span></span>
+<span class="line" id="L136"><a class="ln" href="#L136">136</a><span>    [vx : IsProjectiveVariety k (blowUpToBase I ≫ s)] (d : topologicalKrullDim (blowUp I) = 3)</span></span>
+<span class="line" id="L137"><a class="ln" href="#L137">137</a><span>    (j : blowUp I ⟶ AlgebraicGeometry.Proj (polyGrading k m)) [IsProper j]</span></span>
+<span class="line" id="L138"><a class="ln" href="#L138">138</a><span>    (tri : j ≫ projToSpecCoeff k m = blowUpToBase I ≫ s)</span></span>
+<span class="line" id="L139"><a class="ln" href="#L139">139</a><span>    (pol : cutTwist j 1 ≅ A) (small : SmallFactorization (blowUpToBase I ≫ s) j)</span></span>
+<span class="line" id="L140"><a class="ln" href="#L140">140</a><span>    (emb : IsClosedImmersion ((exceptionalIdeal I).subschemeι ≫ j)) :</span></span>
+<span class="line" id="L141"><a class="ln" href="#L141">141</a><span>    (IsFinite j ∧ Scheme.Modules.IsAmple (blowUp I) A) ∨ HasLine s H := <span class="keyword">by</span></span></span>
+<span class="line" id="L142"><a class="ln" href="#L142">142</a><span>  obtain ⟨Z,ν,g,vz,nz,_,fin,_,proper,bir,_,fac,_⟩ := small</span></span>
+<span class="line" id="L143"><a class="ln" href="#L143">143</a><span>  letI : IsIntegral Z := vz.toIsVariety.toIsIntegral</span></span>
+<span class="line" id="L144"><a class="ln" href="#L144">144</a><span>  letI := nz</span></span>
+<span class="line" id="L145"><a class="ln" href="#L145">145</a><span>  letI := fin</span></span>
+<span class="line" id="L146"><a class="ln" href="#L146">146</a><span>  letI := proper</span></span>
+<span class="line" id="L147"><a class="ln" href="#L147">147</a><span>  letI := emb</span></span>
+<span class="line" id="L148"><a class="ln" href="#L148">148</a><span>  letI : IsProper (blowUpToBase I ≫ s) :=</span></span>
+<span class="line" id="L149"><a class="ln" href="#L149">149</a><span>    isProper_of_isProjectiveMorphism (blowUpToBase I ≫ s) vx.isProjective</span></span>
+<span class="line" id="L150"><a class="ln" href="#L150">150</a><span>  <span class="keyword">let</span> v := ν ≫ j.imageι</span></span>
+<span class="line" id="L151"><a class="ln" href="#L151">151</a><span>  letI : IsFinite v := inferInstanceAs (IsFinite (ν ≫ j.imageι))</span></span>
+<span class="line" id="L152"><a class="ln" href="#L152">152</a><span>  <span class="keyword">let</span> L := twistOne k m</span></span>
+<span class="line" id="L153"><a class="ln" href="#L153">153</a><span>  <span class="keyword">have</span> ample : Scheme.Modules.IsAmple _ L := (Stacks.PowerFamilyBridge.modulesIsAmple_iff_isAmple _ _).2</span></span>
+<span class="line" id="L154"><a class="ln" href="#L154">154</a><span>    (Stacks.ProjectiveSpace.isAmple_twistingSheaf_one k m)</span></span>
+<span class="line" id="L155"><a class="ln" href="#L155">155</a><span>  rcases ample_or_contracted (blowUpToBase I ≫ s) d (projToSpecCoeff k m) j tri L ample</span></span>
+<span class="line" id="L156"><a class="ln" href="#L156">156</a><span>      A pol g v bir fac with ⟨iso,a⟩ | ⟨D,z,dim,int,cl,range,zero⟩</span></span>
+<span class="line" id="L157"><a class="ln" href="#L157">157</a><span>  · letI := iso</span></span>
+<span class="line" id="L158"><a class="ln" href="#L158">158</a><span>    <span class="keyword">exact</span> Or.inl ⟨<span class="keyword">by</span> <span class="keyword">rw</span> [← fac]; infer_instance,a⟩</span></span>
+<span class="line" id="L159"><a class="ln" href="#L159">159</a><span>  · letI := int</span></span>
+<span class="line" id="L160"><a class="ln" href="#L160">160</a><span>    <span class="keyword">have</span> closed : IsClosed ({v z} : Set (AlgebraicGeometry.Proj (polyGrading k m))) := <span class="keyword">by</span></span></span>
+<span class="line" id="L161"><a class="ln" href="#L161">161</a><span>      simpa only [Set.image_singleton] using v.isClosedMap ({z} : Set Z) cl</span></span>
+<span class="line" id="L162"><a class="ln" href="#L162">162</a><span>    <span class="keyword">have</span> rng : Set.range (D.subschemeι ≫ j) = {v z} := <span class="keyword">by</span></span></span>
+<span class="line" id="L163"><a class="ln" href="#L163">163</a><span>      <span class="keyword">rw</span> [← fac,← Category.assoc]</span></span>
+<span class="line" id="L164"><a class="ln" href="#L164">164</a><span>      change Set.range (v ∘ (D.subschemeι ≫ g)) = _</span></span>
+<span class="line" id="L165"><a class="ln" href="#L165">165</a><span>      <span class="keyword">rw</span> [Set.range_comp,range,Set.image_singleton]</span></span>
+<span class="line" id="L166"><a class="ln" href="#L166">166</a><span>    <span class="keyword">exact</span> Or.inr (contracted_line s I H amp A e (projToSpecCoeff k m) j tri</span></span>
+<span class="line" id="L167"><a class="ln" href="#L167">167</a><span>      D.subschemeι dim (v z) closed rng zero)</span></span>
+<span class="line" id="L168"><a class="ln" href="#L168">168</a><span></span></span>
+<span class="line" id="L169"><a class="ln" href="#L169">169</a><span>set_option maxHeartbeats 800000 in</span></span>
+<span class="line" id="L170"><a class="ln" href="#L170">170</a><span>/<span class="comment">-- The original high-volume input either contains a line or gives a</span></span></span>
+<span class="line" id="L171"><a class="ln" href="#L171">171</a><span>free conic whose blowup has ample anticanonical sheaf. The polarization</span></span>
+<span class="line" id="L172"><a class="ln" href="#L172">172</a><span>and conormal frame are retained for numerical computations on the scroll. -/</span></span>
+<span class="line" id="L173"><a class="ln" href="#L173">173</a><span><span class="keyword">theorem</span> exists_conic_line_alternative [IsAlgClosed k] [CharZero k]</span></span>
+<span class="line" id="L174"><a class="ln" href="#L174">174</a><span>    (s : Y ⟶ Spec (.of k)) [vy : IsProjectiveVariety k s] [Smooth s]</span></span>
+<span class="line" id="L175"><a class="ln" href="#L175">175</a><span>    (dy : topologicalKrullDim Y = 3) (v : AtVolume s dy (2*(n : ℤ)+8)) (large : 5 ≤ n) :</span></span>
+<span class="line" id="L176"><a class="ln" href="#L176">176</a><span>    letI : IsProper s := isProper_of_isProjectiveMorphism s vy.isProjective</span></span>
+<span class="line" id="L177"><a class="ln" href="#L177">177</a><span>    letI := PanelG.threefoldAnticanonicalInvertible s dy</span></span>
+<span class="line" id="L178"><a class="ln" href="#L178">178</a><span>    <span class="keyword">let</span> H := sheafDual (canonicalBundle s)</span></span>
+<span class="line" id="L179"><a class="ln" href="#L179">179</a><span>    HasLine s H ∨ ∃ (i : (standard k).subscheme ⟶ Y) (hi : IsClosedImmersion i),</span></span>
+<span class="line" id="L180"><a class="ln" href="#L180">180</a><span>      letI : IsClosedImmersion i := hi</span></span>
+<span class="line" id="L181"><a class="ln" href="#L181">181</a><span>      i ≫ s = (standard k).subschemeι ≫ projToSpecCoeff k 2 ∧</span></span>
+<span class="line" id="L182"><a class="ln" href="#L182">182</a><span>      Nonempty ((Scheme.Modules.pullback i).obj H ≅ cutTwist (standard k).subschemeι 1) ∧</span></span>
+<span class="line" id="L183"><a class="ln" href="#L183">183</a><span>      Nonempty (bundle i ≅ functions (standard k).subscheme ⊞ functions (standard k).subscheme) ∧</span></span>
+<span class="line" id="L184"><a class="ln" href="#L184">184</a><span>      ConicProjection s dy i.ker n ∧</span></span>
+<span class="line" id="L185"><a class="ln" href="#L185">185</a><span>      (<span class="keyword">let</span> A := sheafDual (canonicalBundle (blowUpToBase i.ker ≫ s))</span></span>
+<span class="line" id="L186"><a class="ln" href="#L186">186</a><span>       ∃ inv : Stacks.Ample.IsInvertibleModule (blowUp i.ker) A,</span></span>
+<span class="line" id="L187"><a class="ln" href="#L187">187</a><span>         letI := inv</span></span>
+<span class="line" id="L188"><a class="ln" href="#L188">188</a><span>         Scheme.Modules.IsAmple (blowUp i.ker) A) := <span class="keyword">by</span></span></span>
+<span class="line" id="L189"><a class="ln" href="#L189">189</a><span>  obtain ⟨a,_,comp,i,hi,base,⟨pol⟩,⟨fr⟩,_,r,B,_,ker⟩ := exists_free_conic s dy v large</span></span>
+<span class="line" id="L190"><a class="ln" href="#L190">190</a><span>  letI := hi</span></span>
+<span class="line" id="L191"><a class="ln" href="#L191">191</a><span>  <span class="keyword">have</span> h := projection_at_conic s dy v large a comp i base pol fr B ker</span></span>
+<span class="line" id="L192"><a class="ln" href="#L192">192</a><span>  <span class="keyword">have</span> original := h</span></span>
+<span class="line" id="L193"><a class="ln" href="#L193">193</a><span>  obtain ⟨_,vx,sm,dx,_,⟨e⟩,_,_,_,_,_,_,m,j,hj,_,_,tri,⟨pj⟩,full,_,d,bi⟩ := h</span></span>
+<span class="line" id="L194"><a class="ln" href="#L194">194</a><span>  <span class="keyword">let</span> H := sheafDual (canonicalBundle s)</span></span>
+<span class="line" id="L195"><a class="ln" href="#L195">195</a><span>  <span class="keyword">let</span> q := blowUpToBase i.ker ≫ s</span></span>
+<span class="line" id="L196"><a class="ln" href="#L196">196</a><span>  <span class="keyword">let</span> A := sheafDual (canonicalBundle q)</span></span>
+<span class="line" id="L197"><a class="ln" href="#L197">197</a><span>  letI := hj</span></span>
+<span class="line" id="L198"><a class="ln" href="#L198">198</a><span>  letI : IsProper s := isProper_of_isProjectiveMorphism s vy.isProjective</span></span>
+<span class="line" id="L199"><a class="ln" href="#L199">199</a><span>  letI : IsProjectiveVariety k q := vx</span></span>
+<span class="line" id="L200"><a class="ln" href="#L200">200</a><span>  letI : Smooth q := sm</span></span>
+<span class="line" id="L201"><a class="ln" href="#L201">201</a><span>  letI : IsProper q := isProper_of_isProjectiveMorphism q vx.isProjective</span></span>
+<span class="line" id="L202"><a class="ln" href="#L202">202</a><span>  letI : Stacks.Ample.IsInvertibleModule Y H := PanelG.threefoldAnticanonicalInvertible s dy</span></span>
+<span class="line" id="L203"><a class="ln" href="#L203">203</a><span>  letI invA : Stacks.Ample.IsInvertibleModule (blowUp i.ker) A :=</span></span>
+<span class="line" id="L204"><a class="ln" href="#L204">204</a><span>    PanelG.threefoldAnticanonicalInvertible q dx</span></span>
+<span class="line" id="L205"><a class="ln" href="#L205">205</a><span>  <span class="keyword">let</span> p : (Scheme.Modules.pullback i).obj H ≅ cutTwist (standard k).subschemeι 1 :=</span></span>
+<span class="line" id="L206"><a class="ln" href="#L206">206</a><span>    (Scheme.Modules.pullback i).mapIso comp.2.1.some.symm ≪≫ pol</span></span>
+<span class="line" id="L207"><a class="ln" href="#L207">207</a><span>  <span class="keyword">let</span> L := twistOne k (m+6)</span></span>
+<span class="line" id="L208"><a class="ln" href="#L208">208</a><span>  <span class="keyword">have</span> amp : Scheme.Modules.IsAmple _ L := (Stacks.PowerFamilyBridge.modulesIsAmple_iff_isAmple _ _).2</span></span>
+<span class="line" id="L209"><a class="ln" href="#L209">209</a><span>    (Stacks.ProjectiveSpace.isAmple_twistingSheaf_one k (m+6))</span></span>
+<span class="line" id="L210"><a class="ln" href="#L210">210</a><span>  <span class="keyword">have</span> nd := ConicProjection.no_surface_drop s dy v large i.ker original</span></span>
+<span class="line" id="L211"><a class="ln" href="#L211">211</a><span>    (projToSpecCoeff k (m+6)) j tri L amp pj</span></span>
+<span class="line" id="L212"><a class="ln" href="#L212">212</a><span>  <span class="keyword">have</span> emb := ConicProjection.exceptional_immersion s dy v large i base fr p original</span></span>
+<span class="line" id="L213"><a class="ln" href="#L213">213</a><span>    j (projToSpecCoeff k (m+6)) tri L pj full.2</span></span>
+<span class="line" id="L214"><a class="ln" href="#L214">214</a><span>  <span class="keyword">have</span> small := small_factorization q dx j tri d bi nd</span></span>
+<span class="line" id="L215"><a class="ln" href="#L215">215</a><span>  rcases conic_alternative s i.ker H v.1 A e dx j tri pj small emb with ⟨_,positive⟩ | line</span></span>
+<span class="line" id="L216"><a class="ln" href="#L216">216</a><span>  · <span class="keyword">exact</span> Or.inr ⟨i,hi,base,⟨p⟩,⟨fr⟩,original,⟨invA,positive⟩⟩</span></span>
+<span class="line" id="L217"><a class="ln" href="#L217">217</a><span>  · <span class="keyword">exact</span> Or.inl line</span></span>
+<span class="line" id="L218"><a class="ln" href="#L218">218</a><span></span></span>
+<span class="line" id="L219"><a class="ln" href="#L219">219</a><span><span class="keyword">end</span> FanoThreefolds.PanelE.GenusBound.Conic</span></span></code></pre></main></body></html>

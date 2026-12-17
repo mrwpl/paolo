@@ -1,0 +1,108 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FanoThreefolds/NativeGenusBoundBirationalCube.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/FanoThreefolds/NativeGenusBoundBirationalCube.lean">Raw source</a></p><h1>FanoThreefolds/NativeGenusBoundBirationalCube.lean</h1><p class="checkpoint">Accepted checkpoint 8d5708e01db01510b4a621edf89953137322ff93</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> FanoThreefolds.NativeGenusBoundMixedRestriction</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.Blowup.Transform.Birational</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.Morphisms.Birational.Dominant</span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.Variety.NumericalIntersections.DominantPullback</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span><span class="keyword">import</span> Mathlib.LinearAlgebra.Dimension.FreeAndStrongRankCondition</span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span></span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory TopologicalSpace</span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span><span class="keyword">open</span> Stacks.Picard (schemePullbackClassHom)</span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span></span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span>universe u</span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelE.GenusBound.Point</span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span></span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span><span class="keyword">variable</span> {k : Type u} [Field k] {X Y : Scheme.{u}}</span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span></span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span>private <span class="keyword">theorem</span> stalk_iso_iff (f : X ⟶ Y) (x : X) {y : Y} (eq : f.base x = y) :</span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span>    Function.Bijective ((eq ▸ f.stalkMap x).hom) ↔ IsIso (f.stalkMap x) := <span class="keyword">by</span></span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span>  cases eq</span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span>  <span class="keyword">exact</span> (ConcreteCategory.isIso_iff_bijective _).symm</span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span></span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span>/<span class="comment">-- The field degree detects birationality, including for proper maps</span></span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span>that contract curves or divisors. -/</span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span><span class="keyword">theorem</span> degree_one_iff_isBirational [IsIntegral X] [IsIntegral Y] (f : X ⟶ Y)</span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span>    [IsDominant f] [LocallyOfFiniteType f] : degreeOver f = 1 ↔ IsBirational f := <span class="keyword">by</span></span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span>  letI : Algebra Y.functionField X.functionField := (dominantFunctionFieldMap f).toAlgebra</span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span>  <span class="keyword">have</span> gen : f (genericPoint X) = genericPoint Y :=</span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span>    ((tfae_isDominant_of_isIntegral f).out 1 2).mp (inferInstance : IsDominant f)</span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span>  <span class="keyword">rw</span> [degreeOver_eq_finrank f rfl,Algebra.finrank_eq_one_iff_bijective_algebraMap]</span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span>  change Function.Bijective (dominantFunctionFieldMap f) ↔ _</span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span>  <span class="keyword">have</span> cmp : Function.Bijective (dominantFunctionFieldMap f) ↔ IsIso (f.stalkMap (genericPoint X)) := <span class="keyword">by</span></span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span>    unfold dominantFunctionFieldMap</span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span>    <span class="keyword">exact</span> stalk_iso_iff f (genericPoint X) gen</span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span>  <span class="keyword">rw</span> [cmp]</span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span>  <span class="keyword">simp</span> only [isBirational_iff,genericPoints_eq_singleton,Set.bijOn_singleton,</span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span>    Set.mem_singleton_iff,forall_eq,gen,true_and]</span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span></span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span><span class="keyword">noncomputable</span> <span class="keyword">def</span> cube (s : X ⟶ Spec (.of k)) [IsProper s] (dim : topologicalKrullDim X = 3)</span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span>    (a : X.picardGroup) : ℤ :=</span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span>  picardIntersection k s (𝟙 X) 3 dim.le (fun _ =&gt; a)</span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span></span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span><span class="keyword">theorem</span> class_cube (s : X ⟶ Spec (.of k)) [IsProper s] (dim : topologicalKrullDim X = 3)</span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>    (L : X.Modules) [hL : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L] :</span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span>    cube s dim (X.picardClass L hL) = selfIntersectionNumber k s (𝟙 X) 3 dim.le L :=</span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span>  picardIntersection_picardClass k s (𝟙 X) 3 dim.le (fun _ =&gt; L)</span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span></span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span>/<span class="comment">-- A dominant map multiplies the cube of a Picard class by its</span></span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span>function-field degree. -/</span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span><span class="keyword">theorem</span> cube_pullback [IsIntegral X] [IsIntegral Y] (s : Y ⟶ Spec (.of k)) [IsProper s]</span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span>    (f : X ⟶ Y) [IsProper f] [IsDominant f] [LocallyOfFiniteType f] (dx : topologicalKrullDim X = 3)</span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span>    (dy : topologicalKrullDim Y = 3) (a : Y.picardGroup) :</span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span>    cube (f ≫ s) dx (schemePullbackClassHom f a) = (degreeOver f : ℤ) * cube s dy a := <span class="keyword">by</span></span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span>  obtain ⟨L,hl,rfl⟩ := Stacks.SheafOfModules.exists_picardClass_eq Y.presheaf Y.ringCatIsSheaf a</span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span>  <span class="keyword">let</span> M : Y.Modules := L</span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span>  letI := hl.toAlgebraicGeometry</span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span>  <span class="keyword">let</span> N := (Scheme.Modules.pullback f).obj M</span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span>  <span class="keyword">have</span> h := DelPezzo.CubicPicard.pullbackClass_of_iso f M N hl inferInstance (Iso.refl _)</span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span>  change cube (f ≫ s) dx (schemePullbackClassHom f (Y.picardClass M hl)) =</span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span>    (degreeOver f : ℤ) * cube s dy (Y.picardClass M hl)</span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span>  <span class="keyword">rw</span> [h]</span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span>  <span class="keyword">exact</span> (class_cube (f ≫ s) dx N).trans</span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span>    ((selfIntersectionNumber_pullback_of_isDominant k (f ≫ s) s f rfl 3 dx dy M).trans</span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span>      (congrArg (fun t =&gt; (degreeOver f : ℤ) * t) (class_cube s dy M).symm))</span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span></span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span>private <span class="keyword">theorem</span> add_first {G : Type*} [AddCommGroup G]</span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span>    (P : MultilinearMap ℤ (fun _ : Fin 3 =&gt; G) ℤ) (a b x y : G) :</span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span>    P ![a + b,x,y] = P ![a,x,y] + P ![b,x,y] := <span class="keyword">by</span></span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span>  classical</span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span>  <span class="keyword">have</span> eq (z : G) : Function.update ![a,x,y] 0 z = ![z,x,y] := <span class="keyword">by</span></span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span>    funext i</span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span>    fin_cases i &lt;;&gt; <span class="keyword">simp</span> [Function.update]</span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span>  simpa only [eq] using P.map_update_add ![a,x,y] 0 a b</span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span></span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span>private <span class="keyword">theorem</span> cyclic_pair (s : X ⟶ Spec (.of k)) [IsProper s] (dim : topologicalKrullDim X = 3)</span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span>    (x y z : X.picardGroup) :</span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span>    <span class="keyword">let</span> P := picardIntersection k s (𝟙 X) 3 dim.le</span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span>    P ![y,z,x] = P ![x,y,z] := <span class="keyword">by</span></span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span>  <span class="keyword">let</span> q : Fin 3 → X.picardGroup := ![x,y,z]</span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span>  <span class="keyword">let</span> σ : Equiv.Perm (Fin 3) := (Equiv.swap 1 2).trans (Equiv.swap 0 1)</span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span>  <span class="keyword">have</span> eq : (fun j =&gt; q (σ j)) = ![y,z,x] := <span class="keyword">by</span></span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span>    funext j</span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span>    fin_cases j &lt;;&gt; <span class="keyword">simp</span> [q,σ,Equiv.swap_apply_def]</span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span>  <span class="keyword">have</span> perm := intersectionNumber_comp_perm k s (𝟙 X) 3 dim.le (fun i =&gt; picardRep (q i)) σ</span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span>  change picardIntersection k s (𝟙 X) 3 dim.le (fun i =&gt; q (σ i)) =</span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span>    picardIntersection k s (𝟙 X) 3 dim.le q at perm</span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span>  <span class="keyword">rw</span> [eq] at perm</span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span>  <span class="keyword">exact</span> perm</span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span></span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span>/<span class="comment">-- A telescoping difference of cubes, using three surface pairings. -/</span></span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span><span class="keyword">theorem</span> cube_decrement (s : X ⟶ Spec (.of k)) [IsProper s] (dim : topologicalKrullDim X = 3)</span></span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a><span>    (A B E : X.picardGroup) (split : A + (2 : ℤ) • E = B) :</span></span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a><span>    <span class="keyword">let</span> P := picardIntersection k s (𝟙 X) 3 dim.le</span></span>
+<span class="line" id="L91"><a class="ln" href="#L91">91</a><span>    cube s dim A = cube s dim B - 2 * (P ![E,A,A] + P ![E,A,B] + P ![E,B,B]) := <span class="keyword">by</span></span></span>
+<span class="line" id="L92"><a class="ln" href="#L92">92</a><span>  <span class="keyword">let</span> P := picardIntersection k s (𝟙 X) 3 dim.le</span></span>
+<span class="line" id="L93"><a class="ln" href="#L93">93</a><span>  <span class="keyword">have</span> step (x y : X.picardGroup) : P ![B,x,y] = P ![A,x,y] + 2 * P ![E,x,y] := <span class="keyword">by</span></span></span>
+<span class="line" id="L94"><a class="ln" href="#L94">94</a><span>    <span class="keyword">rw</span> [← split,two_zsmul,add_first,add_first,two_mul]</span></span>
+<span class="line" id="L95"><a class="ln" href="#L95">95</a><span>  <span class="keyword">have</span> diag (x : X.picardGroup) : cube s dim x = P ![x,x,x] := <span class="keyword">by</span></span></span>
+<span class="line" id="L96"><a class="ln" href="#L96">96</a><span>    <span class="keyword">have</span> eq : (![x,x,x] : Fin 3 → X.picardGroup) = fun _ =&gt; x := <span class="keyword">by</span></span></span>
+<span class="line" id="L97"><a class="ln" href="#L97">97</a><span>      funext i</span></span>
+<span class="line" id="L98"><a class="ln" href="#L98">98</a><span>      fin_cases i &lt;;&gt; rfl</span></span>
+<span class="line" id="L99"><a class="ln" href="#L99">99</a><span>    <span class="keyword">rw</span> [eq]</span></span>
+<span class="line" id="L100"><a class="ln" href="#L100">100</a><span>    rfl</span></span>
+<span class="line" id="L101"><a class="ln" href="#L101">101</a><span>  change cube s dim A = cube s dim B - 2 * (P ![E,A,A] + P ![E,A,B] + P ![E,B,B])</span></span>
+<span class="line" id="L102"><a class="ln" href="#L102">102</a><span>  <span class="keyword">rw</span> [diag,diag]</span></span>
+<span class="line" id="L103"><a class="ln" href="#L103">103</a><span>  <span class="keyword">have</span> h₁ : P ![A,A,B] = P ![B,A,A] := cyclic_pair s dim B A A</span></span>
+<span class="line" id="L104"><a class="ln" href="#L104">104</a><span>  <span class="keyword">have</span> h₂ : P ![A,B,B] = P ![B,A,B] := cyclic_pair s dim B A B</span></span>
+<span class="line" id="L105"><a class="ln" href="#L105">105</a><span>  <span class="keyword">rw</span> [step B B,h₂,step A B,h₁,step A A]</span></span>
+<span class="line" id="L106"><a class="ln" href="#L106">106</a><span>  ring</span></span>
+<span class="line" id="L107"><a class="ln" href="#L107">107</a><span></span></span>
+<span class="line" id="L108"><a class="ln" href="#L108">108</a><span><span class="keyword">end</span> FanoThreefolds.PanelE.GenusBound.Point</span></span></code></pre></main></body></html>

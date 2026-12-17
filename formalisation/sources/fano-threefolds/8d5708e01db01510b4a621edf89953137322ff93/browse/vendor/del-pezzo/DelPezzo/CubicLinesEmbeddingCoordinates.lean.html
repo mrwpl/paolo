@@ -1,0 +1,202 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>vendor/del-pezzo/DelPezzo/CubicLinesEmbeddingCoordinates.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../../../source.css"></head><body><header><a href="../../../../../../../">Birational Geometry in Lean</a><nav><a href="../../../../index.html">Source index</a> <a href="../../../../build.html">Build &amp; verification</a> <a href="../../../../source.tar.gz" download>Source archive</a> <a href="../../../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../../../index.html">Declaration index</a> · <a href="../../../../files/vendor/del-pezzo/DelPezzo/CubicLinesEmbeddingCoordinates.lean">Raw source</a></p><h1>vendor/del-pezzo/DelPezzo/CubicLinesEmbeddingCoordinates.lean</h1><p class="checkpoint">Accepted checkpoint fc6f8e173f0f3f6286ced2a20925c947f4568540</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> DelPezzo.CubicLinesProposal</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span><span class="keyword">import</span> DelPezzo.CastelnuovoCubicDegree</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.ProjectiveSpace.HyperplaneIsProjectiveSpace</span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.ProjIdealSheaf.Basic</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.Variety.NumericalIntersectionLeadingTerm</span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span></span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span><span class="keyword">open</span> CategoryTheory AlgebraicGeometry TopologicalSpace</span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span><span class="keyword">open</span> Stacks.AlgebraicGeometry.ProjPolyChart (polyGrading projToSpecCoeff)</span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span><span class="keyword">open</span> AlgebraicGeometry.ProjectiveSpectrum.Proj (twistingSheaf degreeSection)</span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span><span class="keyword">open</span> Stacks.ProjectiveSpace.Cohomology</span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span></span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span>attribute [local <span class="keyword">instance</span>] MvPolynomial.gradedAlgebra</span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span></span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span>universe u</span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span></span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span><span class="keyword">namespace</span> DelPezzo.CubicLines</span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span></span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span><span class="keyword">variable</span> {k : Type u} [Field k]</span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span></span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span>/<span class="comment">-- A surjective graded substitution that preserves coefficients induces a morphism over k. -/</span></span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span><span class="keyword">theorem</span> projMap_over_coeff {m n : ℕ} (φ : polyGrading k m →+*ᵍ polyGrading k n)</span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span>    (hs : Function.Surjective φ) (hc : ∀ a : k, φ (MvPolynomial.C a) = MvPolynomial.C a) :</span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span>    Proj.map φ (Proj.irrelevant_le_map_of_surjective φ hs) ≫ projToSpecCoeff k m =</span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span>      projToSpecCoeff k n := <span class="keyword">by</span></span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span>  <span class="keyword">have</span> hzero : φ.gradedZeroRingHom.comp (algebraMap k (polyGrading k m 0)) =</span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span>      algebraMap k (polyGrading k n 0) := <span class="keyword">by</span></span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span>    ext1 a</span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span>    <span class="keyword">exact</span> Subtype.ext (hc a)</span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span>  <span class="keyword">simp</span> only [Stacks.ProjectiveCohomology.projToSpecCoeff_eq_projModelToSpec,</span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span>    ← Stacks.ProjectiveCohomology.toSpecZero_comp_Spec_map_ofHom_algebraMap,</span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span>    Proj.map_toSpecZero_assoc, ← Spec.map_comp, ← CommRingCat.ofHom_comp, hzero]</span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span></span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span>/<span class="comment">-- Every binary linear form has a linear lift through the graded quotient. The</span></span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span>coordinate substitution on the entire ring is evaluation at the four linear images. -/</span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span><span class="keyword">theorem</span> graded_line_coordinates (φ : polyGrading k 3 →+*ᵍ polyGrading k 1)</span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>    (hs : Function.Surjective φ) (hc : ∀ a : k, φ (MvPolynomial.C a) = MvPolynomial.C a) :</span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span>    (∀ i : Fin 4, φ (MvPolynomial.X i) ∈ polyGrading k 1 1) ∧</span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span>      (∀ b : polyGrading k 1 1, ∃ a : polyGrading k 3 1, φ a.1 = b.1) ∧</span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span>      (φ : MvPolynomial (Fin 4) k →+* MvPolynomial (Fin 2) k) =</span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>        MvPolynomial.eval₂Hom MvPolynomial.C (fun i =&gt; φ (MvPolynomial.X i)) := <span class="keyword">by</span></span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>  refine ⟨fun i =&gt; φ.map_mem (MvPolynomial.isHomogeneous_X k i), ?_, ?_⟩</span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span>  · <span class="keyword">intro</span> b</span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span>    obtain ⟨a, ha⟩ := Proj.gradedAddHom_surjective_of_surjective φ hs 1 b</span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span>    <span class="keyword">exact</span> ⟨a, congrArg Subtype.val ha⟩</span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span>  · <span class="keyword">apply</span> MvPolynomial.ringHom_ext</span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span>    · <span class="keyword">intro</span> a</span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span>      simpa using hc a</span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span>    · <span class="keyword">intro</span> j</span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span>      <span class="keyword">simp</span></span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span></span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span>/<span class="comment">-- The four homogeneous coordinates of the embedded line span the full</span></span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span>two-dimensional space of binary linear forms over the original field. -/</span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span><span class="keyword">theorem</span> graded_line_coordinate_span (φ : polyGrading k 3 →+*ᵍ polyGrading k 1)</span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span>    (hs : Function.Surjective φ) (hc : ∀ a : k, φ (MvPolynomial.C a) = MvPolynomial.C a) :</span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span>    Submodule.span k (Set.range (fun i : Fin 4 =&gt; φ (MvPolynomial.X i))) = polyGrading k 1 1 := <span class="keyword">by</span></span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span>  <span class="keyword">let</span> a : MvPolynomial (Fin 4) k →ₐ[k] MvPolynomial (Fin 2) k :=</span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span>    { (φ : MvPolynomial (Fin 4) k →+* MvPolynomial (Fin 2) k) with commutes&#x27; := hc }</span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span>  <span class="keyword">have</span> image : (polyGrading k 3 1).map a.toLinearMap =</span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span>      Submodule.span k (Set.range (fun i : Fin 4 =&gt; φ (MvPolynomial.X i))) := <span class="keyword">by</span></span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span>    <span class="keyword">rw</span> [show polyGrading k 3 1 = _ from MvPolynomial.homogeneousSubmodule_one_eq_span_X,</span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span>      Submodule.map_span, ← Set.range_comp]</span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span>    rfl</span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span>  <span class="keyword">rw</span> [← image]</span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span>  <span class="keyword">apply</span> le_antisymm</span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span>  · rintro x ⟨y, hy, rfl⟩</span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span>    <span class="keyword">exact</span> φ.map_mem hy</span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span>  · <span class="keyword">intro</span> x hx</span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span>    obtain ⟨p, eq⟩ := (graded_line_coordinates φ hs hc).2.1 ⟨x, hx⟩</span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span>    <span class="keyword">exact</span> ⟨p, p.2, eq⟩</span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span></span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span>/<span class="comment">-- A polarized embedding of the projective line has a nonzero linear equation</span></span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span>whenever the ambient degree-one forms <span class="keyword">have</span> dimension strictly greater than two. -/</span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span>private <span class="keyword">theorem</span> exists_linear_equation {n : ℕ}</span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span>    (j : AlgebraicGeometry.Proj (polyGrading k 1) ⟶ AlgebraicGeometry.Proj (polyGrading k n))</span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span>    (hj : j ≫ projToSpecCoeff k n = projToSpecCoeff k 1)</span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span>    (e : (Scheme.Modules.pullback j).obj (twistingSheaf (polyGrading k n) 1) ≅</span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span>      twistingSheaf (polyGrading k 1) 1)</span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span>    (hr : 2 &lt; Module.finrank k (polyGrading k n 1)) :</span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span>    ∃ F : polyGrading k n 1, (F : MvPolynomial (Fin (n+1)) k) ≠ 0 ∧</span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span>      pullbackGlobalSections j (twistingSheaf (polyGrading k n) 1)</span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span>        (degreeSection (polyGrading k n) 1 F) = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span>  <span class="keyword">let</span> H := twistingSheaf (polyGrading k n) (1 : ℤ)</span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span>  <span class="keyword">let</span> ρ : twistSectionsModule k n 1 →ₗ[k] twistSectionsModule k 1 1 := {</span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span>    toFun := fun t =&gt; e.hom.val.app (Opposite.op ⊤) (pullbackSectionTop j H t)</span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span>    map_add&#x27; := fun a b =&gt;</span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span>      (congrArg (fun y =&gt; e.hom.val.app (Opposite.op ⊤) y) (pullbackSectionTop_add j H a b)).trans</span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span>        ((e.hom.val.app (Opposite.op ⊤)).hom.map_add _ _)</span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span>    map_smul&#x27; := fun c t =&gt; <span class="keyword">by</span></span></span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a><span>      <span class="keyword">have</span> h := pullbackSectionTop_smul j H (baseRingMap (projToSpecCoeff k n) c) t</span></span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a><span>      <span class="keyword">rw</span> [baseRingMap_comp _ _ j hj c] at h</span></span>
+<span class="line" id="L91"><a class="ln" href="#L91">91</a><span>      <span class="keyword">exact</span> (congrArg (fun y =&gt; e.hom.val.app (Opposite.op ⊤) y) h).trans</span></span>
+<span class="line" id="L92"><a class="ln" href="#L92">92</a><span>        ((e.hom.val.app (Opposite.op ⊤)).hom.map_smul _ _) }</span></span>
+<span class="line" id="L93"><a class="ln" href="#L93">93</a><span>  <span class="keyword">let</span> f := ρ.comp (degreeSectionLinear k n 1)</span></span>
+<span class="line" id="L94"><a class="ln" href="#L94">94</a><span>  <span class="keyword">have</span> rk : Module.finrank k (twistSectionsModule k 1 1) = 2 := <span class="keyword">by</span></span></span>
+<span class="line" id="L95"><a class="ln" href="#L95">95</a><span>    <span class="keyword">have</span> rf : Module.finrank k (polyGrading k 1 1) = 2 := <span class="keyword">by</span></span></span>
+<span class="line" id="L96"><a class="ln" href="#L96">96</a><span>      <span class="keyword">rw</span> [MvPolynomial.finrank_homogeneousSubmodule]; decide</span></span>
+<span class="line" id="L97"><a class="ln" href="#L97">97</a><span>    <span class="keyword">exact</span> (LinearEquiv.ofBijective _ (bijective_degreeSectionLinear (A := k) 1 1)).finrank_eq.symm.trans rf</span></span>
+<span class="line" id="L98"><a class="ln" href="#L98">98</a><span>  letI : Module.Finite k (polyGrading k n 1) := Module.finite_of_finrank_pos (<span class="keyword">by</span> omega)</span></span>
+<span class="line" id="L99"><a class="ln" href="#L99">99</a><span>  letI : Module.Finite k (twistSectionsModule k 1 1) := Module.finite_of_finrank_pos (<span class="keyword">by</span> omega)</span></span>
+<span class="line" id="L100"><a class="ln" href="#L100">100</a><span>  obtain ⟨F, z, nz⟩ := Submodule.exists_mem_ne_zero_of_ne_bot</span></span>
+<span class="line" id="L101"><a class="ln" href="#L101">101</a><span>    (LinearMap.ker_ne_bot_of_finrank_lt (f := f) (<span class="keyword">by</span> <span class="keyword">rw</span> [rk]; <span class="keyword">exact</span> hr))</span></span>
+<span class="line" id="L102"><a class="ln" href="#L102">102</a><span>  refine ⟨F, fun h =&gt; nz (Subtype.ext h), ?_⟩</span></span>
+<span class="line" id="L103"><a class="ln" href="#L103">103</a><span>  <span class="keyword">let</span> t := degreeSection (polyGrading k n) 1 F</span></span>
+<span class="line" id="L104"><a class="ln" href="#L104">104</a><span>  <span class="keyword">have</span> z&#x27; : e.hom.val.app (Opposite.op ⊤) (pullbackSectionTop j H t) = 0 := z</span></span>
+<span class="line" id="L105"><a class="ln" href="#L105">105</a><span>  <span class="keyword">have</span> van : pullbackSectionTop j H t = 0 := Scheme.Modules.hom_app_injective e (Opposite.op ⊤)</span></span>
+<span class="line" id="L106"><a class="ln" href="#L106">106</a><span>    (z&#x27;.trans (map_zero (e.hom.val.app (Opposite.op ⊤)).hom).symm)</span></span>
+<span class="line" id="L107"><a class="ln" href="#L107">107</a><span>  <span class="keyword">exact</span> (pullbackGlobalSections_eq_pullbackSectionTop j H t).trans van</span></span>
+<span class="line" id="L108"><a class="ln" href="#L108">108</a><span></span></span>
+<span class="line" id="L109"><a class="ln" href="#L109">109</a><span>/<span class="comment">-- Cutting by a linear equation factors the original embedding through a</span></span></span>
+<span class="line" id="L110"><a class="ln" href="#L110">110</a><span>coefficient-preserving graded hyperplane quotient, preserving its polarization. -/</span></span>
+<span class="line" id="L111"><a class="ln" href="#L111">111</a><span>private <span class="keyword">theorem</span> linear_hyperplane_step (m : ℕ)</span></span>
+<span class="line" id="L112"><a class="ln" href="#L112">112</a><span>    (j : AlgebraicGeometry.Proj (polyGrading k 1) ⟶ AlgebraicGeometry.Proj (polyGrading k (m+1))) [IsClosedImmersion j]</span></span>
+<span class="line" id="L113"><a class="ln" href="#L113">113</a><span>    (hj : j ≫ projToSpecCoeff k (m+1) = projToSpecCoeff k 1)</span></span>
+<span class="line" id="L114"><a class="ln" href="#L114">114</a><span>    (ej : (Scheme.Modules.pullback j).obj (twistingSheaf (polyGrading k (m+1)) 1) ≅</span></span>
+<span class="line" id="L115"><a class="ln" href="#L115">115</a><span>      twistingSheaf (polyGrading k 1) 1)</span></span>
+<span class="line" id="L116"><a class="ln" href="#L116">116</a><span>    (hr : 2 &lt; Module.finrank k (polyGrading k (m+1) 1)) :</span></span>
+<span class="line" id="L117"><a class="ln" href="#L117">117</a><span>    ∃ (φ : polyGrading k (m+1) →+*ᵍ polyGrading k m) (hs : Function.Surjective φ),</span></span>
+<span class="line" id="L118"><a class="ln" href="#L118">118</a><span>      (∀ a : k, φ (MvPolynomial.C a) = MvPolynomial.C a) ∧</span></span>
+<span class="line" id="L119"><a class="ln" href="#L119">119</a><span>      ∃ q : AlgebraicGeometry.Proj (polyGrading k 1) ⟶ AlgebraicGeometry.Proj (polyGrading k m), IsClosedImmersion q ∧</span></span>
+<span class="line" id="L120"><a class="ln" href="#L120">120</a><span>        q ≫ Proj.map φ (Proj.irrelevant_le_map_of_surjective φ hs) = j ∧</span></span>
+<span class="line" id="L121"><a class="ln" href="#L121">121</a><span>        q ≫ projToSpecCoeff k m = projToSpecCoeff k 1 ∧</span></span>
+<span class="line" id="L122"><a class="ln" href="#L122">122</a><span>        Nonempty ((Scheme.Modules.pullback q).obj (twistingSheaf (polyGrading k m) 1) ≅</span></span>
+<span class="line" id="L123"><a class="ln" href="#L123">123</a><span>          twistingSheaf (polyGrading k 1) 1) := <span class="keyword">by</span></span></span>
+<span class="line" id="L124"><a class="ln" href="#L124">124</a><span>  obtain ⟨F, hn, hz⟩ := exists_linear_equation j hj ej hr</span></span>
+<span class="line" id="L125"><a class="ln" href="#L125">125</a><span>  obtain ⟨φ, hs, hker, hzero⟩ := Stacks.ProjectiveSpace.exists_gradedHom_ker_span_degreeOne F hn</span></span>
+<span class="line" id="L126"><a class="ln" href="#L126">126</a><span>  <span class="keyword">let</span> hφ := Proj.irrelevant_le_map_of_surjective φ hs</span></span>
+<span class="line" id="L127"><a class="ln" href="#L127">127</a><span>  <span class="keyword">let</span> v := Proj.map φ hφ</span></span>
+<span class="line" id="L128"><a class="ln" href="#L128">128</a><span>  letI : IsClosedImmersion v := Proj.isClosedImmersion_map_of_surjective hφ hs</span></span>
+<span class="line" id="L129"><a class="ln" href="#L129">129</a><span>  <span class="keyword">let</span> H := twistingSheaf (polyGrading k (m+1)) (1 : ℤ)</span></span>
+<span class="line" id="L130"><a class="ln" href="#L130">130</a><span>  <span class="keyword">let</span> gen := MvPolynomial.adjoin_homogeneousSubmodule_one_eq_top (Fin ((m+1)+1)) k</span></span>
+<span class="line" id="L131"><a class="ln" href="#L131">131</a><span>  letI := Stacks.AlgebraicGeometry.ProjTwistDegreeOneCover.isInvertibleModule_twistingSheaf</span></span>
+<span class="line" id="L132"><a class="ln" href="#L132">132</a><span>    (polyGrading k (m+1)) (Stacks.AlgebraicGeometry.ProjTwistRank.degreeOneCover_polyGrading k (m+1)) (1 : ℤ)</span></span>
+<span class="line" id="L133"><a class="ln" href="#L133">133</a><span>  <span class="keyword">have</span> hc (a : k) : φ (MvPolynomial.C a) = MvPolynomial.C a :=</span></span>
+<span class="line" id="L134"><a class="ln" href="#L134">134</a><span>    congrArg Subtype.val (DFunLike.congr_fun hzero a)</span></span>
+<span class="line" id="L135"><a class="ln" href="#L135">135</a><span>  <span class="keyword">have</span> le : v.ker ≤ j.ker := <span class="keyword">by</span></span></span>
+<span class="line" id="L136"><a class="ln" href="#L136">136</a><span>    <span class="keyword">rw</span> [show v.ker = _ from Stacks.ProjectiveSpace.ker_projMap_eq_zeroScheme</span></span>
+<span class="line" id="L137"><a class="ln" href="#L137">137</a><span>      (polyGrading k (m+1)) (polyGrading k m) φ hφ hs gen F hker]</span></span>
+<span class="line" id="L138"><a class="ln" href="#L138">138</a><span>    <span class="keyword">exact</span> (ProjectiveSpectrum.Proj.pullbackGlobalSections_degreeSection_eq_zero_iff_zeroScheme_le_ker</span></span>
+<span class="line" id="L139"><a class="ln" href="#L139">139</a><span>      (polyGrading k (m+1)) j F).1 hz</span></span>
+<span class="line" id="L140"><a class="ln" href="#L140">140</a><span>  <span class="keyword">let</span> q := IsClosedImmersion.lift v j le</span></span>
+<span class="line" id="L141"><a class="ln" href="#L141">141</a><span>  <span class="keyword">have</span> hq : q ≫ v = j := IsClosedImmersion.lift_fac v j le</span></span>
+<span class="line" id="L142"><a class="ln" href="#L142">142</a><span>  letI : IsClosedImmersion (q ≫ v) := hq ▸ (inferInstance : IsClosedImmersion j)</span></span>
+<span class="line" id="L143"><a class="ln" href="#L143">143</a><span>  obtain ⟨ev⟩ := Stacks.ProjectiveSpace.nonempty_pullbackTwist_projMap</span></span>
+<span class="line" id="L144"><a class="ln" href="#L144">144</a><span>    (polyGrading k (m+1)) (polyGrading k m) φ hφ hs gen (1 : ℤ)</span></span>
+<span class="line" id="L145"><a class="ln" href="#L145">145</a><span>  refine ⟨φ, hs, hc, q, IsClosedImmersion.of_comp_isClosedImmersion q v, hq, ?_, ?_⟩</span></span>
+<span class="line" id="L146"><a class="ln" href="#L146">146</a><span>  · <span class="keyword">rw</span> [← projMap_over_coeff φ hs hc, ← Category.assoc]</span></span>
+<span class="line" id="L147"><a class="ln" href="#L147">147</a><span>    <span class="keyword">exact</span> (congrArg (· ≫ projToSpecCoeff k (m+1)) hq).trans hj</span></span>
+<span class="line" id="L148"><a class="ln" href="#L148">148</a><span>  · <span class="keyword">exact</span> ⟨(Scheme.Modules.pullback q).mapIso ev.symm ≪≫ (Scheme.Modules.pullbackComp q v).app H ≪≫</span></span>
+<span class="line" id="L149"><a class="ln" href="#L149">149</a><span>      (Scheme.Modules.pullbackCongr hq).app H ≪≫ ej⟩</span></span>
+<span class="line" id="L150"><a class="ln" href="#L150">150</a><span></span></span>
+<span class="line" id="L151"><a class="ln" href="#L151">151</a><span>/<span class="comment">-- A closed immersion from the polynomial projective line to itself is surjective,</span></span></span>
+<span class="line" id="L152"><a class="ln" href="#L152">152</a><span><span class="keyword">by</span> dimension, and therefore an isomorphism onto the reduced target. -/</span></span>
+<span class="line" id="L153"><a class="ln" href="#L153">153</a><span>private <span class="keyword">theorem</span> isIso_closed_projectiveLine_self</span></span>
+<span class="line" id="L154"><a class="ln" href="#L154">154</a><span>    (q : AlgebraicGeometry.Proj (polyGrading k 1) ⟶ AlgebraicGeometry.Proj (polyGrading k 1)) [IsClosedImmersion q] : IsIso q := <span class="keyword">by</span></span></span>
+<span class="line" id="L155"><a class="ln" href="#L155">155</a><span>  letI := Stacks.AlgebraicGeometry.ProjPolyChart.isIntegral_proj k 1</span></span>
+<span class="line" id="L156"><a class="ln" href="#L156">156</a><span>  <span class="keyword">have</span> hd := topologicalKrullDim_projectiveLineProj k</span></span>
+<span class="line" id="L157"><a class="ln" href="#L157">157</a><span>  <span class="keyword">have</span> full : Set.range q.base = Set.univ := <span class="keyword">by</span></span></span>
+<span class="line" id="L158"><a class="ln" href="#L158">158</a><span>    by_contra ne</span></span>
+<span class="line" id="L159"><a class="ln" href="#L159">159</a><span>    <span class="keyword">have</span> lt := topologicalKrullDim_lt_of_isClosed_ne_univ q.isClosedEmbedding.isClosed_range ne</span></span>
+<span class="line" id="L160"><a class="ln" href="#L160">160</a><span>      (<span class="keyword">by</span> <span class="keyword">rw</span> [show topologicalKrullDim (AlgebraicGeometry.Proj (polyGrading k 1)) = 1 from hd]</span></span>
+<span class="line" id="L161"><a class="ln" href="#L161">161</a><span>          <span class="keyword">exact</span> WithBot.coe_lt_coe.mpr (ENat.natCast_lt_top _))</span></span>
+<span class="line" id="L162"><a class="ln" href="#L162">162</a><span>    <span class="keyword">exact</span> (lt_irrefl _) ((topologicalKrullDim_range_eq q) ▸ lt)</span></span>
+<span class="line" id="L163"><a class="ln" href="#L163">163</a><span>  letI : Surjective q := ⟨Set.range_eq_univ.mp full⟩</span></span>
+<span class="line" id="L164"><a class="ln" href="#L164">164</a><span>  <span class="keyword">exact</span> isIso_of_isClosedImmersion_of_surjective q</span></span>
+<span class="line" id="L165"><a class="ln" href="#L165">165</a><span></span></span>
+<span class="line" id="L166"><a class="ln" href="#L166">166</a><span>/<span class="comment">-- The closed image of a polarized projective line in projective three-space is</span></span></span>
+<span class="line" id="L167"><a class="ln" href="#L167">167</a><span>the projective linear subspace of a graded linear substitution over the ground field. -/</span></span>
+<span class="line" id="L168"><a class="ln" href="#L168">168</a><span><span class="keyword">theorem</span> isLinearLine_of_polarized_projectiveLine</span></span>
+<span class="line" id="L169"><a class="ln" href="#L169">169</a><span>    (j : AlgebraicGeometry.Proj (polyGrading k 1) ⟶ AlgebraicGeometry.Proj (polyGrading k 3)) [IsClosedImmersion j]</span></span>
+<span class="line" id="L170"><a class="ln" href="#L170">170</a><span>    (hj : j ≫ projToSpecCoeff k 3 = projToSpecCoeff k 1)</span></span>
+<span class="line" id="L171"><a class="ln" href="#L171">171</a><span>    (e : (Scheme.Modules.pullback j).obj (twistingSheaf (polyGrading k 3) 1) ≅</span></span>
+<span class="line" id="L172"><a class="ln" href="#L172">172</a><span>      twistingSheaf (polyGrading k 1) 1) : IsLinearLine k j.ker := <span class="keyword">by</span></span></span>
+<span class="line" id="L173"><a class="ln" href="#L173">173</a><span>  obtain ⟨φ, hs, hc, q, hq, wq, oq, ⟨eq⟩⟩ := linear_hyperplane_step 2 j hj e</span></span>
+<span class="line" id="L174"><a class="ln" href="#L174">174</a><span>    (<span class="keyword">by</span> <span class="keyword">rw</span> [MvPolynomial.finrank_homogeneousSubmodule]; decide)</span></span>
+<span class="line" id="L175"><a class="ln" href="#L175">175</a><span>  letI : IsClosedImmersion q := hq</span></span>
+<span class="line" id="L176"><a class="ln" href="#L176">176</a><span>  obtain ⟨ψ, ht, hd, r, hr, wr, _, _⟩ := linear_hyperplane_step 1 q oq eq</span></span>
+<span class="line" id="L177"><a class="ln" href="#L177">177</a><span>    (<span class="keyword">by</span> <span class="keyword">rw</span> [MvPolynomial.finrank_homogeneousSubmodule]; decide)</span></span>
+<span class="line" id="L178"><a class="ln" href="#L178">178</a><span>  letI : IsClosedImmersion r := hr</span></span>
+<span class="line" id="L179"><a class="ln" href="#L179">179</a><span>  letI : IsIso r := isIso_closed_projectiveLine_self r</span></span>
+<span class="line" id="L180"><a class="ln" href="#L180">180</a><span>  refine ⟨ψ.comp φ, ht.comp hs, fun a =&gt; (congrArg ψ (hc a)).trans (hd a), ?_⟩</span></span>
+<span class="line" id="L181"><a class="ln" href="#L181">181</a><span>  <span class="keyword">rw</span> [← wq, ← wr, Category.assoc, Scheme.Hom.ker_comp_of_isIso]</span></span>
+<span class="line" id="L182"><a class="ln" href="#L182">182</a><span>  <span class="keyword">exact</span> congrArg Scheme.Hom.ker (Proj.map_comp φ ψ _ _).symm</span></span>
+<span class="line" id="L183"><a class="ln" href="#L183">183</a><span></span></span>
+<span class="line" id="L184"><a class="ln" href="#L184">184</a><span>/<span class="comment">-- Scheme-level recognition in both directions, including the ground-field triangle</span></span></span>
+<span class="line" id="L185"><a class="ln" href="#L185">185</a><span>and the actual pullback of the hyperplane line bundle. -/</span></span>
+<span class="line" id="L186"><a class="ln" href="#L186">186</a><span><span class="keyword">theorem</span> isLinearLine_iff_polarized_projectiveLine</span></span>
+<span class="line" id="L187"><a class="ln" href="#L187">187</a><span>    (L : (AlgebraicGeometry.Proj (polyGrading k 3)).IdealSheafData) :</span></span>
+<span class="line" id="L188"><a class="ln" href="#L188">188</a><span>    IsLinearLine k L ↔ ∃ j : AlgebraicGeometry.Proj (polyGrading k 1) ⟶ AlgebraicGeometry.Proj (polyGrading k 3),</span></span>
+<span class="line" id="L189"><a class="ln" href="#L189">189</a><span>      IsClosedImmersion j ∧ L = j.ker ∧ j ≫ projToSpecCoeff k 3 = projToSpecCoeff k 1 ∧</span></span>
+<span class="line" id="L190"><a class="ln" href="#L190">190</a><span>      Nonempty ((Scheme.Modules.pullback j).obj (twistingSheaf (polyGrading k 3) 1) ≅</span></span>
+<span class="line" id="L191"><a class="ln" href="#L191">191</a><span>        twistingSheaf (polyGrading k 1) 1) := <span class="keyword">by</span></span></span>
+<span class="line" id="L192"><a class="ln" href="#L192">192</a><span>  constructor</span></span>
+<span class="line" id="L193"><a class="ln" href="#L193">193</a><span>  · rintro ⟨φ, hs, hc, rfl⟩</span></span>
+<span class="line" id="L194"><a class="ln" href="#L194">194</a><span>    <span class="keyword">let</span> hφ := Proj.irrelevant_le_map_of_surjective φ hs</span></span>
+<span class="line" id="L195"><a class="ln" href="#L195">195</a><span>    <span class="keyword">exact</span> ⟨Proj.map φ hφ, Proj.isClosedImmersion_map_of_surjective hφ hs, rfl,</span></span>
+<span class="line" id="L196"><a class="ln" href="#L196">196</a><span>      projMap_over_coeff φ hs hc, Stacks.ProjectiveSpace.nonempty_pullbackTwist_projMap</span></span>
+<span class="line" id="L197"><a class="ln" href="#L197">197</a><span>        _ _ φ hφ hs (MvPolynomial.adjoin_homogeneousSubmodule_one_eq_top (Fin 4) k) 1⟩</span></span>
+<span class="line" id="L198"><a class="ln" href="#L198">198</a><span>  · rintro ⟨j, hj, rfl, w, ⟨e⟩⟩</span></span>
+<span class="line" id="L199"><a class="ln" href="#L199">199</a><span>    letI : IsClosedImmersion j := hj</span></span>
+<span class="line" id="L200"><a class="ln" href="#L200">200</a><span>    <span class="keyword">exact</span> isLinearLine_of_polarized_projectiveLine j w e</span></span>
+<span class="line" id="L201"><a class="ln" href="#L201">201</a><span></span></span>
+<span class="line" id="L202"><a class="ln" href="#L202">202</a><span><span class="keyword">end</span> DelPezzo.CubicLines</span></span></code></pre></main></body></html>

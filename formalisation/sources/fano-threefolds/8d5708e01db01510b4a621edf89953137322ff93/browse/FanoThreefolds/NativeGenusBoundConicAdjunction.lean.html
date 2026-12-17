@@ -1,0 +1,272 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FanoThreefolds/NativeGenusBoundConicAdjunction.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/FanoThreefolds/NativeGenusBoundConicAdjunction.lean">Raw source</a></p><h1>FanoThreefolds/NativeGenusBoundConicAdjunction.lean</h1><p class="checkpoint">Accepted checkpoint 8d5708e01db01510b4a621edf89953137322ff93</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> FanoThreefolds.NativeGenusBoundCanonicalPair</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span><span class="keyword">import</span> FanoThreefolds.NativeGenusBoundSectionCost</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span><span class="keyword">import</span> FanoThreefolds.PanelEPointFiniteBase</span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.Different.TheDifferent.SmoothFormula</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span></span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span>/-! Mixed Cartier adjunction on a smooth threefold. We use the normalized</span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span>Cartier calculation from GenerationSectionCurves at two different divisors.</span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span>The second cuts the anticanonical system on the first. -/</span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span></span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory CategoryTheory.Limits RingedSpaceModuleAdjunction</span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span><span class="keyword">open</span> MonoidalCategory Opposite Stacks.Duality</span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span><span class="keyword">open</span> Stacks.Divisors (IsEffectiveCartierDivisor divisorSheaf picardClass)</span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span><span class="keyword">open</span> Stacks.Picard (schemePullbackClassHom)</span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span></span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span>universe u</span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelE.GenusBound.Conic</span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span><span class="keyword">open</span> Flag</span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span></span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span>attribute [local <span class="keyword">instance</span>] recognitionDivisorInvertible</span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span></span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span>@[instance_reducible] <span class="keyword">noncomputable</span> local <span class="keyword">instance</span> mixedCutMonoidal (X : Scheme.{u}) :</span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span>    MonoidalCategory X.Modules :=</span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span>  Stacks.SheafOfModules.sheafTensorMonoidal X.sheaf.obj X.ringCatSheaf.property</span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span></span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span>private <span class="keyword">noncomputable</span> <span class="keyword">abbrev</span> mixedNormalTensor {W : Scheme.{u}} (D : W.IdealSheafData)</span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span>    (G : W.Modules) : D.subscheme.Modules :=</span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span>  ((Scheme.Modules.pullback D.subschemeι).obj (Stacks.Divisors.divisorSheaf D)) ⊗</span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span>    ((Scheme.Modules.pullback D.subschemeι).obj G)</span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span></span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span>section StandardModel</span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span></span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span>attribute [local <span class="keyword">instance</span> 10000] HasDerivedCategory.standard</span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span></span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span>set_option maxHeartbeats 900000 in</span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span>/<span class="comment">-- Resolve the Cartier quotient, tensor by the flat bundle, and descend the</span></span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>resulting single-degree complex along the fully faithful direct image. -/</span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span>private <span class="keyword">noncomputable</span> <span class="keyword">def</span> mixedCartierSingle {W : Scheme.{u}} (D : W.IdealSheafData)</span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span>    [Stacks.Divisors.IsEffectiveCartierDivisor D] (G : W.Modules)</span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span>    [Stacks.Ample.IsInvertibleModule W G] :</span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>    (Stacks.Divisors.closedQuotient D).derivedSheafHomExactSupport.obj</span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>      ((DerivedCategory.singleFunctor W.Modules 0).obj G) ≅</span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span>        (DerivedCategory.singleFunctor D.subscheme.Modules 1).obj (mixedNormalTensor D G) := <span class="keyword">by</span></span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span>  <span class="keyword">let</span> Q := Stacks.Divisors.closedQuotient D</span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span>  <span class="keyword">let</span> T := Stacks.SheafOfModules.canonicalDerivedTensorProduct</span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span>    (Stacks.SheafOfModules.ringedSite W.sheaf)</span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span>  <span class="keyword">let</span> N := (Stacks.Divisors.normalShortComplex D).X₃</span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span>  <span class="keyword">have</span> hG := Stacks.SheafOfModules.KFlatResolution.kFlat_single_of_isFlat</span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span>    (Stacks.SheafOfModules.ringedSite W.sheaf).O G</span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span>    (Stacks.SheafOfModules.isFlat_of_isInvertible (X := W.toRingedSpace) G</span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span>      ‹Stacks.Ample.IsInvertibleModule W G›) 0</span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span>  letI := T.commShift_right ((DerivedCategory.singleFunctor _ 0).obj G)</span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span>  <span class="keyword">let</span> unshift := ((DerivedCategory.singleFunctors W.Modules).shiftIso (-1) 1 0 (<span class="keyword">by</span> decide)).app N</span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span>  refine (modulePushforward Q.i).isoSingleOfFullyFaithful _ _ 1</span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span>    (Stacks.Divisors.pushforwardDerivedSheafHomExactSupportTensorIso D _ ≪≫</span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span>      (T.tensor.obj ((DerivedCategory.singleFunctor _ 0).obj G)).mapIso unshift.symm ≪≫</span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span>      ((T.tensor.obj ((DerivedCategory.singleFunctor _ 0).obj G)).commShiftIso (-1 : ℤ)).app _ ≪≫</span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span>      (shiftFunctor _ (-1 : ℤ)).mapIso (T.tensorSingleIso G N hG) ≪≫</span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span>      ((DerivedCategory.singleFunctors W.Modules).shiftIso (-1) 1 0 (<span class="keyword">by</span> decide)).app _ ≪≫</span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span>      (DerivedCategory.singleFunctor W.Modules 1).mapIso (Stacks.Divisors.nonempty_tensor_pushforward_iso D G).some)</span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span></span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span><span class="keyword">end</span> StandardModel</span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span></span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span>attribute [local <span class="keyword">instance</span>] ModuleCat.hasDerivedCategory _root_.SheafOfModules.hasDerivedCategory</span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span>  AlgebraicGeometry.Scheme.Modules.hasDerivedCategory</span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span></span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span>private local <span class="keyword">instance</span> mixedCutQuasiSeparated {W V : Scheme.{u}} (s : W ⟶ V)</span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span>    [IsProper s] (D : W.IdealSheafData) : QuasiSeparated (D.subschemeι ≫ s) := <span class="keyword">by</span></span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span>  <span class="keyword">have</span> mono {A B : Scheme.{u}} (i : A ⟶ B) [IsClosedImmersion i] : Mono i := inferInstance</span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span>  letI := mono D.subschemeι</span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span>  letI sep : IsSeparated s := ‹IsProper s›.toIsSeparated</span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span>  <span class="keyword">exact</span> @quasiSeparated_comp _ _ _ D.subschemeι s</span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span>    (AlgebraicGeometry.instQuasiSeparatedOfMonoScheme D.subschemeι)</span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span>    (AlgebraicGeometry.IsSeparated.instQuasiSeparated s)</span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span></span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span>set_option maxHeartbeats 900000 in</span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span>set_option backward.isDefEq.respectTransparency false in</span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span>set_option backward.isDefEq.respectTransparency.types false in</span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span></span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span>/<span class="comment">-- Cartier adjunction for the normalized complex over a field, when its ambient</span></span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span>value is an invertible module in a single degree. -/</span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span>private <span class="keyword">noncomputable</span> <span class="keyword">def</span> mixedCartierStep {k : Type u} [Field k] {W : Scheme.{u}}</span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span>    (s : W ⟶ Spec (.of k)) [IsProper s] (D : W.IdealSheafData)</span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span>    [Stacks.Divisors.IsEffectiveCartierDivisor D] (G : W.Modules)</span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span>    [Stacks.Ample.IsInvertibleModule W G] (d : ℤ)</span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span>    (e : (dualizingComplexOverField s).obj ≅ (DerivedCategory.singleFunctor W.Modules (-d)).obj G) :</span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span>    (dualizingComplexOverField (D.subschemeι ≫ s)).obj ≅</span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span>      (DerivedCategory.singleFunctor D.subscheme.Modules (1 - d)).obj (mixedNormalTensor D G) := <span class="keyword">by</span></span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span>  <span class="keyword">let</span> Q := Stacks.Duality.closedQuotient D.subschemeι</span></span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a><span>  letI stdW := HasDerivedCategory.standard (SheafOfModules.{u} (structureSheafRing Q.X))</span></span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a><span>  letI stdD := HasDerivedCategory.standard (SheafOfModules.{u} (structureSheafRing Q.Z))</span></span>
+<span class="line" id="L91"><a class="ln" href="#L91">91</a><span>  letI locW : HasDerivedCategory.{u} (SheafOfModules.{u} (structureSheafRing Q.X)) :=</span></span>
+<span class="line" id="L92"><a class="ln" href="#L92">92</a><span>    AlgebraicGeometry.Scheme.Modules.hasDerivedCategory W</span></span>
+<span class="line" id="L93"><a class="ln" href="#L93">93</a><span>  letI locD : HasDerivedCategory.{u} (SheafOfModules.{u} (structureSheafRing Q.Z)) :=</span></span>
+<span class="line" id="L94"><a class="ln" href="#L94">94</a><span>    AlgebraicGeometry.Scheme.Modules.hasDerivedCategory D.subscheme</span></span>
+<span class="line" id="L95"><a class="ln" href="#L95">95</a><span>  <span class="keyword">let</span> R := LocallySmall.derivedSheafHomExactSupport D.subschemeι</span></span>
+<span class="line" id="L96"><a class="ln" href="#L96">96</a><span>  <span class="keyword">let</span> elem : R.obj ((DerivedCategory.singleFunctor W.Modules 0).obj G) ≅</span></span>
+<span class="line" id="L97"><a class="ln" href="#L97">97</a><span>      (DerivedCategory.singleFunctor D.subscheme.Modules 1).obj (mixedNormalTensor D G) :=</span></span>
+<span class="line" id="L98"><a class="ln" href="#L98">98</a><span>    R.mapIso ((StacksDraft.DerivedModel.modelSingleFunctorIso stdW locW 0).app G).symm ≪≫</span></span>
+<span class="line" id="L99"><a class="ln" href="#L99">99</a><span>      ((Stacks.Duality.AnyModel.derivedSheafHomExactSupportModelIso Q stdW stdD locW locD).app _).symm ≪≫</span></span>
+<span class="line" id="L100"><a class="ln" href="#L100">100</a><span>      (StacksDraft.DerivedModel.modelEquiv stdD locD).functor.mapIso (mixedCartierSingle D G) ≪≫</span></span>
+<span class="line" id="L101"><a class="ln" href="#L101">101</a><span>      (StacksDraft.DerivedModel.modelSingleFunctorIso stdD locD 1).app _</span></span>
+<span class="line" id="L102"><a class="ln" href="#L102">102</a><span>  letI : IsLocallyNoetherian W := LocallyOfFiniteType.isLocallyNoetherian s</span></span>
+<span class="line" id="L103"><a class="ln" href="#L103">103</a><span>  letI : CompactSpace D.subscheme := QuasiCompact.compactSpace_of_compactSpace (D.subschemeι ≫ s)</span></span>
+<span class="line" id="L104"><a class="ln" href="#L104">104</a><span>  letI : QuasiSeparatedSpace D.subscheme := quasiSeparatedSpace_of_quasiSeparated (D.subschemeι ≫ s)</span></span>
+<span class="line" id="L105"><a class="ln" href="#L105">105</a><span>  letI := (LocallySmall.derivedModulePushforwardSheafHomExactSupportAdjunction D.subschemeι).rightAdjointCommShift ℤ</span></span>
+<span class="line" id="L106"><a class="ln" href="#L106">106</a><span>  <span class="keyword">have</span> bounded : DerivedCategoryB.IsBoundedBelow (dualizingComplexOverField s).obj :=</span></span>
+<span class="line" id="L107"><a class="ln" href="#L107">107</a><span>    ⟨-d, fun n hn =&gt; (DerivedCategory.isZero_of_isGE _ (-d) n hn).of_iso</span></span>
+<span class="line" id="L108"><a class="ln" href="#L108">108</a><span>      ((DerivedCategory.homologyFunctor _ n).mapIso e)⟩</span></span>
+<span class="line" id="L109"><a class="ln" href="#L109">109</a><span>  <span class="keyword">exact</span> relativeDualizingComplexClosedImmersionIso D.subschemeι s _ _</span></span>
+<span class="line" id="L110"><a class="ln" href="#L110">110</a><span>      ((pseudoCoherent_iff_locallyOfFiniteType _).2 inferInstance) _ bounded ≪≫</span></span>
+<span class="line" id="L111"><a class="ln" href="#L111">111</a><span>    R.mapIso (e ≪≫ (((DerivedCategory.singleFunctors W.Modules).shiftIso d (-d) 0 (<span class="keyword">by</span> omega)).app G).symm) ≪≫</span></span>
+<span class="line" id="L112"><a class="ln" href="#L112">112</a><span>    (R.commShiftIso d).app _ ≪≫ (shiftFunctor _ d).mapIso elem ≪≫</span></span>
+<span class="line" id="L113"><a class="ln" href="#L113">113</a><span>    ((DerivedCategory.singleFunctors D.subscheme.Modules).shiftIso d (1 - d) 1 (<span class="keyword">by</span> omega)).app _</span></span>
+<span class="line" id="L114"><a class="ln" href="#L114">114</a><span></span></span>
+<span class="line" id="L115"><a class="ln" href="#L115">115</a><span>set_option backward.isDefEq.respectTransparency false</span></span>
+<span class="line" id="L116"><a class="ln" href="#L116">116</a><span>set_option backward.isDefEq.respectTransparency.types false</span></span>
+<span class="line" id="L117"><a class="ln" href="#L117">117</a><span></span></span>
+<span class="line" id="L118"><a class="ln" href="#L118">118</a><span><span class="keyword">variable</span> {k : Type u} [Field k] {X Z : Scheme.{u}}</span></span>
+<span class="line" id="L119"><a class="ln" href="#L119">119</a><span></span></span>
+<span class="line" id="L120"><a class="ln" href="#L120">120</a><span>private <span class="keyword">theorem</span> ambient_canonical_inv (s : X ⟶ Spec (.of k)) [v : IsProjectiveVariety k s] [Smooth s]</span></span>
+<span class="line" id="L121"><a class="ln" href="#L121">121</a><span>    (dim : topologicalKrullDim X = 3) : Stacks.Ample.IsInvertibleModule X (canonicalBundle s) := <span class="keyword">by</span></span></span>
+<span class="line" id="L122"><a class="ln" href="#L122">122</a><span>  letI : MMP.Mori.IsVariety k s := v.toIsVariety</span></span>
+<span class="line" id="L123"><a class="ln" href="#L123">123</a><span>  letI : SmoothOfRelativeDimension 3 s := MMP.Intersection.smoothOfRelativeDimension_of_isVariety s 3 dim</span></span>
+<span class="line" id="L124"><a class="ln" href="#L124">124</a><span>  <span class="keyword">exact</span> Stacks.Discriminant.isInvertible_relativeDifferentialForms s 3</span></span>
+<span class="line" id="L125"><a class="ln" href="#L125">125</a><span></span></span>
+<span class="line" id="L126"><a class="ln" href="#L126">126</a><span>private <span class="keyword">theorem</span> ambient_canonical_cancel (s : X ⟶ Spec (.of k)) [IsProjectiveVariety k s] [Smooth s]</span></span>
+<span class="line" id="L127"><a class="ln" href="#L127">127</a><span>    (dim : topologicalKrullDim X = 3) :</span></span>
+<span class="line" id="L128"><a class="ln" href="#L128">128</a><span>    letI := ambient_canonical_inv s dim</span></span>
+<span class="line" id="L129"><a class="ln" href="#L129">129</a><span>    letI := PanelG.threefoldAnticanonicalInvertible s dim</span></span>
+<span class="line" id="L130"><a class="ln" href="#L130">130</a><span>    pointLineClass (sheafDual (canonicalBundle s)) + pointLineClass (canonicalBundle s) = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L131"><a class="ln" href="#L131">131</a><span>  <span class="keyword">let</span> K := canonicalBundle s</span></span>
+<span class="line" id="L132"><a class="ln" href="#L132">132</a><span>  <span class="keyword">let</span> H := sheafDual K</span></span>
+<span class="line" id="L133"><a class="ln" href="#L133">133</a><span>  letI := ambient_canonical_inv s dim</span></span>
+<span class="line" id="L134"><a class="ln" href="#L134">134</a><span>  letI := PanelG.threefoldAnticanonicalInvertible s dim</span></span>
+<span class="line" id="L135"><a class="ln" href="#L135">135</a><span>  letI : Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 K :=</span></span>
+<span class="line" id="L136"><a class="ln" href="#L136">136</a><span>    (Stacks.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ _).2 (ambient_canonical_inv s dim)</span></span>
+<span class="line" id="L137"><a class="ln" href="#L137">137</a><span>  <span class="keyword">let</span> e : H ⊗ K ≅ SheafOfModules.unit X.ringCatSheaf :=</span></span>
+<span class="line" id="L138"><a class="ln" href="#L138">138</a><span>    @asIso _ _ _ _ (Stacks.SheafOfModules.evaluation X.presheaf X.ringCatSheaf.2 K)</span></span>
+<span class="line" id="L139"><a class="ln" href="#L139">139</a><span>      (Stacks.SheafOfModules.Invertible.isIso_evaluation X.presheaf X.ringCatSheaf.2 K)</span></span>
+<span class="line" id="L140"><a class="ln" href="#L140">140</a><span>  <span class="keyword">exact</span> (Stacks.SheafOfModules.picardClass_schemeTensor X H K _ _).symm.trans</span></span>
+<span class="line" id="L141"><a class="ln" href="#L141">141</a><span>    ((X.picardClass_eq_zero_iff _ _).2 ⟨e⟩)</span></span>
+<span class="line" id="L142"><a class="ln" href="#L142">142</a><span></span></span>
+<span class="line" id="L143"><a class="ln" href="#L143">143</a><span>private <span class="keyword">theorem</span> normal_inv (D : X.IdealSheafData) [IsEffectiveCartierDivisor D]</span></span>
+<span class="line" id="L144"><a class="ln" href="#L144">144</a><span>    (G : X.Modules) [Stacks.Ample.IsInvertibleModule X G] :</span></span>
+<span class="line" id="L145"><a class="ln" href="#L145">145</a><span>    Stacks.Ample.IsInvertibleModule D.subscheme (mixedNormalTensor D G) := <span class="keyword">by</span></span></span>
+<span class="line" id="L146"><a class="ln" href="#L146">146</a><span>  letI : Stacks.Ample.IsInvertibleModule X (divisorSheaf D) :=</span></span>
+<span class="line" id="L147"><a class="ln" href="#L147">147</a><span>    Stacks.Divisors.isInvertible_divisorSheaf D</span></span>
+<span class="line" id="L148"><a class="ln" href="#L148">148</a><span>  <span class="keyword">let</span> P := (Scheme.Modules.pullback D.subschemeι).obj (divisorSheaf D)</span></span>
+<span class="line" id="L149"><a class="ln" href="#L149">149</a><span>  <span class="keyword">let</span> Q := (Scheme.Modules.pullback D.subschemeι).obj G</span></span>
+<span class="line" id="L150"><a class="ln" href="#L150">150</a><span>  letI hp : Stacks.Ample.IsInvertibleModule D.subscheme P :=</span></span>
+<span class="line" id="L151"><a class="ln" href="#L151">151</a><span>    isInvertible_pullbackObj D.subschemeι (divisorSheaf D)</span></span>
+<span class="line" id="L152"><a class="ln" href="#L152">152</a><span>  letI hq : Stacks.Ample.IsInvertibleModule D.subscheme Q := isInvertible_pullbackObj D.subschemeι G</span></span>
+<span class="line" id="L153"><a class="ln" href="#L153">153</a><span>  <span class="keyword">exact</span> (Stacks.SheafOfModules.isInvertible_schemeTensor D.subscheme P Q</span></span>
+<span class="line" id="L154"><a class="ln" href="#L154">154</a><span>    (Stacks.SheafOfModules.IsInvertible.ofAlgebraicGeometry _ _ _ hp)</span></span>
+<span class="line" id="L155"><a class="ln" href="#L155">155</a><span>    (Stacks.SheafOfModules.IsInvertible.ofAlgebraicGeometry _ _ _ hq)).toAlgebraicGeometry</span></span>
+<span class="line" id="L156"><a class="ln" href="#L156">156</a><span></span></span>
+<span class="line" id="L157"><a class="ln" href="#L157">157</a><span>private <span class="keyword">theorem</span> normal_class (D : X.IdealSheafData) [IsEffectiveCartierDivisor D]</span></span>
+<span class="line" id="L158"><a class="ln" href="#L158">158</a><span>    (G : X.Modules) [Stacks.Ample.IsInvertibleModule X G] :</span></span>
+<span class="line" id="L159"><a class="ln" href="#L159">159</a><span>    letI := normal_inv D G</span></span>
+<span class="line" id="L160"><a class="ln" href="#L160">160</a><span>    pointLineClass (mixedNormalTensor D G) =</span></span>
+<span class="line" id="L161"><a class="ln" href="#L161">161</a><span>      schemePullbackClassHom D.subschemeι (picardClass D + pointLineClass G) := <span class="keyword">by</span></span></span>
+<span class="line" id="L162"><a class="ln" href="#L162">162</a><span>  letI : Stacks.Ample.IsInvertibleModule X (divisorSheaf D) :=</span></span>
+<span class="line" id="L163"><a class="ln" href="#L163">163</a><span>    Stacks.Divisors.isInvertible_divisorSheaf D</span></span>
+<span class="line" id="L164"><a class="ln" href="#L164">164</a><span>  <span class="keyword">let</span> P := (Scheme.Modules.pullback D.subschemeι).obj (divisorSheaf D)</span></span>
+<span class="line" id="L165"><a class="ln" href="#L165">165</a><span>  <span class="keyword">let</span> Q := (Scheme.Modules.pullback D.subschemeι).obj G</span></span>
+<span class="line" id="L166"><a class="ln" href="#L166">166</a><span>  letI : Stacks.Ample.IsInvertibleModule D.subscheme P :=</span></span>
+<span class="line" id="L167"><a class="ln" href="#L167">167</a><span>    isInvertible_pullbackObj D.subschemeι (divisorSheaf D)</span></span>
+<span class="line" id="L168"><a class="ln" href="#L168">168</a><span>  letI : Stacks.Ample.IsInvertibleModule D.subscheme Q := isInvertible_pullbackObj D.subschemeι G</span></span>
+<span class="line" id="L169"><a class="ln" href="#L169">169</a><span>  <span class="keyword">have</span> dp : schemePullbackClassHom D.subschemeι (picardClass D) = pointLineClass P :=</span></span>
+<span class="line" id="L170"><a class="ln" href="#L170">170</a><span>    DelPezzo.CubicPicard.pullbackClass_of_iso D.subschemeι (divisorSheaf D) P _ _ (Iso.refl _)</span></span>
+<span class="line" id="L171"><a class="ln" href="#L171">171</a><span>  <span class="keyword">have</span> gq : schemePullbackClassHom D.subschemeι (pointLineClass G) = pointLineClass Q :=</span></span>
+<span class="line" id="L172"><a class="ln" href="#L172">172</a><span>    DelPezzo.CubicPicard.pullbackClass_of_iso D.subschemeι G Q _ _ (Iso.refl _)</span></span>
+<span class="line" id="L173"><a class="ln" href="#L173">173</a><span>  <span class="keyword">rw</span> [map_add,dp,gq]</span></span>
+<span class="line" id="L174"><a class="ln" href="#L174">174</a><span>  <span class="keyword">exact</span> Stacks.SheafOfModules.picardClass_schemeTensor D.subscheme P Q _ _</span></span>
+<span class="line" id="L175"><a class="ln" href="#L175">175</a><span></span></span>
+<span class="line" id="L176"><a class="ln" href="#L176">176</a><span>private <span class="keyword">theorem</span> mixed_cancel (D : X.IdealSheafData) [IsEffectiveCartierDivisor D]</span></span>
+<span class="line" id="L177"><a class="ln" href="#L177">177</a><span>    (C : D.subscheme.IdealSheafData) [IsEffectiveCartierDivisor C]</span></span>
+<span class="line" id="L178"><a class="ln" href="#L178">178</a><span>    (K : X.Modules) [Stacks.Ample.IsInvertibleModule X K]</span></span>
+<span class="line" id="L179"><a class="ln" href="#L179">179</a><span>    (cancel : picardClass C + schemePullbackClassHom D.subschemeι (pointLineClass K) = 0) :</span></span>
+<span class="line" id="L180"><a class="ln" href="#L180">180</a><span>    Nonempty (mixedNormalTensor C (mixedNormalTensor D K) ≅</span></span>
+<span class="line" id="L181"><a class="ln" href="#L181">181</a><span>      (Scheme.Modules.pullback C.subschemeι).obj</span></span>
+<span class="line" id="L182"><a class="ln" href="#L182">182</a><span>        ((Scheme.Modules.pullback D.subschemeι).obj (divisorSheaf D))) := <span class="keyword">by</span></span></span>
+<span class="line" id="L183"><a class="ln" href="#L183">183</a><span>  letI : Stacks.Ample.IsInvertibleModule X (divisorSheaf D) :=</span></span>
+<span class="line" id="L184"><a class="ln" href="#L184">184</a><span>    Stacks.Divisors.isInvertible_divisorSheaf D</span></span>
+<span class="line" id="L185"><a class="ln" href="#L185">185</a><span>  <span class="keyword">let</span> P := (Scheme.Modules.pullback D.subschemeι).obj (divisorSheaf D)</span></span>
+<span class="line" id="L186"><a class="ln" href="#L186">186</a><span>  <span class="keyword">let</span> Q := (Scheme.Modules.pullback C.subschemeι).obj P</span></span>
+<span class="line" id="L187"><a class="ln" href="#L187">187</a><span>  letI : Stacks.Ample.IsInvertibleModule D.subscheme P :=</span></span>
+<span class="line" id="L188"><a class="ln" href="#L188">188</a><span>    isInvertible_pullbackObj D.subschemeι (divisorSheaf D)</span></span>
+<span class="line" id="L189"><a class="ln" href="#L189">189</a><span>  letI : Stacks.Ample.IsInvertibleModule C.subscheme Q := isInvertible_pullbackObj C.subschemeι P</span></span>
+<span class="line" id="L190"><a class="ln" href="#L190">190</a><span>  letI := normal_inv D K</span></span>
+<span class="line" id="L191"><a class="ln" href="#L191">191</a><span>  letI := normal_inv C (mixedNormalTensor D K)</span></span>
+<span class="line" id="L192"><a class="ln" href="#L192">192</a><span>  <span class="keyword">have</span> dp : schemePullbackClassHom D.subschemeι (picardClass D) = pointLineClass P :=</span></span>
+<span class="line" id="L193"><a class="ln" href="#L193">193</a><span>    DelPezzo.CubicPicard.pullbackClass_of_iso D.subschemeι (divisorSheaf D) P _ _ (Iso.refl _)</span></span>
+<span class="line" id="L194"><a class="ln" href="#L194">194</a><span>  <span class="keyword">have</span> pq : schemePullbackClassHom C.subschemeι (pointLineClass P) = pointLineClass Q :=</span></span>
+<span class="line" id="L195"><a class="ln" href="#L195">195</a><span>    DelPezzo.CubicPicard.pullbackClass_of_iso C.subschemeι P Q _ _ (Iso.refl _)</span></span>
+<span class="line" id="L196"><a class="ln" href="#L196">196</a><span>  <span class="keyword">have</span> e : picardClass C + pointLineClass (mixedNormalTensor D K) = pointLineClass P := <span class="keyword">by</span></span></span>
+<span class="line" id="L197"><a class="ln" href="#L197">197</a><span>    <span class="keyword">rw</span> [normal_class D K,map_add,add_left_comm,cancel,add_zero,dp]</span></span>
+<span class="line" id="L198"><a class="ln" href="#L198">198</a><span>  <span class="keyword">have</span> eq : pointLineClass (mixedNormalTensor C (mixedNormalTensor D K)) = pointLineClass Q :=</span></span>
+<span class="line" id="L199"><a class="ln" href="#L199">199</a><span>    (normal_class C (mixedNormalTensor D K)).trans</span></span>
+<span class="line" id="L200"><a class="ln" href="#L200">200</a><span>      ((congrArg (schemePullbackClassHom C.subschemeι) e).trans pq)</span></span>
+<span class="line" id="L201"><a class="ln" href="#L201">201</a><span>  <span class="keyword">exact</span> (C.subscheme.picardClass_eq_iff _ _ _ _).mp eq</span></span>
+<span class="line" id="L202"><a class="ln" href="#L202">202</a><span></span></span>
+<span class="line" id="L203"><a class="ln" href="#L203">203</a><span>set_option maxHeartbeats 900000 in</span></span>
+<span class="line" id="L204"><a class="ln" href="#L204">204</a><span>/<span class="comment">-- First cut by an arbitrary effective Cartier divisor D, then by</span></span></span>
+<span class="line" id="L205"><a class="ln" href="#L205">205</a><span>the restriction of the ambient anticanonical <span class="keyword">class</span>. The resulting</span></span>
+<span class="line" id="L206"><a class="ln" href="#L206">206</a><span>dualizing sheaf is the restriction of O(D) to the intersection. -/</span></span>
+<span class="line" id="L207"><a class="ln" href="#L207">207</a><span><span class="keyword">theorem</span> mixed_dualizing (s : X ⟶ Spec (.of k)) [v : IsProjectiveVariety k s]</span></span>
+<span class="line" id="L208"><a class="ln" href="#L208">208</a><span>    [Smooth s] (dim : topologicalKrullDim X = 3)</span></span>
+<span class="line" id="L209"><a class="ln" href="#L209">209</a><span>    (D : X.IdealSheafData) [IsEffectiveCartierDivisor D]</span></span>
+<span class="line" id="L210"><a class="ln" href="#L210">210</a><span>    (C : D.subscheme.IdealSheafData) [IsEffectiveCartierDivisor C] :</span></span>
+<span class="line" id="L211"><a class="ln" href="#L211">211</a><span>    letI := PanelG.threefoldAnticanonicalInvertible s dim</span></span>
+<span class="line" id="L212"><a class="ln" href="#L212">212</a><span>    letI : IsProper (C.subschemeι ≫ D.subschemeι ≫ s) := properPairCutProjection s D C</span></span>
+<span class="line" id="L213"><a class="ln" href="#L213">213</a><span>    picardClass C = schemePullbackClassHom D.subschemeι</span></span>
+<span class="line" id="L214"><a class="ln" href="#L214">214</a><span>      (pointLineClass (sheafDual (canonicalBundle s))) →</span></span>
+<span class="line" id="L215"><a class="ln" href="#L215">215</a><span>    Nonempty (dualizingSheafOverField (C.subschemeι ≫ D.subschemeι ≫ s) ≅</span></span>
+<span class="line" id="L216"><a class="ln" href="#L216">216</a><span>      (Scheme.Modules.pullback C.subschemeι).obj</span></span>
+<span class="line" id="L217"><a class="ln" href="#L217">217</a><span>        ((Scheme.Modules.pullback D.subschemeι).obj (divisorSheaf D))) := <span class="keyword">by</span></span></span>
+<span class="line" id="L218"><a class="ln" href="#L218">218</a><span>  <span class="keyword">intro</span> cls</span></span>
+<span class="line" id="L219"><a class="ln" href="#L219">219</a><span>  letI : CompactSpace X := QuasiCompact.compactSpace_of_compactSpace s</span></span>
+<span class="line" id="L220"><a class="ln" href="#L220">220</a><span>  letI : QuasiSeparatedSpace X := quasiSeparatedSpace_of_quasiSeparated s</span></span>
+<span class="line" id="L221"><a class="ln" href="#L221">221</a><span>  letI : IsClosedImmersion D.subschemeι := IsClosedImmersion.instSubschemeι D</span></span>
+<span class="line" id="L222"><a class="ln" href="#L222">222</a><span>  letI : IsProper (D.subschemeι ≫ s) := properCutProjection s D</span></span>
+<span class="line" id="L223"><a class="ln" href="#L223">223</a><span>  letI : IsProper (C.subschemeι ≫ D.subschemeι ≫ s) := properPairCutProjection s D C</span></span>
+<span class="line" id="L224"><a class="ln" href="#L224">224</a><span>  letI : MMP.Mori.IsVariety k s := v.toIsVariety</span></span>
+<span class="line" id="L225"><a class="ln" href="#L225">225</a><span>  letI : SmoothOfRelativeDimension 3 s := MMP.Intersection.smoothOfRelativeDimension_of_isVariety s 3 dim</span></span>
+<span class="line" id="L226"><a class="ln" href="#L226">226</a><span>  letI := PanelG.threefoldAnticanonicalInvertible s dim</span></span>
+<span class="line" id="L227"><a class="ln" href="#L227">227</a><span>  letI := ambient_canonical_inv s dim</span></span>
+<span class="line" id="L228"><a class="ln" href="#L228">228</a><span>  <span class="keyword">let</span> K := canonicalBundle s</span></span>
+<span class="line" id="L229"><a class="ln" href="#L229">229</a><span>  <span class="keyword">have</span> cancel : picardClass C + schemePullbackClassHom D.subschemeι (pointLineClass K) = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L230"><a class="ln" href="#L230">230</a><span>    <span class="keyword">rw</span> [cls,← map_add,ambient_canonical_cancel s dim,map_zero]</span></span>
+<span class="line" id="L231"><a class="ln" href="#L231">231</a><span>  obtain ⟨e⟩ := mixed_cancel D C K cancel</span></span>
+<span class="line" id="L232"><a class="ln" href="#L232">232</a><span>  <span class="keyword">let</span> ambient : (dualizingComplexOverField s).obj ≅</span></span>
+<span class="line" id="L233"><a class="ln" href="#L233">233</a><span>      (DerivedCategory.singleFunctor X.Modules (-3)).obj K :=</span></span>
+<span class="line" id="L234"><a class="ln" href="#L234">234</a><span>    (nonempty_relativeDualizingComplex_iso_and_relativeDualizingModule_iso_of_smooth s 3).1.some</span></span>
+<span class="line" id="L235"><a class="ln" href="#L235">235</a><span>  <span class="keyword">let</span> Q := mixedNormalTensor D K</span></span>
+<span class="line" id="L236"><a class="ln" href="#L236">236</a><span>  letI : Stacks.Ample.IsInvertibleModule D.subscheme Q := normal_inv D K</span></span>
+<span class="line" id="L237"><a class="ln" href="#L237">237</a><span>  <span class="keyword">let</span> surface : (dualizingComplexOverField (D.subschemeι ≫ s)).obj ≅</span></span>
+<span class="line" id="L238"><a class="ln" href="#L238">238</a><span>      (DerivedCategory.singleFunctor D.subscheme.Modules (-2)).obj Q := <span class="keyword">by</span></span></span>
+<span class="line" id="L239"><a class="ln" href="#L239">239</a><span>    simpa only [show (1:ℤ) - 3 = -2 <span class="keyword">by</span> decide] using mixedCartierStep s D K 3 ambient</span></span>
+<span class="line" id="L240"><a class="ln" href="#L240">240</a><span>  <span class="keyword">let</span> curve : (dualizingComplexOverField (C.subschemeι ≫ D.subschemeι ≫ s)).obj ≅</span></span>
+<span class="line" id="L241"><a class="ln" href="#L241">241</a><span>      (DerivedCategory.singleFunctor C.subscheme.Modules (-1)).obj (mixedNormalTensor C Q) := <span class="keyword">by</span></span></span>
+<span class="line" id="L242"><a class="ln" href="#L242">242</a><span>    simpa only [show (1:ℤ) - 2 = -1 <span class="keyword">by</span> decide] using mixedCartierStep (D.subschemeι ≫ s) C Q 2 surface</span></span>
+<span class="line" id="L243"><a class="ln" href="#L243">243</a><span>  <span class="keyword">exact</span> ⟨(DerivedCategory.homologyFunctor _ (-1)).mapIso curve ≪≫</span></span>
+<span class="line" id="L244"><a class="ln" href="#L244">244</a><span>    (DerivedCategory.singleFunctorCompHomologyFunctorIso _ (-1)).app _ ≪≫ e⟩</span></span>
+<span class="line" id="L245"><a class="ln" href="#L245">245</a><span></span></span>
+<span class="line" id="L246"><a class="ln" href="#L246">246</a><span>/<span class="comment">-- The dimension of the canonical system of a proper integral curve. -/</span></span></span>
+<span class="line" id="L247"><a class="ln" href="#L247">247</a><span><span class="keyword">theorem</span> dualizing_count [IsAlgClosed k] [IsIntegral Z]</span></span>
+<span class="line" id="L248"><a class="ln" href="#L248">248</a><span>    (s : Z ⟶ Spec (.of k)) [IsProper s] (d : topologicalKrullDim Z = 1)</span></span>
+<span class="line" id="L249"><a class="ln" href="#L249">249</a><span>    (L : Z.Modules) [il : Stacks.Ample.IsInvertibleModule Z L]</span></span>
+<span class="line" id="L250"><a class="ln" href="#L250">250</a><span>    (can : L ≅ dualizingSheafOverField s) :</span></span>
+<span class="line" id="L251"><a class="ln" href="#L251">251</a><span>    2 * sections s (pointLineClass L) = invertibleCurveDegree k s d.le L + 2 := <span class="keyword">by</span></span></span>
+<span class="line" id="L252"><a class="ln" href="#L252">252</a><span>  letI : IsCurve k s := { toIsIntegral := inferInstance, topologicalKrullDim_eq_one := d }</span></span>
+<span class="line" id="L253"><a class="ln" href="#L253">253</a><span>  letI := fixedConstants_iso s (recognitionConstantRank s)</span></span>
+<span class="line" id="L254"><a class="ln" href="#L254">254</a><span>  <span class="keyword">let</span> W := dualizingSheafOverField s</span></span>
+<span class="line" id="L255"><a class="ln" href="#L255">255</a><span>  letI : Stacks.SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.2 L :=</span></span>
+<span class="line" id="L256"><a class="ln" href="#L256">256</a><span>    Stacks.SheafOfModules.IsInvertible.ofAlgebraicGeometry _ _ _ il</span></span>
+<span class="line" id="L257"><a class="ln" href="#L257">257</a><span>  letI hW : Stacks.SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.2 W :=</span></span>
+<span class="line" id="L258"><a class="ln" href="#L258">258</a><span>    Stacks.SheafOfModules.isInvertible_of_iso _ _ can</span></span>
+<span class="line" id="L259"><a class="ln" href="#L259">259</a><span>  letI : Stacks.Ample.IsInvertibleModule Z W := hW.toAlgebraicGeometry</span></span>
+<span class="line" id="L260"><a class="ln" href="#L260">260</a><span>  <span class="keyword">have</span> rank : Module.finrank k (globalSectionsOverField k s L) = genus s :=</span></span>
+<span class="line" id="L261"><a class="ln" href="#L261">261</a><span>    (finrank_globalSectionsOverField k s L).trans</span></span>
+<span class="line" id="L262"><a class="ln" href="#L262">262</a><span>      ((finrank_cohomologyOverField_eq_of_iso k s can 0).trans</span></span>
+<span class="line" id="L263"><a class="ln" href="#L263">263</a><span>        (Stacks.Duality.finrank_cohomologyOverField_zero_dualizingSheafOverField s d.le))</span></span>
+<span class="line" id="L264"><a class="ln" href="#L264">264</a><span>  <span class="keyword">have</span> degree : invertibleCurveDegree k s d.le L = 2 * (genus s : ℤ) - 2 :=</span></span>
+<span class="line" id="L265"><a class="ln" href="#L265">265</a><span>    (invertibleCurveDegree_eq_of_iso k s d.le can).trans</span></span>
+<span class="line" id="L266"><a class="ln" href="#L266">266</a><span>      (invertibleCurveDegree_dualizingSheafOverField_of_isInvertible k s d.le)</span></span>
+<span class="line" id="L267"><a class="ln" href="#L267">267</a><span>  <span class="keyword">have</span> e : sections s (pointLineClass L) =</span></span>
+<span class="line" id="L268"><a class="ln" href="#L268">268</a><span>      (Module.finrank k (globalSectionsOverField k s L) : ℤ) := sections_global s L il</span></span>
+<span class="line" id="L269"><a class="ln" href="#L269">269</a><span>  <span class="keyword">rw</span> [e,rank,degree]</span></span>
+<span class="line" id="L270"><a class="ln" href="#L270">270</a><span>  ring</span></span>
+<span class="line" id="L271"><a class="ln" href="#L271">271</a><span></span></span>
+<span class="line" id="L272"><a class="ln" href="#L272">272</a><span><span class="keyword">end</span> FanoThreefolds.PanelE.GenusBound.Conic</span></span></code></pre></main></body></html>

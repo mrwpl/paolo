@@ -1,0 +1,165 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FanoThreefolds/NativeGenusBoundProductGeometry.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/FanoThreefolds/NativeGenusBoundProductGeometry.lean">Raw source</a></p><h1>FanoThreefolds/NativeGenusBoundProductGeometry.lean</h1><p class="checkpoint">Accepted checkpoint 8d5708e01db01510b4a621edf89953137322ff93</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> FanoThreefolds.NativeGenusBoundProductFibre</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span><span class="keyword">import</span> FanoThreefolds.PanelGProjectiveSpaceGeometry</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span><span class="keyword">import</span> FanoThreefolds.PanelGRegularCutNumerics</span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.Curves.ContractingRationalTails.DegreeBound</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.Morphisms.Projective.BaseChange</span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.Morphisms.Projective.Composition</span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.Variety.Defs.Product</span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span></span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span>/-! The actual projective-line factor supplies a Cartier fibre of degree one.</span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span>For the product with a smooth polarized conic we obtain the intersection</span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span>matrix and both restriction costs on the original field. -/</span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span></span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory CategoryTheory.Limits</span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span><span class="keyword">open</span> AlgebraicGeometry.ProjectiveSpectrum.Proj (twistingSheaf degreeSection)</span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span><span class="keyword">open</span> Stacks.AlgebraicGeometry.ProjPolyChart (polyGrading projToSpecCoeff)</span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span><span class="keyword">open</span> Stacks.AlgebraicGeometry.ProjBaseChange (polynomialComparison)</span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span><span class="keyword">open</span> Stacks.Picard (schemePullbackClassHom)</span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span><span class="keyword">open</span> DelPezzo (IsSmoothProjectiveIntegralSurface)</span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span></span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span>universe u</span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelE.GenusBound.Conic</span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span><span class="keyword">open</span> Flag</span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span></span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span>attribute [local <span class="keyword">instance</span>] MvPolynomial.gradedAlgebra</span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span>attribute [local <span class="keyword">instance</span>] Stacks.ProjCoherentCohomologyFinite.isProper_projToSpecCoeff</span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span>attribute [local <span class="keyword">instance</span>] PanelG.RegularCut.cutBaseInvertible</span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span>set_option backward.isDefEq.respectTransparency false</span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span>set_option backward.isDefEq.respectTransparency.types false</span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span></span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span><span class="keyword">variable</span> {k : Type u} [Field k] {T P S : Scheme.{u}}</span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span></span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span>/<span class="comment">-- Projectivity over the original field for a polynomial-Proj embedding. -/</span></span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span><span class="keyword">theorem</span> polynomial_variety {n : ℕ} [IsIntegral T]</span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span>    (i : T ⟶ AlgebraicGeometry.Proj (polyGrading k n)) [IsClosedImmersion i] :</span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span>    IsProjectiveVariety k (i ≫ projToSpecCoeff k n) := <span class="keyword">by</span></span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>  <span class="keyword">let</span> q := projToSpecCoeff k n</span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span>  <span class="keyword">let</span> e := (polynomialComparison k n).iso</span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span>  letI : IsProper q := Stacks.ProjCoherentCohomologyFinite.isProper_projToSpecCoeff k n</span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span>  letI : IsProper (i ≫ q) := inferInstance</span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>  letI : IsVariety k (i ≫ q) := {}</span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>  <span class="keyword">have</span> tri : e.hom ≫ q = (projectiveSpaceOver n (Spec (.of k)) ↘ Spec (.of k)) :=</span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span>    (polynomialComparison k n).toBase</span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span>  <span class="keyword">have</span> w : e.inv ≫ (projectiveSpaceOver n (Spec (.of k)) ↘ Spec (.of k)) = q :=</span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span>    (congrArg (e.inv ≫ ·) tri.symm).trans (e.inv_hom_id_assoc q)</span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span>  <span class="keyword">exact</span> (isProjectiveVariety_iff k (i ≫ q)).2</span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span>    ⟨inferInstance,⟨n,i ≫ e.inv,inferInstance,(Category.assoc _ _ _).trans (congrArg (i ≫ ·) w)⟩⟩</span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span></span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span><span class="keyword">theorem</span> product_surface [IsAlgClosed k]</span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span>    (t : T ⟶ Spec (.of k)) [vt : IsProjectiveVariety k t] [Smooth t]</span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span>    (dt : topologicalKrullDim T = 1)</span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span>    (q : P ⟶ Spec (.of k)) [vq : IsProjectiveVariety k q] [Smooth q]</span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span>    (dq : topologicalKrullDim P = 1)</span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span>    (p : S ⟶ T) (r : S ⟶ P) (sq : IsPullback p r t q) :</span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span>    IsSmoothProjectiveIntegralSurface (p ≫ t) := <span class="keyword">by</span></span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span>  letI : IsVariety k t := vt.toIsVariety</span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span>  letI : IsVariety k q := vq.toIsVariety</span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span>  obtain ⟨v,d⟩ := isVariety_and_topologicalKrullDim_pullback k t q</span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span>  <span class="keyword">let</span> e := sq.isoPullback</span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span>  <span class="keyword">let</span> W : Scheme.{u} := pullback t q</span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span>  letI : IsIntegral W := v.toIsIntegral</span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span>  letI : Nonempty S := ⟨e.inv (genericPoint W)⟩</span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span>  letI : IsIntegral S := isIntegral_of_isOpenImmersion e.hom</span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span>  letI : Smooth p := MorphismProperty.IsStableUnderBaseChange.of_isPullback</span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span>    (P := @Smooth) sq.flip inferInstance</span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span>  <span class="keyword">have</span> proj : IsProjective (p ≫ t) :=</span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span>    IsProjective.comp (IsProjective.of_isPullback sq ((isProjectiveVariety_iff_isProjective k q).mp vq))</span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span>      ((isProjectiveVariety_iff_isProjective k t).mp vt)</span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span>  letI : IsProper (p ≫ t) := proj.isProper</span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span>  letI : IsVariety k (p ≫ t) := {</span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span>    toIsIntegral := inferInstance</span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span>    toIsSeparated := IsProper.toIsSeparated (f := p ≫ t)</span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span>    toLocallyOfFiniteType := IsProper.toLocallyOfFiniteType (f := p ≫ t)</span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span>    toQuasiCompact := ⟨fun _ _ hU =&gt; (p ≫ t).isProperMap.isCompact_preimage hU⟩ }</span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span>  refine ⟨(isProjectiveVariety_iff_isProjective k _).mpr proj, inferInstance, ?_⟩</span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span>  refine (IsHomeomorph.topologicalKrullDim_eq _ e.hom.homeomorph.isHomeomorph).trans (d.trans ?_)</span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span>  <span class="keyword">rw</span> [dt,dq]</span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span>  norm_num</span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span></span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span><span class="keyword">theorem</span> line_degree (k : Type u) [Field k] :</span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span>    <span class="keyword">let</span> d : topologicalKrullDim (AlgebraicGeometry.Proj (polyGrading k 1)) = 1 :=</span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span>      PanelG.RegularCut.polynomialProj_dimension k 1</span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span>    invertibleCurveDegree k (projToSpecCoeff k 1) d.le (twistingSheaf (polyGrading k 1) 1) = 1 := <span class="keyword">by</span></span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span>  <span class="keyword">let</span> P := AlgebraicGeometry.Proj (polyGrading k 1)</span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span>  <span class="keyword">let</span> q := projToSpecCoeff k 1</span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span>  <span class="keyword">let</span> L : P.Modules := twistingSheaf (polyGrading k 1) 1</span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span>  <span class="keyword">have</span> d : topologicalKrullDim P = 1 := PanelG.RegularCut.polynomialProj_dimension k 1</span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span>  <span class="keyword">have</span> m := intersectionNumber_one_eq_invertibleCurveDegree k q (𝟙 P) d.le L</span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span>  <span class="keyword">exact</span> (invertibleCurveDegree_pullback_of_isIso (𝟙 P) q d.le d.le L).symm.trans</span></span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a><span>    (m.symm.trans (PanelG.RegularCut.polynomialProj_hyperplaneDegree k 1))</span></span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a><span></span></span>
+<span class="line" id="L91"><a class="ln" href="#L91">91</a><span><span class="keyword">theorem</span> first_ruling_sections [IsAlgClosed k] [IsIntegral T] [IsIntegral P]</span></span>
+<span class="line" id="L92"><a class="ln" href="#L92">92</a><span>    (s : S ⟶ Spec (.of k)) (surf : IsSmoothProjectiveIntegralSurface s)</span></span>
+<span class="line" id="L93"><a class="ln" href="#L93">93</a><span>    (t : T ⟶ Spec (.of k)) [IsProper t] [Smooth t] (dt : topologicalKrullDim T = 1)</span></span>
+<span class="line" id="L94"><a class="ln" href="#L94">94</a><span>    (q : P ⟶ Spec (.of k)) [IsProper q] (dq : topologicalKrullDim P = 1)</span></span>
+<span class="line" id="L95"><a class="ln" href="#L95">95</a><span>    (p : S ⟶ T) (r : S ⟶ P) (sq : IsPullback p r t q) (tri : p ≫ t = s)</span></span>
+<span class="line" id="L96"><a class="ln" href="#L96">96</a><span>    (L : T.Modules) [Stacks.Ample.IsInvertibleModule T L] (amp : Scheme.Modules.IsAmple T L)</span></span>
+<span class="line" id="L97"><a class="ln" href="#L97">97</a><span>    (M : P.Modules) [Stacks.Ample.IsInvertibleModule P M]</span></span>
+<span class="line" id="L98"><a class="ln" href="#L98">98</a><span>    (m : invertibleCurveDegree k q dq.le M = 1) (v : Γ(M,⊤)) (nz : v ≠ 0) :</span></span>
+<span class="line" id="L99"><a class="ln" href="#L99">99</a><span>    <span class="keyword">let</span> B := DelPezzo.CubicPicard.form s surf</span></span>
+<span class="line" id="L100"><a class="ln" href="#L100">100</a><span>    <span class="keyword">let</span> a := schemePullbackClassHom p (pointLineClass L)</span></span>
+<span class="line" id="L101"><a class="ln" href="#L101">101</a><span>    <span class="keyword">let</span> b := schemePullbackClassHom r (pointLineClass M)</span></span>
+<span class="line" id="L102"><a class="ln" href="#L102">102</a><span>    B a a = 0 → B a b = 2 → sections s a ≤ 3 := <span class="keyword">by</span></span></span>
+<span class="line" id="L103"><a class="ln" href="#L103">103</a><span>  letI : IsIntegral S := surf.1.toIsVariety.toIsIntegral</span></span>
+<span class="line" id="L104"><a class="ln" href="#L104">104</a><span>  letI : IsProper s := isProper_of_isProjectiveMorphism s surf.1.isProjective</span></span>
+<span class="line" id="L105"><a class="ln" href="#L105">105</a><span>  <span class="keyword">let</span> B := DelPezzo.CubicPicard.form s surf</span></span>
+<span class="line" id="L106"><a class="ln" href="#L106">106</a><span>  <span class="keyword">let</span> a := schemePullbackClassHom p (pointLineClass L)</span></span>
+<span class="line" id="L107"><a class="ln" href="#L107">107</a><span>  <span class="keyword">let</span> b := schemePullbackClassHom r (pointLineClass M)</span></span>
+<span class="line" id="L108"><a class="ln" href="#L108">108</a><span>  change B a a = 0 → B a b = 2 → sections s a ≤ 3</span></span>
+<span class="line" id="L109"><a class="ln" href="#L109">109</a><span>  <span class="keyword">intro</span> aa ab</span></span>
+<span class="line" id="L110"><a class="ln" href="#L110">110</a><span>  obtain ⟨D,cart,cls,sec⟩ := product_section t q dq p r sq M m v nz</span></span>
+<span class="line" id="L111"><a class="ln" href="#L111">111</a><span>  letI : Stacks.Divisors.IsEffectiveCartierDivisor D := cart</span></span>
+<span class="line" id="L112"><a class="ln" href="#L112">112</a><span>  letI : IsIso (D.subschemeι ≫ p) := sec</span></span>
+<span class="line" id="L113"><a class="ln" href="#L113">113</a><span>  letI : Nonempty D.subscheme := ⟨inv (D.subschemeι ≫ p) (genericPoint T)⟩</span></span>
+<span class="line" id="L114"><a class="ln" href="#L114">114</a><span>  letI : IsIntegral D.subscheme := isIntegral_of_isOpenImmersion (D.subschemeι ≫ p)</span></span>
+<span class="line" id="L115"><a class="ln" href="#L115">115</a><span>  <span class="keyword">have</span> dim : topologicalKrullDim D.subscheme = 1 :=</span></span>
+<span class="line" id="L116"><a class="ln" href="#L116">116</a><span>    (IsHomeomorph.topologicalKrullDim_eq _ (D.subschemeι ≫ p).homeomorph.isHomeomorph).trans dt</span></span>
+<span class="line" id="L117"><a class="ln" href="#L117">117</a><span>  <span class="keyword">have</span> ba : B b a = 2 := (DelPezzo.surfacePicardForm_comm s surf.2.2.le b a).trans ab</span></span>
+<span class="line" id="L118"><a class="ln" href="#L118">118</a><span>  <span class="keyword">have</span> negative : B (a-b) a &lt; 0 := <span class="keyword">by</span> <span class="keyword">rw</span> [map_sub,AddMonoidHom.sub_apply,aa,ba]; decide</span></span>
+<span class="line" id="L119"><a class="ln" href="#L119">119</a><span>  <span class="keyword">have</span> empty : sections s (a-b) ≤ 0 :=</span></span>
+<span class="line" id="L120"><a class="ln" href="#L120">120</a><span>    no_sections_of_negative s surf.2.2 t p tri L amp (a-b) negative</span></span>
+<span class="line" id="L121"><a class="ln" href="#L121">121</a><span>  change Stacks.Divisors.picardClass D = b at cls</span></span>
+<span class="line" id="L122"><a class="ln" href="#L122">122</a><span>  <span class="keyword">have</span> cut := subtract_curve s surf D dim a</span></span>
+<span class="line" id="L123"><a class="ln" href="#L123">123</a><span>    (show 0 ≤ B a (Stacks.Divisors.picardClass D) from <span class="keyword">by</span> <span class="keyword">rw</span> [cls,ab]; decide)</span></span>
+<span class="line" id="L124"><a class="ln" href="#L124">124</a><span>  change sections s a ≤ sections s (a-Stacks.Divisors.picardClass D) +</span></span>
+<span class="line" id="L125"><a class="ln" href="#L125">125</a><span>    (B a (Stacks.Divisors.picardClass D) + 1) at cut</span></span>
+<span class="line" id="L126"><a class="ln" href="#L126">126</a><span>  <span class="keyword">rw</span> [cls,ab] at cut</span></span>
+<span class="line" id="L127"><a class="ln" href="#L127">127</a><span>  omega</span></span>
+<span class="line" id="L128"><a class="ln" href="#L128">128</a><span></span></span>
+<span class="line" id="L129"><a class="ln" href="#L129">129</a><span>/<span class="comment">-- Both section bounds for an actual product with the polynomial projective line. -/</span></span></span>
+<span class="line" id="L130"><a class="ln" href="#L130">130</a><span><span class="keyword">theorem</span> line_product_invariants [IsAlgClosed k]</span></span>
+<span class="line" id="L131"><a class="ln" href="#L131">131</a><span>    (t : T ⟶ Spec (.of k)) [IsProper t] [vt : IsProjectiveVariety k t] [Smooth t]</span></span>
+<span class="line" id="L132"><a class="ln" href="#L132">132</a><span>    (dt : topologicalKrullDim T = 1)</span></span>
+<span class="line" id="L133"><a class="ln" href="#L133">133</a><span>    (p : S ⟶ T) (r : S ⟶ AlgebraicGeometry.Proj (polyGrading k 1))</span></span>
+<span class="line" id="L134"><a class="ln" href="#L134">134</a><span>    (sq : IsPullback p r t (projToSpecCoeff k 1))</span></span>
+<span class="line" id="L135"><a class="ln" href="#L135">135</a><span>    (L : T.Modules) [Stacks.Ample.IsInvertibleModule T L] (amp : Scheme.Modules.IsAmple T L)</span></span>
+<span class="line" id="L136"><a class="ln" href="#L136">136</a><span>    (deg : invertibleCurveDegree k t dt.le L = 2) :</span></span>
+<span class="line" id="L137"><a class="ln" href="#L137">137</a><span>    ∃ surf : IsSmoothProjectiveIntegralSurface (p ≫ t),</span></span>
+<span class="line" id="L138"><a class="ln" href="#L138">138</a><span>      <span class="keyword">let</span> B := DelPezzo.CubicPicard.form (p ≫ t) surf</span></span>
+<span class="line" id="L139"><a class="ln" href="#L139">139</a><span>      <span class="keyword">let</span> a := schemePullbackClassHom p (pointLineClass L)</span></span>
+<span class="line" id="L140"><a class="ln" href="#L140">140</a><span>      <span class="keyword">let</span> b := schemePullbackClassHom r</span></span>
+<span class="line" id="L141"><a class="ln" href="#L141">141</a><span>        (pointLineClass (X := AlgebraicGeometry.Proj (polyGrading k 1))</span></span>
+<span class="line" id="L142"><a class="ln" href="#L142">142</a><span>          (twistingSheaf (polyGrading k 1) 1))</span></span>
+<span class="line" id="L143"><a class="ln" href="#L143">143</a><span>      B a a = 0 ∧ B a b = 2 ∧ B b b = 0 ∧</span></span>
+<span class="line" id="L144"><a class="ln" href="#L144">144</a><span>        sections (p ≫ t) a ≤ 3 ∧ sections (p ≫ t) (a+b) ≤ 6 := <span class="keyword">by</span></span></span>
+<span class="line" id="L145"><a class="ln" href="#L145">145</a><span>  <span class="keyword">let</span> P := AlgebraicGeometry.Proj (polyGrading k 1)</span></span>
+<span class="line" id="L146"><a class="ln" href="#L146">146</a><span>  <span class="keyword">let</span> q := projToSpecCoeff k 1</span></span>
+<span class="line" id="L147"><a class="ln" href="#L147">147</a><span>  letI : IsProper q := Stacks.ProjCoherentCohomologyFinite.isProper_projToSpecCoeff k 1</span></span>
+<span class="line" id="L148"><a class="ln" href="#L148">148</a><span>  letI : IsIntegral T := vt.toIsVariety.toIsIntegral</span></span>
+<span class="line" id="L149"><a class="ln" href="#L149">149</a><span>  letI : IsIntegral P := Stacks.AlgebraicGeometry.ProjPolyChart.isIntegral_proj k 1</span></span>
+<span class="line" id="L150"><a class="ln" href="#L150">150</a><span>  letI : Smooth q := Stacks.AlgebraicGeometry.ProjPolyChart.smooth_projToSpecCoeff k 1</span></span>
+<span class="line" id="L151"><a class="ln" href="#L151">151</a><span>  letI : IsProjectiveVariety k q := <span class="keyword">by</span></span></span>
+<span class="line" id="L152"><a class="ln" href="#L152">152</a><span>    simpa only [Category.id_comp] using polynomial_variety (k := k) (n := 1) (𝟙 P)</span></span>
+<span class="line" id="L153"><a class="ln" href="#L153">153</a><span>  <span class="keyword">have</span> d : topologicalKrullDim P = 1 := PanelG.RegularCut.polynomialProj_dimension k 1</span></span>
+<span class="line" id="L154"><a class="ln" href="#L154">154</a><span>  <span class="keyword">have</span> surf := product_surface t dt q d p r sq</span></span>
+<span class="line" id="L155"><a class="ln" href="#L155">155</a><span>  <span class="keyword">let</span> M : P.Modules := twistingSheaf (polyGrading k 1) 1</span></span>
+<span class="line" id="L156"><a class="ln" href="#L156">156</a><span>  <span class="keyword">let</span> F : polyGrading k 1 1 := ⟨MvPolynomial.X 0,MvPolynomial.isHomogeneous_X k 0⟩</span></span>
+<span class="line" id="L157"><a class="ln" href="#L157">157</a><span>  <span class="keyword">let</span> v : Γ(M,⊤) := degreeSection (polyGrading k 1) 1 F</span></span>
+<span class="line" id="L158"><a class="ln" href="#L158">158</a><span>  <span class="keyword">have</span> nz : v ≠ 0 := Stacks.ProjectiveSpace.Cohomology.degreeSection_ne_zero k 1 1 F</span></span>
+<span class="line" id="L159"><a class="ln" href="#L159">159</a><span>    (MvPolynomial.X_ne_zero _)</span></span>
+<span class="line" id="L160"><a class="ln" href="#L160">160</a><span>  obtain ⟨aa,ab,bb,bound⟩ := product_rulings (p ≫ t) surf t dt q d p r sq rfl L amp deg M</span></span>
+<span class="line" id="L161"><a class="ln" href="#L161">161</a><span>    (line_degree k) v nz</span></span>
+<span class="line" id="L162"><a class="ln" href="#L162">162</a><span>  <span class="keyword">exact</span> ⟨surf,aa,ab,bb,first_ruling_sections (p ≫ t) surf t dt q d p r sq rfl L amp M</span></span>
+<span class="line" id="L163"><a class="ln" href="#L163">163</a><span>    (line_degree k) v nz aa ab,bound⟩</span></span>
+<span class="line" id="L164"><a class="ln" href="#L164">164</a><span></span></span>
+<span class="line" id="L165"><a class="ln" href="#L165">165</a><span><span class="keyword">end</span> FanoThreefolds.PanelE.GenusBound.Conic</span></span></code></pre></main></body></html>
