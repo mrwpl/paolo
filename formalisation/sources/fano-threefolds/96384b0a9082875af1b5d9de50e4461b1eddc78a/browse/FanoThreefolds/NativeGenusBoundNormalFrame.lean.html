@@ -1,0 +1,157 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FanoThreefolds/NativeGenusBoundNormalFrame.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/FanoThreefolds/NativeGenusBoundNormalFrame.lean">Raw source</a></p><h1>FanoThreefolds/NativeGenusBoundNormalFrame.lean</h1><p class="checkpoint">Accepted checkpoint 96384b0a9082875af1b5d9de50e4461b1eddc78a</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> FanoThreefolds.NativeGenusBoundNormalSection</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.Divisors.Reflexive.HullExtensionUniqueness</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.Divisors.InvertibleSheafPullback</span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.Divisors.RegularSectionCorrespondence</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.Divisors.Meromorphic.TorsionFree</span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.ReflexiveHull.DualStalk</span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.FiberRank.GenericPoint</span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.InvertibleLocallyFree.Basic</span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.GlobalSectionsOverField.Basic</span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span><span class="keyword">import</span> Mathlib.LinearAlgebra.FiniteDimensional.Lemmas</span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span><span class="keyword">import</span> Mathlib.Tactic.Ring</span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span></span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span>/-! A generic frame of functionals trivializes a rank-two bundle</span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span>with two independent global sections and constant global functions. -/</span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span></span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite Module</span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span><span class="keyword">open</span> Stacks.AlgebraicGeometry.ReflexiveModules</span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span>universe u v</span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelE.GenusBound.Conic.GenericNormal</span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span></span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span><span class="keyword">noncomputable</span> section</span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span>set_option backward.isDefEq.respectTransparency false</span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span>set_option backward.isDefEq.respectTransparency.types false</span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span></span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span>private <span class="keyword">theorem</span> two_by_two {K : Type u} [Field K] {M : Type v} [AddCommGroup M]</span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span>    [Module K M] (dim : finrank K M = 2) (a b : M →ₗ[K] K)</span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span>    (v w : M) (ind : a v * b w ≠ b v * a w) : Function.Injective (a.prod b) := <span class="keyword">by</span></span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span>  letI : Module.Finite K M := Module.finite_of_finrank_pos (<span class="keyword">by</span> omega : 0 &lt; finrank K M)</span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span>  <span class="keyword">apply</span> (LinearMap.injective_iff_surjective_of_finrank_eq_finrank</span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span>    (show finrank K M = finrank K (K × K) <span class="keyword">by</span> <span class="keyword">rw</span> [dim,finrank_prod,finrank_self])).mpr</span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span>  rintro ⟨x,y⟩</span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span>  <span class="keyword">let</span> det := a v * b w - b v * a w</span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span>  <span class="keyword">have</span> nz : det ≠ 0 := sub_ne_zero.mpr ind</span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span>  refine ⟨((x * b w - y * a w)/det) • v + ((y * a v - x * b v)/det) • w,?_⟩</span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span>  <span class="keyword">apply</span> Prod.ext</span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>  · change a _ = x</span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span>    <span class="keyword">rw</span> [map_add,map_smul,map_smul,smul_eq_mul,smul_eq_mul]</span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span>    <span class="keyword">rw</span> [div_mul_eq_mul_div,div_mul_eq_mul_div,← add_div,div_eq_iff nz]</span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span>    unfold det</span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>    ring</span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>  · change b _ = y</span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span>    <span class="keyword">rw</span> [map_add,map_smul,map_smul,smul_eq_mul,smul_eq_mul]</span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span>    <span class="keyword">rw</span> [div_mul_eq_mul_div,div_mul_eq_mul_div,← add_div,div_eq_iff nz]</span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span>    unfold det</span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span>    ring</span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span></span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span>private <span class="keyword">theorem</span> onto_pair {K : Type u} [Field K] {M N : Type v}</span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span>    [AddCommGroup M] [Module K M] [AddCommGroup N] [Module K N]</span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span>    (many : 2 ≤ finrank K M) (one : finrank K N = 1) (a b : M →ₗ[K] N)</span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span>    (inj : Function.Injective (a.prod b)) : Function.Surjective (a.prod b) := <span class="keyword">by</span></span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span>  letI : Module.Finite K M := Module.finite_of_finrank_pos (<span class="keyword">by</span> omega : 0 &lt; finrank K M)</span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span>  letI : Module.Finite K N := Module.finite_of_finrank_pos (<span class="keyword">by</span> omega : 0 &lt; finrank K N)</span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span>  <span class="keyword">have</span> h : finrank K M = finrank K (N × N) := <span class="keyword">by</span></span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span>    refine le_antisymm (LinearMap.finrank_le_finrank_of_injective inj) ?_</span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span>    <span class="keyword">rw</span> [finrank_prod,one]</span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span>    <span class="keyword">exact</span> many</span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span>  <span class="keyword">exact</span> (LinearMap.injective_iff_surjective_of_finrank_eq_finrank h).mp inj</span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span></span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span><span class="keyword">variable</span> {T : Scheme.{u}} [IsIntegral T] (E : T.Modules)</span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span></span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span>private <span class="keyword">def</span> genericFunctional (a : E ⟶ functions T) :</span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span>    E.presheaf.stalk (genericPoint T) →ₗ[T.functionField] T.functionField :=</span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span>  (unitStalkEquiv T (genericPoint T)).symm.toLinearMap.comp (stalkHom a (genericPoint T))</span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span></span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span>private <span class="keyword">theorem</span> genericFunctional_germ (a : E ⟶ functions T)</span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span>    (U : T.Opens) (h : genericPoint T ∈ U) (v : Γ(E,U)) :</span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span>    genericFunctional E a (E.presheaf.germ U (genericPoint T) h v) = atGeneric E a U h v :=</span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span>  (congrArg (unitStalkEquiv T (genericPoint T)).symm</span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span>    (stalkHom_germAt a (genericPoint T) U h v)).trans</span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span>    (unitStalkEquiv_symm_germAt T (genericPoint T) U h (a.val.app (op U) v))</span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span></span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span><span class="keyword">variable</span> [E.IsQuasicoherent] [E.IsFiniteType]</span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span>  [SheafOfModules.IsFiniteLocallyFreeOfRank.{u,u,u} E 2]</span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span></span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span><span class="keyword">theorem</span> separate (a b : E ⟶ functions T) (ind : IndependentPair E a b) (U : T.Opens)</span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span>    (v w : Γ(E,U)) (h₀ : a.app U v = a.app U w) (h₁ : b.app U v = b.app U w) :</span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span>    v = w := <span class="keyword">by</span></span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span>  by_cases h : genericPoint T ∈ U</span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span>  · letI : Stacks.FiniteLocallyFree.IsFiniteLocallyFree.{u,u,u} (R := T.ringCatSheaf) E :=</span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span>      Stacks.InvertibleLocallyFree.finiteLocallyFree_isFiniteLocallyFree_of_isFiniteLocallyFreeOfRank</span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span>        T.sheaf.obj T.ringCatSheaf.property E 2</span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span>    <span class="keyword">have</span> tf := AlgebraicGeometry.isTorsionFree_of_isFlat E</span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span>      (Scheme.Modules.isFlat_of_isFiniteLocallyFree E)</span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span>    <span class="keyword">apply</span> AlgebraicGeometry.injective_generic_germ_of_isTorsionFree E tf h</span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span>    <span class="keyword">have</span> dim : finrank T.functionField (E.presheaf.stalk (genericPoint T)) = 2 := <span class="keyword">by</span></span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span>      <span class="keyword">rw</span> [← Scheme.Modules.fiberRank_genericPoint_eq_finrank_stalk E]</span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span>      <span class="keyword">exact</span> Scheme.Modules.fiberRank_eq_rank_of_isFiniteLocallyFreeOfRank E 2 _</span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span>    obtain ⟨V,η,p,q,ne⟩ := ind</span></span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a><span>    <span class="keyword">let</span> g := E.presheaf.germ V (genericPoint T) η</span></span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a><span>    <span class="keyword">have</span> rank : genericFunctional E a (g p) * genericFunctional E b (g q) ≠</span></span>
+<span class="line" id="L91"><a class="ln" href="#L91">91</a><span>        genericFunctional E b (g p) * genericFunctional E a (g q) := <span class="keyword">by</span></span></span>
+<span class="line" id="L92"><a class="ln" href="#L92">92</a><span>      simpa only [g,genericFunctional_germ] using ne</span></span>
+<span class="line" id="L93"><a class="ln" href="#L93">93</a><span>    <span class="keyword">apply</span> two_by_two dim (genericFunctional E a) (genericFunctional E b) (g p) (g q) rank</span></span>
+<span class="line" id="L94"><a class="ln" href="#L94">94</a><span>    <span class="keyword">apply</span> Prod.ext</span></span>
+<span class="line" id="L95"><a class="ln" href="#L95">95</a><span>    · <span class="keyword">exact</span> (genericFunctional_germ E a U h v).trans</span></span>
+<span class="line" id="L96"><a class="ln" href="#L96">96</a><span>        ((congrArg (T.presheaf.germ U (genericPoint T) h) h₀).trans</span></span>
+<span class="line" id="L97"><a class="ln" href="#L97">97</a><span>          (genericFunctional_germ E a U h w).symm)</span></span>
+<span class="line" id="L98"><a class="ln" href="#L98">98</a><span>    · <span class="keyword">exact</span> (genericFunctional_germ E b U h v).trans</span></span>
+<span class="line" id="L99"><a class="ln" href="#L99">99</a><span>        ((congrArg (T.presheaf.germ U (genericPoint T) h) h₁).trans</span></span>
+<span class="line" id="L100"><a class="ln" href="#L100">100</a><span>          (genericFunctional_germ E b U h w).symm)</span></span>
+<span class="line" id="L101"><a class="ln" href="#L101">101</a><span>  · <span class="keyword">exact</span> (AlgebraicGeometry.subsingleton_sections_of_notMem_genericPoint E U h).elim _ _</span></span>
+<span class="line" id="L102"><a class="ln" href="#L102">102</a><span></span></span>
+<span class="line" id="L103"><a class="ln" href="#L103">103</a><span>private <span class="keyword">theorem</span> sections_comp (a : E ⟶ functions T) (x : Γ(E,⊤))</span></span>
+<span class="line" id="L104"><a class="ln" href="#L104">104</a><span>    (q : functions T ⟶ functions T)</span></span>
+<span class="line" id="L105"><a class="ln" href="#L105">105</a><span>    (hq : a.app ⊤ x = ((functions T).unitHomEquiv q).eval (op ⊤)) :</span></span>
+<span class="line" id="L106"><a class="ln" href="#L106">106</a><span>    E.unitHomEquiv.symm (Stacks.Divisors.sectionsOfTop E x) ≫ a = q := <span class="keyword">by</span></span></span>
+<span class="line" id="L107"><a class="ln" href="#L107">107</a><span>  <span class="keyword">let</span> v := Stacks.Divisors.sectionsOfTop E x</span></span>
+<span class="line" id="L108"><a class="ln" href="#L108">108</a><span>  <span class="keyword">have</span> h := (Scheme.Modules.unitHomEquiv_symm_comp_eq_iff v</span></span>
+<span class="line" id="L109"><a class="ln" href="#L109">109</a><span>    ((functions T).unitHomEquiv q) a).2 (Scheme.Modules.sections_ext_of_eval_top (<span class="keyword">by</span></span></span>
+<span class="line" id="L110"><a class="ln" href="#L110">110</a><span>      change a.app ⊤ (v.eval (op ⊤)) = _</span></span>
+<span class="line" id="L111"><a class="ln" href="#L111">111</a><span>      <span class="keyword">exact</span> (congrArg (a.app ⊤) (Stacks.Divisors.sectionsOfTop_eval_top E x)).trans hq))</span></span>
+<span class="line" id="L112"><a class="ln" href="#L112">112</a><span>  <span class="keyword">exact</span> h.trans ((functions T).unitHomEquiv.symm_apply_apply q)</span></span>
+<span class="line" id="L113"><a class="ln" href="#L113">113</a><span></span></span>
+<span class="line" id="L114"><a class="ln" href="#L114">114</a><span><span class="keyword">theorem</span> trivial_of_sections {k : Type u} [Field k] (p : T ⟶ Spec (.of k))</span></span>
+<span class="line" id="L115"><a class="ln" href="#L115">115</a><span>    (many : 2 ≤ finrank k (globalSectionsOverField k p E))</span></span>
+<span class="line" id="L116"><a class="ln" href="#L116">116</a><span>    (one : finrank k (globalSectionsOverField k p (functions T)) = 1)</span></span>
+<span class="line" id="L117"><a class="ln" href="#L117">117</a><span>    (a b : E ⟶ functions T) (ind : IndependentPair E a b) :</span></span>
+<span class="line" id="L118"><a class="ln" href="#L118">118</a><span>    Nonempty (E ≅ functions T ⊞ functions T) := <span class="keyword">by</span></span></span>
+<span class="line" id="L119"><a class="ln" href="#L119">119</a><span>  <span class="keyword">let</span> A := (globalSectionsOverFieldMap k p a).hom</span></span>
+<span class="line" id="L120"><a class="ln" href="#L120">120</a><span>  <span class="keyword">let</span> B := (globalSectionsOverFieldMap k p b).hom</span></span>
+<span class="line" id="L121"><a class="ln" href="#L121">121</a><span>  <span class="keyword">have</span> inj : Function.Injective (A.prod B) := <span class="keyword">by</span></span></span>
+<span class="line" id="L122"><a class="ln" href="#L122">122</a><span>    <span class="keyword">intro</span> x y h</span></span>
+<span class="line" id="L123"><a class="ln" href="#L123">123</a><span>    <span class="keyword">have</span> h₀ := congrArg Prod.fst h</span></span>
+<span class="line" id="L124"><a class="ln" href="#L124">124</a><span>    <span class="keyword">have</span> h₁ := congrArg Prod.snd h</span></span>
+<span class="line" id="L125"><a class="ln" href="#L125">125</a><span>    <span class="keyword">exact</span> separate E a b ind ⊤ x y h₀ h₁</span></span>
+<span class="line" id="L126"><a class="ln" href="#L126">126</a><span>  <span class="keyword">have</span> onto := onto_pair many one A B inj</span></span>
+<span class="line" id="L127"><a class="ln" href="#L127">127</a><span>  <span class="keyword">have</span> lift (r s : functions T ⟶ functions T) :</span></span>
+<span class="line" id="L128"><a class="ln" href="#L128">128</a><span>      ∃ u : functions T ⟶ E, u ≫ a = r ∧ u ≫ b = s := <span class="keyword">by</span></span></span>
+<span class="line" id="L129"><a class="ln" href="#L129">129</a><span>    obtain ⟨x,hx⟩ := onto (((functions T).unitHomEquiv r).eval (op ⊤),</span></span>
+<span class="line" id="L130"><a class="ln" href="#L130">130</a><span>      ((functions T).unitHomEquiv s).eval (op ⊤))</span></span>
+<span class="line" id="L131"><a class="ln" href="#L131">131</a><span>    <span class="keyword">have</span> h₀ := congrArg Prod.fst hx</span></span>
+<span class="line" id="L132"><a class="ln" href="#L132">132</a><span>    <span class="keyword">have</span> h₁ := congrArg Prod.snd hx</span></span>
+<span class="line" id="L133"><a class="ln" href="#L133">133</a><span>    <span class="keyword">exact</span> ⟨E.unitHomEquiv.symm (Stacks.Divisors.sectionsOfTop E x),</span></span>
+<span class="line" id="L134"><a class="ln" href="#L134">134</a><span>      sections_comp E a x r h₀,sections_comp E b x s h₁⟩</span></span>
+<span class="line" id="L135"><a class="ln" href="#L135">135</a><span>  obtain ⟨m,ma,mb⟩ := lift (𝟙 _) 0</span></span>
+<span class="line" id="L136"><a class="ln" href="#L136">136</a><span>  obtain ⟨n,na,nb⟩ := lift 0 (𝟙 _)</span></span>
+<span class="line" id="L137"><a class="ln" href="#L137">137</a><span>  <span class="keyword">have</span> right : biprod.desc m n ≫ biprod.lift a b = 𝟙 _ := <span class="keyword">by</span></span></span>
+<span class="line" id="L138"><a class="ln" href="#L138">138</a><span>    <span class="keyword">apply</span> biprod.hom_ext&#x27; &lt;;&gt; <span class="keyword">apply</span> biprod.hom_ext &lt;;&gt;</span></span>
+<span class="line" id="L139"><a class="ln" href="#L139">139</a><span>      <span class="keyword">simp</span> [Category.assoc,ma,mb,na,nb]</span></span>
+<span class="line" id="L140"><a class="ln" href="#L140">140</a><span>  <span class="keyword">have</span> left : biprod.lift a b ≫ biprod.desc m n = 𝟙 E := <span class="keyword">by</span></span></span>
+<span class="line" id="L141"><a class="ln" href="#L141">141</a><span>    <span class="keyword">let</span> u := biprod.lift a b ≫ biprod.desc m n</span></span>
+<span class="line" id="L142"><a class="ln" href="#L142">142</a><span>    <span class="keyword">have</span> h : u ≫ biprod.lift a b = 𝟙 E ≫ biprod.lift a b := <span class="keyword">by</span></span></span>
+<span class="line" id="L143"><a class="ln" href="#L143">143</a><span>      <span class="keyword">rw</span> [show u = biprod.lift a b ≫ biprod.desc m n from rfl,Category.assoc,right,</span></span>
+<span class="line" id="L144"><a class="ln" href="#L144">144</a><span>        Category.comp_id,Category.id_comp]</span></span>
+<span class="line" id="L145"><a class="ln" href="#L145">145</a><span>    <span class="keyword">have</span> h₀ : u ≫ a = 𝟙 E ≫ a := <span class="keyword">by</span></span></span>
+<span class="line" id="L146"><a class="ln" href="#L146">146</a><span>      simpa only [Category.assoc,biprod.lift_fst] using congrArg (· ≫ biprod.fst) h</span></span>
+<span class="line" id="L147"><a class="ln" href="#L147">147</a><span>    <span class="keyword">have</span> h₁ : u ≫ b = 𝟙 E ≫ b := <span class="keyword">by</span></span></span>
+<span class="line" id="L148"><a class="ln" href="#L148">148</a><span>      simpa only [Category.assoc,biprod.lift_snd] using congrArg (· ≫ biprod.snd) h</span></span>
+<span class="line" id="L149"><a class="ln" href="#L149">149</a><span>    refine Scheme.Modules.hom_ext_iff.mpr fun U =&gt; ?_</span></span>
+<span class="line" id="L150"><a class="ln" href="#L150">150</a><span>    ext x</span></span>
+<span class="line" id="L151"><a class="ln" href="#L151">151</a><span>    <span class="keyword">exact</span> separate E a b ind U _ _</span></span>
+<span class="line" id="L152"><a class="ln" href="#L152">152</a><span>      (congrArg (fun t : E ⟶ functions T =&gt; t.app U x) h₀)</span></span>
+<span class="line" id="L153"><a class="ln" href="#L153">153</a><span>      (congrArg (fun t : E ⟶ functions T =&gt; t.app U x) h₁)</span></span>
+<span class="line" id="L154"><a class="ln" href="#L154">154</a><span>  <span class="keyword">exact</span> ⟨⟨biprod.lift a b,biprod.desc m n,left,right⟩⟩</span></span>
+<span class="line" id="L155"><a class="ln" href="#L155">155</a><span></span></span>
+<span class="line" id="L156"><a class="ln" href="#L156">156</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L157"><a class="ln" href="#L157">157</a><span><span class="keyword">end</span> FanoThreefolds.PanelE.GenusBound.Conic.GenericNormal</span></span></code></pre></main></body></html>

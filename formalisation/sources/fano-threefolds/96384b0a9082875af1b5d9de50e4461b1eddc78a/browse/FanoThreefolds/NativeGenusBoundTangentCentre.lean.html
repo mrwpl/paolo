@@ -1,0 +1,180 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FanoThreefolds/NativeGenusBoundTangentCentre.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/FanoThreefolds/NativeGenusBoundTangentCentre.lean">Raw source</a></p><h1>FanoThreefolds/NativeGenusBoundTangentCentre.lean</h1><p class="checkpoint">Accepted checkpoint 96384b0a9082875af1b5d9de50e4461b1eddc78a</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> FanoThreefolds.NativeGenusBoundGenericPoint</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span><span class="keyword">import</span> FanoThreefolds.NativeGenusBoundElimination</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span><span class="keyword">import</span> FanoThreefolds.NativeGenusSevenConstructionAffineEvaluation</span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span></span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory TopologicalSpace MvPolynomial</span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span><span class="keyword">open</span> Stacks.ProjectiveChart</span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span><span class="keyword">open</span> Stacks.AlgebraicGeometry.ProjPolyChart (polyGrading projToSpecCoeff)</span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span><span class="keyword">open</span> FanoThreefolds.PanelE.PointProjAtlas</span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span><span class="keyword">open</span> FanoThreefolds.PanelE.LowGenus</span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span></span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span>universe u v</span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelE.GenusBound.GenericLine</span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span><span class="keyword">open</span> Projection</span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span>attribute [local <span class="keyword">instance</span>] MvPolynomial.gradedAlgebra</span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span><span class="keyword">noncomputable</span> section</span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span></span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span><span class="keyword">variable</span> {k : Type u} [Field k] {Y : Scheme.{u}} {n m : ℕ}</span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span></span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span>section Chart</span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span></span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span><span class="keyword">variable</span> (j : Y ⟶ AlgebraicGeometry.Proj (polyGrading k m)) (a : Fin (m+1))</span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span></span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span>/<span class="comment">-- Evaluating a homogeneous polynomial at the chart ratios is the</span></span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span>given dehomogenization map, including on constant polynomials. -/</span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span><span class="keyword">theorem</span> evaluate_ratios :</span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span>    letI := chartAlgebra j a</span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span>    ∀ f : MvPolynomial (Fin (m+1)) k, aeval (coordRatio j a) f = normalized j a f := <span class="keyword">by</span></span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span>  letI := chartAlgebra j a</span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span>  <span class="keyword">let</span> τ : MvPolynomial (Fin (m+1)) k →ₐ[k] chart j a :=</span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span>    { normalized j a with commutes&#x27; := normalized_C j a }</span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span>  <span class="keyword">have</span> eq : aeval (R := k) (coordRatio j a) = τ := <span class="keyword">by</span></span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span>    ext i</span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span>    <span class="keyword">exact</span> (aeval_X _ i).trans (normalized_X j a i).symm</span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span>  <span class="keyword">exact</span> fun f =&gt; DFunLike.congr_fun eq f</span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span></span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span><span class="keyword">variable</span> [IsClosedImmersion j]</span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span></span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span><span class="keyword">theorem</span> represents_generic [IsIntegral Y] [Nonempty (subschemeChart j a)]</span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span>    {K : Type v} [Field K] [Algebra k K] :</span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>    letI := chartAlgebra j a</span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>    ∀ ρ : chart j a →ₐ[k] K, Function.Injective ρ →</span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span>      presents k (j (genericPoint Y)) (fun i =&gt; ρ (coordRatio j a i)) := <span class="keyword">by</span></span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span>  letI := chartAlgebra j a</span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span>  <span class="keyword">intro</span> ρ inj d f</span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span>  <span class="keyword">rw</span> [← comp_aeval_apply (coordRatio j a) ρ,evaluate_ratios,map_eq_zero_iff ρ inj]</span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span>  <span class="keyword">exact</span> normalized_zero_iff j a d f</span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span></span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span>/<span class="comment">-- The affine evaluation is realized by a morphism over the original</span></span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span>field with exactly the prescribed values on the chart. -/</span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span><span class="keyword">theorem</span> realize_chart :</span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span>    letI := chartAlgebra j a</span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span>    ∀ ρ : chart j a →ₐ[k] k,</span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span>      ∃ (y : Spec (.of k) ⟶ Y) (inside : ⊤ ≤ y ⁻¹ᵁ subschemeChart j a),</span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span>        y ≫ j ≫ projToSpecCoeff k m = 𝟙 _ ∧</span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span>        (y.appLE (subschemeChart j a) ⊤ inside ≫ (Scheme.ΓSpecIso (.of k)).hom).hom =</span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span>          ρ.toRingHom := <span class="keyword">by</span></span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span>  letI := chartAlgebra j a</span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span>  <span class="keyword">intro</span> ρ</span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span>  <span class="keyword">let</span> s := j ≫ projToSpecCoeff k m</span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span>  <span class="keyword">let</span> U := subschemeChart j a</span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span>  <span class="keyword">let</span> κ := Scheme.ΓSpecIso (.of k)</span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span>  <span class="keyword">let</span> e : Γ(Y,U) ⟶ CommRingCat.of k := CommRingCat.ofHom ρ.toRingHom</span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span>  obtain ⟨y,h,eq⟩ := GenusSeven.Orthogonal.affine_evaluation (T := Spec (.of k))</span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span>    U (isAffineOpen_subschemeChart j a) (e ≫ κ.inv)</span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span>  refine ⟨y,h,?_,?_⟩</span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span>  · change y ≫ s = 𝟙 _</span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span>    <span class="keyword">apply</span> ext_to_Spec</span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span>    <span class="keyword">have</span> apps : (y ≫ s).appTop = s.appLE ⊤ U le_top ≫ y.appLE U ⊤ h :=</span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span>      ((y ≫ s).app_eq_appLE (U := ⊤)).trans</span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span>        (Scheme.Hom.appLE_comp_appLE y s ⊤ U ⊤ le_top h).symm</span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span>    <span class="keyword">have</span> coeff : openCoeffHom s U ≫ e = 𝟙 (CommRingCat.of k) := <span class="keyword">by</span></span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span>      <span class="keyword">apply</span> CommRingCat.hom_ext</span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span>      <span class="keyword">apply</span> RingHom.ext</span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span>      <span class="keyword">intro</span> c</span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span>      <span class="keyword">exact</span> ρ.commutes c</span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span>    <span class="keyword">let</span> idk : Spec (.of k) ⟶ Spec (.of k) := 𝟙 _</span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span>    change κ.inv ≫ (y ≫ s).appTop = κ.inv ≫ idk.appTop</span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span>    <span class="keyword">rw</span> [apps,eq,← Category.assoc,← Category.assoc,show (κ.inv ≫ s.appLE ⊤ U le_top) ≫ e =</span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span>      𝟙 _ from coeff]</span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span>    <span class="keyword">simp</span> [idk]</span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span>  · <span class="keyword">have</span> value : y.appLE U ⊤ h ≫ κ.hom = e := <span class="keyword">by</span> <span class="keyword">rw</span> [eq,Category.assoc,κ.inv_hom_id,Category.comp_id]</span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span>    <span class="keyword">exact</span> congrArg CommRingCat.Hom.hom value</span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span></span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span><span class="keyword">end</span> Chart</span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span></span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span>private <span class="keyword">theorem</span> direction_values {A : Type u} [CommRing A] [Algebra k A]</span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span>    {K : Type v} [Field K] [Algebra k K] (ρ : A →ₐ[k] K)</span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span>    (x : Fin (m+1) → A) (b : Fin (m+1) → K) (G : MvPolynomial (Fin (m+1)) k) :</span></span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a><span>    (∑ t, b t * ρ (aeval x (pderiv t G))) = directional (fun t =&gt; ρ (x t)) b G := <span class="keyword">by</span></span></span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a><span>  <span class="keyword">simp</span> only [directional,comp_aeval_apply]</span></span>
+<span class="line" id="L91"><a class="ln" href="#L91">91</a><span></span></span>
+<span class="line" id="L92"><a class="ln" href="#L92">92</a><span>section Geometry</span></span>
+<span class="line" id="L93"><a class="ln" href="#L93">93</a><span><span class="keyword">variable</span> [IsAlgClosed k] [CharZero k] (s : Y ⟶ Spec (.of k))</span></span>
+<span class="line" id="L94"><a class="ln" href="#L94">94</a><span>    [IsProjectiveVariety k s] [Smooth s]</span></span>
+<span class="line" id="L95"><a class="ln" href="#L95">95</a><span>    (dim : topologicalKrullDim Y = 3) (v : AtVolume s dim (2 * (n : ℤ) + 8))</span></span>
+<span class="line" id="L96"><a class="ln" href="#L96">96</a><span>    (j : Y ⟶ AlgebraicGeometry.Proj (polyGrading k (n+6))) [IsClosedImmersion j]</span></span>
+<span class="line" id="L97"><a class="ln" href="#L97">97</a><span>    (comp : CompletePolarization s j) (a : Fin (n+7))</span></span>
+<span class="line" id="L98"><a class="ln" href="#L98">98</a><span></span></span>
+<span class="line" id="L99"><a class="ln" href="#L99">99</a><span>include v comp</span></span>
+<span class="line" id="L100"><a class="ln" href="#L100">100</a><span></span></span>
+<span class="line" id="L101"><a class="ln" href="#L101">101</a><span>/<span class="comment">-- On a principal open in the actual affine chart the quadrics of</span></span></span>
+<span class="line" id="L102"><a class="ln" href="#L102">102</a><span>the image and their polar equations <span class="keyword">have</span> no common nonzero direction.</span></span>
+<span class="line" id="L103"><a class="ln" href="#L103">103</a><span>The conclusion is stable under arbitrary extensions of the field. -/</span></span>
+<span class="line" id="L104"><a class="ln" href="#L104">104</a><span><span class="keyword">theorem</span> direction_open [Nonempty (subschemeChart j a)] :</span></span>
+<span class="line" id="L105"><a class="ln" href="#L105">105</a><span>    letI := chartAlgebra j a</span></span>
+<span class="line" id="L106"><a class="ln" href="#L106">106</a><span>    ∃ (F : Fin (count n) → polyGrading k (n+6) 2) (p : chart j a),</span></span>
+<span class="line" id="L107"><a class="ln" href="#L107">107</a><span>      LinearIndependent k F ∧ (∀ i, PanelG.RegularCut.equationIdeal (F i) ≤ j.ker) ∧ p ≠ 0 ∧</span></span>
+<span class="line" id="L108"><a class="ln" href="#L108">108</a><span>      ∀ (K : Type v) [Field K] [Algebra k K] (ρ : chart j a →ₐ[k] K),</span></span>
+<span class="line" id="L109"><a class="ln" href="#L109">109</a><span>        ρ p ≠ 0 → ∀ b : Fin (n+7) → K, b a = 0 →</span></span>
+<span class="line" id="L110"><a class="ln" href="#L110">110</a><span>        (∀ i, aeval b (F i).val = 0) →</span></span>
+<span class="line" id="L111"><a class="ln" href="#L111">111</a><span>        (∀ i, directional (fun t =&gt; ρ (coordRatio j a t)) b (F i).val = 0) → b = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L112"><a class="ln" href="#L112">112</a><span>  letI := chartAlgebra j a</span></span>
+<span class="line" id="L113"><a class="ln" href="#L113">113</a><span>  obtain ⟨F,ind,each,U,gen,only⟩ := quadratic_component s dim v j comp</span></span>
+<span class="line" id="L114"><a class="ln" href="#L114">114</a><span>  <span class="keyword">let</span> L (i : Fin (count n)) (t : Fin (n+7)) :=</span></span>
+<span class="line" id="L115"><a class="ln" href="#L115">115</a><span>    aeval (coordRatio j a) (pderiv t (F i).val)</span></span>
+<span class="line" id="L116"><a class="ln" href="#L116">116</a><span>  obtain ⟨p,nz,away⟩ := avoid_directions.{u,v} a (fun i =&gt; (F i).val) L</span></span>
+<span class="line" id="L117"><a class="ln" href="#L117">117</a><span>    fun K _ _ ρ inj b pivot eqs linear =&gt; <span class="keyword">by</span></span></span>
+<span class="line" id="L118"><a class="ln" href="#L118">118</a><span>      <span class="keyword">let</span> x (t : Fin (n+7)) := ρ (coordRatio j a t)</span></span>
+<span class="line" id="L119"><a class="ln" href="#L119">119</a><span>      <span class="keyword">have</span> rep : presents k (j (genericPoint Y)) x := represents_generic j a ρ inj</span></span>
+<span class="line" id="L120"><a class="ln" href="#L120">120</a><span>      <span class="keyword">have</span> first (i) := mem_imagePrime_of_equation j 2 (F i) (each i) (genericPoint Y)</span></span>
+<span class="line" id="L121"><a class="ln" href="#L121">121</a><span>      <span class="keyword">have</span> tangent (i) : directional x b (F i).val = 0 :=</span></span>
+<span class="line" id="L122"><a class="ln" href="#L122">122</a><span>        (direction_values ρ (coordRatio j a) b (F i).val).symm.trans (linear i)</span></span>
+<span class="line" id="L123"><a class="ln" href="#L123">123</a><span>      <span class="keyword">have</span> line := line_on_component x b _ _ rep F (only _ gen) first eqs tangent</span></span>
+<span class="line" id="L124"><a class="ln" href="#L124">124</a><span>      <span class="keyword">have</span> one : x a = 1 := (congrArg ρ (normalized_self j a)).trans (map_one _)</span></span>
+<span class="line" id="L125"><a class="ln" href="#L125">125</a><span>      funext t</span></span>
+<span class="line" id="L126"><a class="ln" href="#L126">126</a><span>      by_contra ne</span></span>
+<span class="line" id="L127"><a class="ln" href="#L127">127</a><span>      <span class="keyword">have</span> minor : x a * b t - x t * b a ≠ 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L128"><a class="ln" href="#L128">128</a><span>        <span class="keyword">rw</span> [one,pivot,one_mul,mul_zero,sub_zero]</span></span>
+<span class="line" id="L129"><a class="ln" href="#L129">129</a><span>        <span class="keyword">exact</span> ne</span></span>
+<span class="line" id="L130"><a class="ln" href="#L130">130</a><span>      <span class="keyword">exact</span> no_generic_line j a t s dim comp x b rep minor line</span></span>
+<span class="line" id="L131"><a class="ln" href="#L131">131</a><span>  refine ⟨F,p,ind,each,nz,?_⟩</span></span>
+<span class="line" id="L132"><a class="ln" href="#L132">132</a><span>  <span class="keyword">intro</span> K _ _ ρ hρ b pivot eqs tangent</span></span>
+<span class="line" id="L133"><a class="ln" href="#L133">133</a><span>  <span class="keyword">exact</span> away K ρ hρ b pivot eqs fun i =&gt;</span></span>
+<span class="line" id="L134"><a class="ln" href="#L134">134</a><span>    (direction_values ρ (coordRatio j a) b (F i).val).trans (tangent i)</span></span>
+<span class="line" id="L135"><a class="ln" href="#L135">135</a><span></span></span>
+<span class="line" id="L136"><a class="ln" href="#L136">136</a><span>set_option maxHeartbeats 500000 in</span></span>
+<span class="line" id="L137"><a class="ln" href="#L137">137</a><span>/<span class="comment">-- A rational centre on the given threefold, with its actual coordinate</span></span></span>
+<span class="line" id="L138"><a class="ln" href="#L138">138</a><span>values and with no common quadratic direction on the tangent space. -/</span></span>
+<span class="line" id="L139"><a class="ln" href="#L139">139</a><span><span class="keyword">theorem</span> tangent_centre :</span></span>
+<span class="line" id="L140"><a class="ln" href="#L140">140</a><span>    ∃ (F : Fin (count n) → polyGrading k (n+6) 2)</span></span>
+<span class="line" id="L141"><a class="ln" href="#L141">141</a><span>      (y : Spec (.of k) ⟶ Y) (inside : ⊤ ≤ y ⁻¹ᵁ subschemeChart j a) (x : Fin (n+7) → k),</span></span>
+<span class="line" id="L142"><a class="ln" href="#L142">142</a><span>      LinearIndependent k F ∧ (∀ i, PanelG.RegularCut.equationIdeal (F i) ≤ j.ker) ∧</span></span>
+<span class="line" id="L143"><a class="ln" href="#L143">143</a><span>      y ≫ s = 𝟙 _ ∧</span></span>
+<span class="line" id="L144"><a class="ln" href="#L144">144</a><span>      (∀ t, (y.appLE (subschemeChart j a) ⊤ inside ≫ (Scheme.ΓSpecIso (.of k)).hom).hom</span></span>
+<span class="line" id="L145"><a class="ln" href="#L145">145</a><span>        (coordRatio j a t) = x t) ∧</span></span>
+<span class="line" id="L146"><a class="ln" href="#L146">146</a><span>      x a = 1 ∧</span></span>
+<span class="line" id="L147"><a class="ln" href="#L147">147</a><span>      (∀ d, ∀ G : polyGrading k (n+6) d, PanelG.RegularCut.equationIdeal G ≤ j.ker →</span></span>
+<span class="line" id="L148"><a class="ln" href="#L148">148</a><span>        aeval x G.val = 0) ∧</span></span>
+<span class="line" id="L149"><a class="ln" href="#L149">149</a><span>      ∀ (K : Type v) [Field K] [Algebra k K] (b : Fin (n+7) → K), b a = 0 →</span></span>
+<span class="line" id="L150"><a class="ln" href="#L150">150</a><span>        (∀ i, aeval b (F i).val = 0) →</span></span>
+<span class="line" id="L151"><a class="ln" href="#L151">151</a><span>        (∀ i, directional (fun t =&gt; algebraMap k K (x t)) b (F i).val = 0) → b = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L152"><a class="ln" href="#L152">152</a><span>  letI : Nonempty (subschemeChart j a) := ⟨⟨_,chart_contains_generic j a s comp⟩⟩</span></span>
+<span class="line" id="L153"><a class="ln" href="#L153">153</a><span>  letI := chartAlgebra j a</span></span>
+<span class="line" id="L154"><a class="ln" href="#L154">154</a><span>  letI : Algebra.FiniteType k (chart j a) := chart_finite j a</span></span>
+<span class="line" id="L155"><a class="ln" href="#L155">155</a><span>  obtain ⟨F,p,ind,each,nz,away⟩ := direction_open.{u,v} s dim v j comp a</span></span>
+<span class="line" id="L156"><a class="ln" href="#L156">156</a><span>  obtain ⟨ρ,hρ⟩ := rational_away k p nz</span></span>
+<span class="line" id="L157"><a class="ln" href="#L157">157</a><span>  obtain ⟨y,inside,overk,acts⟩ := realize_chart j a ρ</span></span>
+<span class="line" id="L158"><a class="ln" href="#L158">158</a><span>  <span class="keyword">let</span> x (t : Fin (n+7)) := ρ (coordRatio j a t)</span></span>
+<span class="line" id="L159"><a class="ln" href="#L159">159</a><span>  refine ⟨F,y,inside,x,ind,each,?_,?_,?_,?_,?_⟩</span></span>
+<span class="line" id="L160"><a class="ln" href="#L160">160</a><span>  · <span class="keyword">rw</span> [← comp.1]</span></span>
+<span class="line" id="L161"><a class="ln" href="#L161">161</a><span>    <span class="keyword">exact</span> overk</span></span>
+<span class="line" id="L162"><a class="ln" href="#L162">162</a><span>  · <span class="keyword">intro</span> t</span></span>
+<span class="line" id="L163"><a class="ln" href="#L163">163</a><span>    <span class="keyword">exact</span> DFunLike.congr_fun acts (coordRatio j a t)</span></span>
+<span class="line" id="L164"><a class="ln" href="#L164">164</a><span>  · <span class="keyword">exact</span> (congrArg ρ (normalized_self j a)).trans (map_one _)</span></span>
+<span class="line" id="L165"><a class="ln" href="#L165">165</a><span>  · <span class="keyword">intro</span> d G h</span></span>
+<span class="line" id="L166"><a class="ln" href="#L166">166</a><span>    <span class="keyword">let</span> P (e : ℕ) : Prop := ∀ T : polyGrading k (n+6) e,</span></span>
+<span class="line" id="L167"><a class="ln" href="#L167">167</a><span>      PanelG.RegularCut.equationIdeal T ≤ j.ker → ∀ y : Y, T.val ∈ (j y).asHomogeneousIdeal</span></span>
+<span class="line" id="L168"><a class="ln" href="#L168">168</a><span>    <span class="keyword">have</span> mem : P d := Eq.mp (congrArg P (Nat.mul_one d))</span></span>
+<span class="line" id="L169"><a class="ln" href="#L169">169</a><span>      (show P (d * 1) from mem_imagePrime_of_equation j d)</span></span>
+<span class="line" id="L170"><a class="ln" href="#L170">170</a><span>    <span class="keyword">have</span> zero := (normalized_zero_iff j a d G).mpr (mem G h (genericPoint Y))</span></span>
+<span class="line" id="L171"><a class="ln" href="#L171">171</a><span>    <span class="keyword">exact</span> (comp_aeval_apply (coordRatio j a) ρ G.val).symm.trans</span></span>
+<span class="line" id="L172"><a class="ln" href="#L172">172</a><span>      ((congrArg ρ ((evaluate_ratios j a G.val).trans zero)).trans (map_zero _))</span></span>
+<span class="line" id="L173"><a class="ln" href="#L173">173</a><span>  · <span class="keyword">intro</span> K _ _ b pivot eqs tangent</span></span>
+<span class="line" id="L174"><a class="ln" href="#L174">174</a><span>    <span class="keyword">let</span> τ : chart j a →ₐ[k] K := (Algebra.ofId k K).comp ρ</span></span>
+<span class="line" id="L175"><a class="ln" href="#L175">175</a><span>    <span class="keyword">have</span> nz&#x27; : τ p ≠ 0 := fun h =&gt; hρ ((map_eq_zero_iff (algebraMap k K) (algebraMap k K).injective).mp h)</span></span>
+<span class="line" id="L176"><a class="ln" href="#L176">176</a><span>    <span class="keyword">exact</span> away K τ nz&#x27; b pivot eqs tangent</span></span>
+<span class="line" id="L177"><a class="ln" href="#L177">177</a><span></span></span>
+<span class="line" id="L178"><a class="ln" href="#L178">178</a><span><span class="keyword">end</span> Geometry</span></span>
+<span class="line" id="L179"><a class="ln" href="#L179">179</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L180"><a class="ln" href="#L180">180</a><span><span class="keyword">end</span> FanoThreefolds.PanelE.GenusBound.GenericLine</span></span></code></pre></main></body></html>

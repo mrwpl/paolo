@@ -1,0 +1,275 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FanoThreefolds/NativeGenusBoundConicDeterminant.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/FanoThreefolds/NativeGenusBoundConicDeterminant.lean">Raw source</a></p><h1>FanoThreefolds/NativeGenusBoundConicDeterminant.lean</h1><p class="checkpoint">Accepted checkpoint 96384b0a9082875af1b5d9de50e4461b1eddc78a</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> FanoThreefolds.NativeGenusBoundConicAtlas</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span><span class="keyword">import</span> FanoThreefolds.NativeGenusBoundConicDirections</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span><span class="keyword">import</span> FanoThreefolds.NativeGenusBoundMovingConic</span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span><span class="keyword">import</span> Mathlib.Tactic.LinearCombination</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span></span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span>/-! A rank-three quadratic parametrization through the generic point of</span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span>an anticanonically embedded threefold cannot <span class="keyword">have</span> its second marked point</span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span>in a locus of dimension at most one. -/</span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span></span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory TopologicalSpace</span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span><span class="keyword">open</span> Stacks.ProjectiveChart</span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span><span class="keyword">open</span> Stacks.AlgebraicGeometry.ProjPolyChart (polyGrading projToSpecCoeff)</span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span><span class="keyword">open</span> FanoThreefolds.PanelE.PointProjAtlas</span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span></span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span>universe u</span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelE.GenusBound.GenericConic</span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span><span class="keyword">open</span> GenericLine Conic Projection LowGenus</span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span>attribute [local <span class="keyword">instance</span>] MvPolynomial.gradedAlgebra MvPolynomial.weightedGradedAlgebra</span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span>set_option backward.isDefEq.respectTransparency false</span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span>set_option backward.isDefEq.respectTransparency.types false</span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span></span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span><span class="keyword">noncomputable</span> section</span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span><span class="keyword">variable</span> {k K : Type u} [Field k] [Field K] [Algebra k K]</span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span>    {n : ℕ} {Y : Scheme.{u}} {a : Fin (n+1)} {x y z : Fin (n+1) → K}</span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span></span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span>section Parameters</span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span><span class="keyword">open</span> Polynomial</span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span></span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span><span class="keyword">def</span> values (T : lineField K) (x y z : Fin (n+1) → K) (i : Fin (n+1)) : lineField K :=</span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span>  aeval T (binary x y z i)</span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span></span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span>private <span class="keyword">theorem</span> origin (T : lineField K) (x y z : Fin (n+1) → K) (i : Fin (n+1)) :</span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span>    Value T 0 (values T x y z i) (x i) := <span class="keyword">by</span></span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span>  <span class="keyword">have</span> q : aeval (0 : K) (binary x y z i) = x i := <span class="keyword">by</span> <span class="keyword">simp</span> [binary]</span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span>  simpa only [values,q] using Value.poly T (0 : K) (binary x y z i)</span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span></span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span>private <span class="keyword">theorem</span> reversed (T : lineField K) (nz : T ≠ 0)</span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span>    (x y z : Fin (n+1) → K) (i : Fin (n+1)) :</span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span>    values T x y z i = T^2 * values T⁻¹ z y x i := <span class="keyword">by</span></span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>  <span class="keyword">simp</span> only [values,binary,map_add,map_mul,map_pow,aeval_C,aeval_X]</span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>  field_simp</span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span>  &lt;;&gt; ring</span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span></span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span><span class="keyword">theorem</span> no_common_root (xa : x a = 1) (rank : ∃ i l, minor a i l x y z ≠ 0) (t : K) :</span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span>    ∃ b, aeval t (binary x y z b) ≠ 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span>  by_contra! all</span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span>  obtain ⟨i,l,nz⟩ := rank</span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span>  <span class="keyword">have</span> h (b) : x b + t * y b + t^2 * z b = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span>    <span class="keyword">have</span> e := all b</span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span>    <span class="keyword">simp</span> only [binary,map_add,map_mul,aeval_C,aeval_X,map_pow] at e</span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span>    <span class="keyword">exact</span> e</span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span>  <span class="keyword">have</span> nt : t ≠ 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span>    <span class="keyword">intro</span> eq</span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span>    <span class="keyword">have</span> e := h a</span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span>    <span class="keyword">simp</span> [eq,xa] at e</span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span>  <span class="keyword">apply</span> mul_ne_zero nt nz</span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span>  unfold minor</span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span>  <span class="keyword">have</span> m : 1 + t * y a + t^2 * z a = 0 := <span class="keyword">by</span> <span class="keyword">rw</span> [← xa]; <span class="keyword">exact</span> h a</span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span>  linear_combination (z l-z a*x l) * (h i) - (z i-z a*x i) * (h l) +</span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span>    (x l*(z i-z a*x i) - x i*(z l-z a*x l)) * m</span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span></span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span><span class="keyword">theorem</span> nonzero_last (rank : ∃ i l, minor a i l x y z ≠ 0) : ∃ b, z b ≠ 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span>  by_contra! all</span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span>  obtain ⟨i,l,nz⟩ := rank</span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span>  <span class="keyword">exact</span> nz (<span class="keyword">by</span> <span class="keyword">simp</span> [minor,all])</span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span></span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span>private <span class="keyword">theorem</span> slope (rank : ∃ i l, minor a i l x y z ≠ 0) :</span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span>    ∃ i, y i - x i * y a ≠ 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span>  by_contra! all</span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span>  obtain ⟨i,l,nz⟩ := rank</span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span>  <span class="keyword">apply</span> nz</span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span>  <span class="keyword">rw</span> [minor,mul_comm (y a) (x i),mul_comm (y a) (x l),all,all,zero_mul,zero_mul,sub_zero]</span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span></span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span>private <span class="keyword">theorem</span> slope_value {T : lineField K} (tr : Transcendental K T)</span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span>    (xa : x a = 1) (i : Fin (n+1)) (z : Fin (n+1) → K)</span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span>    (d : Derivation k (lineField K) (lineField K))</span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span>    (v : ∀ p : K[X], d (aeval T p) = aeval T (vertical k p)) :</span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span>    Value T 0 (d (values T x y z i / values T x y z a)) (y i - x i * y a) := <span class="keyword">by</span></span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span>  <span class="keyword">let</span> p := values T x y z</span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span>  <span class="keyword">have</span> original (r) : Value T 0 (p r) (x r) := origin T x y z r</span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span>  <span class="keyword">have</span> mark : Value T (0 : K) (p a) (1 : K) := xa ▸ original a</span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span>  <span class="keyword">have</span> live := mark.ne_zero tr one_ne_zero</span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span>  <span class="keyword">have</span> deriv (r) : Value T 0 (d (p r)) (y r) := <span class="keyword">by</span></span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span>    <span class="keyword">have</span> h : aeval (0 : K) (vertical k (binary x y z r)) = y r := <span class="keyword">by</span></span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span>      <span class="keyword">simp</span> [binary,pow_two,smul_eq_mul]</span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span>    change Value T 0 (d (aeval T (binary x y z r))) (y r)</span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span>    <span class="keyword">rw</span> [v]</span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span>    simpa only [h] using Value.poly T 0 (vertical k (binary x y z r))</span></span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a><span>  <span class="keyword">let</span> r := p i / p a</span></span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a><span>  <span class="keyword">have</span> val : Value T 0 r (x i) := <span class="keyword">by</span> simpa only [r,div_one] using (original i).div mark tr one_ne_zero</span></span>
+<span class="line" id="L91"><a class="ln" href="#L91">91</a><span>  <span class="keyword">have</span> eq : d (p i) = r * d (p a) + p a * d r := <span class="keyword">by</span></span></span>
+<span class="line" id="L92"><a class="ln" href="#L92">92</a><span>    <span class="keyword">have</span> h := d.leibniz r (p a)</span></span>
+<span class="line" id="L93"><a class="ln" href="#L93">93</a><span>    <span class="keyword">rw</span> [show r * p a = p i from div_mul_cancel₀ _ live,smul_eq_mul,smul_eq_mul] at h</span></span>
+<span class="line" id="L94"><a class="ln" href="#L94">94</a><span>    <span class="keyword">exact</span> h</span></span>
+<span class="line" id="L95"><a class="ln" href="#L95">95</a><span>  <span class="keyword">have</span> h := ((deriv i).sub (val.mul (deriv a))).div mark tr one_ne_zero</span></span>
+<span class="line" id="L96"><a class="ln" href="#L96">96</a><span>  <span class="keyword">rw</span> [eq,add_sub_cancel_left,mul_comm,mul_div_cancel_right₀ _ live,div_one] at h</span></span>
+<span class="line" id="L97"><a class="ln" href="#L97">97</a><span>  <span class="keyword">exact</span> h</span></span>
+<span class="line" id="L98"><a class="ln" href="#L98">98</a><span></span></span>
+<span class="line" id="L99"><a class="ln" href="#L99">99</a><span><span class="keyword">end</span> Parameters</span></span>
+<span class="line" id="L100"><a class="ln" href="#L100">100</a><span></span></span>
+<span class="line" id="L101"><a class="ln" href="#L101">101</a><span><span class="keyword">variable</span> (j : Y ⟶ AlgebraicGeometry.Proj (polyGrading k n)) [IsClosedImmersion j]</span></span>
+<span class="line" id="L102"><a class="ln" href="#L102">102</a><span></span></span>
+<span class="line" id="L103"><a class="ln" href="#L103">103</a><span>private <span class="keyword">theorem</span> fraction_specialization (a : Fin (n+1)) (T : lineField K) (tr : Transcendental K T)</span></span>
+<span class="line" id="L104"><a class="ln" href="#L104">104</a><span>    (t : K) (w : Fin (n+1) → lineField K) (c : Fin (n+1) → K)</span></span>
+<span class="line" id="L105"><a class="ln" href="#L105">105</a><span>    (each : ∀ i, Value T t (w i) (c i)) (nz : c a ≠ 0) :</span></span>
+<span class="line" id="L106"><a class="ln" href="#L106">106</a><span>    letI := chartAlgebra j a</span></span>
+<span class="line" id="L107"><a class="ln" href="#L107">107</a><span>    ∀ τ : chart j a →ₐ[k] lineField K, (∀ i, τ (coordRatio j a i) = w i / w a) →</span></span>
+<span class="line" id="L108"><a class="ln" href="#L108">108</a><span>      ∃ ψ : chart j a →ₐ[k] K, (∀ i, ψ (coordRatio j a i) = c i / c a) ∧</span></span>
+<span class="line" id="L109"><a class="ln" href="#L109">109</a><span>        ∀ r, Value T t (τ r) (ψ r) := <span class="keyword">by</span></span></span>
+<span class="line" id="L110"><a class="ln" href="#L110">110</a><span>  letI := chartAlgebra j a</span></span>
+<span class="line" id="L111"><a class="ln" href="#L111">111</a><span>  <span class="keyword">intro</span> τ acts</span></span>
+<span class="line" id="L112"><a class="ln" href="#L112">112</a><span>  <span class="keyword">have</span> val (i) : Value T t (τ (coordRatio j a i)) (c i / c a) := <span class="keyword">by</span></span></span>
+<span class="line" id="L113"><a class="ln" href="#L113">113</a><span>    <span class="keyword">rw</span> [acts]</span></span>
+<span class="line" id="L114"><a class="ln" href="#L114">114</a><span>    <span class="keyword">exact</span> (each i).div (each a) tr nz</span></span>
+<span class="line" id="L115"><a class="ln" href="#L115">115</a><span>  obtain ⟨ψ,spec⟩ := chart_specialization j a T tr t τ (fun i =&gt; ⟨_,val i⟩)</span></span>
+<span class="line" id="L116"><a class="ln" href="#L116">116</a><span>  <span class="keyword">exact</span> ⟨ψ,fun i =&gt; (spec _).unique (val i) tr,spec⟩</span></span>
+<span class="line" id="L117"><a class="ln" href="#L117">117</a><span></span></span>
+<span class="line" id="L118"><a class="ln" href="#L118">118</a><span><span class="keyword">open</span> MvPolynomial in</span></span>
+<span class="line" id="L119"><a class="ln" href="#L119">119</a><span>set_option maxHeartbeats 450000 in</span></span>
+<span class="line" id="L120"><a class="ln" href="#L120">120</a><span>private <span class="keyword">theorem</span> conic_map [IsIntegral Y]</span></span>
+<span class="line" id="L121"><a class="ln" href="#L121">121</a><span>    (a : Fin (n+1)) [Nonempty (subschemeChart j a)] (x y z : Fin (n+1) → K)</span></span>
+<span class="line" id="L122"><a class="ln" href="#L122">122</a><span>    (T : lineField K) (onY : LiesOn (equations j) x y z)</span></span>
+<span class="line" id="L123"><a class="ln" href="#L123">123</a><span>    (nz : values T x y z a ≠ 0) :</span></span>
+<span class="line" id="L124"><a class="ln" href="#L124">124</a><span>    letI := chartAlgebra j a</span></span>
+<span class="line" id="L125"><a class="ln" href="#L125">125</a><span>    ∃ τ : chart j a →ₐ[k] lineField K, ∀ i,</span></span>
+<span class="line" id="L126"><a class="ln" href="#L126">126</a><span>      τ (coordRatio j a i) = values T x y z i / values T x y z a := <span class="keyword">by</span></span></span>
+<span class="line" id="L127"><a class="ln" href="#L127">127</a><span>  letI := chartAlgebra j a</span></span>
+<span class="line" id="L128"><a class="ln" href="#L128">128</a><span>  <span class="keyword">let</span> p := values T x y z</span></span>
+<span class="line" id="L129"><a class="ln" href="#L129">129</a><span>  <span class="keyword">let</span> w := fun i =&gt; (p a)⁻¹ * p i</span></span>
+<span class="line" id="L130"><a class="ln" href="#L130">130</a><span>  <span class="keyword">have</span> eqs (G) (mem : G ∈ (j (genericPoint Y)).asHomogeneousIdeal.toIdeal) : aeval w G = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L131"><a class="ln" href="#L131">131</a><span>    <span class="keyword">rw</span> [← sum_homogeneousComponent G,map_sum]</span></span>
+<span class="line" id="L132"><a class="ln" href="#L132">132</a><span>    <span class="keyword">apply</span> Finset.sum_eq_zero</span></span>
+<span class="line" id="L133"><a class="ln" href="#L133">133</a><span>    <span class="keyword">intro</span> d _</span></span>
+<span class="line" id="L134"><a class="ln" href="#L134">134</a><span>    <span class="keyword">let</span> H : polyGrading k n d := ⟨homogeneousComponent d G,homogeneousComponent_mem d G⟩</span></span>
+<span class="line" id="L135"><a class="ln" href="#L135">135</a><span>    <span class="keyword">have</span> van : H.val ∈ (j (genericPoint Y)).asHomogeneousIdeal :=</span></span>
+<span class="line" id="L136"><a class="ln" href="#L136">136</a><span>      homogeneousComponent_mem_of_mem (j (genericPoint Y)).asHomogeneousIdeal.isHomogeneous mem d</span></span>
+<span class="line" id="L137"><a class="ln" href="#L137">137</a><span>    <span class="keyword">let</span> f := (Polynomial.aeval T : Polynomial K →ₐ[K] lineField K).restrictScalars k</span></span>
+<span class="line" id="L138"><a class="ln" href="#L138">138</a><span>    <span class="keyword">have</span> hit : aeval p H.val = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L139"><a class="ln" href="#L139">139</a><span>      <span class="keyword">have</span> eq := comp_aeval_apply (binary x y z) f H.val</span></span>
+<span class="line" id="L140"><a class="ln" href="#L140">140</a><span>      <span class="keyword">rw</span> [onY _ (equation_mem j H (equation_of_generic j _ H van)),map_zero] at eq</span></span>
+<span class="line" id="L141"><a class="ln" href="#L141">141</a><span>      <span class="keyword">exact</span> eq.symm</span></span>
+<span class="line" id="L142"><a class="ln" href="#L142">142</a><span>    change aeval w H.val = 0</span></span>
+<span class="line" id="L143"><a class="ln" href="#L143">143</a><span>    <span class="keyword">exact</span> (Stacks.AlgebraicGeometry.PolyChart.eval₂_mul_left_of_isHomogeneous</span></span>
+<span class="line" id="L144"><a class="ln" href="#L144">144</a><span>      (algebraMap k (lineField K)) p (p a)⁻¹ H.property).trans</span></span>
+<span class="line" id="L145"><a class="ln" href="#L145">145</a><span>        ((congrArg ((p a)⁻¹^d * ·) hit).trans (mul_zero _))</span></span>
+<span class="line" id="L146"><a class="ln" href="#L146">146</a><span>  obtain ⟨φ,eq⟩ := chart_evaluation j a w (inv_mul_cancel₀ nz) eqs</span></span>
+<span class="line" id="L147"><a class="ln" href="#L147">147</a><span>  <span class="keyword">let</span> τ : chart j a →ₐ[k] lineField K := {</span></span>
+<span class="line" id="L148"><a class="ln" href="#L148">148</a><span>    φ with</span></span>
+<span class="line" id="L149"><a class="ln" href="#L149">149</a><span>    commutes&#x27; := fun c =&gt; (congrArg φ (normalized_C j a c)).symm.trans</span></span>
+<span class="line" id="L150"><a class="ln" href="#L150">150</a><span>      ((eq _).trans (aeval_C w c)) }</span></span>
+<span class="line" id="L151"><a class="ln" href="#L151">151</a><span>  refine ⟨τ,fun i =&gt; ?_⟩</span></span>
+<span class="line" id="L152"><a class="ln" href="#L152">152</a><span>  <span class="keyword">exact</span> ((eq (X i)).trans (aeval_X _ i)).trans (<span class="keyword">by</span> <span class="keyword">rw</span> [div_eq_mul_inv,mul_comm])</span></span>
+<span class="line" id="L153"><a class="ln" href="#L153">153</a><span></span></span>
+<span class="line" id="L154"><a class="ln" href="#L154">154</a><span>private <span class="keyword">theorem</span> start_values (a : Fin (n+1)) (x y z : Fin (n+1) → K) (xa : x a = 1)</span></span>
+<span class="line" id="L155"><a class="ln" href="#L155">155</a><span>    (T : lineField K) (tr : Transcendental K T) :</span></span>
+<span class="line" id="L156"><a class="ln" href="#L156">156</a><span>    letI := chartAlgebra j a</span></span>
+<span class="line" id="L157"><a class="ln" href="#L157">157</a><span>    ∀ (ρ : chart j a →ₐ[k] K) (τ : chart j a →ₐ[k] lineField K),</span></span>
+<span class="line" id="L158"><a class="ln" href="#L158">158</a><span>      (∀ i, ρ (coordRatio j a i) = x i) →</span></span>
+<span class="line" id="L159"><a class="ln" href="#L159">159</a><span>      (∀ i, τ (coordRatio j a i) = values T x y z i / values T x y z a) →</span></span>
+<span class="line" id="L160"><a class="ln" href="#L160">160</a><span>      ∀ r, Value T 0 (τ r) (ρ r) := <span class="keyword">by</span></span></span>
+<span class="line" id="L161"><a class="ln" href="#L161">161</a><span>  letI := chartAlgebra j a</span></span>
+<span class="line" id="L162"><a class="ln" href="#L162">162</a><span>  <span class="keyword">intro</span> ρ τ acts ratios r</span></span>
+<span class="line" id="L163"><a class="ln" href="#L163">163</a><span>  obtain ⟨ψ,eq,spec⟩ := fraction_specialization j a T tr 0 (values T x y z) x</span></span>
+<span class="line" id="L164"><a class="ln" href="#L164">164</a><span>    (origin T x y z) (<span class="keyword">by</span> <span class="keyword">rw</span> [xa]; <span class="keyword">exact</span> one_ne_zero) τ ratios</span></span>
+<span class="line" id="L165"><a class="ln" href="#L165">165</a><span>  <span class="keyword">have</span> same : ψ.toRingHom = ρ.toRingHom := <span class="keyword">by</span></span></span>
+<span class="line" id="L166"><a class="ln" href="#L166">166</a><span>    <span class="keyword">apply</span> chart_ext j a</span></span>
+<span class="line" id="L167"><a class="ln" href="#L167">167</a><span>    · <span class="keyword">intro</span> c</span></span>
+<span class="line" id="L168"><a class="ln" href="#L168">168</a><span>      <span class="keyword">rw</span> [normalized_C]</span></span>
+<span class="line" id="L169"><a class="ln" href="#L169">169</a><span>      <span class="keyword">exact</span> (ψ.commutes c).trans (ρ.commutes c).symm</span></span>
+<span class="line" id="L170"><a class="ln" href="#L170">170</a><span>    · <span class="keyword">intro</span> i</span></span>
+<span class="line" id="L171"><a class="ln" href="#L171">171</a><span>      change ψ (coordRatio j a i) = ρ (coordRatio j a i)</span></span>
+<span class="line" id="L172"><a class="ln" href="#L172">172</a><span>      <span class="keyword">rw</span> [eq,acts,xa,div_one]</span></span>
+<span class="line" id="L173"><a class="ln" href="#L173">173</a><span>  <span class="keyword">have</span> e : ψ r = ρ r := RingHom.congr_fun same r</span></span>
+<span class="line" id="L174"><a class="ln" href="#L174">174</a><span>  <span class="keyword">rw</span> [← e]</span></span>
+<span class="line" id="L175"><a class="ln" href="#L175">175</a><span>  <span class="keyword">exact</span> spec r</span></span>
+<span class="line" id="L176"><a class="ln" href="#L176">176</a><span></span></span>
+<span class="line" id="L177"><a class="ln" href="#L177">177</a><span><span class="keyword">variable</span> {D E : Derivation k K K} {δ : Fin 3 → Derivation k (lineField K) (lineField K)}</span></span>
+<span class="line" id="L178"><a class="ln" href="#L178">178</a><span>  {T P : lineField K}</span></span>
+<span class="line" id="L179"><a class="ln" href="#L179">179</a><span></span></span>
+<span class="line" id="L180"><a class="ln" href="#L180">180</a><span>private <span class="keyword">theorem</span> finite_regular (tr : Transcendental K T) (ops : ChartDerivatives T D E δ)</span></span>
+<span class="line" id="L181"><a class="ln" href="#L181">181</a><span>    (xa : x a = 1) (rank : ∃ i l, minor a i l x y z ≠ 0)</span></span>
+<span class="line" id="L182"><a class="ln" href="#L182">182</a><span>    (atlas : HasCoefficient j (values T x y z) δ P) (t : K) : ∃ c, Value T t P c := <span class="keyword">by</span></span></span>
+<span class="line" id="L183"><a class="ln" href="#L183">183</a><span>  <span class="keyword">let</span> v := fun i =&gt; Polynomial.aeval t (binary x y z i)</span></span>
+<span class="line" id="L184"><a class="ln" href="#L184">184</a><span>  <span class="keyword">have</span> h (i) : Value T t (values T x y z i) (v i) := Value.poly _ _ _</span></span>
+<span class="line" id="L185"><a class="ln" href="#L185">185</a><span>  obtain ⟨b,nz⟩ := no_common_root xa rank t</span></span>
+<span class="line" id="L186"><a class="ln" href="#L186">186</a><span>  letI := chartAlgebra j b</span></span>
+<span class="line" id="L187"><a class="ln" href="#L187">187</a><span>  obtain ⟨τ,F,p,ratios,hf,hp,eq⟩ := atlas b ((h b).ne_zero tr nz)</span></span>
+<span class="line" id="L188"><a class="ln" href="#L188">188</a><span>  obtain ⟨ψ,_,spec⟩ := fraction_specialization j b T tr t (values T x y z) v h nz τ ratios</span></span>
+<span class="line" id="L189"><a class="ln" href="#L189">189</a><span>  obtain ⟨c,hc⟩ := hp.regular hf.2 tr ops t ψ spec</span></span>
+<span class="line" id="L190"><a class="ln" href="#L190">190</a><span>  <span class="keyword">rw</span> [eq]</span></span>
+<span class="line" id="L191"><a class="ln" href="#L191">191</a><span>  <span class="keyword">exact</span> ⟨_,(h b).mul hc⟩</span></span>
+<span class="line" id="L192"><a class="ln" href="#L192">192</a><span></span></span>
+<span class="line" id="L193"><a class="ln" href="#L193">193</a><span>/<span class="comment">-- The ratio substitution at infinity has the same coordinates with</span></span></span>
+<span class="line" id="L194"><a class="ln" href="#L194">194</a><span>the first and last columns interchanged. The Jacobian changes <span class="keyword">by</span> the</span></span>
+<span class="line" id="L195"><a class="ln" href="#L195">195</a><span>inverse factor, up to sign. -/</span></span>
+<span class="line" id="L196"><a class="ln" href="#L196">196</a><span>private <span class="keyword">theorem</span> end_dimension [IsAlgClosed K] [CharZero k]</span></span>
+<span class="line" id="L197"><a class="ln" href="#L197">197</a><span>    (tr : Transcendental K T)</span></span>
+<span class="line" id="L198"><a class="ln" href="#L198">198</a><span>    (ops : ChartDerivatives T D E δ)</span></span>
+<span class="line" id="L199"><a class="ln" href="#L199">199</a><span>    (rev : ChartDerivatives T⁻¹ D E (reciprocalDirections T δ))</span></span>
+<span class="line" id="L200"><a class="ln" href="#L200">200</a><span>    (xa : x a = 1) (rank : ∃ i l, minor a i l x y z ≠ 0)</span></span>
+<span class="line" id="L201"><a class="ln" href="#L201">201</a><span>    (atlas : HasCoefficient j (values T x y z) δ P) (live : P ≠ 0)</span></span>
+<span class="line" id="L202"><a class="ln" href="#L202">202</a><span>    (b : Fin (n+1)) (nz : z b ≠ 0) :</span></span>
+<span class="line" id="L203"><a class="ln" href="#L203">203</a><span>    letI := chartAlgebra j b</span></span>
+<span class="line" id="L204"><a class="ln" href="#L204">204</a><span>    ∃ ψ : chart j b →ₐ[k] K, (∀ i, ψ (coordRatio j b i) = z i / z b) ∧</span></span>
+<span class="line" id="L205"><a class="ln" href="#L205">205</a><span>      1 &lt; ringKrullDim (chart j b ⧸ RingHom.ker ψ) := <span class="keyword">by</span></span></span>
+<span class="line" id="L206"><a class="ln" href="#L206">206</a><span>  letI := chartAlgebra j b</span></span>
+<span class="line" id="L207"><a class="ln" href="#L207">207</a><span>  letI : Algebra.FiniteType k (chart j b) := chart_finite j b</span></span>
+<span class="line" id="L208"><a class="ln" href="#L208">208</a><span>  <span class="keyword">have</span> ti : Transcendental K T⁻¹ := fun h =&gt; tr (IsAlgebraic.inv_iff.mp h)</span></span>
+<span class="line" id="L209"><a class="ln" href="#L209">209</a><span>  <span class="keyword">have</span> h := origin T⁻¹ z y x</span></span>
+<span class="line" id="L210"><a class="ln" href="#L210">210</a><span>  <span class="keyword">have</span> nonzero : values T x y z b ≠ 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L211"><a class="ln" href="#L211">211</a><span>    <span class="keyword">rw</span> [reversed T tr.ne_zero]</span></span>
+<span class="line" id="L212"><a class="ln" href="#L212">212</a><span>    <span class="keyword">exact</span> mul_ne_zero (pow_ne_zero _ tr.ne_zero) ((h b).ne_zero ti nz)</span></span>
+<span class="line" id="L213"><a class="ln" href="#L213">213</a><span>  obtain ⟨τ,F,p,ratios,hf,hp,eq⟩ := atlas b nonzero</span></span>
+<span class="line" id="L214"><a class="ln" href="#L214">214</a><span>  <span class="keyword">have</span> other (i) : τ (coordRatio j b i) = values T⁻¹ z y x i / values T⁻¹ z y x b := <span class="keyword">by</span></span></span>
+<span class="line" id="L215"><a class="ln" href="#L215">215</a><span>    <span class="keyword">rw</span> [ratios,reversed T tr.ne_zero x y z i,reversed T tr.ne_zero x y z b,</span></span>
+<span class="line" id="L216"><a class="ln" href="#L216">216</a><span>      mul_div_mul_left _ _ (pow_ne_zero 2 tr.ne_zero)]</span></span>
+<span class="line" id="L217"><a class="ln" href="#L217">217</a><span>  obtain ⟨ψ,coords,spec⟩ := fraction_specialization j b T⁻¹ ti 0 (values T⁻¹ z y x) z h nz τ other</span></span>
+<span class="line" id="L218"><a class="ln" href="#L218">218</a><span>  refine ⟨ψ,coords,?_⟩</span></span>
+<span class="line" id="L219"><a class="ln" href="#L219">219</a><span>  by_contra! small</span></span>
+<span class="line" id="L220"><a class="ln" href="#L220">220</a><span>  <span class="keyword">have</span> bad := (hp.reciprocal T).vanishes_at_origin hf.2 ti rev ψ spec (dependent_of_kernel ψ small)</span></span>
+<span class="line" id="L221"><a class="ln" href="#L221">221</a><span>  <span class="keyword">have</span> zero : Value T⁻¹ (0 : K) P 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L222"><a class="ln" href="#L222">222</a><span>    <span class="keyword">have</span> fact : P = -(values T⁻¹ z y x b * (-(T^2) * p)) := <span class="keyword">by</span></span></span>
+<span class="line" id="L223"><a class="ln" href="#L223">223</a><span>      <span class="keyword">rw</span> [eq,reversed T tr.ne_zero]</span></span>
+<span class="line" id="L224"><a class="ln" href="#L224">224</a><span>      ring</span></span>
+<span class="line" id="L225"><a class="ln" href="#L225">225</a><span>    <span class="keyword">rw</span> [fact]</span></span>
+<span class="line" id="L226"><a class="ln" href="#L226">226</a><span>    simpa only [mul_zero,neg_zero] using ((h b).mul bad).neg</span></span>
+<span class="line" id="L227"><a class="ln" href="#L227">227</a><span>  <span class="keyword">exact</span> live (vanishes tr (finite_regular j tr ops xa rank atlas) zero)</span></span>
+<span class="line" id="L228"><a class="ln" href="#L228">228</a><span></span></span>
+<span class="line" id="L229"><a class="ln" href="#L229">229</a><span>set_option maxHeartbeats 600000 in</span></span>
+<span class="line" id="L230"><a class="ln" href="#L230">230</a><span>/<span class="comment">-- A marked conic whose first mark is generic cannot end on a locus</span></span></span>
+<span class="line" id="L231"><a class="ln" href="#L231">231</a><span>of dimension zero or one. The coefficient field can be an arbitrary</span></span>
+<span class="line" id="L232"><a class="ln" href="#L232">232</a><span>algebraically closed extension in the same universe. -/</span></span>
+<span class="line" id="L233"><a class="ln" href="#L233">233</a><span><span class="keyword">theorem</span> endpoint_dimension [IsAlgClosed K] [CharZero k]</span></span>
+<span class="line" id="L234"><a class="ln" href="#L234">234</a><span>    (s : Y ⟶ Spec (.of k)) [vy : IsProjectiveVariety k s] [Smooth s]</span></span>
+<span class="line" id="L235"><a class="ln" href="#L235">235</a><span>    (dim : topologicalKrullDim Y = 3) (comp : CompletePolarization s j)</span></span>
+<span class="line" id="L236"><a class="ln" href="#L236">236</a><span>    (a : Fin (n+1)) (x y z : Fin (n+1) → K) (xa : x a = 1)</span></span>
+<span class="line" id="L237"><a class="ln" href="#L237">237</a><span>    (rank : ∃ i l, minor a i l x y z ≠ 0) (onY : LiesOn (equations j) x y z) :</span></span>
+<span class="line" id="L238"><a class="ln" href="#L238">238</a><span>    letI := chartAlgebra j a</span></span>
+<span class="line" id="L239"><a class="ln" href="#L239">239</a><span>    ∀ ρ : chart j a →ₐ[k] K, Function.Injective ρ → (∀ i, ρ (coordRatio j a i) = x i) →</span></span>
+<span class="line" id="L240"><a class="ln" href="#L240">240</a><span>      ∀ b : Fin (n+1), z b ≠ 0 →</span></span>
+<span class="line" id="L241"><a class="ln" href="#L241">241</a><span>      letI := chartAlgebra j b</span></span>
+<span class="line" id="L242"><a class="ln" href="#L242">242</a><span>      ∃ ψ : chart j b →ₐ[k] K, (∀ i, ψ (coordRatio j b i) = z i / z b) ∧</span></span>
+<span class="line" id="L243"><a class="ln" href="#L243">243</a><span>        1 &lt; ringKrullDim (chart j b ⧸ RingHom.ker ψ) := <span class="keyword">by</span></span></span>
+<span class="line" id="L244"><a class="ln" href="#L244">244</a><span>  letI : IsIntegral Y := vy.toIsVariety.toIsIntegral</span></span>
+<span class="line" id="L245"><a class="ln" href="#L245">245</a><span>  letI : Nonempty (subschemeChart j a) := ⟨⟨_,chart_contains_generic j a s comp⟩⟩</span></span>
+<span class="line" id="L246"><a class="ln" href="#L246">246</a><span>  letI := chartAlgebra j a</span></span>
+<span class="line" id="L247"><a class="ln" href="#L247">247</a><span>  letI : Algebra.FiniteType k (chart j a) := chart_finite j a</span></span>
+<span class="line" id="L248"><a class="ln" href="#L248">248</a><span>  <span class="keyword">intro</span> ρ inj acts b nz</span></span>
+<span class="line" id="L249"><a class="ln" href="#L249">249</a><span>  <span class="keyword">let</span> T := parameter K</span></span>
+<span class="line" id="L250"><a class="ln" href="#L250">250</a><span>  <span class="keyword">have</span> tr : Transcendental K T := transcendental_fraction K</span></span>
+<span class="line" id="L251"><a class="ln" href="#L251">251</a><span>  <span class="keyword">have</span> pivot : values T x y z a ≠ 0 :=</span></span>
+<span class="line" id="L252"><a class="ln" href="#L252">252</a><span>    (origin T x y z a).ne_zero tr (<span class="keyword">by</span> <span class="keyword">rw</span> [xa]; <span class="keyword">exact</span> one_ne_zero)</span></span>
+<span class="line" id="L253"><a class="ln" href="#L253">253</a><span>  obtain ⟨τ,ratios⟩ := conic_map j a x y z T onY pivot</span></span>
+<span class="line" id="L254"><a class="ln" href="#L254">254</a><span>  <span class="keyword">have</span> spec := start_values j a x y z xa T tr ρ τ acts ratios</span></span>
+<span class="line" id="L255"><a class="ln" href="#L255">255</a><span>  obtain ⟨i,ne⟩ := slope rank</span></span>
+<span class="line" id="L256"><a class="ln" href="#L256">256</a><span>  <span class="keyword">let</span> t := coordRatio j a i</span></span>
+<span class="line" id="L257"><a class="ln" href="#L257">257</a><span>  <span class="keyword">have</span> jet (d : Derivation k (lineField K) (lineField K))</span></span>
+<span class="line" id="L258"><a class="ln" href="#L258">258</a><span>      (h : ∀ p : Polynomial K, d (Polynomial.aeval T p) = Polynomial.aeval T (vertical k p)) :</span></span>
+<span class="line" id="L259"><a class="ln" href="#L259">259</a><span>      Value T 0 (d (τ t)) (y i - x i * y a) := <span class="keyword">by</span></span></span>
+<span class="line" id="L260"><a class="ln" href="#L260">260</a><span>    unfold t</span></span>
+<span class="line" id="L261"><a class="ln" href="#L261">261</a><span>    <span class="keyword">rw</span> [ratios]</span></span>
+<span class="line" id="L262"><a class="ln" href="#L262">262</a><span>    <span class="keyword">exact</span> slope_value tr xa i z d h</span></span>
+<span class="line" id="L263"><a class="ln" href="#L263">263</a><span>  <span class="keyword">have</span> trans : Transcendental k t := <span class="keyword">by</span></span></span>
+<span class="line" id="L264"><a class="ln" href="#L264">264</a><span>    <span class="keyword">intro</span> alg</span></span>
+<span class="line" id="L265"><a class="ln" href="#L265">265</a><span>    obtain ⟨V,v,_⟩ := chart_derivatives (0 : Derivation k K K) 0</span></span>
+<span class="line" id="L266"><a class="ln" href="#L266">266</a><span>    <span class="keyword">exact</span> (jet (V 0) v.1).ne_zero tr ne</span></span>
+<span class="line" id="L267"><a class="ln" href="#L267">267</a><span>      (algebraic_constant (algebraMap k (lineField K)).injective (V 0) (alg.algHom τ))</span></span>
+<span class="line" id="L268"><a class="ln" href="#L268">268</a><span>  obtain ⟨u,v,D,E,dt,et,du,eu,dv,ev⟩ := transverse (dimension_of_projective_chart j a dim) ρ inj t trans</span></span>
+<span class="line" id="L269"><a class="ln" href="#L269">269</a><span>  obtain ⟨δ,ops,rev⟩ := chart_derivatives D E</span></span>
+<span class="line" id="L270"><a class="ln" href="#L270">270</a><span>  obtain ⟨F,p,hp,atlas⟩ := coefficient_atlas j a s dim comp (values T x y z) pivot δ τ ratios</span></span>
+<span class="line" id="L271"><a class="ln" href="#L271">271</a><span>  <span class="keyword">have</span> live := hp.nonzero_at_mark tr ops ρ spec t u v _ ne (jet _ ops.1) dt et du eu dv ev</span></span>
+<span class="line" id="L272"><a class="ln" href="#L272">272</a><span>  <span class="keyword">exact</span> end_dimension j tr ops rev xa rank atlas (mul_ne_zero pivot live) b nz</span></span>
+<span class="line" id="L273"><a class="ln" href="#L273">273</a><span></span></span>
+<span class="line" id="L274"><a class="ln" href="#L274">274</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L275"><a class="ln" href="#L275">275</a><span><span class="keyword">end</span> FanoThreefolds.PanelE.GenusBound.GenericConic</span></span></code></pre></main></body></html>
