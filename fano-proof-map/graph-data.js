@@ -3,9 +3,9 @@ window.FANO_GRAPH = {
   "meta": {
     "title": "The rank-one Fano proof map",
     "scope": "A curated mathematical roadmap toward the 17 deformation families of smooth complex Fano threefolds with numerical Picard number one.",
-    "snapshot": "2026-12-17T10:06:43.442602+00:00 · accepted source snapshot",
-    "checkpoint": "8d5708e01db01510b4a621edf89953137322ff93",
-    "updatedAt": "2026-12-17T10:06:43.442602+00:00",
+    "snapshot": "2026-12-17T20:10:08.782590+00:00 · accepted source snapshot",
+    "checkpoint": "96384b0a9082875af1b5d9de50e4461b1eddc78a",
+    "updatedAt": "2026-12-17T20:10:08.782590+00:00",
     "fieldScope": "Final classification over ℂ. Many verified local algebraic theorems hold over algebraically closed fields of characteristic zero at arbitrary Lean universe u; the regular-pair cancellation and chart theorem hold over any field.",
     "versionPins": {
       "Lean": "v4.35.0",
@@ -54,46 +54,46 @@ window.FANO_GRAPH = {
       "Low-genus actual graded-ring presentations are verified at 917b89b. General Fano structure-sheaf vanishing is now verified without Picard-rank or index assumptions; genus bounds, higher-genus recognition and deformation certificates remain separate.",
       "The general Fano vanishing endpoint passed public-root and independently expanded checks at 7e1ccac; no fresh downloaded-source build or separately implemented kernel check is claimed."
     ],
-    "mainCheckpoint": "8d5708e01db01510b4a621edf89953137322ff93",
-    "bookPdfPages": 154,
-    "bookPdfSha256": "9a0e55628e4530c4a8c9d193e9e3153bef4780c1d8d46dffc57ce35dcda7b643",
-    "workstreamUpdatedAt": "2026-12-17T10:06:43.442602+00:00"
+    "mainCheckpoint": "96384b0a9082875af1b5d9de50e4461b1eddc78a",
+    "bookPdfPages": 157,
+    "bookPdfSha256": "8919eb356cc3917e168b513ad7bd8c2b5e01113d6535e11f7db9d17dff607d5e",
+    "workstreamUpdatedAt": "2026-12-17T20:10:08.782590+00:00"
   },
   "panels": [
     {
       "id": "A",
       "title": "Whole rank-one classification",
-      "bookPage": "136",
+      "bookPage": "139",
       "description": "Overview: every arrow runs from a supporting result toward the result it helps prove. The final goal is exactly 17 deformation families."
     },
     {
       "id": "B",
       "title": "The five index-two models",
-      "bookPage": "137",
+      "bookPage": "140",
       "description": "All 27 index-two boxes are verified: the five intrinsic recognition cases, primitive degree bound, integral Picard reduction, supplied-model invariants in degrees one through five, and the recorded existence results. The weighted-sextic and Grassmannian-section coefficient opens are actual nonempty parameter loci. Connectedness and deformation-family certificates remain separate."
     },
     {
       "id": "C",
       "title": "Degree four: intrinsic recognition",
-      "bookPage": "139",
+      "bookPage": "142",
       "description": "Completed intrinsic degree-four route: remove fixed divisors, use actual regular curves and length-two tests, embed by the complete system, and identify the full two-quadric image ideal."
     },
     {
       "id": "D",
       "title": "Degree four: supplied construction",
-      "bookPage": "140",
+      "bookPage": "143",
       "description": "Completed supplied-model route: actual Cartier cuts, geometry, adjunction, numerical and Picard invariants; an explicit smooth nonempty model exists. The first quadric may be singular. Deformation-family claims remain open."
     },
     {
       "id": "E",
       "title": "The ten index-one genera",
-      "bookPage": "141",
-      "description": "Unconditional anticanonical generation and the embedding-or-degree-two-map alternative are verified. Intrinsic recognition and full section rings in genera two through five are verified, including both genus-three presentations. The sharp intrinsic genus range is 2–10 or 12; eleven and all higher genera are excluded. Supplied-model invariants, nonempty coefficient loci and connectedness in genera 6, 7, 8, 9, 10 and 12 are separately verified, retaining ordinary and special genus-six models. Intrinsic recognition in those six higher genera remains open. Smooth polarized K3 sections are verified without a Picard-rank-one or Brill–Noether assertion."
+      "bookPage": "144",
+      "description": "Unconditional anticanonical generation and the embedding-or-degree-two-map alternative are verified. Intrinsic recognition and full section rings in genera two through five are verified, including both genus-three presentations. The sharp intrinsic genus range is 2–10 or 12; eleven and all higher genera are excluded. Supplied-model invariants, nonempty coefficient loci and connectedness in genera 6, 7, 8, 9, 10 and 12 are separately verified, retaining ordinary and special genus-six models. Intrinsic genus-eight recognition is also verified, including the full original-field Grassmannian-section ideal and complete-section comparisons. Recognition in genera 6, 7, 9, 10 and 12 remains open. Smooth polarized K3 sections are verified without a Picard-rank-one or Brill–Noether assertion."
     },
     {
       "id": "F",
       "title": "Existence, exhaustion and deformation classes",
-      "bookPage": "143",
+      "bookPage": "146",
       "description": "The actual finite-chain deformation relation, numerical deformation invariance and separation of distinct numerical labels are verified. All seventeen supplied numerical branches occur, and every pair of supplied models in the same branch is connected, including the genus-three and genus-six special presentations. Exhaustive intrinsic model recognition and the final seventeen-family certificate remain open; numerical keys alone are not a classification."
     },
     {
@@ -4476,28 +4476,30 @@ window.FANO_GRAPH = {
     {
       "id": "g8-recognition",
       "title": "g=8: recognise every Fano",
-      "statement": "Every smooth complex rank-one index-one Fano of genus 8 is isomorphic as a polarized variety to a smooth section of Gr(2,6)⊂ℙ¹⁴ by ℙ⁹.",
+      "statement": "Every intrinsic numerical-rank-one, exact-index-one genus-eight Fano has its complete anticanonical Grassmannian linear-section presentation over its original field.",
       "hypotheses": [
-        "X is a smooth projective integral threefold over an algebraically closed field k of characteristic zero.",
-        "Statements are intended at arbitrary Lean universe u unless this node explicitly restricts to ℂ.",
-        "The conventional numerical Picard number ρ(X) is one.",
-        "Pic(X)=ℤ[H], with H primitive and ample; −K_X = rH.",
-        "r=1; g=8.",
-        "X is Fano: its actual anticanonical invertible sheaf ω_X⁻¹ is ample."
+        "X is a smooth projective integral threefold over an algebraically closed field k of characteristic zero, at arbitrary Lean universe u.",
+        "The actual anticanonical invertible sheaf is ample.",
+        "The conventional numerical Picard number is one.",
+        "The greatest positive integral divisibility of the actual anticanonical Picard class is exactly one.",
+        "The anticanonical genus is eight. No embedding, supplied model or auxiliary bundle is assumed."
       ],
-      "conclusion": "Every smooth complex rank-one index-one Fano of genus 8 is isomorphic as a polarized variety to a smooth section of Gr(2,6)⊂ℙ¹⁴ by ℙ⁹.",
-      "status": "planned",
-      "origin": "unassigned",
+      "conclusion": "The complete anticanonical embedding X → P9 factors through an actual linear P9 → P14. Its full scheme ideal is the fifteen Pluecker quadrics plus five independent original-field linear forms. The hyperplane line is anticanonical; P9 sections restrict bijectively and P14 sections surject with exactly the five-form-span kernel.",
+      "status": "verified",
+      "origin": "project",
       "panels": [
         "E"
       ],
       "family": "index1",
-      "details": "Universal recognition for the numerical branch, not just construction of examples or a general member.",
-      "leanDeclarations": [],
+      "details": "Intrinsic genus-eight recognition is proved over the original algebraically closed characteristic-zero field at arbitrary universe: every smooth projective integral Fano threefold of numerical Picard number one, exact integral index one and genus eight has its complete anticanonical embedding in P9, followed by a linear P9 in P14 defined by five independent original-field forms. The entire image ideal is the fifteen literal Pluecker quadrics plus these forms, with the native Grassmannian ideal comparison. The actual pulled-back hyperplane line is anticanonical. P9 section restriction is bijective; P14 restriction is surjective with exactly the five-form-span kernel. No supplied model, Mukai bundle, K3 Picard-rank or Brill-Noether premise is used.",
+      "leanDeclarations": [
+        "FanoThreefolds.PanelE.GenusEightRecognition.genusEightRecognitionStatement_proved",
+        "FanoThreefolds.PanelE.GenusEightRecognition.genusEightRecognition_public_expanded"
+      ],
       "evidence": [
         {
-          "label": "Project source and documentation records retained locally.",
-          "kind": "source"
+          "kind": "verification",
+          "label": "Accepted at 96384b0 on 17 December 2026. Genus-eight intrinsic recognition passed all 51 source-matched ordinary task-module builds, the public-library build, named and independently expanded arbitrary-universe public audit and a separate direct Lean public audit on 17 December 2026. Both endpoint inventories and the selected expansion contain exactly propext, Classical.choice and Quot.sound. The accepted 52-source closure includes the public audit; 104 saved objects and traces were independently reviewed. All twelve pins and 150 pre-existing worktree entries were preserved. Cached pinned upstream proofs and the same Lean implementation were reused. Publication reuses this saved evidence and does not establish a fresh downloaded-release build or an independently implemented proof-kernel check."
         },
         {
           "label": "Iskovskikh–Prokhorov, Fano Varieties (1999)",
@@ -4510,12 +4512,18 @@ window.FANO_GRAPH = {
           "kind": "literature"
         }
       ],
-      "caveats": [],
-      "dependencies": [],
-      "alternativeDependencies": [
-        "mukai-route",
-        "projection-route"
-      ]
+      "caveats": [
+        "The proof constructs a point projection and reconstructs the Pfaffian equations; it proves this genus-eight case without establishing the whole possible projection route.",
+        "No general Mukai-bundle theorem or K3 Picard-rank or Brill-Noether conclusion is asserted.",
+        "This recognition result combines with separately accepted supplied-model invariants, existence and connectedness; it does not complete the seventeen-family classification."
+      ],
+      "dependencies": [
+        "genus-bound",
+        "anticanonical-map",
+        "shared",
+        "g8-construction"
+      ],
+      "alternativeDependencies": []
     },
     {
       "id": "g8-existence",
