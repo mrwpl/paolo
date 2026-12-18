@@ -56,7 +56,7 @@ window.FANO_GRAPH = {
     ],
     "mainCheckpoint": "d5227afef01ee9d976eccb6061d37e656260fa3d",
     "bookPdfPages": 161,
-    "bookPdfSha256": "e3c47134be0eec7de7fb384c43e4437b755c68fbd5efe4da664acb5a440f86bd",
+    "bookPdfSha256": "75f893792869d9675198f9cff1eba74e55e3d5bb02cd5d13d85d0d73e97bc93e",
     "workstreamUpdatedAt": "2026-12-18T18:25:55.214933+00:00"
   },
   "panels": [
