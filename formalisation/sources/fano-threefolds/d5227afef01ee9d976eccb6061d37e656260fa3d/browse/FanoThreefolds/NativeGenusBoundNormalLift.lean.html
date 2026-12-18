@@ -1,0 +1,164 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FanoThreefolds/NativeGenusBoundNormalLift.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/FanoThreefolds/NativeGenusBoundNormalLift.lean">Raw source</a></p><h1>FanoThreefolds/NativeGenusBoundNormalLift.lean</h1><p class="checkpoint">Accepted checkpoint d5227afef01ee9d976eccb6061d37e656260fa3d</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> FanoThreefolds.NativeGenusBoundNormalDerivative</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span><span class="keyword">import</span> FanoThreefolds.NativeGenusBoundBundlePencil</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span><span class="keyword">import</span> FanoThreefolds.RecognitionPairKernel</span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.ClosedImmersionTFAE.Basic</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.Conormal.QuotientFactorization</span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.ConormalComparison.IdealSheafComparison</span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.Divisors.EffectiveCartier.SumSequence</span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.FormalGeometry.CompletionFullyFaithful.Basic</span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.ModuleLimits.Invertible</span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.Modules.TensorInvertible</span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span></span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span>/-! Normal derivatives of sections vanishing on a closed subscheme.</span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span>Use a linear lift through the ideal sequence and then restrict the</span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span>lift. The sections of the resulting bundle are tested <span class="keyword">by</span> a pencil. -/</span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span></span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory CategoryTheory.Limits MonoidalCategory</span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span><span class="keyword">open</span> Stacks.ProjectiveFromSections (resT)</span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span></span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span>universe u v</span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelE.GenusBound.Ratio</span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span><span class="keyword">noncomputable</span> section</span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span></span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span>attribute [local <span class="keyword">instance</span>] recognitionDivisorInvertible</span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span>@[instance_reducible] <span class="keyword">noncomputable</span> local <span class="keyword">instance</span> normalLiftTensor (X : Scheme.{u}) :</span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span>    MonoidalCategory X.Modules :=</span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span>  Stacks.SheafOfModules.sheafTensorMonoidal X.sheaf.obj X.ringCatSheaf.property</span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span></span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span>set_option backward.isDefEq.respectTransparency false</span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span>set_option backward.isDefEq.respectTransparency.types false</span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span></span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span><span class="keyword">variable</span> {k : Type u} [Field k] {X C S : Scheme.{u}} (s : X ⟶ Spec (.of k))</span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span></span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span><span class="keyword">theorem</span> restriction_value (M : X.Modules) (i : C ⟶ X) (w : globalSectionsOverField k s M) :</span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span>    recognitionRestriction s M i w = pullbackGlobalSections i M w :=</span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span>  (pullbackGlobalSections_eq_pullbackSectionTop i M w).symm</span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span></span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span>private <span class="keyword">theorem</span> iso_vanishing {M N : X.Modules} (e : M ≅ N) (i : C ⟶ X)</span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span>    (w : Γ(M,⊤)) :</span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span>    pullbackGlobalSections i N (e.hom.app ⊤ w) = 0 ↔ pullbackGlobalSections i M w = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>  <span class="keyword">let</span> g := (Scheme.Modules.pullback i).map e.hom</span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>  letI : Mono g := inferInstanceAs (Mono ((Scheme.Modules.pullback i).mapIso e).hom)</span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span>  <span class="keyword">have</span> inj := Stacks.AlgebraicGeometry.Modules.injective_app_of_mono g ⊤</span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span>  <span class="keyword">rw</span> [pullbackGlobalSections_natural i e.hom w]</span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span>  <span class="keyword">exact</span> ⟨fun h =&gt; inj (h.trans (map_zero (g.app ⊤).hom).symm),</span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span>    fun h =&gt; (congrArg (fun x =&gt; g.app ⊤ x) h).trans (map_zero (g.app ⊤).hom)⟩</span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span></span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span>private <span class="keyword">theorem</span> lift_linear {A M : X.Modules} (i : C ⟶ X) (f : A ⟶ M)</span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span>    (h : f ≫ (Scheme.Modules.pullbackPushforwardAdjunction i).unit.app M = 0)</span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span>    (seq : (ShortComplex.mk f _ h).ShortExact)</span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span>    {W : Type v} [AddCommGroup W] [Module k W]</span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span>    (T : W →ₗ[k] globalSectionsOverField k s M)</span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span>    (van : ∀ w, pullbackGlobalSections i M (T w) = 0) :</span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span>    ∃ g : W →ₗ[k] globalSectionsOverField k s A, ∀ w, f.app ⊤ (g w) = T w := <span class="keyword">by</span></span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span>  <span class="keyword">let</span> α := (globalSectionsOverFieldMap k s f).hom</span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span>  <span class="keyword">let</span> β := (Scheme.Modules.pullbackPushforwardAdjunction i).unit.app M</span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span>  letI : Mono f := seq.mono_f</span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span>  <span class="keyword">have</span> mem (w : W) : T w ∈ LinearMap.range α := <span class="keyword">by</span></span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span>    <span class="keyword">have</span> v := van w</span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span>    <span class="keyword">rw</span> [pullbackGlobalSections_eq_unit] at v</span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span>    obtain ⟨t,ht⟩ := Stacks.AlgebraicGeometry.Modules.exists_app_eq_of_exact</span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span>      f β h seq.<span class="keyword">exact</span> ⊤ (T w) v</span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span>    <span class="keyword">exact</span> ⟨t,ht⟩</span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span>  <span class="keyword">let</span> R := T.codRestrict (LinearMap.range α) mem</span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span>  obtain ⟨q,hq⟩ := α.rangeRestrict.exists_rightInverse_of_surjective α.range_rangeRestrict</span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span>  refine ⟨q.comp R,fun w =&gt; ?_⟩</span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span>  <span class="keyword">have</span> exactR : α.rangeRestrict (q (R w)) = R w := LinearMap.ext_iff.mp hq _</span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span>  <span class="keyword">exact</span> congrArg Subtype.val exactR</span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span></span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span><span class="keyword">abbrev</span> twistedConormal (i : C ⟶ X) [IsImmersion i] (M : X.Modules) : C.Modules :=</span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span>  (show C.Modules from Stacks.Conormal.conormalSheaf i) ⊗ (Scheme.Modules.pullback i).obj M</span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span></span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span>private <span class="keyword">abbrev</span> idealMod (D : X.IdealSheafData) : X.Modules :=</span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span>  Stacks.Divisors.idealSheafOfModules D</span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span></span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span>private <span class="keyword">def</span> restrictionTwist (D : X.IdealSheafData) (M : X.Modules) :</span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span>    (Scheme.Modules.pullback D.subschemeι).obj (idealMod D ⊗ M) ≅</span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span>      twistedConormal D.subschemeι M :=</span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span>  <span class="keyword">let</span> i := D.subschemeι</span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span>  <span class="keyword">let</span> c : (Scheme.Modules.pullback i).obj (idealMod D) ≅</span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span>      (show D.subscheme.Modules from Stacks.Conormal.conormalSheaf i) :=</span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span>    Stacks.Immersion.conormalSheafSelfIso i</span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span>  Stacks.AlgebraicGeometry.ModuleLimits.pullbackTensorIso i (idealMod D) M ≪≫</span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span>    whiskerRightIso c ((Scheme.Modules.pullback i).obj M)</span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span></span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span>private <span class="keyword">theorem</span> twist_sequence (D : X.IdealSheafData) (M : X.Modules)</span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span>    [Stacks.Ample.IsInvertibleModule X M] :</span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span>    <span class="keyword">let</span> r := (Scheme.Modules.pullbackPushforwardAdjunction D.subschemeι).unit.app M</span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span>    ∃ (f : idealMod D ⊗ M ⟶ M) (h : f ≫ r = 0), (ShortComplex.mk f r h).ShortExact := <span class="keyword">by</span></span></span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a><span>  <span class="keyword">intro</span> r</span></span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a><span>  obtain ⟨h,seq⟩ := Stacks.Divisors.exists_shortExact_invertibleTwist D M</span></span>
+<span class="line" id="L91"><a class="ln" href="#L91">91</a><span>    (recognitionDivisorInvertible X M)</span></span>
+<span class="line" id="L92"><a class="ln" href="#L92">92</a><span>  <span class="keyword">exact</span> ⟨_,h,seq⟩</span></span>
+<span class="line" id="L93"><a class="ln" href="#L93">93</a><span></span></span>
+<span class="line" id="L94"><a class="ln" href="#L94">94</a><span>/<span class="comment">-- The derivative on any linear family whose sections vanish</span></span></span>
+<span class="line" id="L95"><a class="ln" href="#L95">95</a><span>on the closed subscheme. Its vanishing at a marked point forces</span></span>
+<span class="line" id="L96"><a class="ln" href="#L96">96</a><span>a zero first jet of the original section in every affine frame. -/</span></span>
+<span class="line" id="L97"><a class="ln" href="#L97">97</a><span><span class="keyword">theorem</span> normal_lift (D : X.IdealSheafData) (M : X.Modules)</span></span>
+<span class="line" id="L98"><a class="ln" href="#L98">98</a><span>    [Stacks.Ample.IsInvertibleModule X M]</span></span>
+<span class="line" id="L99"><a class="ln" href="#L99">99</a><span>    {W : Type v} [AddCommGroup W] [Module k W]</span></span>
+<span class="line" id="L100"><a class="ln" href="#L100">100</a><span>    (T : W →ₗ[k] globalSectionsOverField k s M)</span></span>
+<span class="line" id="L101"><a class="ln" href="#L101">101</a><span>    (van : ∀ w, pullbackGlobalSections D.subschemeι M (T w) = 0) :</span></span>
+<span class="line" id="L102"><a class="ln" href="#L102">102</a><span>    <span class="keyword">let</span> i := D.subschemeι</span></span>
+<span class="line" id="L103"><a class="ln" href="#L103">103</a><span>    <span class="keyword">let</span> E := twistedConormal i M</span></span>
+<span class="line" id="L104"><a class="ln" href="#L104">104</a><span>    ∃ δ : W →ₗ[k] globalSectionsOverField k (i ≫ s) E,</span></span>
+<span class="line" id="L105"><a class="ln" href="#L105">105</a><span>      ∀ {S : Scheme.{u}} (p : S ⟶ D.subscheme) [IsAffine S]</span></span>
+<span class="line" id="L106"><a class="ln" href="#L106">106</a><span>        {U : X.Opens} (_ : IsAffineOpen U) (inside : ⊤ ≤ (p ≫ i) ⁻¹ᵁ U),</span></span>
+<span class="line" id="L107"><a class="ln" href="#L107">107</a><span>        Function.Surjective ((p ≫ i).appLE U ⊤ inside).hom →</span></span>
+<span class="line" id="L108"><a class="ln" href="#L108">108</a><span>        ∀ (e : Γ(M,U) ≃ₗ[Γ(X,U)] Γ(X,U)) (w : W), pullbackGlobalSections p E (δ w) = 0 →</span></span>
+<span class="line" id="L109"><a class="ln" href="#L109">109</a><span>          e (resT U (T w)) ∈ RingHom.ker ((p ≫ i).appLE U ⊤ inside).hom ^ 2 := <span class="keyword">by</span></span></span>
+<span class="line" id="L110"><a class="ln" href="#L110">110</a><span>  <span class="keyword">intro</span> i E</span></span>
+<span class="line" id="L111"><a class="ln" href="#L111">111</a><span>  <span class="keyword">let</span> A : X.Modules := idealMod D ⊗ M</span></span>
+<span class="line" id="L112"><a class="ln" href="#L112">112</a><span>  letI : M.IsQuasicoherent := isQuasicoherent_of_isInvertible M</span></span>
+<span class="line" id="L113"><a class="ln" href="#L113">113</a><span>  letI : A.IsQuasicoherent := Scheme.Modules.isQuasicoherent_tensorObj (idealMod D) M</span></span>
+<span class="line" id="L114"><a class="ln" href="#L114">114</a><span>    (Stacks.AlgebraicGeometry.ClosedImmersionTFAE.isQuasicoherent_idealSheaf D.subschemeι)</span></span>
+<span class="line" id="L115"><a class="ln" href="#L115">115</a><span>    inferInstance</span></span>
+<span class="line" id="L116"><a class="ln" href="#L116">116</a><span>  obtain ⟨f,h,seq⟩ := twist_sequence D M</span></span>
+<span class="line" id="L117"><a class="ln" href="#L117">117</a><span>  obtain ⟨g,hg⟩ := lift_linear s i f h seq T van</span></span>
+<span class="line" id="L118"><a class="ln" href="#L118">118</a><span>  <span class="keyword">let</span> b : (Scheme.Modules.pullback i).obj A ≅ E := restrictionTwist D M</span></span>
+<span class="line" id="L119"><a class="ln" href="#L119">119</a><span>  <span class="keyword">let</span> a := (recognitionRestriction s A i).comp g</span></span>
+<span class="line" id="L120"><a class="ln" href="#L120">120</a><span>  <span class="keyword">let</span> δ := (globalSectionsOverFieldMap k (i ≫ s) b.hom).hom.comp a</span></span>
+<span class="line" id="L121"><a class="ln" href="#L121">121</a><span>  refine ⟨δ,?_⟩</span></span>
+<span class="line" id="L122"><a class="ln" href="#L122">122</a><span>  <span class="keyword">intro</span> S p aff U hU inside sur e w zero</span></span>
+<span class="line" id="L123"><a class="ln" href="#L123">123</a><span>  <span class="keyword">have</span> v := (iso_vanishing b p (a w)).mp zero</span></span>
+<span class="line" id="L124"><a class="ln" href="#L124">124</a><span>  <span class="keyword">have</span> value : pullbackGlobalSections i A (g w) = a w := (restriction_value s A i (g w)).symm</span></span>
+<span class="line" id="L125"><a class="ln" href="#L125">125</a><span>  <span class="keyword">have</span> vz := (congrArg (fun t =&gt; pullbackGlobalSections p ((Scheme.Modules.pullback i).obj A) t)</span></span>
+<span class="line" id="L126"><a class="ln" href="#L126">126</a><span>    value).trans v</span></span>
+<span class="line" id="L127"><a class="ln" href="#L127">127</a><span>  <span class="keyword">have</span> q := normalDerivative_zero i p f h hU inside sur e (g w) vz</span></span>
+<span class="line" id="L128"><a class="ln" href="#L128">128</a><span>  <span class="keyword">rw</span> [hg w] at q</span></span>
+<span class="line" id="L129"><a class="ln" href="#L129">129</a><span>  <span class="keyword">exact</span> q</span></span>
+<span class="line" id="L130"><a class="ln" href="#L130">130</a><span></span></span>
+<span class="line" id="L131"><a class="ln" href="#L131">131</a><span><span class="keyword">variable</span> {F Q E : X.Modules}</span></span>
+<span class="line" id="L132"><a class="ln" href="#L132">132</a><span></span></span>
+<span class="line" id="L133"><a class="ln" href="#L133">133</a><span>/<span class="comment">-- Multiplication by a section of Q, using the specified twist</span></span></span>
+<span class="line" id="L134"><a class="ln" href="#L134">134</a><span>comparison to place the result in the bundle E. -/</span></span>
+<span class="line" id="L135"><a class="ln" href="#L135">135</a><span><span class="keyword">def</span> bundlePencil (e : F ⊗ Q ≅ E) :</span></span>
+<span class="line" id="L136"><a class="ln" href="#L136">136</a><span>    globalSectionsOverField k s Q →ₗ[k] globalSectionsOverField k s F →ₗ[k]</span></span>
+<span class="line" id="L137"><a class="ln" href="#L137">137</a><span>      globalSectionsOverField k s E :=</span></span>
+<span class="line" id="L138"><a class="ln" href="#L138">138</a><span>  ((globalSectionsOverFieldMap k s e.hom).hom.compRight k).comp (sectionPencil s F Q)</span></span>
+<span class="line" id="L139"><a class="ln" href="#L139">139</a><span></span></span>
+<span class="line" id="L140"><a class="ln" href="#L140">140</a><span>/<span class="comment">-- For a nonzero section, division is equivalent to restriction</span></span></span>
+<span class="line" id="L141"><a class="ln" href="#L141">141</a><span>being zero. No choice of a point on the curve is needed here. -/</span></span>
+<span class="line" id="L142"><a class="ln" href="#L142">142</a><span><span class="keyword">theorem</span> bundlePencil_exact [IsIntegral X] [Stacks.Ample.IsInvertibleModule X Q]</span></span>
+<span class="line" id="L143"><a class="ln" href="#L143">143</a><span>    {n : ℕ} [SheafOfModules.IsFiniteLocallyFreeOfRank.{u,u,u} F n]</span></span>
+<span class="line" id="L144"><a class="ln" href="#L144">144</a><span>    (e : F ⊗ Q ≅ E) (a : globalSectionsOverField k s Q) (ne : a ≠ 0) :</span></span>
+<span class="line" id="L145"><a class="ln" href="#L145">145</a><span>    <span class="keyword">let</span> p := (zeroScheme X Q a).subschemeι</span></span>
+<span class="line" id="L146"><a class="ln" href="#L146">146</a><span>    Function.Injective (bundlePencil s e a) ∧</span></span>
+<span class="line" id="L147"><a class="ln" href="#L147">147</a><span>      ∀ v, v ∈ LinearMap.range (bundlePencil s e a) ↔ pullbackGlobalSections p E v = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L148"><a class="ln" href="#L148">148</a><span>  <span class="keyword">intro</span> p</span></span>
+<span class="line" id="L149"><a class="ln" href="#L149">149</a><span>  obtain ⟨inj,ker⟩ := sectionPencil_exact s F Q (n:=n) a ne</span></span>
+<span class="line" id="L150"><a class="ln" href="#L150">150</a><span>  <span class="keyword">have</span> hom := Stacks.AlgebraicGeometry.Modules.injective_app_of_mono e.hom ⊤</span></span>
+<span class="line" id="L151"><a class="ln" href="#L151">151</a><span>  refine ⟨fun _ _ h =&gt; inj (hom h),fun v =&gt; ⟨?_,?_⟩⟩</span></span>
+<span class="line" id="L152"><a class="ln" href="#L152">152</a><span>  · rintro ⟨u,rfl⟩</span></span>
+<span class="line" id="L153"><a class="ln" href="#L153">153</a><span>    <span class="keyword">exact</span> (iso_vanishing e p (sectionPencil s F Q a u)).mpr</span></span>
+<span class="line" id="L154"><a class="ln" href="#L154">154</a><span>      ((ker _).mp ⟨u,rfl⟩)</span></span>
+<span class="line" id="L155"><a class="ln" href="#L155">155</a><span>  · <span class="keyword">intro</span> hv</span></span>
+<span class="line" id="L156"><a class="ln" href="#L156">156</a><span>    <span class="keyword">let</span> w : globalSectionsOverField k s (F ⊗ Q) := e.inv.app ⊤ v</span></span>
+<span class="line" id="L157"><a class="ln" href="#L157">157</a><span>    <span class="keyword">have</span> hw : pullbackGlobalSections p (F ⊗ Q) w = 0 := (iso_vanishing e.symm p v).mpr hv</span></span>
+<span class="line" id="L158"><a class="ln" href="#L158">158</a><span>    obtain ⟨u,hu⟩ := (ker _).mpr hw</span></span>
+<span class="line" id="L159"><a class="ln" href="#L159">159</a><span>    refine ⟨u,?_⟩</span></span>
+<span class="line" id="L160"><a class="ln" href="#L160">160</a><span>    <span class="keyword">exact</span> (congrArg (fun t =&gt; e.hom.app ⊤ t) hu).trans</span></span>
+<span class="line" id="L161"><a class="ln" href="#L161">161</a><span>      (congrArg (fun f : E ⟶ E =&gt; f.app ⊤ v) e.inv_hom_id)</span></span>
+<span class="line" id="L162"><a class="ln" href="#L162">162</a><span></span></span>
+<span class="line" id="L163"><a class="ln" href="#L163">163</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L164"><a class="ln" href="#L164">164</a><span><span class="keyword">end</span> FanoThreefolds.PanelE.GenusBound.Ratio</span></span></code></pre></main></body></html>

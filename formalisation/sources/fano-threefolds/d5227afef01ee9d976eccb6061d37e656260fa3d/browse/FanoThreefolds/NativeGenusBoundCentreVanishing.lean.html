@@ -1,0 +1,149 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FanoThreefolds/NativeGenusBoundCentreVanishing.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/FanoThreefolds/NativeGenusBoundCentreVanishing.lean">Raw source</a></p><h1>FanoThreefolds/NativeGenusBoundCentreVanishing.lean</h1><p class="checkpoint">Accepted checkpoint d5227afef01ee9d976eccb6061d37e656260fa3d</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.Blowup.PointBlowupHigherDirectImage</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.Blowup.StructureSheafPushforward</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.Divisors.EffectiveCartier.UFDExtension</span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.F6Rank89.IdealSheafStalk</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.Intersection.ProperIntersections.PreimageDimension</span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.LeraySectionsCollapse.Leray</span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.AmpleDegreeCriterion.CohomologyBridge</span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span></span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span>/-! Structure sheaf cohomology under blowing up a centre with locally</span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span>free conormal of rank two. Over every local ring we <span class="keyword">have</span> a two-generator</span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span>ideal. The positive direct images vanish <span class="keyword">by</span> flat base change. -/</span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span></span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span><span class="keyword">open</span> CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace AlgebraicGeometry</span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span><span class="keyword">open</span> Stacks.Cohomology.Basis Stacks.AlgebraicGeometry.TopDegreeBaseChange</span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span><span class="keyword">open</span> Stacks.Cohomology.AffineBase Stacks.AlgebraicGeometry.SchemeHigherDirectImage</span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span></span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span>universe u</span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelE.GenusBound.Line</span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span></span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span>attribute [local <span class="keyword">instance</span>] HasDerivedCategory.standard</span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span>set_option backward.isDefEq.respectTransparency false</span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span>set_option backward.isDefEq.respectTransparency.types false</span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span></span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span><span class="keyword">variable</span> {Y C : Scheme.{u}}</span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span></span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span>private <span class="keyword">theorem</span> two_generators {R : Type u} [CommRing R] [IsNoetherianRing R] (I : Ideal R)</span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span>    (size : I.spanFinrank ≤ 2) : ∃ a b : R, I = Ideal.span {a,b} := <span class="keyword">by</span></span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span>  classical</span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span>  obtain ⟨t,card,gen⟩ := Submodule.FG.exists_span_finset_card_eq_spanFinrank</span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span>    (IsNoetherian.noetherian I)</span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span>  change Ideal.span (t : Set R) = I at gen</span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span>  rcases (show t.card = 0 ∨ t.card = 1 ∨ t.card = 2 <span class="keyword">by</span> omega) with zero | one | two</span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span>  · <span class="keyword">rw</span> [Finset.card_eq_zero.mp zero] at gen</span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span>    <span class="keyword">exact</span> ⟨0,0,<span class="keyword">by</span> simpa using gen.symm⟩</span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span>  · obtain ⟨a,rfl⟩ := Finset.card_eq_one.mp one</span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>    <span class="keyword">exact</span> ⟨a,a,<span class="keyword">by</span> simpa using gen.symm⟩</span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span>  · obtain ⟨a,b,_,rfl⟩ := Finset.card_eq_two.mp two</span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span>    <span class="keyword">exact</span> ⟨a,b,<span class="keyword">by</span> simpa using gen.symm⟩</span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span></span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>private <span class="keyword">theorem</span> stalk_generators [IsLocallyNoetherian Y] (i : C ⟶ Y) [IsClosedImmersion i]</span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>    [SheafOfModules.IsFiniteLocallyFreeOfRank.{u,u,u} (Stacks.Conormal.conormalSheaf i) 2]</span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span>    (y : Y) :</span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span>    ∃ a b : Y.presheaf.stalk y, IdealSheafData.stalk i.ker y = Ideal.span {a,b} := <span class="keyword">by</span></span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span>  by_cases hy : y ∈ (i.ker.support : Set Y)</span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span>  · <span class="keyword">have</span> eq : (i.ker.support : Set Y) = Set.range i :=</span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span>      i.support_ker.trans i.isClosedEmbedding.isClosed_range.closure_eq</span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span>    <span class="keyword">rw</span> [eq] at hy</span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span>    obtain ⟨z,rfl⟩ := hy</span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span>    <span class="keyword">rw</span> [IdealSheafData.stalk_ker_of_isClosedImmersion i z]</span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span>    <span class="keyword">exact</span> two_generators _ (spanFinrank_ker_stalkMap_le_of_conormal_rank i 2 z)</span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span>  · refine ⟨1,1,?_⟩</span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span>    <span class="keyword">rw</span> [(IdealSheafData.stalk_eq_top_iff_not_mem_support i.ker y).2 hy]</span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span>    <span class="keyword">simp</span></span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span></span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span>private <span class="keyword">theorem</span> local_vanishing (I : Y.IdealSheafData) (y : Y)</span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span>    (pair : ∃ a b : Y.presheaf.stalk y, IdealSheafData.stalk I y = Ideal.span {a,b})</span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span>    (q : ℕ) (hq : 0 &lt; q) :</span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span>    <span class="keyword">let</span> J := I.comap (Y.fromSpecStalk y)</span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span>    IsZero (Hgroup (blowUp J).ringCatSheaf ⊤ q (SheafOfModules.unit (blowUp J).ringCatSheaf)) := <span class="keyword">by</span></span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span>  obtain ⟨a,b,gen⟩ := pair</span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span>  <span class="keyword">let</span> K := IdealSheafData.stalk I y</span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span>  change K = Ideal.span {a,b} at gen</span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span>  <span class="keyword">have</span> ha : a ∈ K := <span class="keyword">by</span> <span class="keyword">rw</span> [gen]; <span class="keyword">exact</span> Ideal.subset_span (Set.mem_insert a {b})</span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span>  <span class="keyword">have</span> hb : b ∈ K := <span class="keyword">by</span> <span class="keyword">rw</span> [gen]; <span class="keyword">exact</span> Ideal.subset_span (Set.mem_insert_of_mem a (Set.mem_singleton b))</span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span>  <span class="keyword">have</span> sq : K^2 = Ideal.span {a,b} * K := <span class="keyword">by</span> <span class="keyword">rw</span> [← gen]; <span class="keyword">exact</span> pow_two K</span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span>  <span class="keyword">have</span> e : I.comap (Y.fromSpecStalk y) =</span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span>      Scheme.IdealSheafData.ofIdealTop (X := Spec (Y.presheaf.stalk y))</span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span>        (K.map (Scheme.ΓSpecIso (Y.presheaf.stalk y)).inv.hom) := <span class="keyword">by</span></span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span>    <span class="keyword">apply</span> Scheme.IdealSheafData.ext_of_isAffine</span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span>    <span class="keyword">rw</span> [ideal_comap_fromSpecStalk]</span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span>    <span class="keyword">simp</span> [K]</span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span>  dsimp only</span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span>  <span class="keyword">rw</span> [e]</span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span>  <span class="keyword">exact</span> isZero_Hgroup_blowUp_maximalIdeal_of_sq_eq (Y.presheaf.stalk y) K ha hb sq q hq</span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span></span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span>private <span class="keyword">instance</span> unit_qc (X : Scheme.{u}) :</span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span>    (SheafOfModules.unit X.ringCatSheaf).IsQuasicoherent :=</span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span>  Stacks.AlgebraicGeometry.AffineQcohPushforward.isQuasicoherent_unit _</span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span></span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span>set_option maxHeartbeats 500000 in</span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span>/<span class="comment">-- The higher direct images of the structure sheaf for every locally</span></span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span>two-generated centre, without a regularity assumption on that centre. -/</span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span><span class="keyword">theorem</span> direct_image_zero [IsLocallyNoetherian Y] (I : Y.IdealSheafData)</span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span>    (pair : ∀ y : Y, ∃ a b : Y.presheaf.stalk y, IdealSheafData.stalk I y = Ideal.span {a,b})</span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span>    (q : ℕ) (hq : 0 &lt; q) :</span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span>    IsZero (((Scheme.Modules.pushforward (blowUpToBase I)).rightDerivedPlus q).obj</span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span>      (SheafOfModules.unit (blowUp I).ringCatSheaf)) := <span class="keyword">by</span></span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span>  <span class="keyword">let</span> g := blowUpToBase I</span></span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a><span>  <span class="keyword">let</span> O := SheafOfModules.unit (blowUp I).ringCatSheaf</span></span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a><span>  <span class="keyword">let</span> F := ((Scheme.Modules.pushforward g).rightDerivedPlus (q : ℤ)).obj O</span></span>
+<span class="line" id="L91"><a class="ln" href="#L91">91</a><span>  letI : F.IsQuasicoherent :=</span></span>
+<span class="line" id="L92"><a class="ln" href="#L92">92</a><span>    AlgebraicGeometry.ProperCoherentFiniteType.isQuasicoherent_rightDerivedPlus g O inferInstance q</span></span>
+<span class="line" id="L93"><a class="ln" href="#L93">93</a><span>  refine AlgebraicGeometry.isZero_of_forall_isZero_stalk F fun y =&gt; ?_</span></span>
+<span class="line" id="L94"><a class="ln" href="#L94">94</a><span>  <span class="keyword">let</span> b := Y.fromSpecStalk y</span></span>
+<span class="line" id="L95"><a class="ln" href="#L95">95</a><span>  letI : Flat b := flat_fromSpecStalk Y y</span></span>
+<span class="line" id="L96"><a class="ln" href="#L96">96</a><span>  obtain ⟨h,hpb⟩ := exists_isPullback_blowUpToBase_comap b I</span></span>
+<span class="line" id="L97"><a class="ln" href="#L97">97</a><span>  <span class="keyword">let</span> p := blowUpToBase (I.comap b)</span></span>
+<span class="line" id="L98"><a class="ln" href="#L98">98</a><span>  <span class="keyword">have</span> loc := local_vanishing I y (pair y) q hq</span></span>
+<span class="line" id="L99"><a class="ln" href="#L99">99</a><span>  <span class="keyword">have</span> hp : IsZero (((Scheme.Modules.pushforward p).rightDerivedPlus q).obj</span></span>
+<span class="line" id="L100"><a class="ln" href="#L100">100</a><span>      (SheafOfModules.unit (blowUp (I.comap b)).ringCatSheaf)) :=</span></span>
+<span class="line" id="L101"><a class="ln" href="#L101">101</a><span>    isZero_rightDerivedPlus_pushforward_of_isZero_cohomology p q _</span></span>
+<span class="line" id="L102"><a class="ln" href="#L102">102</a><span>      ((isZero_rightDerivedPlus_moduleGlobalSections_iff_isZero_Hgroup _ _ q).2 loc)</span></span>
+<span class="line" id="L103"><a class="ln" href="#L103">103</a><span>  <span class="keyword">have</span> hpull : IsZero ((Scheme.Modules.pullback b).obj F) := <span class="keyword">by</span></span></span>
+<span class="line" id="L104"><a class="ln" href="#L104">104</a><span>    <span class="keyword">have</span> h₁ : IsZero (((Scheme.Modules.pushforward p).rightDerivedPlus q).obj</span></span>
+<span class="line" id="L105"><a class="ln" href="#L105">105</a><span>        ((Scheme.Modules.pullback h).obj O)) :=</span></span>
+<span class="line" id="L106"><a class="ln" href="#L106">106</a><span>      hp.of_iso (((Scheme.Modules.pushforward p).rightDerivedPlus q).mapIso</span></span>
+<span class="line" id="L107"><a class="ln" href="#L107">107</a><span>        (Scheme.Modules.pullbackUnitIso h))</span></span>
+<span class="line" id="L108"><a class="ln" href="#L108">108</a><span>    <span class="keyword">exact</span> h₁.of_iso (Stacks.AlgebraicGeometry.FlatBaseChangeDerived.higherBaseChangeIso hpb.flip O q)</span></span>
+<span class="line" id="L109"><a class="ln" href="#L109">109</a><span>  obtain ⟨_,⟨U,hU,rfl⟩,hyU,-⟩ :=</span></span>
+<span class="line" id="L110"><a class="ln" href="#L110">110</a><span>    Y.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ y) isOpen_univ</span></span>
+<span class="line" id="L111"><a class="ln" href="#L111">111</a><span>  obtain ⟨e,-⟩ := exists_fromSpecStalkSectionsStalkLinearEquiv F y hU hyU</span></span>
+<span class="line" id="L112"><a class="ln" href="#L112">112</a><span>  letI : Subsingleton (Γ((Scheme.Modules.pullback b).obj F, ⊤)) :=</span></span>
+<span class="line" id="L113"><a class="ln" href="#L113">113</a><span>    ModuleCat.isZero_iff_subsingleton.mp ((SheafOfModules.evaluation _ (op ⊤)).map_isZero hpull)</span></span>
+<span class="line" id="L114"><a class="ln" href="#L114">114</a><span>  <span class="keyword">rw</span> [AddCommGrpCat.isZero_iff_subsingleton]</span></span>
+<span class="line" id="L115"><a class="ln" href="#L115">115</a><span>  <span class="keyword">exact</span> e.symm.toEquiv.subsingleton</span></span>
+<span class="line" id="L116"><a class="ln" href="#L116">116</a><span></span></span>
+<span class="line" id="L117"><a class="ln" href="#L117">117</a><span>attribute [local <span class="keyword">instance</span> 2000] HomotopyCategory.Plus.instHasPointwiseRightDerivedFunctorQuasiIso</span></span>
+<span class="line" id="L118"><a class="ln" href="#L118">118</a><span>attribute [local <span class="keyword">instance</span>] Stacks.SchemeCohomology.sheafOfModules_abelian</span></span>
+<span class="line" id="L119"><a class="ln" href="#L119">119</a><span>  Stacks.Cohomology.enoughInjectives_sheafOfModules_ringCatSheaf</span></span>
+<span class="line" id="L120"><a class="ln" href="#L120">120</a><span></span></span>
+<span class="line" id="L121"><a class="ln" href="#L121">121</a><span>/<span class="comment">-- Cohomology of the structure sheaf survives as an additive group in</span></span></span>
+<span class="line" id="L122"><a class="ln" href="#L122">122</a><span>every degree, over the original field. -/</span></span>
+<span class="line" id="L123"><a class="ln" href="#L123">123</a><span><span class="keyword">theorem</span> blowup_unit_vanishing [IsIntegral Y] [IsNormal Y] [IsNoetherian Y]</span></span>
+<span class="line" id="L124"><a class="ln" href="#L124">124</a><span>    {k : Type u} [Field k] (s : Y ⟶ Spec (.of k))</span></span>
+<span class="line" id="L125"><a class="ln" href="#L125">125</a><span>    (i : C ⟶ Y) [IsClosedImmersion i] (nz : i.ker ≠ ⊥)</span></span>
+<span class="line" id="L126"><a class="ln" href="#L126">126</a><span>    [SheafOfModules.IsFiniteLocallyFreeOfRank.{u,u,u} (Stacks.Conormal.conormalSheaf i) 2]</span></span>
+<span class="line" id="L127"><a class="ln" href="#L127">127</a><span>    (d : ℕ) (h : Subsingleton (cohomologyOverField k s (SheafOfModules.unit Y.ringCatSheaf) d)) :</span></span>
+<span class="line" id="L128"><a class="ln" href="#L128">128</a><span>    Subsingleton (cohomologyOverField k (blowUpToBase i.ker ≫ s)</span></span>
+<span class="line" id="L129"><a class="ln" href="#L129">129</a><span>      (SheafOfModules.unit (blowUp i.ker).ringCatSheaf) d) := <span class="keyword">by</span></span></span>
+<span class="line" id="L130"><a class="ln" href="#L130">130</a><span>  <span class="keyword">let</span> f := blowUpToBase i.ker</span></span>
+<span class="line" id="L131"><a class="ln" href="#L131">131</a><span>  <span class="keyword">let</span> M : (blowUp i.ker).Modules := SheafOfModules.unit (blowUp i.ker).ringCatSheaf</span></span>
+<span class="line" id="L132"><a class="ln" href="#L132">132</a><span>  <span class="keyword">let</span> N : Y.Modules := SheafOfModules.unit Y.ringCatSheaf</span></span>
+<span class="line" id="L133"><a class="ln" href="#L133">133</a><span>  <span class="keyword">let</span> P := (Scheme.Modules.pushforward f).obj M</span></span>
+<span class="line" id="L134"><a class="ln" href="#L134">134</a><span>  <span class="keyword">let</span> a : N ⟶ P := _root_.SheafOfModules.unitToPushforwardObjUnit f.toRingCatSheafHom</span></span>
+<span class="line" id="L135"><a class="ln" href="#L135">135</a><span>  letI : IsIso a := isIso_unitToPushforwardObjUnit_blowUpToBase_of_isNormal i.ker nz</span></span>
+<span class="line" id="L136"><a class="ln" href="#L136">136</a><span>  <span class="keyword">have</span> hv : ∀ q : ℕ, 0 &lt; q → IsZero (((Scheme.Modules.pushforward f).rightDerived q).obj M) :=</span></span>
+<span class="line" id="L137"><a class="ln" href="#L137">137</a><span>    fun q hq =&gt; (Stacks.DerivedIndexing.isZero_rightDerived_obj_iff _ q M).2</span></span>
+<span class="line" id="L138"><a class="ln" href="#L138">138</a><span>      (direct_image_zero i.ker (stalk_generators i) q hq)</span></span>
+<span class="line" id="L139"><a class="ln" href="#L139">139</a><span>  <span class="keyword">let</span> e := Stacks.LeraySections.schemeCohomologyIsoOfVanishingHigherDirectImages f hv d</span></span>
+<span class="line" id="L140"><a class="ln" href="#L140">140</a><span>  <span class="keyword">have</span> hn : IsZero (Hgroup Y.ringCatSheaf ⊤ d N) :=</span></span>
+<span class="line" id="L141"><a class="ln" href="#L141">141</a><span>    AddCommGrpCat.isZero_iff_subsingleton.mpr</span></span>
+<span class="line" id="L142"><a class="ln" href="#L142">142</a><span>      ((cohomologyOverFieldAddEquivHgroup k s N d).toEquiv.subsingleton_congr.mp h)</span></span>
+<span class="line" id="L143"><a class="ln" href="#L143">143</a><span>  <span class="keyword">have</span> hp : IsZero (Hgroup Y.ringCatSheaf ⊤ d P) :=</span></span>
+<span class="line" id="L144"><a class="ln" href="#L144">144</a><span>    hn.of_iso ((Hfunctor Y.ringCatSheaf ⊤ d).mapIso (asIso a)).symm</span></span>
+<span class="line" id="L145"><a class="ln" href="#L145">145</a><span>  <span class="keyword">have</span> hm : IsZero (Hgroup (blowUp i.ker).ringCatSheaf ⊤ d M) := hp.of_iso e</span></span>
+<span class="line" id="L146"><a class="ln" href="#L146">146</a><span>  <span class="keyword">exact</span> (cohomologyOverFieldAddEquivHgroup k (f ≫ s) M d).toEquiv.subsingleton_congr.mpr</span></span>
+<span class="line" id="L147"><a class="ln" href="#L147">147</a><span>    (AddCommGrpCat.isZero_iff_subsingleton.mp hm)</span></span>
+<span class="line" id="L148"><a class="ln" href="#L148">148</a><span></span></span>
+<span class="line" id="L149"><a class="ln" href="#L149">149</a><span><span class="keyword">end</span> FanoThreefolds.PanelE.GenusBound.Line</span></span></code></pre></main></body></html>
