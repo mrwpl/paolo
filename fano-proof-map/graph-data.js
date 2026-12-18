@@ -3,9 +3,9 @@ window.FANO_GRAPH = {
   "meta": {
     "title": "The rank-one Fano proof map",
     "scope": "A curated mathematical roadmap toward the 17 deformation families of smooth complex Fano threefolds with numerical Picard number one.",
-    "snapshot": "2026-12-17T20:10:08.782590+00:00 · accepted source snapshot",
-    "checkpoint": "96384b0a9082875af1b5d9de50e4461b1eddc78a",
-    "updatedAt": "2026-12-17T20:10:08.782590+00:00",
+    "snapshot": "2026-12-18T11:02:36.017223+00:00 · accepted source snapshot",
+    "checkpoint": "d5227afef01ee9d976eccb6061d37e656260fa3d",
+    "updatedAt": "2026-12-18T11:02:36.017223+00:00",
     "fieldScope": "Final classification over ℂ. Many verified local algebraic theorems hold over algebraically closed fields of characteristic zero at arbitrary Lean universe u; the regular-pair cancellation and chart theorem hold over any field.",
     "versionPins": {
       "Lean": "v4.35.0",
@@ -54,10 +54,10 @@ window.FANO_GRAPH = {
       "Low-genus actual graded-ring presentations are verified at 917b89b. General Fano structure-sheaf vanishing is now verified without Picard-rank or index assumptions; genus bounds, higher-genus recognition and deformation certificates remain separate.",
       "The general Fano vanishing endpoint passed public-root and independently expanded checks at 7e1ccac; no fresh downloaded-source build or separately implemented kernel check is claimed."
     ],
-    "mainCheckpoint": "96384b0a9082875af1b5d9de50e4461b1eddc78a",
+    "mainCheckpoint": "d5227afef01ee9d976eccb6061d37e656260fa3d",
     "bookPdfPages": 161,
-    "bookPdfSha256": "f04018e7df337fa41f8674da91bb0e76cf05fdf57478174388403d9e72032c4f",
-    "workstreamUpdatedAt": "2026-12-18T04:25:34.129538+00:00"
+    "bookPdfSha256": "e3c47134be0eec7de7fb384c43e4437b755c68fbd5efe4da664acb5a440f86bd",
+    "workstreamUpdatedAt": "2026-12-18T18:25:55.214933+00:00"
   },
   "panels": [
     {
@@ -88,7 +88,7 @@ window.FANO_GRAPH = {
       "id": "E",
       "title": "The ten index-one genera",
       "bookPage": "148",
-      "description": "Unconditional anticanonical generation and the embedding-or-degree-two-map alternative are verified. Intrinsic recognition and full section rings in genera two through five are verified, including both genus-three presentations. The sharp intrinsic genus range is 2–10 or 12; eleven and all higher genera are excluded. Supplied-model invariants, nonempty coefficient loci and connectedness in genera 6, 7, 8, 9, 10 and 12 are separately verified, retaining ordinary and special genus-six models. Intrinsic genus-eight recognition is also verified, including the full original-field Grassmannian-section ideal and complete-section comparisons. Genus-nine recognition has a compiled isolated proof and selected expanded audit; final main-library acceptance is pending. Recognition in genera 6, 7, 10 and 12 remains open, with genus ten the next assigned workstream. Smooth polarized K3 sections are verified without a Picard-rank-one or Brill–Noether assertion."
+      "description": "Unconditional anticanonical generation and the embedding-or-degree-two-map alternative are verified. Intrinsic recognition and full section rings in genera two through five are verified, including both genus-three presentations. The sharp intrinsic genus range is 2–10 or 12; eleven and all higher genera are excluded. Supplied-model invariants, nonempty coefficient loci and connectedness in genera 6, 7, 8, 9, 10 and 12 are separately verified, retaining ordinary and special genus-six models. Intrinsic genus-eight recognition is also verified, including the full original-field Grassmannian-section ideal and complete-section comparisons. Genus-nine intrinsic recognition is also verified, with its full original-field Lagrangian-section ideal and complete-section comparisons. Recognition in genera 6, 7, 10 and 12 remains open, with genus ten and genus seven assigned workstreams. Smooth polarized K3 sections are verified without a Picard-rank-one or Brill–Noether assertion."
     },
     {
       "id": "F",
@@ -4374,13 +4374,13 @@ window.FANO_GRAPH = {
         "X is Fano: its actual anticanonical invertible sheaf ω_X⁻¹ is ample."
       ],
       "conclusion": "Every smooth complex rank-one index-one Fano of genus 7 is isomorphic as a polarized variety to a smooth section of OGr₊(5,10)⊂ℙ¹⁵ by ℙ⁸.",
-      "status": "planned",
-      "origin": "unassigned",
+      "status": "partial",
+      "origin": "project",
       "panels": [
         "E"
       ],
       "family": "index1",
-      "details": "Universal recognition for the numerical branch, not just construction of examples or a general member.",
+      "details": "Assigned on 18 December 2026. The frozen full original-field contract and its expansion of all ten native Cartan quadrics have been independently reviewed. Three guarded contract checks are required before geometric proof. This is not an accepted recognition theorem.",
       "leanDeclarations": [],
       "evidence": [
         {
@@ -4604,18 +4604,21 @@ window.FANO_GRAPH = {
         "No embedding, supplied model, auxiliary bundle, K3 Picard rank, Brill-Noether or general-member premise is supplied."
       ],
       "conclusion": "The complete anticanonical embedding X → P10 factors through an actual linear P10 → P13 defined by three independent original-field forms. Its entire scheme ideal is the native primitive Pluecker Lagrangian Grassmannian ideal plus these forms. The hyperplane pullback is anticanonical; P10 sections restrict bijectively, and P13 sections surject with exactly the three-form-span kernel.",
-      "status": "compiled",
+      "status": "verified",
       "origin": "project",
       "panels": [
         "E"
       ],
       "family": "index1",
-      "details": "Compiled proof, final main-library acceptance pending. Tangent projection produces a degree-eight three-quadric net; cofactor recovery and global Cartier division construct two symmetric adjugate blocks and fourteen spanning anticanonical sections. Full-scheme degree rigidity identifies the whole Lagrangian section. A workstream update on 18 December records 51 isolated genus-nine compilation checks and its named/independently expanded audit passed, with only propext, Classical.choice and Quot.sound. At 03:57 GMT, 12 of 51 main-library replay builds had passed. Final public acceptance is pending. Its compiled map status is weaker than verified; neither the accepted source checkpoint nor the public Lean release includes that pending proof. Genus ten is assigned for a separately reviewed contract and proof.",
-      "leanDeclarations": [],
+      "details": "Intrinsic genus-nine recognition is proved over the original algebraically closed characteristic-zero field at arbitrary universe. Numerical Picard number one, exact integral index one and genus nine give the complete anticanonical P10 embedding and a linear P10 in P13 defined by three independent forms. The entire image ideal is the native Lagrangian Grassmannian ideal plus these forms. The actual hyperplane pullback is inverse canonical; P10 section restriction is bijective, and P13 restriction is surjective with exactly the three-form-span kernel. No supplied model, auxiliary bundle, K3 Picard-rank, Brill-Noether or general-member premise is used.",
+      "leanDeclarations": [
+        "FanoThreefolds.PanelE.GenusNineRecognition.genusNineRecognitionStatement_proved",
+        "FanoThreefolds.PanelE.GenusNineRecognition.genusNineRecognition_public_expanded"
+      ],
       "evidence": [
         {
           "kind": "verification",
-          "label": "Selected theorem passed at 02:51 GMT and its expanded audit at 02:53 GMT on 18 December 2026. Independent review matched all 51 saved compilation receipts, objects and logs, 52 installed source hashes, 12 completed main-library object/trace pairs and all twelve dependency pins. Final public acceptance remains pending."
+          "label": "Accepted at d5227af on 18 December 2026. Genus-nine recognition passed all 51 ordinary task-module builds, the public-root build, named and independently expanded public audit and a separate direct Lean audit on 18 December 2026. Both public endpoint inventories and the selected expansion use exactly propext, Classical.choice and Quot.sound. The adviser reviewed 52 accepted source hashes and 104 saved objects/traces, all twelve pins and preservation of 150 prior worktree entries. Cached pinned upstream proofs and the same Lean implementation were reused; no fresh downloaded-release build, Linux comparator or independently implemented proof-kernel verification is claimed."
         },
         {
           "label": "Iskovskikh–Prokhorov, Fano Varieties (1999)",
@@ -4629,10 +4632,8 @@ window.FANO_GRAPH = {
         }
       ],
       "caveats": [
-        "All 51 isolated task modules passed. The named and independently expanded selected audit passed; the final public/root/direct audits are still outstanding.",
-        "At the dated 03:57 GMT closure on 18 December, 12 of 51 main-library replay builds had passed; the renewed run continues from that checkpoint.",
-        "The accepted source release remains genus eight at 96384b0. Pending genus-nine proof code has not been published as an accepted release.",
-        "No general Mukai-bundle, K3 Picard-rank or Brill-Noether theorem is asserted."
+        "Applies to every input satisfying the stated intrinsic hypotheses, over the original field at arbitrary universe.",
+        "The remaining intrinsic genera 6, 7, 10 and 12 and full seventeen-family classification are separate goals."
       ],
       "dependencies": [
         "genus-bound",
@@ -4735,7 +4736,7 @@ window.FANO_GRAPH = {
         "E"
       ],
       "family": "index1",
-      "details": "Assigned on 18 December 2026 as the next intrinsic recognition workstream. Reuse the accepted native split adjoint G2 model, the genus-bound embedding and point-projection infrastructure. First review the full original-field arbitrary-universe statement and independently expanded contract; geometric proof work waits for the three guarded contract checks. Genus-nine final public verification keeps the shared compiler priority.",
+      "details": "Intrinsic recognition is in development using the accepted split adjoint G2 model. At the 12:47 GMT stop on 18 December, 28 of 47 current-source isolated modules had matching successful checks; the selected endpoint and final public acceptance remain outstanding. The theorem retains the original field, complete P11 in P13 presentation, whole ideal and exact two-form section kernel.",
       "leanDeclarations": [],
       "evidence": [
         {
