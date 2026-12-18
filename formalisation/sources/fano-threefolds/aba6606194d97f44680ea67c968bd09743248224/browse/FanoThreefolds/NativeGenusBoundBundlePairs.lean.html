@@ -1,0 +1,152 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FanoThreefolds/NativeGenusBoundBundlePairs.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/FanoThreefolds/NativeGenusBoundBundlePairs.lean">Raw source</a></p><h1>FanoThreefolds/NativeGenusBoundBundlePairs.lean</h1><p class="checkpoint">Accepted checkpoint aba6606194d97f44680ea67c968bd09743248224</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> FanoThreefolds.NativeGenusBoundBundleRows</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span><span class="keyword">import</span> FanoThreefolds.NativeGenusBoundSurfaceContraction</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.Variety.NumericalIntersections.SurfaceEulerCharacteristic</span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span></span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span>/-! The intersection form on a ruled surface from its three direct images.</span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span>Both self-intersections and the mixed product are computed over the</span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span>specified field. -/</span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span></span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory TopologicalSpace</span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span><span class="keyword">open</span> Stacks.ProjectionFormula (tensorRightInvertible)</span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span><span class="keyword">open</span> Stacks.Picard (schemePullbackClassHom)</span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span><span class="keyword">open</span> Stacks.AlgebraicGeometry.CurveEulerBridge (isCoherent_unit isCoherent_of_isFiniteLocallyFreeOfRank)</span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span><span class="keyword">open</span> DelPezzo (surfacePicardForm surfacePicardForm_comm surfacePicardForm_picardClass)</span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span></span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span>universe u</span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelE.GenusBound.Ruling</span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span></span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span>set_option backward.isDefEq.respectTransparency false</span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span>set_option backward.isDefEq.respectTransparency.types false</span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span></span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span><span class="keyword">variable</span> {k : Type u} [Field k] {S C : Scheme.{u}}</span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span></span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span>private <span class="keyword">theorem</span> pair_euler (s : S ⟶ Spec (.of k)) [IsProper s]</span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span>    (d : topologicalKrullDim S ≤ 2) (L M : S.Modules)</span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span>    [Stacks.Ample.IsInvertibleModule S L] [Stacks.Ample.IsInvertibleModule S M]</span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span>    [L.IsCoherent] [M.IsCoherent] [(functions S).IsCoherent]</span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span>    [((tensorRightInvertible S M).obj L).IsCoherent] :</span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span>    surfacePicardForm s d (pointLineClass L) (pointLineClass M) =</span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span>      eulerCharacteristic k s ((tensorRightInvertible S M).obj L) -</span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span>        eulerCharacteristic k s L - eulerCharacteristic k s M +</span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span>        eulerCharacteristic k s (functions S) := <span class="keyword">by</span></span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span>  letI := DelPezzo.invertible_pair L M</span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span>  <span class="keyword">exact</span> (surfacePicardForm_picardClass s d L M).trans</span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span>    (intersectionNumber_two_eq_eulerCharacteristic k s d ![L,M])</span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span></span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>private <span class="keyword">theorem</span> inverse_class (T N : S.Modules)</span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span>    [a : Stacks.Ample.IsInvertibleModule S T] [b : Stacks.Ample.IsInvertibleModule S N]</span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span>    (ev : (tensorRightInvertible S N).obj T ≅ functions S) :</span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span>    pointLineClass N = -pointLineClass T := <span class="keyword">by</span></span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>  <span class="keyword">have</span> h : pointLineClass T + pointLineClass N = 0 :=</span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>    (Stacks.SheafOfModules.picardClass_schemeTensor S T N</span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span>      ((Stacks.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ _).2 a)</span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span>      ((Stacks.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ _).2 b)).symm.trans</span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span>      ((S.picardClass_eq_zero_iff _ _).2 ⟨ev⟩)</span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span>  <span class="keyword">exact</span> eq_neg_of_add_eq_zero_right h</span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span></span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span>private <span class="keyword">theorem</span> coherent_product (s : S ⟶ Spec (.of k)) [IsProper s]</span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span>    (T N : S.Modules) [a : Stacks.Ample.IsInvertibleModule S T]</span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span>    [b : Stacks.Ample.IsInvertibleModule S N] :</span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span>    ((tensorRightInvertible S N).obj T).IsCoherent := <span class="keyword">by</span></span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span>  letI : Stacks.Ample.IsInvertibleModule S ((tensorRightInvertible S N).obj T) :=</span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span>    (Stacks.SheafOfModules.isInvertible_schemeTensor S T N</span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span>      ((Stacks.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ _).2 a)</span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span>      ((Stacks.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ _).2 b)).toAlgebraicGeometry</span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span>  <span class="keyword">exact</span> SheafOfModules.isCoherent_of_isInvertible k s ((tensorRightInvertible S N).obj T)</span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span></span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span><span class="keyword">variable</span> (t : C ⟶ Spec (.of k)) [IsProper t]</span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span>    (p : S ⟶ C) [IsProper (p ≫ t)] (d : topologicalKrullDim S = 2)</span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span>    (c : topologicalKrullDim C = 1)</span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span></span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span>set_option maxHeartbeats 400000 in</span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span>private <span class="keyword">theorem</span> taut_pair (V : C.Modules)</span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span>    [SheafOfModules.IsFiniteLocallyFreeOfRank.{u,u,u} V 2]</span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span>    (T N : S.Modules) [Stacks.Ample.IsInvertibleModule S T] [Stacks.Ample.IsInvertibleModule S N]</span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span>    (ev : (tensorRightInvertible S N).obj T ≅ functions S)</span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span>    (base : DirectOnly p (functions S) (functions C))</span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span>    (pos : DirectOnly p T V) (neg : Vanishes p N) :</span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span>    surfacePicardForm (p ≫ t) d.le (pointLineClass T) (pointLineClass N) =</span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span>      -curveDegree k t c.le V 2 := <span class="keyword">by</span></span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span>  <span class="keyword">let</span> s := p ≫ t</span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span>  letI : T.IsCoherent := SheafOfModules.isCoherent_of_isInvertible k s T</span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span>  letI : N.IsCoherent := SheafOfModules.isCoherent_of_isInvertible k s N</span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span>  letI : (functions S).IsCoherent := isCoherent_unit k s</span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span>  letI : (functions C).IsCoherent := isCoherent_unit k t</span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span>  letI := coherent_product s T N</span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span>  letI : V.IsCoherent := isCoherent_of_isFiniteLocallyFreeOfRank k t V 2</span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span>  refine (pair_euler s d.le T N).trans ?_</span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span>  <span class="keyword">have</span> prod : eulerCharacteristic k s ((tensorRightInvertible S N).obj T) =</span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span>      eulerCharacteristic k t (functions C) := (eulerCharacteristic_eq_of_iso k s ev).trans (base.euler t)</span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span>  <span class="keyword">have</span> deg : curveDegree k t c.le V 2 = eulerCharacteristic k t V -</span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span>      (2 : ℤ) * eulerCharacteristic k t (functions C) :=</span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span>    curveDegree_eq_eulerCharacteristic_sub k t c.le V 2</span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span>  <span class="keyword">have</span> g : eulerCharacteristic k s T = eulerCharacteristic k t V := pos.euler t</span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span>  <span class="keyword">have</span> h : eulerCharacteristic k s N = 0 := neg.euler t</span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span>  <span class="keyword">have</span> o : eulerCharacteristic k s (functions S) = eulerCharacteristic k t (functions C) := base.euler t</span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span>  <span class="keyword">rw</span> [prod,g,h,o,deg]</span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span>  ring</span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span></span></span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a><span>set_option maxHeartbeats 400000 in</span></span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a><span>private <span class="keyword">theorem</span> pull_pair (L : C.Modules) [iL : Stacks.Ample.IsInvertibleModule C L]</span></span>
+<span class="line" id="L91"><a class="ln" href="#L91">91</a><span>    (N : S.Modules) [Stacks.Ample.IsInvertibleModule S N]</span></span>
+<span class="line" id="L92"><a class="ln" href="#L92">92</a><span>    (base : DirectOnly p (functions S) (functions C)) (neg : Vanishes p N) :</span></span>
+<span class="line" id="L93"><a class="ln" href="#L93">93</a><span>    surfacePicardForm (p ≫ t) d.le (schemePullbackClassHom p (pointLineClass L)) (pointLineClass N) =</span></span>
+<span class="line" id="L94"><a class="ln" href="#L94">94</a><span>      -invertibleCurveDegree k t c.le L := <span class="keyword">by</span></span></span>
+<span class="line" id="L95"><a class="ln" href="#L95">95</a><span>  <span class="keyword">let</span> s := p ≫ t</span></span>
+<span class="line" id="L96"><a class="ln" href="#L96">96</a><span>  <span class="keyword">let</span> M := (Scheme.Modules.pullback p).obj L</span></span>
+<span class="line" id="L97"><a class="ln" href="#L97">97</a><span>  letI : Stacks.SheafOfModules.IsInvertible C.presheaf C.ringCatSheaf.2 L :=</span></span>
+<span class="line" id="L98"><a class="ln" href="#L98">98</a><span>    (Stacks.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ _).2 iL</span></span>
+<span class="line" id="L99"><a class="ln" href="#L99">99</a><span>  letI : Stacks.Ample.IsInvertibleModule S M := isInvertible_pullbackObj p L</span></span>
+<span class="line" id="L100"><a class="ln" href="#L100">100</a><span>  letI : M.IsCoherent := SheafOfModules.isCoherent_of_isInvertible k s M</span></span>
+<span class="line" id="L101"><a class="ln" href="#L101">101</a><span>  letI : N.IsCoherent := SheafOfModules.isCoherent_of_isInvertible k s N</span></span>
+<span class="line" id="L102"><a class="ln" href="#L102">102</a><span>  letI : L.IsCoherent := SheafOfModules.isCoherent_of_isInvertible k t L</span></span>
+<span class="line" id="L103"><a class="ln" href="#L103">103</a><span>  letI : (functions S).IsCoherent := isCoherent_unit k s</span></span>
+<span class="line" id="L104"><a class="ln" href="#L104">104</a><span>  letI : (functions C).IsCoherent := isCoherent_unit k t</span></span>
+<span class="line" id="L105"><a class="ln" href="#L105">105</a><span>  letI := coherent_product s N M</span></span>
+<span class="line" id="L106"><a class="ln" href="#L106">106</a><span>  <span class="keyword">have</span> eq : schemePullbackClassHom p (pointLineClass L) = pointLineClass M :=</span></span>
+<span class="line" id="L107"><a class="ln" href="#L107">107</a><span>    DelPezzo.CubicPicard.pullbackClass_of_iso p L M _ _ (Iso.refl _)</span></span>
+<span class="line" id="L108"><a class="ln" href="#L108">108</a><span>  <span class="keyword">rw</span> [eq]</span></span>
+<span class="line" id="L109"><a class="ln" href="#L109">109</a><span>  refine (surfacePicardForm_comm s d.le _ _).trans ((pair_euler s d.le N M).trans ?_)</span></span>
+<span class="line" id="L110"><a class="ln" href="#L110">110</a><span>  <span class="keyword">have</span> prod : eulerCharacteristic k s ((tensorRightInvertible S M).obj N) = 0 :=</span></span>
+<span class="line" id="L111"><a class="ln" href="#L111">111</a><span>    (neg.twist L).euler t</span></span>
+<span class="line" id="L112"><a class="ln" href="#L112">112</a><span>  <span class="keyword">have</span> deg : invertibleCurveDegree k t c.le L =</span></span>
+<span class="line" id="L113"><a class="ln" href="#L113">113</a><span>      eulerCharacteristic k t L - eulerCharacteristic k t (functions C) :=</span></span>
+<span class="line" id="L114"><a class="ln" href="#L114">114</a><span>    invertibleCurveDegree_eq_eulerCharacteristic_sub k t c.le L</span></span>
+<span class="line" id="L115"><a class="ln" href="#L115">115</a><span>  <span class="keyword">have</span> g : eulerCharacteristic k s M = eulerCharacteristic k t L := (pullback_direct base L).euler t</span></span>
+<span class="line" id="L116"><a class="ln" href="#L116">116</a><span>  <span class="keyword">have</span> h : eulerCharacteristic k s N = 0 := neg.euler t</span></span>
+<span class="line" id="L117"><a class="ln" href="#L117">117</a><span>  <span class="keyword">have</span> o : eulerCharacteristic k s (functions S) = eulerCharacteristic k t (functions C) := base.euler t</span></span>
+<span class="line" id="L118"><a class="ln" href="#L118">118</a><span>  <span class="keyword">rw</span> [prod,g,h,o,deg]</span></span>
+<span class="line" id="L119"><a class="ln" href="#L119">119</a><span>  ring</span></span>
+<span class="line" id="L120"><a class="ln" href="#L120">120</a><span></span></span>
+<span class="line" id="L121"><a class="ln" href="#L121">121</a><span>/<span class="comment">-- With z the class of the inverse tautological sheaf and x the</span></span></span>
+<span class="line" id="L122"><a class="ln" href="#L122">122</a><span>pullback of L, the entries are 0, −deg L and deg V. -/</span></span>
+<span class="line" id="L123"><a class="ln" href="#L123">123</a><span><span class="keyword">theorem</span> BundleRows.pairs [IsIntegral S] {V : C.Modules}</span></span>
+<span class="line" id="L124"><a class="ln" href="#L124">124</a><span>    [SheafOfModules.IsFiniteLocallyFreeOfRank.{u,u,u} V 2]</span></span>
+<span class="line" id="L125"><a class="ln" href="#L125">125</a><span>    {T : S.Modules} (h : BundleRows p V T)</span></span>
+<span class="line" id="L126"><a class="ln" href="#L126">126</a><span>    (L : C.Modules) [Stacks.Ample.IsInvertibleModule C L] :</span></span>
+<span class="line" id="L127"><a class="ln" href="#L127">127</a><span>    letI := h.1.toAlgebraicGeometry</span></span>
+<span class="line" id="L128"><a class="ln" href="#L128">128</a><span>    <span class="keyword">let</span> B := surfacePicardForm (p ≫ t) d.le</span></span>
+<span class="line" id="L129"><a class="ln" href="#L129">129</a><span>    <span class="keyword">let</span> x := schemePullbackClassHom p (pointLineClass L)</span></span>
+<span class="line" id="L130"><a class="ln" href="#L130">130</a><span>    <span class="keyword">let</span> z := -pointLineClass T</span></span>
+<span class="line" id="L131"><a class="ln" href="#L131">131</a><span>    B x x = 0 ∧ B x z = -invertibleCurveDegree k t c.le L ∧ B z z = curveDegree k t c.le V 2 := <span class="keyword">by</span></span></span>
+<span class="line" id="L132"><a class="ln" href="#L132">132</a><span>  obtain ⟨iT,base,pos,N,iN,⟨ev⟩,neg⟩ := h</span></span>
+<span class="line" id="L133"><a class="ln" href="#L133">133</a><span>  letI : Stacks.Ample.IsInvertibleModule S T := iT.toAlgebraicGeometry</span></span>
+<span class="line" id="L134"><a class="ln" href="#L134">134</a><span>  letI : Stacks.Ample.IsInvertibleModule S N := iN.toAlgebraicGeometry</span></span>
+<span class="line" id="L135"><a class="ln" href="#L135">135</a><span>  <span class="keyword">have</span> small : topologicalKrullDim p.image &lt; 2 := <span class="keyword">by</span></span></span>
+<span class="line" id="L136"><a class="ln" href="#L136">136</a><span>    <span class="keyword">have</span> bound := topologicalKrullDim_le_of_subset (Set.subset_univ (Set.range p.imageι.base))</span></span>
+<span class="line" id="L137"><a class="ln" href="#L137">137</a><span>    <span class="keyword">rw</span> [topologicalKrullDim_range_eq p.imageι,topologicalKrullDim_univ,c] at bound</span></span>
+<span class="line" id="L138"><a class="ln" href="#L138">138</a><span>    <span class="keyword">exact</span> lt_of_le_of_lt bound (<span class="keyword">by</span> norm_num)</span></span>
+<span class="line" id="L139"><a class="ln" href="#L139">139</a><span>  <span class="keyword">let</span> B : S.picardGroup →+ S.picardGroup →+ ℤ := surfacePicardForm.{u} (p ≫ t) d.le</span></span>
+<span class="line" id="L140"><a class="ln" href="#L140">140</a><span>  <span class="keyword">let</span> a := pointLineClass T</span></span>
+<span class="line" id="L141"><a class="ln" href="#L141">141</a><span>  <span class="keyword">let</span> b := pointLineClass N</span></span>
+<span class="line" id="L142"><a class="ln" href="#L142">142</a><span>  <span class="keyword">have</span> eq : b = -a := inverse_class T N ev</span></span>
+<span class="line" id="L143"><a class="ln" href="#L143">143</a><span>  <span class="keyword">have</span> mul : B a b = -curveDegree k t c.le V 2 := taut_pair t p d c V T N ev base pos neg</span></span>
+<span class="line" id="L144"><a class="ln" href="#L144">144</a><span>  <span class="keyword">have</span> sq : B (-a) (-a) = curveDegree k t c.le V 2 := <span class="keyword">by</span></span></span>
+<span class="line" id="L145"><a class="ln" href="#L145">145</a><span>    <span class="keyword">have</span> step : B (-a) b = curveDegree k t c.le V 2 := <span class="keyword">by</span></span></span>
+<span class="line" id="L146"><a class="ln" href="#L146">146</a><span>      <span class="keyword">rw</span> [map_neg B,AddMonoidHom.neg_apply,mul,neg_neg]</span></span>
+<span class="line" id="L147"><a class="ln" href="#L147">147</a><span>    <span class="keyword">exact</span> (congrArg (B (-a)) eq.symm).trans step</span></span>
+<span class="line" id="L148"><a class="ln" href="#L148">148</a><span>  <span class="keyword">have</span> mixed := congrArg (B (schemePullbackClassHom p (pointLineClass L))) eq.symm</span></span>
+<span class="line" id="L149"><a class="ln" href="#L149">149</a><span>  <span class="keyword">exact</span> ⟨Point.square_zero_of_image_small (p ≫ t) d t p rfl L small,</span></span>
+<span class="line" id="L150"><a class="ln" href="#L150">150</a><span>    mixed.trans (pull_pair t p d c L N base neg),sq⟩</span></span>
+<span class="line" id="L151"><a class="ln" href="#L151">151</a><span></span></span>
+<span class="line" id="L152"><a class="ln" href="#L152">152</a><span><span class="keyword">end</span> FanoThreefolds.PanelE.GenusBound.Ruling</span></span></code></pre></main></body></html>

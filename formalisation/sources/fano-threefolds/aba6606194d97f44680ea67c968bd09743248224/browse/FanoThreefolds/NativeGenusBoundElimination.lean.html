@@ -1,0 +1,126 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FanoThreefolds/NativeGenusBoundElimination.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/FanoThreefolds/NativeGenusBoundElimination.lean">Raw source</a></p><h1>FanoThreefolds/NativeGenusBoundElimination.lean</h1><p class="checkpoint">Accepted checkpoint aba6606194d97f44680ea67c968bd09743248224</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> FanoThreefolds.PanelEPointMarkedCoordinates</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span><span class="keyword">import</span> Mathlib.RingTheory.LocalRing.ResidueField.Ideal</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span></span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span><span class="keyword">open</span> MvPolynomial</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span>universe u v</span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelE.GenusBound.GenericLine</span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span><span class="keyword">noncomputable</span> section</span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span></span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span><span class="keyword">variable</span> {k A B : Type u} [Field k] [CommRing A] [IsDomain A] [Algebra k A]</span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span>    [CommRing B] [Algebra k B]</span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span></span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span>/<span class="comment">-- A family of affine equations with no point over an extension of</span></span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span>the generic point is empty after inverting one nonzero base element. -/</span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span><span class="keyword">theorem</span> eliminate_over_domain (e : A →ₐ[k] B) (I : Ideal B)</span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span>    (bad : ∀ (K : Type u) [Field K] [Algebra k K] (φ : B →ₐ[k] K),</span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span>      (∀ f ∈ I, φ f = 0) → ¬ Function.Injective (φ.comp e)) :</span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span>    ∃ p : A, p ≠ 0 ∧ e p ∈ I := <span class="keyword">by</span></span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span>  classical</span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span>  by_contra! hn</span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span>  <span class="keyword">let</span> S := (nonZeroDivisors A).map e.toMonoidHom</span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span>  <span class="keyword">have</span> dis : Disjoint (I : Set B) S := <span class="keyword">by</span></span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span>    <span class="keyword">apply</span> Set.disjoint_left.mpr</span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span>    rintro _ hi ⟨p,hp,rfl⟩</span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span>    <span class="keyword">exact</span> hn p (nonZeroDivisors.ne_zero hp) hi</span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span>  obtain ⟨q,hq,inc,hd⟩ := Ideal.exists_le_prime_disjoint I S dis</span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span>  letI := hq</span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span>  <span class="keyword">let</span> K := q.ResidueField</span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span>  <span class="keyword">let</span> φ := IsScalarTower.toAlgHom k B K</span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span>  <span class="keyword">apply</span> bad K φ (fun _ hf =&gt; Ideal.algebraMap_residueField_eq_zero.mpr (inc hf))</span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span>  <span class="keyword">rw</span> [injective_iff_map_eq_zero]</span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span>  <span class="keyword">intro</span> p hp</span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span>  by_contra pn</span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span>  <span class="keyword">exact</span> Set.disjoint_left.mp hd (Ideal.algebraMap_residueField_eq_zero.mp hp)</span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span>    (show e p ∈ S from ⟨p, mem_nonZeroDivisors_of_ne_zero pn, rfl⟩)</span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span></span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>/<span class="comment">-- A nonempty principal open in the integral affine parameter space</span></span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span>has a rational point over the original algebraically closed field. -/</span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span><span class="keyword">theorem</span> rational_away (k : Type u) [Field k] [IsAlgClosed k]</span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span>    [Algebra k A] [Algebra.FiniteType k A] (p : A) (hp : p ≠ 0) :</span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>    ∃ ρ : A →ₐ[k] k, ρ p ≠ 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>  letI : IsJacobsonRing A := isJacobsonRing_of_finiteType (A := k)</span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span>  <span class="keyword">have</span> jac : (⊥ : Ideal A).jacobson = ⊥ :=</span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span>    (inferInstance : IsJacobsonRing A).out (Ideal.isRadical_bot : (⊥ : Ideal A).IsRadical)</span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span>  obtain ⟨m,⟨_,hm⟩,hpm⟩ := (Ideal.eq_jacobson_iff_notMem.mp jac) p hp</span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span>  letI : m.IsMaximal := hm</span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span>  obtain ⟨ρ,hρ⟩ := pointBase_rational_evaluation (k := k) m</span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span>  <span class="keyword">exact</span> ⟨ρ, fun h =&gt; hpm (hρ ▸ (RingHom.mem_ker.mpr h : p ∈ RingHom.ker ρ))⟩</span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span></span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span><span class="keyword">variable</span> {σ J : Type} [Fintype σ]</span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span></span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span>private <span class="keyword">theorem</span> dual_witness {K : Type*} [Field K] (b : σ → K) (nz : b ≠ 0) :</span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span>    ∃ z : σ → K, ∑ i, b i * z i = 1 := <span class="keyword">by</span></span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span>  classical</span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span>  obtain ⟨i,hi⟩ := Function.ne_iff.mp nz</span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span>  change b i ≠ 0 at hi</span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span>  refine ⟨fun j =&gt; if i = j then (b i)⁻¹ else 0, ?_⟩</span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span>  <span class="keyword">simp</span> [mul_ite, hi]</span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span></span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span>set_option maxHeartbeats 500000 in</span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span>/<span class="comment">-- Exclude a nonzero direction satisfying fixed equations and varying</span></span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span>linear conditions. A second vector pairing to one with the direction</span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span>tests its nonvanishing without choosing a pivot. -/</span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span><span class="keyword">theorem</span> avoid_directions (a : σ) (F : J → MvPolynomial σ k) (L : J → σ → A)</span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span>    (bad : ∀ (K : Type u) [Field K] [Algebra k K] (ρ : A →ₐ[k] K),</span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span>      Function.Injective ρ → ∀ b : σ → K, b a = 0 →</span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span>      (∀ j, aeval b (F j) = 0) → (∀ j, ∑ i, b i * ρ (L j i) = 0) → b = 0) :</span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span>    ∃ p : A, p ≠ 0 ∧ ∀ (K : Type v) [Field K] [Algebra k K] (ρ : A →ₐ[k] K),</span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span>      ρ p ≠ 0 → ∀ b : σ → K, b a = 0 →</span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span>      (∀ j, aeval b (F j) = 0) → (∀ j, ∑ i, b i * ρ (L j i) = 0) → b = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span>  classical</span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span>  <span class="keyword">let</span> P := MvPolynomial (σ ⊕ σ) A</span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span>  <span class="keyword">let</span> e := IsScalarTower.toAlgHom k A P</span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span>  <span class="keyword">let</span> y : σ → P := fun i =&gt; X (Sum.inl i)</span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span>  <span class="keyword">let</span> w : σ → P := fun i =&gt; X (Sum.inr i)</span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span>  <span class="keyword">let</span> d := (∑ i, y i * w i) - 1</span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span>  <span class="keyword">let</span> forms (j : J) := aeval y (F j)</span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span>  <span class="keyword">let</span> rows (j : J) := ∑ i, y i * e (L j i)</span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span>  <span class="keyword">let</span> I : Ideal P := Ideal.span (({y a,d} : Set P) ∪ (Set.range forms ∪ Set.range rows))</span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span>  obtain ⟨p,hp,hI⟩ := eliminate_over_domain e I fun K _ _ φ zero inj =&gt; <span class="keyword">by</span></span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span>    <span class="keyword">have</span> pivot : φ (y a) = 0 := zero _ (Ideal.subset_span (Or.inl (<span class="keyword">by</span> <span class="keyword">simp</span>)))</span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span>    <span class="keyword">have</span> eqs (j : J) : aeval (fun i =&gt; φ (y i)) (F j) = 0 :=</span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span>      (comp_aeval_apply y φ (F j)).symm.trans</span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span>        (zero _ (Ideal.subset_span (Or.inr (Or.inl ⟨j,rfl⟩))))</span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span>    <span class="keyword">have</span> linear (j : J) : ∑ i, φ (y i) * φ (e (L j i)) = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span>      <span class="keyword">have</span> h : φ (rows j) = 0 := zero _ (Ideal.subset_span (Or.inr (Or.inr ⟨j,rfl⟩)))</span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span>      simpa only [rows,map_sum,map_mul] using h</span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span>    <span class="keyword">have</span> cancel := bad K (φ.comp e) inj (fun i =&gt; φ (y i)) pivot eqs linear</span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span>    <span class="keyword">have</span> vanish (i : σ) : φ (y i) = 0 := congrFun cancel i</span></span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a><span>    <span class="keyword">have</span> hd : φ d = 0 := zero _ (Ideal.subset_span (Or.inl (<span class="keyword">by</span> <span class="keyword">simp</span>)))</span></span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a><span>    <span class="keyword">simp</span> [d,map_sum,vanish] at hd</span></span>
+<span class="line" id="L91"><a class="ln" href="#L91">91</a><span>  refine ⟨p,hp,?_⟩</span></span>
+<span class="line" id="L92"><a class="ln" href="#L92">92</a><span>  <span class="keyword">intro</span> K _ _ ρ hρ b pivot eqs linear</span></span>
+<span class="line" id="L93"><a class="ln" href="#L93">93</a><span>  by_contra nz</span></span>
+<span class="line" id="L94"><a class="ln" href="#L94">94</a><span>  obtain ⟨z,hz⟩ := dual_witness b nz</span></span>
+<span class="line" id="L95"><a class="ln" href="#L95">95</a><span>  letI : Algebra A K := ρ.toAlgebra</span></span>
+<span class="line" id="L96"><a class="ln" href="#L96">96</a><span>  letI : IsScalarTower k A K := IsScalarTower.of_algebraMap_eq fun r =&gt; (ρ.commutes r).symm</span></span>
+<span class="line" id="L97"><a class="ln" href="#L97">97</a><span>  <span class="keyword">let</span> φ := (aeval (Sum.elim b z) : P →ₐ[A] K).restrictScalars k</span></span>
+<span class="line" id="L98"><a class="ln" href="#L98">98</a><span>  <span class="keyword">have</span> left : (fun i =&gt; φ (y i)) = b :=</span></span>
+<span class="line" id="L99"><a class="ln" href="#L99">99</a><span>    funext fun i =&gt; MvPolynomial.aeval_X (R := A) (Sum.elim b z) (Sum.inl i)</span></span>
+<span class="line" id="L100"><a class="ln" href="#L100">100</a><span>  <span class="keyword">have</span> right : (fun i =&gt; φ (w i)) = z :=</span></span>
+<span class="line" id="L101"><a class="ln" href="#L101">101</a><span>    funext fun i =&gt; MvPolynomial.aeval_X (R := A) (Sum.elim b z) (Sum.inr i)</span></span>
+<span class="line" id="L102"><a class="ln" href="#L102">102</a><span>  <span class="keyword">have</span> scalar (r : A) : φ (e r) = ρ r := MvPolynomial.aeval_C (Sum.elim b z) r</span></span>
+<span class="line" id="L103"><a class="ln" href="#L103">103</a><span>  <span class="keyword">have</span> sub : I ≤ RingHom.ker φ := <span class="keyword">by</span></span></span>
+<span class="line" id="L104"><a class="ln" href="#L104">104</a><span>    <span class="keyword">apply</span> Ideal.span_le.mpr</span></span>
+<span class="line" id="L105"><a class="ln" href="#L105">105</a><span>    rintro f (h | ⟨j,rfl⟩ | ⟨j,rfl⟩)</span></span>
+<span class="line" id="L106"><a class="ln" href="#L106">106</a><span>    · rcases Set.mem_insert_iff.mp h with h | h</span></span>
+<span class="line" id="L107"><a class="ln" href="#L107">107</a><span>      · <span class="keyword">rw</span> [h]</span></span>
+<span class="line" id="L108"><a class="ln" href="#L108">108</a><span>        <span class="keyword">exact</span> RingHom.mem_ker.mpr ((congrFun left a).trans pivot)</span></span>
+<span class="line" id="L109"><a class="ln" href="#L109">109</a><span>      · <span class="keyword">rw</span> [Set.mem_singleton_iff.mp h]</span></span>
+<span class="line" id="L110"><a class="ln" href="#L110">110</a><span>        <span class="keyword">apply</span> RingHom.mem_ker.mpr</span></span>
+<span class="line" id="L111"><a class="ln" href="#L111">111</a><span>        change φ ((∑ i, y i * w i) - 1) = 0</span></span>
+<span class="line" id="L112"><a class="ln" href="#L112">112</a><span>        <span class="keyword">rw</span> [map_sub,map_sum,map_one]</span></span>
+<span class="line" id="L113"><a class="ln" href="#L113">113</a><span>        <span class="keyword">exact</span> sub_eq_zero.mpr ((Finset.sum_congr rfl (fun i _ =&gt;</span></span>
+<span class="line" id="L114"><a class="ln" href="#L114">114</a><span>          (map_mul φ (y i) (w i)).trans (congrArg₂ (· * ·) (congrFun left i)</span></span>
+<span class="line" id="L115"><a class="ln" href="#L115">115</a><span>            (congrFun right i)))).trans hz)</span></span>
+<span class="line" id="L116"><a class="ln" href="#L116">116</a><span>    · change φ (aeval y (F j)) = 0</span></span>
+<span class="line" id="L117"><a class="ln" href="#L117">117</a><span>      <span class="keyword">rw</span> [comp_aeval_apply,left]</span></span>
+<span class="line" id="L118"><a class="ln" href="#L118">118</a><span>      <span class="keyword">exact</span> eqs j</span></span>
+<span class="line" id="L119"><a class="ln" href="#L119">119</a><span>    · change φ (∑ i, y i * e (L j i)) = 0</span></span>
+<span class="line" id="L120"><a class="ln" href="#L120">120</a><span>      <span class="keyword">rw</span> [map_sum]</span></span>
+<span class="line" id="L121"><a class="ln" href="#L121">121</a><span>      <span class="keyword">exact</span> (Finset.sum_congr rfl fun i _ =&gt; (map_mul φ _ _).trans</span></span>
+<span class="line" id="L122"><a class="ln" href="#L122">122</a><span>        (congrArg₂ (· * ·) (congrFun left i) (scalar (L j i)))).trans (linear j)</span></span>
+<span class="line" id="L123"><a class="ln" href="#L123">123</a><span>  <span class="keyword">exact</span> hρ ((scalar p).symm.trans (RingHom.mem_ker.mp (sub hI)))</span></span>
+<span class="line" id="L124"><a class="ln" href="#L124">124</a><span></span></span>
+<span class="line" id="L125"><a class="ln" href="#L125">125</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L126"><a class="ln" href="#L126">126</a><span><span class="keyword">end</span> FanoThreefolds.PanelE.GenusBound.GenericLine</span></span></code></pre></main></body></html>

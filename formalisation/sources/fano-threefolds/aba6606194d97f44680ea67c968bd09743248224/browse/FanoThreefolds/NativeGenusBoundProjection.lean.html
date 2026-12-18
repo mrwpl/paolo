@@ -1,0 +1,146 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FanoThreefolds/NativeGenusBoundProjection.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/FanoThreefolds/NativeGenusBoundProjection.lean">Raw source</a></p><h1>FanoThreefolds/NativeGenusBoundProjection.lean</h1><p class="checkpoint">Accepted checkpoint aba6606194d97f44680ea67c968bd09743248224</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> FanoThreefolds.NativeGenusBoundChartPrime</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span><span class="keyword">import</span> FanoThreefolds.NativeGenusBoundProjectionChart</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span><span class="keyword">import</span> FanoThreefolds.LowGenusFiveImageCone</span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span><span class="keyword">import</span> FanoThreefolds.LowGenusImagePrimes</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span></span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory MvPolynomial TopologicalSpace</span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span><span class="keyword">open</span> Stacks.ProjectiveChart</span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span><span class="keyword">open</span> Stacks.AlgebraicGeometry.ProjPolyChart (polyGrading projToSpecCoeff)</span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span><span class="keyword">open</span> ProjectiveSpectrum.Proj (twistingSheaf)</span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span><span class="keyword">open</span> FanoThreefolds.PanelE.QuadricNet (equationIdeal_le_iff_chart)</span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span></span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span>universe u</span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelE.GenusBound.Projection</span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span></span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span>attribute [local <span class="keyword">instance</span>] MvPolynomial.gradedAlgebra</span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span></span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span>/<span class="comment">-- Projection from a smooth point of a normalized chart of the integral cone.</span></span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span>Starting with a homogeneous prime, this needs no smoothness or dimension</span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span>hypothesis on any projected projective image beyond the stated height bound. -/</span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span><span class="keyword">theorem</span> cone_estimate (k : Type u) [Field k] [IsAlgClosed k] [CharZero k] (m n : ℕ)</span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span>    (le : n ≤ m) : ConeEstimate k m n := <span class="keyword">by</span></span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span>  classical</span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span>  induction n generalizing m with</span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span>  | zero =&gt; <span class="keyword">exact</span> cone_base_at k m</span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span>  | succ n ih =&gt;</span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span>    obtain ⟨m,rfl⟩ := Nat.exists_eq_succ_of_ne_zero (<span class="keyword">by</span> omega : m ≠ 0)</span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span>    <span class="keyword">have</span> prev := ih m (<span class="keyword">by</span> omega)</span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span>    refine fun p _ hom cap low F ind each =&gt; ?_</span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span>    <span class="keyword">let</span> j : Fin (m+7) := 0</span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span>    <span class="keyword">have</span> nz : X j ∉ p := <span class="keyword">by</span></span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span>      <span class="keyword">intro</span> mem</span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span>      <span class="keyword">exact</span> X_ne_zero j (low _ mem (isHomogeneous_X k j).totalDegree_le)</span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span>    obtain ⟨r,minimal,keep⟩ := prime_chart (polyGrading k (m+6)) p hom (X j)</span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span>      (isHomogeneous_X k j) nz</span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span>    <span class="keyword">let</span> S := MvPolynomial (Fin (m+7)) k</span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>    letI : r.IsPrime := minimal.isPrime</span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span>    <span class="keyword">let</span> π := Ideal.Quotient.mk r</span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span>    <span class="keyword">have</span> scalar (t : k) : π (C t) = algebraMap k (S ⧸ r) t := rfl</span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span>    <span class="keyword">have</span> unit : π (X j) = 1 := <span class="keyword">by</span></span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>      <span class="keyword">have</span> mem : X j - 1 ∈ r := (le_sup_right.trans minimal.le)</span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>        (Ideal.mem_span_singleton_self (X j - 1))</span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span>      <span class="keyword">exact</span> (sub_eq_zero.mp ((map_sub π (X j) 1).symm.trans</span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span>        (Ideal.Quotient.eq_zero_iff_mem.mpr mem))).trans (map_one π)</span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span>    <span class="keyword">have</span> dim (d : ℕ) (dimA : ringKrullDim (S ⧸ r) = (d : WithBot ℕ∞)) : m + 3 ≤ n + d := <span class="keyword">by</span></span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span>      <span class="keyword">have</span> h := chart_dimension_lower (m := m+7) (c := n+3) p r minimal cap dimA</span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span>      omega</span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span>    <span class="keyword">have</span> nd (v : polyGrading k (m+6) 1) (zero : π v.val = 0) : v = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span>      <span class="keyword">have</span> inside := (keep 1 v.val v.property).mp (Ideal.Quotient.eq_zero_iff_mem.mp zero)</span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span>      <span class="keyword">exact</span> Subtype.ext (low _ inside v.property.totalDegree_le)</span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span>    <span class="keyword">have</span> vanish (i : Fin (count (n+1))) : π (F i).val = 0 :=</span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span>      Ideal.Quotient.eq_zero_iff_mem.mpr ((keep 2 _ (F i).property).mpr (each i))</span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span>    obtain ⟨Q,nonzero,rel,l,pair⟩ := project_chart_at prev π j scalar unit</span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span>      Ideal.Quotient.mk_surjective dim nd F ind vanish</span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span>    <span class="keyword">have</span> qr : Q.val ∈ r := Ideal.Quotient.eq_zero_iff_mem.mp (RingHom.mem_ker.mp rel)</span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span>    <span class="keyword">exact</span> ⟨Q,nonzero,(keep 2 _ Q.property).mp qr,l,pair⟩</span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span></span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span><span class="keyword">theorem</span> cone_bound (k : Type u) [Field k] [IsAlgClosed k] [CharZero k] (n : ℕ) :</span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span>    ConeBound k n := cone_estimate k n n le_rfl</span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span></span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span><span class="keyword">theorem</span> dehom_surjective (k : Type u) [Field k] {m : ℕ} (j : Fin (m+1)) :</span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span>    Function.Surjective (dehomCoeff k j) := <span class="keyword">by</span></span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span>  <span class="keyword">have</span> e : (dehomCoeff k j).comp (rename (R := k) j.succAbove).toRingHom =</span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span>      RingHom.id (MvPolynomial (Fin m) k) := <span class="keyword">by</span></span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span>    refine MvPolynomial.ringHom_ext (fun r =&gt; ?_) (fun i =&gt; ?_)</span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span>    · <span class="keyword">simp</span> [dehomCoeff_eq_aeval]</span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span>    · change dehomCoeff k j (rename j.succAbove (X i)) = X i</span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span>      <span class="keyword">rw</span> [rename_X,dehomCoeff_X_succAbove]</span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span>  <span class="keyword">exact</span> fun a =&gt; ⟨rename j.succAbove a,DFunLike.congr_fun e a⟩</span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span></span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span>attribute [local <span class="keyword">instance</span>] Stacks.ProjCoherentCohomologyFinite.isProper_projToSpecCoeff</span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span></span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span><span class="keyword">theorem</span> dimension_of_projective_chart {m : ℕ} {k : Type u} [Field k] {Y : Scheme.{u}}</span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span>    [IsIntegral Y] (i : Y ⟶ AlgebraicGeometry.Proj (polyGrading k m)) [IsClosedImmersion i]</span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span>    (j : Fin (m+1)) [Nonempty (subschemeChart i j)] (dim : topologicalKrullDim Y = 3) :</span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span>    ringKrullDim Γ(Y,subschemeChart i j) = 3 := <span class="keyword">by</span></span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span>  <span class="keyword">let</span> U := subschemeChart i j</span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span>  <span class="keyword">let</span> aff := isAffineOpen_subschemeChart i j</span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span>  obtain ⟨y⟩ := ‹Nonempty (subschemeChart i j)›</span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span>  <span class="keyword">have</span> dU := topologicalKrullDim_eq_of_isOpen k Y (i ≫ projToSpecCoeff k m)</span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span>    (U : Set Y) U.isOpen ⟨y.val,y.property⟩</span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span>  <span class="keyword">have</span> dA : topologicalKrullDim (U : Set Y) = ringKrullDim Γ(Y,U) := <span class="keyword">by</span></span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span>    calc</span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span>      topologicalKrullDim (U : Set Y) = topologicalKrullDim (Spec Γ(Y,U)) :=</span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span>        IsHomeomorph.topologicalKrullDim_eq _ aff.isoSpec.hom.homeomorph.isHomeomorph</span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span>      _ = ringKrullDim Γ(Y,U) := PrimeSpectrum.topologicalKrullDim_eq_ringKrullDim _</span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span>  <span class="keyword">exact</span> (dU.trans dA).symm.trans dim</span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span></span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span><span class="keyword">theorem</span> chart_scalar {k : Type u} [Field k] {m : ℕ} {Y : Scheme.{u}}</span></span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a><span>    (i : Y ⟶ AlgebraicGeometry.Proj (polyGrading k m)) (j : Fin (m+1)) (r : k) :</span></span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a><span>    chartPresentation i j (dehomCoeff k j (C r)) =</span></span>
+<span class="line" id="L91"><a class="ln" href="#L91">91</a><span>      (projectionChartCoefficients (i ≫ projToSpecCoeff k m) (subschemeChart i j)).hom r := <span class="keyword">by</span></span></span>
+<span class="line" id="L92"><a class="ln" href="#L92">92</a><span>  <span class="keyword">rw</span> [dehomCoeff_eq_aeval,aeval_C,MvPolynomial.algebraMap_eq,chartPresentation_C]</span></span>
+<span class="line" id="L93"><a class="ln" href="#L93">93</a><span>  <span class="keyword">let</span> p := i ≫ projToSpecCoeff k m</span></span>
+<span class="line" id="L94"><a class="ln" href="#L94">94</a><span>  <span class="keyword">let</span> U := subschemeChart i j</span></span>
+<span class="line" id="L95"><a class="ln" href="#L95">95</a><span>  <span class="keyword">have</span> tri : p.appTop ≫ Y.presheaf.map (homOfLE (le_top : U ≤ ⊤)).op = p.appLE ⊤ U le_top := <span class="keyword">by</span></span></span>
+<span class="line" id="L96"><a class="ln" href="#L96">96</a><span>    <span class="keyword">rw</span> [← appLE_top_top_eq_appTop p (<span class="keyword">by</span> <span class="keyword">simp</span>)]</span></span>
+<span class="line" id="L97"><a class="ln" href="#L97">97</a><span>    <span class="keyword">exact</span> p.appLE_map _ _</span></span>
+<span class="line" id="L98"><a class="ln" href="#L98">98</a><span>  <span class="keyword">exact</span> (ConcreteCategory.congr_hom tri ((Scheme.ΓSpecIso (.of k)).inv r)).symm</span></span>
+<span class="line" id="L99"><a class="ln" href="#L99">99</a><span></span></span>
+<span class="line" id="L100"><a class="ln" href="#L100">100</a><span>set_option maxHeartbeats 600000 in</span></span>
+<span class="line" id="L101"><a class="ln" href="#L101">101</a><span>/<span class="comment">-- On a nondegenerate integral projective threefold the minimal-degree</span></span></span>
+<span class="line" id="L102"><a class="ln" href="#L102">102</a><span>count of quadratic equations forces a nonzero sum of two products over k.</span></span>
+<span class="line" id="L103"><a class="ln" href="#L103">103</a><span>The relation vanishes on the actual closed subscheme. -/</span></span>
+<span class="line" id="L104"><a class="ln" href="#L104">104</a><span><span class="keyword">theorem</span> image_lowRank {k : Type u} [Field k] [IsAlgClosed k] [CharZero k] {n : ℕ}</span></span>
+<span class="line" id="L105"><a class="ln" href="#L105">105</a><span>    {Y : Scheme.{u}} [IsIntegral Y]</span></span>
+<span class="line" id="L106"><a class="ln" href="#L106">106</a><span>    (i : Y ⟶ AlgebraicGeometry.Proj (polyGrading k (n+6))) [IsClosedImmersion i]</span></span>
+<span class="line" id="L107"><a class="ln" href="#L107">107</a><span>    (dim : topologicalKrullDim Y = 3)</span></span>
+<span class="line" id="L108"><a class="ln" href="#L108">108</a><span>    (nd : Function.Injective (pullbackSectionTop i (twistingSheaf (polyGrading k (n+6)) 1)))</span></span>
+<span class="line" id="L109"><a class="ln" href="#L109">109</a><span>    (F : Fin (count (n+1)) → polyGrading k (n+6) 2) (ind : LinearIndependent k F)</span></span>
+<span class="line" id="L110"><a class="ln" href="#L110">110</a><span>    (eqs : ∀ a, PanelG.RegularCut.equationIdeal (F a) ≤ i.ker) :</span></span>
+<span class="line" id="L111"><a class="ln" href="#L111">111</a><span>    ∃ Q : polyGrading k (n+6) 2, Q.val ≠ 0 ∧ PanelG.RegularCut.equationIdeal Q ≤ i.ker ∧</span></span>
+<span class="line" id="L112"><a class="ln" href="#L112">112</a><span>      ∃ l : Fin 4 → polyGrading k (n+6) 1,</span></span>
+<span class="line" id="L113"><a class="ln" href="#L113">113</a><span>        Q.val = (l 0).val * (l 1).val + (l 2).val * (l 3).val := <span class="keyword">by</span></span></span>
+<span class="line" id="L114"><a class="ln" href="#L114">114</a><span>  classical</span></span>
+<span class="line" id="L115"><a class="ln" href="#L115">115</a><span>  letI : IsLocallyNoetherian Y := LocallyOfFiniteType.isLocallyNoetherian (i ≫ projToSpecCoeff k (n+6))</span></span>
+<span class="line" id="L116"><a class="ln" href="#L116">116</a><span>  <span class="keyword">let</span> y := genericPoint Y</span></span>
+<span class="line" id="L117"><a class="ln" href="#L117">117</a><span>  <span class="keyword">have</span> covered : y ∈ ⨆ j, subschemeChart i j := <span class="keyword">by</span> <span class="keyword">rw</span> [iSup_subschemeChart_eq_top]; trivial</span></span>
+<span class="line" id="L118"><a class="ln" href="#L118">118</a><span>  obtain ⟨j,hj⟩ := Opens.mem_iSup.mp covered</span></span>
+<span class="line" id="L119"><a class="ln" href="#L119">119</a><span>  letI : Nonempty (subschemeChart i j) := ⟨⟨y,hj⟩⟩</span></span>
+<span class="line" id="L120"><a class="ln" href="#L120">120</a><span>  <span class="keyword">let</span> A : Type u := Γ(Y,subschemeChart i j)</span></span>
+<span class="line" id="L121"><a class="ln" href="#L121">121</a><span>  letI : Algebra k A :=</span></span>
+<span class="line" id="L122"><a class="ln" href="#L122">122</a><span>    (projectionChartCoefficients (i ≫ projToSpecCoeff k (n+6)) (subschemeChart i j)).hom.toAlgebra</span></span>
+<span class="line" id="L123"><a class="ln" href="#L123">123</a><span>  <span class="keyword">let</span> τ : MvPolynomial (Fin (n+7)) k →+* A := (chartPresentation i j).comp (dehomCoeff k j)</span></span>
+<span class="line" id="L124"><a class="ln" href="#L124">124</a><span>  <span class="keyword">have</span> scalar (r : k) : τ (C r) = algebraMap k A r := chart_scalar i j r</span></span>
+<span class="line" id="L125"><a class="ln" href="#L125">125</a><span>  <span class="keyword">have</span> unit : τ (X j) = 1 :=</span></span>
+<span class="line" id="L126"><a class="ln" href="#L126">126</a><span>    (congrArg (chartPresentation i j) (dehomCoeff_X_self k j)).trans (map_one (chartPresentation i j))</span></span>
+<span class="line" id="L127"><a class="ln" href="#L127">127</a><span>  <span class="keyword">have</span> onto : Function.Surjective τ :=</span></span>
+<span class="line" id="L128"><a class="ln" href="#L128">128</a><span>    (chartPresentation_surjective i j).comp (dehom_surjective k j)</span></span>
+<span class="line" id="L129"><a class="ln" href="#L129">129</a><span>  <span class="keyword">let</span> ψ : MvPolynomial (Fin (n+7)) k →ₐ[k] A := { τ with commutes&#x27; := scalar }</span></span>
+<span class="line" id="L130"><a class="ln" href="#L130">130</a><span>  letI : Algebra.FiniteType k A := Algebra.FiniteType.of_surjective ψ onto</span></span>
+<span class="line" id="L131"><a class="ln" href="#L131">131</a><span>  <span class="keyword">have</span> lower (d : ℕ) (dimA : ringKrullDim A = (d : WithBot ℕ∞)) : 3 ≤ d := <span class="keyword">by</span></span></span>
+<span class="line" id="L132"><a class="ln" href="#L132">132</a><span>    <span class="keyword">have</span> eq : (d : ℕ∞) = 3 := WithBot.coe_injective</span></span>
+<span class="line" id="L133"><a class="ln" href="#L133">133</a><span>      (dimA.symm.trans (dimension_of_projective_chart i j dim))</span></span>
+<span class="line" id="L134"><a class="ln" href="#L134">134</a><span>    <span class="keyword">exact</span> (show d = 3 <span class="keyword">by</span> exact_mod_cast eq).ge</span></span>
+<span class="line" id="L135"><a class="ln" href="#L135">135</a><span>  <span class="keyword">have</span> linear (v : polyGrading k (n+6) 1) (hv : τ v.val = 0) : v = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L136"><a class="ln" href="#L136">136</a><span>    <span class="keyword">have</span> he := (equationIdeal_le_iff_chart i j v).mpr hv</span></span>
+<span class="line" id="L137"><a class="ln" href="#L137">137</a><span>    <span class="keyword">exact</span> LowGenus.linear_zero_of_mem_genericPrime i nd v</span></span>
+<span class="line" id="L138"><a class="ln" href="#L138">138</a><span>      (LowGenus.mem_imagePrime_of_equation i 1 v he (genericPoint Y))</span></span>
+<span class="line" id="L139"><a class="ln" href="#L139">139</a><span>  <span class="keyword">have</span> vanish (a : Fin (count (n+1))) : τ (F a).val = 0 :=</span></span>
+<span class="line" id="L140"><a class="ln" href="#L140">140</a><span>    (equationIdeal_le_iff_chart i j (F a)).mp (eqs a)</span></span>
+<span class="line" id="L141"><a class="ln" href="#L141">141</a><span>  obtain ⟨Q,nz,van,l,pair⟩ :=</span></span>
+<span class="line" id="L142"><a class="ln" href="#L142">142</a><span>    project_chart (cone_bound k n) τ j scalar unit onto lower linear F ind vanish</span></span>
+<span class="line" id="L143"><a class="ln" href="#L143">143</a><span>  <span class="keyword">exact</span> ⟨Q,fun h =&gt; nz (Subtype.ext h),(equationIdeal_le_iff_chart i j Q).mpr</span></span>
+<span class="line" id="L144"><a class="ln" href="#L144">144</a><span>    (RingHom.mem_ker.mp van),l,pair⟩</span></span>
+<span class="line" id="L145"><a class="ln" href="#L145">145</a><span></span></span>
+<span class="line" id="L146"><a class="ln" href="#L146">146</a><span><span class="keyword">end</span> FanoThreefolds.PanelE.GenusBound.Projection</span></span></code></pre></main></body></html>

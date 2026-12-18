@@ -1,0 +1,156 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FanoThreefolds/NativeGenusBoundGeometricFibre.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/FanoThreefolds/NativeGenusBoundGeometricFibre.lean">Raw source</a></p><h1>FanoThreefolds/NativeGenusBoundGeometricFibre.lean</h1><p class="checkpoint">Accepted checkpoint aba6606194d97f44680ea67c968bd09743248224</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> FanoThreefolds.NativeGenusBoundCriticalFibre</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span><span class="keyword">import</span> FanoThreefolds.NativeGenusBoundImageProducts</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span></span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span>/-! The fibre comparison on a curve inside the threefold. All</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span>coordinate calculations take place in the affine coordinate ring</span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span>of an <span class="keyword">open</span> containing the mark, with a single choice of frame. -/</span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span></span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory MonoidalCategory Module</span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span><span class="keyword">open</span> Stacks.ProjectiveFromSections (resT)</span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span><span class="keyword">open</span> FanoThreefolds.PanelE.PointProjAtlas (openCoeffHom)</span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span></span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span>universe u v w z</span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelE.GenusBound.Ratio</span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span><span class="keyword">open</span> Point</span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span><span class="keyword">noncomputable</span> section</span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span></span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span>attribute [local <span class="keyword">instance</span>] recognitionDivisorInvertible</span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span>@[instance_reducible] <span class="keyword">noncomputable</span> local <span class="keyword">instance</span> geometricFibreTensor (X : Scheme.{u}) :</span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span>    MonoidalCategory X.Modules :=</span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span>  Stacks.SheafOfModules.sheafTensorMonoidal X.sheaf.obj X.ringCatSheaf.property</span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span></span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span>set_option backward.isDefEq.respectTransparency false</span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span>set_option backward.isDefEq.respectTransparency.types false</span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span></span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span><span class="keyword">variable</span> {k : Type u} [Field k] {X C S : Scheme.{u}}</span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span>    {V : Type v} [AddCommGroup V] [Module k V]</span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span>    {W : Type w} [AddCommGroup W] [Module k W]</span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span>    {E : Type z} [AddCommGroup E] [Module k E]</span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span></span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span>private <span class="keyword">theorem</span> both_orders {A : Type*} [CommRing A] [Algebra k A]</span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span>    (μ : V →ₗ[k] V →ₗ[k] W) (r : V →ₗ[k] A) (T : W →ₗ[k] A)</span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span>    (prod : ∀ x y, T (μ x y) = r x * r y) (I m : Ideal A) (inside : I ≤ m)</span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span>    (U : Submodule k V) (form : ∀ x, x ∈ U → r x ∈ I)</span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span>    (w : W) (hw : w ∈ pairSpace μ U) : T w ∈ I ∧ T w ∈ m^2 := <span class="keyword">by</span></span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span>  <span class="keyword">have</span> sub : pairSpace μ U ≤ ((I ⊓ m^2).restrictScalars k).comap T := <span class="keyword">by</span></span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>    refine Submodule.span_le.mpr ?_</span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span>    rintro _ ⟨⟨x,y⟩,rfl⟩</span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span>    change T (μ x y) ∈ I ⊓ m^2</span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span>    <span class="keyword">rw</span> [prod,pow_two]</span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>    <span class="keyword">have</span> fx := form _ x.property</span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>    <span class="keyword">have</span> fy := form _ y.property</span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span>    <span class="keyword">exact</span> ⟨I.mul_mem_right _ fx,Ideal.mul_mem_mul (inside fx) (inside fy)⟩</span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span>  <span class="keyword">exact</span> sub hw</span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span></span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span>private <span class="keyword">theorem</span> over_mark (f : S ⟶ X) (s : X ⟶ Spec (.of k)) [IsIso (f ≫ s)] (x : S)</span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span>    (U : X.Opens) (h : f x ∈ U) : ⊤ ≤ f ⁻¹ᵁ U := <span class="keyword">by</span></span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span>  <span class="keyword">intro</span> y _</span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span>  <span class="keyword">have</span> eq : y = x := (f ≫ s).homeomorph.injective (Subsingleton.elim _ _)</span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span>  <span class="keyword">exact</span> eq.symm ▸ (show x ∈ f ⁻¹ᵁ U from h)</span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span></span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span><span class="keyword">variable</span> (s : X ⟶ Spec (.of k)) (i : C ⟶ X) (M : X.Modules)</span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span>    [Stacks.Ample.IsInvertibleModule X M]</span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span></span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span><span class="keyword">abbrev</span> curveForms (R : V →ₗ[k] globalSectionsOverField k s M) :=</span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span>  (recognitionRestriction s M i).comp R</span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span></span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span><span class="keyword">abbrev</span> curveKernel (T : W →ₗ[k] globalSectionsOverField k s (M ⊗ M)) :=</span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span>  LinearMap.ker ((recognitionRestriction s (M ⊗ M) i).comp T)</span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span></span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span>/<span class="comment">-- Products in the complete system with both factors vanishing</span></span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span>on the curve, including the sections beyond the chosen subsystem. -/</span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span><span class="keyword">def</span> doubleSpace : Submodule k (globalSectionsOverField k s (M ⊗ M)) :=</span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span>  pairSpace (productMap s M) (LinearMap.ker (recognitionRestriction s M i))</span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span></span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span><span class="keyword">theorem</span> map_into_double (μ : V →ₗ[k] V →ₗ[k] W)</span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span>    (R : V →ₗ[k] globalSectionsOverField k s M)</span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span>    (T : W →ₗ[k] globalSectionsOverField k s (M ⊗ M))</span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span>    (prod : ∀ x y, T (μ x y) = productMap s M (R x) (R y)) :</span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span>    pairSpace μ (LinearMap.ker (curveForms s i M R)) ≤ (doubleSpace s i M).comap T := <span class="keyword">by</span></span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span>  refine Submodule.span_le.mpr ?_</span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span>  rintro _ ⟨⟨x,y⟩,rfl⟩</span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span>  change T (μ x y) ∈ doubleSpace s i M</span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span>  <span class="keyword">rw</span> [prod]</span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span>  <span class="keyword">exact</span> pair_mem (productMap s M) (LinearMap.ker (recognitionRestriction s M i))</span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span>    ⟨R x,x.property⟩ ⟨R y,y.property⟩</span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span></span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span><span class="keyword">variable</span> [IsIntegral X] [IsIntegral C] [IsLocallyNoetherian C] [IsClosedImmersion i]</span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span>    [FiniteDimensional k V] [FiniteDimensional k W] [FiniteDimensional k E]</span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span>    [IsAlgClosed k] [CharZero k]</span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span></span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span>set_option maxHeartbeats 600000 in</span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span>/<span class="comment">-- At any rational point on the curve, the normal fibre of a</span></span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span>critical system is full. A section represented <span class="keyword">by</span> a sum of products</span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span>in the larger system with both factors vanishing on the curve also</span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span>satisfies the mixed condition in the original system. -/</span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span><span class="keyword">theorem</span> geometric_fibre (μ : V →ₗ[k] V →ₗ[k] W) (crit : Critical μ)</span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span>    (swap : ∀ x y, μ x y = μ y x)</span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span>    (R : V →ₗ[k] globalSectionsOverField k s M)</span></span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a><span>    (T : W →ₗ[k] globalSectionsOverField k s (M ⊗ M))</span></span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a><span>    (prod : ∀ x y, T (μ x y) = productMap s M (R x) (R y))</span></span>
+<span class="line" id="L91"><a class="ln" href="#L91">91</a><span>    (charts : ChartGeneration s M R)</span></span>
+<span class="line" id="L92"><a class="ln" href="#L92">92</a><span>    (e : ℕ) (pos : 1 ≤ e) (small : e ≤ 2)</span></span>
+<span class="line" id="L93"><a class="ln" href="#L93">93</a><span>    (dim : finrank k V = finrank k (LinearMap.ker (curveForms s i M R)) + e + 1)</span></span>
+<span class="line" id="L94"><a class="ln" href="#L94">94</a><span>    (cut : finrank k W ≤ finrank k (curveKernel s i M T) + 2 * e + 1)</span></span>
+<span class="line" id="L95"><a class="ln" href="#L95">95</a><span>    (p : S ⟶ C) [IsIso ((p ≫ i) ≫ s)] [IsAffine S]</span></span>
+<span class="line" id="L96"><a class="ln" href="#L96">96</a><span>    (P : Submodule k V)</span></span>
+<span class="line" id="L97"><a class="ln" href="#L97">97</a><span>    (mark : ∀ x, x ∈ P ↔ pullbackGlobalSections p ((Scheme.Modules.pullback i).obj M)</span></span>
+<span class="line" id="L98"><a class="ln" href="#L98">98</a><span>      (curveForms s i M R x) = 0)</span></span>
+<span class="line" id="L99"><a class="ln" href="#L99">99</a><span>    (δ : curveKernel s i M T →ₗ[k] E) (J : Submodule k E) (rank : finrank k (E ⧸ J) ≤ 2)</span></span>
+<span class="line" id="L100"><a class="ln" href="#L100">100</a><span>    (jet : ∀ {U : X.Opens} (_ : IsAffineOpen U) (inside : ⊤ ≤ (p ≫ i) ⁻¹ᵁ U),</span></span>
+<span class="line" id="L101"><a class="ln" href="#L101">101</a><span>      Function.Surjective ((p ≫ i).appLE U ⊤ inside).hom →</span></span>
+<span class="line" id="L102"><a class="ln" href="#L102">102</a><span>      ∀ (f : Γ(M ⊗ M,U) ≃ₗ[Γ(X,U)] Γ(X,U)) (w : curveKernel s i M T), δ w ∈ J →</span></span>
+<span class="line" id="L103"><a class="ln" href="#L103">103</a><span>        f (resT (L:=M ⊗ M) U (T w)) ∈ RingHom.ker ((p ≫ i).appLE U ⊤ inside).hom ^ 2) :</span></span>
+<span class="line" id="L104"><a class="ln" href="#L104">104</a><span>    <span class="keyword">let</span> B := LinearMap.ker (curveForms s i M R)</span></span>
+<span class="line" id="L105"><a class="ln" href="#L105">105</a><span>    <span class="keyword">let</span> K := curveKernel s i M T</span></span>
+<span class="line" id="L106"><a class="ln" href="#L106">106</a><span>    (∀ x y, x ∈ B → μ x y ∈ K) ∧ finrank k W = finrank k K + 2 * e + 1 ∧</span></span>
+<span class="line" id="L107"><a class="ln" href="#L107">107</a><span>      (∀ t : E, ∃ w : K, t - δ w ∈ J) ∧</span></span>
+<span class="line" id="L108"><a class="ln" href="#L108">108</a><span>      (∀ w : K, δ w ∈ J ↔ w.val ∈ mixedSpace μ B P) ∧</span></span>
+<span class="line" id="L109"><a class="ln" href="#L109">109</a><span>      ∀ w, T w ∈ doubleSpace s i M → w ∈ K ∧ w ∈ mixedSpace μ B P := <span class="keyword">by</span></span></span>
+<span class="line" id="L110"><a class="ln" href="#L110">110</a><span>  <span class="keyword">intro</span> B K</span></span>
+<span class="line" id="L111"><a class="ln" href="#L111">111</a><span>  <span class="keyword">let</span> z : S := inv ((p ≫ i) ≫ s) (IsLocalRing.closedPoint k)</span></span>
+<span class="line" id="L112"><a class="ln" href="#L112">112</a><span>  obtain ⟨U,hu,aff,big,ft,u,good,one,gen⟩ := charts ((p ≫ i) z)</span></span>
+<span class="line" id="L113"><a class="ln" href="#L113">113</a><span>  letI := (openCoeffHom s U).hom.toAlgebra</span></span>
+<span class="line" id="L114"><a class="ln" href="#L114">114</a><span>  letI : Algebra.FiniteType k Γ(X,U) := ft</span></span>
+<span class="line" id="L115"><a class="ln" href="#L115">115</a><span>  letI : Nonempty U := ⟨⟨(p ≫ i) z,hu⟩⟩</span></span>
+<span class="line" id="L116"><a class="ln" href="#L116">116</a><span>  letI : Nonempty (i ⁻¹ᵁ U) := ⟨⟨p z,hu⟩⟩</span></span>
+<span class="line" id="L117"><a class="ln" href="#L117">117</a><span>  <span class="keyword">let</span> ins := over_mark (p ≫ i) s z U hu</span></span>
+<span class="line" id="L118"><a class="ln" href="#L118">118</a><span>  <span class="keyword">let</span> I := RingHom.ker (i.appLE U (i ⁻¹ᵁ U) le_rfl).hom</span></span>
+<span class="line" id="L119"><a class="ln" href="#L119">119</a><span>  <span class="keyword">let</span> m := RingHom.ker ((p ≫ i).appLE U ⊤ ins).hom</span></span>
+<span class="line" id="L120"><a class="ln" href="#L120">120</a><span>  <span class="keyword">have</span> included : I ≤ m := curve_le_mark i p ins</span></span>
+<span class="line" id="L121"><a class="ln" href="#L121">121</a><span>  obtain ⟨sur,max,⟨res⟩⟩ := point_kernel s (p ≫ i) ins</span></span>
+<span class="line" id="L122"><a class="ln" href="#L122">122</a><span>  letI : m.IsMaximal := max</span></span>
+<span class="line" id="L123"><a class="ln" href="#L123">123</a><span>  letI : I.IsPrime := RingHom.ker_isPrime (i.appLE U (i ⁻¹ᵁ U) le_rfl).hom</span></span>
+<span class="line" id="L124"><a class="ln" href="#L124">124</a><span>  letI : Stacks.Ample.IsInvertibleModule X (M ⊗ M) :=</span></span>
+<span class="line" id="L125"><a class="ln" href="#L125">125</a><span>    inferInstanceAs (Stacks.Ample.IsInvertibleModule X (Scheme.Modules.tensorObj M M))</span></span>
+<span class="line" id="L126"><a class="ln" href="#L126">126</a><span>  <span class="keyword">let</span> f := readBasis (R u) good</span></span>
+<span class="line" id="L127"><a class="ln" href="#L127">127</a><span>  obtain ⟨g,hg⟩ := square_frame s M (R u) good</span></span>
+<span class="line" id="L128"><a class="ln" href="#L128">128</a><span>  <span class="keyword">let</span> r := (frameMap s f).comp R</span></span>
+<span class="line" id="L129"><a class="ln" href="#L129">129</a><span>  <span class="keyword">let</span> A := (frameMap s g).comp T</span></span>
+<span class="line" id="L130"><a class="ln" href="#L130">130</a><span>  <span class="keyword">have</span> hprod (x y) : A (μ x y) = r x * r y :=</span></span>
+<span class="line" id="L131"><a class="ln" href="#L131">131</a><span>    (congrArg (frameMap s g) (prod x y)).trans (hg _ _)</span></span>
+<span class="line" id="L132"><a class="ln" href="#L132">132</a><span>  <span class="keyword">have</span> forms (x) : x ∈ B ↔ r x ∈ I := <span class="keyword">by</span></span></span>
+<span class="line" id="L133"><a class="ln" href="#L133">133</a><span>    change x ∈ LinearMap.ker (curveForms s i M R) ↔ _</span></span>
+<span class="line" id="L134"><a class="ln" href="#L134">134</a><span>    <span class="keyword">rw</span> [LinearMap.mem_ker]</span></span>
+<span class="line" id="L135"><a class="ln" href="#L135">135</a><span>    <span class="keyword">exact</span> frame_on_curve s i aff (aff.preimage i) le_rfl f (R x)</span></span>
+<span class="line" id="L136"><a class="ln" href="#L136">136</a><span>  <span class="keyword">have</span> squares (w) : w ∈ K ↔ A w ∈ I := <span class="keyword">by</span></span></span>
+<span class="line" id="L137"><a class="ln" href="#L137">137</a><span>    change w ∈ LinearMap.ker ((recognitionRestriction s (M ⊗ M) i).comp T) ↔ _</span></span>
+<span class="line" id="L138"><a class="ln" href="#L138">138</a><span>    <span class="keyword">rw</span> [LinearMap.mem_ker]</span></span>
+<span class="line" id="L139"><a class="ln" href="#L139">139</a><span>    <span class="keyword">exact</span> frame_on_curve s i aff (aff.preimage i) le_rfl g (T w)</span></span>
+<span class="line" id="L140"><a class="ln" href="#L140">140</a><span>  <span class="keyword">have</span> point (x) : x ∈ P ↔ r x ∈ m :=</span></span>
+<span class="line" id="L141"><a class="ln" href="#L141">141</a><span>    (mark x).trans (frame_at_point s i p aff ins f (R x))</span></span>
+<span class="line" id="L142"><a class="ln" href="#L142">142</a><span>  obtain ⟨count,onto,mixed,test⟩ := critical_fibre μ crit swap r A hprod u one gen big m res I</span></span>
+<span class="line" id="L143"><a class="ln" href="#L143">143</a><span>    included B P K forms point squares e pos small dim cut δ J rank (jet aff ins sur g)</span></span>
+<span class="line" id="L144"><a class="ln" href="#L144">144</a><span>  refine ⟨fun x y h =&gt; (squares _).mpr ?_,count,onto,mixed,fun w hw =&gt; ?_⟩</span></span>
+<span class="line" id="L145"><a class="ln" href="#L145">145</a><span>  · <span class="keyword">rw</span> [hprod]</span></span>
+<span class="line" id="L146"><a class="ln" href="#L146">146</a><span>    <span class="keyword">exact</span> I.mul_mem_right _ ((forms _).mp h)</span></span>
+<span class="line" id="L147"><a class="ln" href="#L147">147</a><span>  · <span class="keyword">have</span> full (x) (h : x ∈ LinearMap.ker (recognitionRestriction s M i)) :</span></span>
+<span class="line" id="L148"><a class="ln" href="#L148">148</a><span>        frameMap s f x ∈ I :=</span></span>
+<span class="line" id="L149"><a class="ln" href="#L149">149</a><span>      (frame_on_curve s i aff (aff.preimage i) le_rfl f x).mp (LinearMap.mem_ker.mp h)</span></span>
+<span class="line" id="L150"><a class="ln" href="#L150">150</a><span>    <span class="keyword">have</span> zero := both_orders (productMap s M) (frameMap s f) (frameMap s g) hg I m</span></span>
+<span class="line" id="L151"><a class="ln" href="#L151">151</a><span>      included _ full (T w) hw</span></span>
+<span class="line" id="L152"><a class="ln" href="#L152">152</a><span>    <span class="keyword">have</span> kw := (squares w).mpr zero.1</span></span>
+<span class="line" id="L153"><a class="ln" href="#L153">153</a><span>    <span class="keyword">exact</span> ⟨kw,test w kw zero.2⟩</span></span>
+<span class="line" id="L154"><a class="ln" href="#L154">154</a><span></span></span>
+<span class="line" id="L155"><a class="ln" href="#L155">155</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L156"><a class="ln" href="#L156">156</a><span><span class="keyword">end</span> FanoThreefolds.PanelE.GenusBound.Ratio</span></span></code></pre></main></body></html>

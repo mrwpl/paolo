@@ -1,0 +1,207 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FanoThreefolds/NativeGenusBoundCurveCanonical.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/FanoThreefolds/NativeGenusBoundCurveCanonical.lean">Raw source</a></p><h1>FanoThreefolds/NativeGenusBoundCurveCanonical.lean</h1><p class="checkpoint">Accepted checkpoint aba6606194d97f44680ea67c968bd09743248224</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> FanoThreefolds.PanelEPointFiniteBase</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span><span class="keyword">import</span> MMP.AlgebraicGeometry.Resolution.SmoothCentreBlowup</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span><span class="keyword">import</span> MMP.AlgebraicGeometry.Resolution.Surface.NegativeDefinite.LogDiscrepancyVector</span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span><span class="keyword">import</span> MMP.AlgebraicGeometry.MMP.Contraction.BirationalContraction</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span><span class="keyword">import</span> MMP.AlgebraicGeometry.Divisor.SmoothDivisorAdjunction</span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span><span class="keyword">import</span> MMP.AlgebraicGeometry.Divisor.DivisorialPullback</span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span><span class="keyword">import</span> MMP.AlgebraicGeometry.Intersection.Surface.Symmetry</span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.ProductFamilyTwist.Basic</span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span><span class="keyword">import</span> DelPezzo.CubicLinesPicardClasses</span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span></span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span>/-! A smooth integral curve in a smooth projective threefold has codimension</span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span>two. Its blowup is again smooth and projective, and the anticanonical <span class="keyword">class</span></span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span>is the pulled-back anticanonical <span class="keyword">class</span> minus the exceptional divisor. -/</span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span></span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory MonoidalCategory TopologicalSpace</span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span><span class="keyword">open</span> MMP.Threefold.Resolution</span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span><span class="keyword">open</span> Stacks.Divisors (divisorSheaf picardClass IsEffectiveCartierDivisor)</span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span><span class="keyword">open</span> Stacks.Picard (schemePullbackClassHom)</span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span></span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span>universe u</span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelE.GenusBound.Conic</span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span></span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span>attribute [local <span class="keyword">instance</span>] recognitionDivisorInvertible</span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span>@[instance_reducible] <span class="keyword">noncomputable</span> local <span class="keyword">instance</span> curveTensor (X : Scheme.{u}) :</span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span>    MonoidalCategory X.Modules :=</span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span>  Stacks.SheafOfModules.sheafTensorMonoidal X.sheaf.obj X.ringCatSheaf.property</span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span></span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span>set_option backward.isDefEq.respectTransparency false</span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span>set_option backward.isDefEq.respectTransparency.types false</span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span></span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span><span class="keyword">variable</span> {k : Type u} [Field k] {C X Y : Scheme.{u}}</span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span></span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span>private <span class="keyword">theorem</span> curve_codimension (s : Y ⟶ Spec (.of k))</span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span>    [IsIntegral Y] [LocallyOfFiniteType s] (dim : topologicalKrullDim Y = 3)</span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span>    (Z : IrreducibleCloseds Y) (one : topologicalKrullDim (Z : Set Y) = 1) :</span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>    (2 : ℕ∞) = codimension Z := <span class="keyword">by</span></span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span>  obtain ⟨η,hη⟩ := QuasiSober.sober Z.isIrreducible Z.isClosed</span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span>  obtain rfl : IrreducibleCloseds.closureSingleton η = Z := SetLike.coe_injective hη</span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span>  <span class="keyword">rw</span> [MMP.Flips.codimension_closureSingleton]</span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>  <span class="keyword">have</span> sum := MMP.Flips.topologicalKrullDim_closure_singleton_add_coheight s η</span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>  change topologicalKrullDim (closure {η} : Set Y) = 1 at one</span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span>  <span class="keyword">rw</span> [one,dim] at sum</span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span>  <span class="keyword">have</span> eq : (1 + Order.coheight η : ℕ∞) = 3 := WithBot.coe_injective (<span class="keyword">by</span></span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span>    <span class="keyword">rw</span> [WithBot.coe_add]</span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span>    <span class="keyword">exact</span> sum)</span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span>  generalize Order.coheight η = c at eq ⊢</span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span>  induction c using ENat.recTopCoe with</span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span>  | top =&gt; <span class="keyword">simp</span> at eq</span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span>  | coe n =&gt;</span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span>    <span class="keyword">have</span> : 1+n = 3 := <span class="keyword">by</span> exact_mod_cast eq</span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span>    norm_cast</span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span>    omega</span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span></span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span>private <span class="keyword">theorem</span> centre_data [IsIntegral C] (s : Y ⟶ Spec (.of k))</span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span>    [IsIntegral Y] [Smooth s] (dim : topologicalKrullDim Y = 3)</span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span>    (i : C ⟶ Y) [IsClosedImmersion i] [Smooth (i ≫ s)] (dc : topologicalKrullDim C = 1) :</span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span>    MMP.Resolution.IsSmoothBlowup s i.ker ∧</span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span>    ∃ irr : IsIrreducible (i.ker.support : Set Y),</span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span>      (2 : ℕ∞) = codimension (⟨i.ker.support,irr,i.ker.support.isClosed⟩ : IrreducibleCloseds Y) := <span class="keyword">by</span></span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span>  <span class="keyword">let</span> e : C ≅ i.ker.subscheme := asIso i.toImage</span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span>  <span class="keyword">have</span> comm : e.inv ≫ i = i.ker.subschemeι := e.inv_comp_eq.mpr i.toImage_imageι.symm</span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span>  letI : Smooth (i.ker.subschemeι ≫ s) := <span class="keyword">by</span> <span class="keyword">rw</span> [← comm,Category.assoc]; infer_instance</span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span>  <span class="keyword">have</span> irr : IsIrreducible (i.ker.support : Set Y) := <span class="keyword">by</span></span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span>    <span class="keyword">have</span> eq : (i.ker.support : Set Y) = Set.range i := <span class="keyword">by</span></span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span>      <span class="keyword">rw</span> [Scheme.Hom.support_ker,i.isClosedEmbedding.isClosed_range.closure_eq]</span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span>    <span class="keyword">rw</span> [eq, ← Set.image_univ]</span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span>    <span class="keyword">exact</span> (IrreducibleSpace.isIrreducible_univ _).image _ i.continuous.continuousOn</span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span>  <span class="keyword">have</span> one : topologicalKrullDim (i.ker.support : Set Y) = 1 := <span class="keyword">by</span></span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span>    <span class="keyword">rw</span> [← i.ker.range_subschemeι,topologicalKrullDim_range_eq i.ker.subschemeι]</span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span>    <span class="keyword">exact</span> (IsHomeomorph.topologicalKrullDim_eq _ e.inv.homeomorph.isHomeomorph).trans dc</span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span>  <span class="keyword">exact</span> ⟨⟨MMP.Resolution.isSmoothScheme_of_smooth s,</span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span>    MMP.Resolution.isSmoothScheme_of_smooth (i.ker.subschemeι ≫ s)⟩,irr,</span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span>    curve_codimension s dim ⟨i.ker.support,irr,i.ker.support.isClosed⟩ one⟩</span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span></span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span>set_option maxHeartbeats 650000 in</span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span><span class="keyword">theorem</span> curve_blowup_formula [IsAlgClosed k] [CharZero k] [IsIntegral C]</span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span>    (s : Y ⟶ Spec (.of k)) [vy : IsProjectiveVariety k s] [Smooth s]</span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span>    (dim : topologicalKrullDim Y = 3)</span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span>    (i : C ⟶ Y) [IsClosedImmersion i] [Smooth (i ≫ s)] (dc : topologicalKrullDim C = 1) :</span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span>    <span class="keyword">let</span> I := i.ker</span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span>    <span class="keyword">let</span> f := blowUpToBase I</span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span>    I ≠ ⊥ ∧ IsProjectiveVariety k (f ≫ s) ∧ Smooth (f ≫ s) ∧</span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span>      topologicalKrullDim (blowUp I) = 3 ∧</span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span>      Nonempty (canonicalBundle (f ≫ s) ≅ (Scheme.Modules.pullback f).obj</span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span>        (canonicalBundle s) ⊗ divisorSheaf (exceptionalIdeal I)) := <span class="keyword">by</span></span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span>  <span class="keyword">let</span> I := i.ker</span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span>  <span class="keyword">let</span> f := blowUpToBase I</span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span>  letI hv : IsVariety k s := vy.toIsVariety</span></span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a><span>  letI : IsIntegral Y := hv.toIsIntegral</span></span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a><span>  letI : CompactSpace Y := QuasiCompact.compactSpace_of_compactSpace s</span></span>
+<span class="line" id="L91"><a class="ln" href="#L91">91</a><span>  letI : IsLocallyNoetherian Y := LocallyOfFiniteType.isLocallyNoetherian s</span></span>
+<span class="line" id="L92"><a class="ln" href="#L92">92</a><span>  letI : IsNormal Y := isNormal_of_isRegular Y (isRegular_of_smooth_over_field s)</span></span>
+<span class="line" id="L93"><a class="ln" href="#L93">93</a><span>  obtain ⟨centre,irr,cod⟩ := centre_data s dim i dc</span></span>
+<span class="line" id="L94"><a class="ln" href="#L94">94</a><span>  <span class="keyword">have</span> h1 : 1 ≤ codimension (⟨I.support,irr,I.support.isClosed⟩ : IrreducibleCloseds Y) :=</span></span>
+<span class="line" id="L95"><a class="ln" href="#L95">95</a><span>    cod ▸ (<span class="keyword">by</span> decide : (1 : ℕ∞) ≤ 2)</span></span>
+<span class="line" id="L96"><a class="ln" href="#L96">96</a><span>  letI : IsIntegral (blowUp I) := isIntegral_blowUp_of_one_le_codimension I irr h1</span></span>
+<span class="line" id="L97"><a class="ln" href="#L97">97</a><span>  letI : IsDominant f := isDominant_blowUpToBase I irr h1</span></span>
+<span class="line" id="L98"><a class="ln" href="#L98">98</a><span>  obtain ⟨v,sm,_,_,_,proj,_,_,_,P,hP,formula⟩ :=</span></span>
+<span class="line" id="L99"><a class="ln" href="#L99">99</a><span>    isVariety_smooth_blowUpToBase_canonicalDivisor_picardGroup s hv I centre irr</span></span>
+<span class="line" id="L100"><a class="ln" href="#L100">100</a><span>      (c := 2) cod (<span class="keyword">by</span> decide)</span></span>
+<span class="line" id="L101"><a class="ln" href="#L101">101</a><span>  letI : Smooth (f ≫ s) := sm</span></span>
+<span class="line" id="L102"><a class="ln" href="#L102">102</a><span>  letI : IsProjectiveVariety k (f ≫ s) := proj vy</span></span>
+<span class="line" id="L103"><a class="ln" href="#L103">103</a><span>  letI : CompactSpace (blowUp I) := QuasiCompact.compactSpace_of_compactSpace (f ≫ s)</span></span>
+<span class="line" id="L104"><a class="ln" href="#L104">104</a><span>  letI : IsLocallyNoetherian (blowUp I) := LocallyOfFiniteType.isLocallyNoetherian (f ≫ s)</span></span>
+<span class="line" id="L105"><a class="ln" href="#L105">105</a><span>  letI : IsNormal (blowUp I) := isNormal_of_isRegular _ (isRegular_of_smooth_over_field (f ≫ s))</span></span>
+<span class="line" id="L106"><a class="ln" href="#L106">106</a><span>  <span class="keyword">have</span> ds : topologicalKrullDim (blowUp I) = 3 := topologicalKrullDim_blowUp s I centre irr h1 (d:=3) dim</span></span>
+<span class="line" id="L107"><a class="ln" href="#L107">107</a><span>  refine ⟨ne_bot_of_one_le_codimension I irr h1,proj vy,sm,ds,?_⟩</span></span>
+<span class="line" id="L108"><a class="ln" href="#L108">108</a><span>  <span class="keyword">have</span> wsm := MMP.Resolution.isSmoothScheme_of_smooth (f ≫ s)</span></span>
+<span class="line" id="L109"><a class="ln" href="#L109">109</a><span>  obtain ⟨K,hK⟩ := MMP.Mori.exists_isCanonicalDivisor_of_isSmoothScheme s centre.1 (n := 3) dim</span></span>
+<span class="line" id="L110"><a class="ln" href="#L110">110</a><span>  <span class="keyword">let</span> D := K.pullback (MMP.Fourfold.isCartier_of_isSmoothScheme centre.1 K)</span></span>
+<span class="line" id="L111"><a class="ln" href="#L111">111</a><span>    (MMP.Flips.map_componentGenericPoint_notMem_supp_of_isDominant f K)</span></span>
+<span class="line" id="L112"><a class="ln" href="#L112">112</a><span>  <span class="keyword">let</span> F : MMP.Mori.Divisor (blowUp I) := Finsupp.single P 1</span></span>
+<span class="line" id="L113"><a class="ln" href="#L113">113</a><span>  <span class="keyword">have</span> can : (D+F).IsCanonicalDivisor (f ≫ s) 3 := <span class="keyword">by</span></span></span>
+<span class="line" id="L114"><a class="ln" href="#L114">114</a><span>    <span class="keyword">have</span> step : (D + (1 : ℤ) • F).IsCanonicalDivisor (f ≫ s) 3 := (formula 3 K hK).1</span></span>
+<span class="line" id="L115"><a class="ln" href="#L115">115</a><span>    <span class="keyword">rw</span> [one_smul] at step</span></span>
+<span class="line" id="L116"><a class="ln" href="#L116">116</a><span>    <span class="keyword">exact</span> step</span></span>
+<span class="line" id="L117"><a class="ln" href="#L117">117</a><span>  obtain ⟨base⟩ := MMP.Mori.nonempty_divisorialSheaf_iso_of_isCanonicalDivisor centre.1 hK</span></span>
+<span class="line" id="L118"><a class="ln" href="#L118">118</a><span>  obtain ⟨up⟩ := MMP.Mori.nonempty_divisorialSheaf_iso_of_isCanonicalDivisor wsm can</span></span>
+<span class="line" id="L119"><a class="ln" href="#L119">119</a><span>  <span class="keyword">have</span> hD := MMP.Fourfold.isCartier_of_isSmoothScheme wsm D</span></span>
+<span class="line" id="L120"><a class="ln" href="#L120">120</a><span>  <span class="keyword">have</span> hF := MMP.Fourfold.isCartier_of_isSmoothScheme wsm F</span></span>
+<span class="line" id="L121"><a class="ln" href="#L121">121</a><span>  obtain ⟨pull⟩ := MMP.Mori.Divisor.nonempty_divisorialSheaf_pullback_iso</span></span>
+<span class="line" id="L122"><a class="ln" href="#L122">122</a><span>    (MMP.Fourfold.isCartier_of_isSmoothScheme centre.1 K) f</span></span>
+<span class="line" id="L123"><a class="ln" href="#L123">123</a><span>    (MMP.Flips.map_componentGenericPoint_notMem_supp_of_isDominant f K)</span></span>
+<span class="line" id="L124"><a class="ln" href="#L124">124</a><span>  obtain ⟨prime⟩ := nonempty_divisorialSheaf_single_iso_invertibleSheaf&#x27; P</span></span>
+<span class="line" id="L125"><a class="ln" href="#L125">125</a><span>    (hP.symm ▸ Stacks.Blowup.isEffectiveCartierDivisor_exceptionalIdeal I) hF</span></span>
+<span class="line" id="L126"><a class="ln" href="#L126">126</a><span>  <span class="keyword">let</span> e : F.divisorialSheaf ≅ divisorSheaf (exceptionalIdeal I) :=</span></span>
+<span class="line" id="L127"><a class="ln" href="#L127">127</a><span>    prime ≪≫ eqToIso (congrArg divisorSheaf hP)</span></span>
+<span class="line" id="L128"><a class="ln" href="#L128">128</a><span>  <span class="keyword">exact</span> ⟨up.symm ≪≫ (hD.divisorialSheafTensorIso hF).symm ≪≫</span></span>
+<span class="line" id="L129"><a class="ln" href="#L129">129</a><span>    ((pull ≪≫ (Scheme.Modules.pullback f).mapIso base) ⊗ᵢ e)⟩</span></span>
+<span class="line" id="L130"><a class="ln" href="#L130">130</a><span></span></span>
+<span class="line" id="L131"><a class="ln" href="#L131">131</a><span>private <span class="keyword">theorem</span> canonical_line (s : X ⟶ Spec (.of k)) [v : IsProjectiveVariety k s] [Smooth s]</span></span>
+<span class="line" id="L132"><a class="ln" href="#L132">132</a><span>    (dim : topologicalKrullDim X = 3) : Stacks.Ample.IsInvertibleModule X (canonicalBundle s) := <span class="keyword">by</span></span></span>
+<span class="line" id="L133"><a class="ln" href="#L133">133</a><span>  letI := v.toIsVariety</span></span>
+<span class="line" id="L134"><a class="ln" href="#L134">134</a><span>  letI := MMP.Intersection.smoothOfRelativeDimension_of_isVariety s 3 dim</span></span>
+<span class="line" id="L135"><a class="ln" href="#L135">135</a><span>  <span class="keyword">exact</span> Stacks.Discriminant.isInvertible_relativeDifferentialForms s 3</span></span>
+<span class="line" id="L136"><a class="ln" href="#L136">136</a><span></span></span>
+<span class="line" id="L137"><a class="ln" href="#L137">137</a><span>private <span class="keyword">theorem</span> canonical_pair (s : X ⟶ Spec (.of k)) [IsProjectiveVariety k s] [Smooth s]</span></span>
+<span class="line" id="L138"><a class="ln" href="#L138">138</a><span>    (dim : topologicalKrullDim X = 3) :</span></span>
+<span class="line" id="L139"><a class="ln" href="#L139">139</a><span>    letI := canonical_line s dim</span></span>
+<span class="line" id="L140"><a class="ln" href="#L140">140</a><span>    letI := PanelG.threefoldAnticanonicalInvertible s dim</span></span>
+<span class="line" id="L141"><a class="ln" href="#L141">141</a><span>    pointLineClass (sheafDual (canonicalBundle s)) + pointLineClass (canonicalBundle s) = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L142"><a class="ln" href="#L142">142</a><span>  <span class="keyword">let</span> K := canonicalBundle s</span></span>
+<span class="line" id="L143"><a class="ln" href="#L143">143</a><span>  <span class="keyword">let</span> H := sheafDual K</span></span>
+<span class="line" id="L144"><a class="ln" href="#L144">144</a><span>  letI := canonical_line s dim</span></span>
+<span class="line" id="L145"><a class="ln" href="#L145">145</a><span>  letI := PanelG.threefoldAnticanonicalInvertible s dim</span></span>
+<span class="line" id="L146"><a class="ln" href="#L146">146</a><span>  letI : Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 K :=</span></span>
+<span class="line" id="L147"><a class="ln" href="#L147">147</a><span>    (Stacks.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ _).2 (canonical_line s dim)</span></span>
+<span class="line" id="L148"><a class="ln" href="#L148">148</a><span>  <span class="keyword">let</span> e : H ⊗ K ≅ SheafOfModules.unit X.ringCatSheaf :=</span></span>
+<span class="line" id="L149"><a class="ln" href="#L149">149</a><span>    @asIso _ _ _ _ (Stacks.SheafOfModules.evaluation X.presheaf X.ringCatSheaf.2 K)</span></span>
+<span class="line" id="L150"><a class="ln" href="#L150">150</a><span>      (Stacks.SheafOfModules.Invertible.isIso_evaluation X.presheaf X.ringCatSheaf.2 K)</span></span>
+<span class="line" id="L151"><a class="ln" href="#L151">151</a><span>  <span class="keyword">exact</span> (Stacks.SheafOfModules.picardClass_schemeTensor X H K _ _).symm.trans</span></span>
+<span class="line" id="L152"><a class="ln" href="#L152">152</a><span>    ((X.picardClass_eq_zero_iff _ _).2 ⟨e⟩)</span></span>
+<span class="line" id="L153"><a class="ln" href="#L153">153</a><span></span></span>
+<span class="line" id="L154"><a class="ln" href="#L154">154</a><span>private <span class="keyword">theorem</span> from_formula (s : Y ⟶ Spec (.of k)) [IsProjectiveVariety k s]</span></span>
+<span class="line" id="L155"><a class="ln" href="#L155">155</a><span>    [Smooth s] (dy : topologicalKrullDim Y = 3) (f : X ⟶ Y)</span></span>
+<span class="line" id="L156"><a class="ln" href="#L156">156</a><span>    [IsProjectiveVariety k (f ≫ s)] [Smooth (f ≫ s)] (dx : topologicalKrullDim X = 3)</span></span>
+<span class="line" id="L157"><a class="ln" href="#L157">157</a><span>    (E : X.IdealSheafData) [IsEffectiveCartierDivisor E]</span></span>
+<span class="line" id="L158"><a class="ln" href="#L158">158</a><span>    (can : canonicalBundle (f ≫ s) ≅ (Scheme.Modules.pullback f).obj (canonicalBundle s) ⊗</span></span>
+<span class="line" id="L159"><a class="ln" href="#L159">159</a><span>      divisorSheaf E) :</span></span>
+<span class="line" id="L160"><a class="ln" href="#L160">160</a><span>    letI := PanelG.threefoldAnticanonicalInvertible s dy</span></span>
+<span class="line" id="L161"><a class="ln" href="#L161">161</a><span>    letI := PanelG.threefoldAnticanonicalInvertible (f ≫ s) dx</span></span>
+<span class="line" id="L162"><a class="ln" href="#L162">162</a><span>    pointLineClass (sheafDual (canonicalBundle (f ≫ s))) =</span></span>
+<span class="line" id="L163"><a class="ln" href="#L163">163</a><span>      schemePullbackClassHom f (pointLineClass (sheafDual (canonicalBundle s))) - picardClass E := <span class="keyword">by</span></span></span>
+<span class="line" id="L164"><a class="ln" href="#L164">164</a><span>  <span class="keyword">let</span> K := canonicalBundle s</span></span>
+<span class="line" id="L165"><a class="ln" href="#L165">165</a><span>  <span class="keyword">let</span> H := sheafDual K</span></span>
+<span class="line" id="L166"><a class="ln" href="#L166">166</a><span>  <span class="keyword">let</span> W := canonicalBundle (f ≫ s)</span></span>
+<span class="line" id="L167"><a class="ln" href="#L167">167</a><span>  <span class="keyword">let</span> A := sheafDual W</span></span>
+<span class="line" id="L168"><a class="ln" href="#L168">168</a><span>  <span class="keyword">let</span> Z := (Scheme.Modules.pullback f).obj K</span></span>
+<span class="line" id="L169"><a class="ln" href="#L169">169</a><span>  <span class="keyword">let</span> D := divisorSheaf E</span></span>
+<span class="line" id="L170"><a class="ln" href="#L170">170</a><span>  <span class="keyword">let</span> R := schemePullbackClassHom f</span></span>
+<span class="line" id="L171"><a class="ln" href="#L171">171</a><span>  letI := canonical_line s dy</span></span>
+<span class="line" id="L172"><a class="ln" href="#L172">172</a><span>  letI := canonical_line (f ≫ s) dx</span></span>
+<span class="line" id="L173"><a class="ln" href="#L173">173</a><span>  letI := PanelG.threefoldAnticanonicalInvertible s dy</span></span>
+<span class="line" id="L174"><a class="ln" href="#L174">174</a><span>  letI := PanelG.threefoldAnticanonicalInvertible (f ≫ s) dx</span></span>
+<span class="line" id="L175"><a class="ln" href="#L175">175</a><span>  letI := isInvertible_pullbackObj f K</span></span>
+<span class="line" id="L176"><a class="ln" href="#L176">176</a><span>  <span class="keyword">have</span> eq : R (pointLineClass K) = pointLineClass Z :=</span></span>
+<span class="line" id="L177"><a class="ln" href="#L177">177</a><span>    DelPezzo.CubicPicard.pullbackClass_of_iso f K Z _ _ (Iso.refl _)</span></span>
+<span class="line" id="L178"><a class="ln" href="#L178">178</a><span>  <span class="keyword">have</span> plus : pointLineClass Z + picardClass E = pointLineClass W :=</span></span>
+<span class="line" id="L179"><a class="ln" href="#L179">179</a><span>    (Stacks.SheafOfModules.picardClass_schemeTensor X Z D _ _).symm.trans</span></span>
+<span class="line" id="L180"><a class="ln" href="#L180">180</a><span>      ((X.picardClass_eq_iff _ _ _ _).2 ⟨can.symm⟩)</span></span>
+<span class="line" id="L181"><a class="ln" href="#L181">181</a><span>  <span class="keyword">have</span> u : pointLineClass A + pointLineClass W = 0 := canonical_pair (f ≫ s) dx</span></span>
+<span class="line" id="L182"><a class="ln" href="#L182">182</a><span>  <span class="keyword">have</span> c : pointLineClass H + pointLineClass K = 0 := canonical_pair s dy</span></span>
+<span class="line" id="L183"><a class="ln" href="#L183">183</a><span>  <span class="keyword">have</span> sum : (pointLineClass A + picardClass E) + R (pointLineClass K) =</span></span>
+<span class="line" id="L184"><a class="ln" href="#L184">184</a><span>      R (pointLineClass H) + R (pointLineClass K) := <span class="keyword">by</span></span></span>
+<span class="line" id="L185"><a class="ln" href="#L185">185</a><span>    <span class="keyword">rw</span> [add_assoc,add_comm (picardClass E),← map_add,c,map_zero,eq,plus,u]</span></span>
+<span class="line" id="L186"><a class="ln" href="#L186">186</a><span>  <span class="keyword">exact</span> eq_sub_of_add_eq (add_right_cancel sum)</span></span>
+<span class="line" id="L187"><a class="ln" href="#L187">187</a><span></span></span>
+<span class="line" id="L188"><a class="ln" href="#L188">188</a><span><span class="keyword">theorem</span> curve_blowup_anticanonical [IsAlgClosed k] [CharZero k] [IsIntegral C]</span></span>
+<span class="line" id="L189"><a class="ln" href="#L189">189</a><span>    (s : Y ⟶ Spec (.of k)) [IsProjectiveVariety k s] [Smooth s]</span></span>
+<span class="line" id="L190"><a class="ln" href="#L190">190</a><span>    (dy : topologicalKrullDim Y = 3)</span></span>
+<span class="line" id="L191"><a class="ln" href="#L191">191</a><span>    (i : C ⟶ Y) [IsClosedImmersion i] [Smooth (i ≫ s)] (dc : topologicalKrullDim C = 1) :</span></span>
+<span class="line" id="L192"><a class="ln" href="#L192">192</a><span>    <span class="keyword">let</span> f := blowUpToBase i.ker</span></span>
+<span class="line" id="L193"><a class="ln" href="#L193">193</a><span>    i.ker ≠ ⊥ ∧ ∃ (v : IsProjectiveVariety k (f ≫ s)) (sm : Smooth (f ≫ s))</span></span>
+<span class="line" id="L194"><a class="ln" href="#L194">194</a><span>      (dx : topologicalKrullDim (blowUp i.ker) = 3),</span></span>
+<span class="line" id="L195"><a class="ln" href="#L195">195</a><span>      letI := v</span></span>
+<span class="line" id="L196"><a class="ln" href="#L196">196</a><span>      letI := sm</span></span>
+<span class="line" id="L197"><a class="ln" href="#L197">197</a><span>      letI := PanelG.threefoldAnticanonicalInvertible s dy</span></span>
+<span class="line" id="L198"><a class="ln" href="#L198">198</a><span>      letI := PanelG.threefoldAnticanonicalInvertible (f ≫ s) dx</span></span>
+<span class="line" id="L199"><a class="ln" href="#L199">199</a><span>      pointLineClass (sheafDual (canonicalBundle (f ≫ s))) =</span></span>
+<span class="line" id="L200"><a class="ln" href="#L200">200</a><span>        schemePullbackClassHom f (pointLineClass (sheafDual (canonicalBundle s))) -</span></span>
+<span class="line" id="L201"><a class="ln" href="#L201">201</a><span>          picardClass (exceptionalIdeal i.ker) := <span class="keyword">by</span></span></span>
+<span class="line" id="L202"><a class="ln" href="#L202">202</a><span>  obtain ⟨nz,proj,sm,dx,⟨can⟩⟩ := curve_blowup_formula s dy i dc</span></span>
+<span class="line" id="L203"><a class="ln" href="#L203">203</a><span>  letI := proj</span></span>
+<span class="line" id="L204"><a class="ln" href="#L204">204</a><span>  letI := sm</span></span>
+<span class="line" id="L205"><a class="ln" href="#L205">205</a><span>  <span class="keyword">exact</span> ⟨nz,proj,sm,dx,from_formula s dy (blowUpToBase i.ker) dx (exceptionalIdeal i.ker) can⟩</span></span>
+<span class="line" id="L206"><a class="ln" href="#L206">206</a><span></span></span>
+<span class="line" id="L207"><a class="ln" href="#L207">207</a><span><span class="keyword">end</span> FanoThreefolds.PanelE.GenusBound.Conic</span></span></code></pre></main></body></html>
