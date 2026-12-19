@@ -1,0 +1,121 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FanoThreefolds/NativeGenusBoundMovableVanishing.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/FanoThreefolds/NativeGenusBoundMovableVanishing.lean">Raw source</a></p><h1>FanoThreefolds/NativeGenusBoundMovableVanishing.lean</h1><p class="checkpoint">Accepted checkpoint 0ce5510acab5ee3210784e5930224f76b5c33601</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> FanoThreefolds.DegreeOneSectionRingCohomology</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span><span class="keyword">import</span> FanoThreefolds.RecognitionSectionsCohomology</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.AmpleH1Vanishing.Basic</span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.ClosedImmersionEuler.Basic</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.ModuleLimits.Invertible</span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.RelativeVeryAmple.TensorPower</span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.TopDegreeCoherentFiniteness.SupportedDevissage</span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span></span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory MonoidalCategory Opposite</span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span></span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span>universe u</span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelE.GenusBound.Movable</span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span></span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span>attribute [local <span class="keyword">instance</span>] recognitionDivisorInvertible</span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span>@[instance_reducible] <span class="keyword">noncomputable</span> local <span class="keyword">instance</span> movableTensor (X : Scheme.{u}) :</span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span>    MonoidalCategory X.Modules :=</span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span>  Stacks.SheafOfModules.sheafTensorMonoidal X.sheaf.obj X.ringCatSheaf.property</span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span></span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span>set_option backward.isDefEq.respectTransparency false</span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span>set_option backward.isDefEq.respectTransparency.types false</span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span></span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span><span class="keyword">variable</span> {k : Type u} [Field k] {X C : Scheme.{u}}</span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span></span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span>private <span class="keyword">theorem</span> van_of_iso (p : X ⟶ Spec (.of k)) {L M : X.Modules} (e : L ≅ M) {q : ℕ}</span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span>    (v : Subsingleton (cohomologyOverField k p L q)) :</span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span>    Subsingleton (cohomologyOverField k p M q) :=</span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span>  (cohomologyOverFieldIso k p e q).toLinearEquiv.toEquiv.subsingleton_congr.mp v</span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span></span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span>private <span class="keyword">theorem</span> van_quotient (p : X ⟶ Spec (.of k)) [IsProper p] {S : ShortComplex X.Modules}</span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span>    (ses : S.ShortExact) (q : ℕ) (vm : Subsingleton (cohomologyOverField k p S.X₂ q))</span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span>    (vl : Subsingleton (cohomologyOverField k p S.X₁ (q+1))) :</span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span>    Subsingleton (cohomologyOverField k p S.X₃ q) := <span class="keyword">by</span></span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span>  obtain ⟨_,_,_,exact₂,_⟩ := exists_cohomologyOverField_longExactSequence k p ses</span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span>  <span class="keyword">have</span> onto : Function.Surjective (cohomologyOverFieldMap k p S.g q).hom :=</span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span>    fun y =&gt; (exact₂ q y).mp (vl.elim _ _)</span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>  refine ⟨fun a b =&gt; ?_⟩</span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span>  obtain ⟨x,rfl⟩ := onto a</span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span>  obtain ⟨y,rfl⟩ := onto b</span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span>  <span class="keyword">exact</span> congrArg (cohomologyOverFieldMap k p S.g q).hom (vm.elim x y)</span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span></span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>set_option maxHeartbeats 500000 in</span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span>/<span class="comment">-- Vanishing in degree one descends to every closed subscheme of a proper</span></span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span>scheme of dimension at most one, including nonreduced closed subschemes. -/</span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span><span class="keyword">theorem</span> h1_closed (p : X ⟶ Spec (.of k)) [IsProper p] (dim : topologicalKrullDim X ≤ 1)</span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span>    (i : C ⟶ X) [IsClosedImmersion i] (L : X.Modules) [Stacks.Ample.IsInvertibleModule X L]</span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span>    (v : Subsingleton (cohomologyOverField k p L 1)) :</span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span>    Subsingleton (cohomologyOverField k (i ≫ p) ((Scheme.Modules.pullback i).obj L) 1) := <span class="keyword">by</span></span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span>  <span class="keyword">let</span> I := Stacks.ClosedImmersion.idealSheaf i.toLRSHom.toShHom</span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span>  <span class="keyword">let</span> O := _root_.SheafOfModules.unit X.ringCatSheaf</span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span>  <span class="keyword">let</span> OC := _root_.SheafOfModules.unit C.ringCatSheaf</span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span>  <span class="keyword">let</span> B := (Scheme.Modules.pushforward i).obj OC</span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span>  <span class="keyword">let</span> G := (Scheme.Modules.pullback i).obj L</span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span>  <span class="keyword">let</span> T := (Stacks.SheafOfModules.Tensor.sheafTensor X.sheaf).flip.obj L</span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span>  letI : T.IsEquivalence :=</span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span>    Stacks.RelativeVeryAmple.isEquivalence_tensorRightFunctor_of_isInvertibleModule X L</span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span>  <span class="keyword">have</span> ses := (Stacks.Cohomology.AmpleH1.shortExact_idealSheaf i).map_of_exact T</span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span>  <span class="keyword">have</span> mid : Subsingleton (cohomologyOverField k p (T.obj O) 1) :=</span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span>    van_of_iso p (λ_ L).symm v</span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span>  <span class="keyword">have</span> left : Subsingleton (cohomologyOverField k p (T.obj I) (1+1)) :=</span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span>    (ModuleCat.isZero_iff_subsingleton).1</span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span>      (TopDegreeFiniteness.isZero_cohomologyOverField_of_finiteType_of_topologicalKrullDim_le</span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span>        k p (T.obj I) (d := 1) dim (<span class="keyword">by</span> decide))</span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span>  <span class="keyword">have</span> right : Subsingleton (cohomologyOverField k p (T.obj B) 1) :=</span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span>    van_quotient p ses 1 mid left</span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span>  <span class="keyword">let</span> e : T.obj B ≅ (Scheme.Modules.pushforward i).obj G :=</span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span>    Stacks.AffineProjectionFormula.closedImmersionProjectionFormulaIso i OC L ≪≫</span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span>      (Scheme.Modules.pushforward i).mapIso (λ_ G)</span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span>  <span class="keyword">exact</span> (cohomologyOverFieldPushforwardIsoOfIsClosedImmersion k i p G 1).toLinearEquiv.toEquiv.subsingleton_congr.mpr</span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span>    (van_of_iso p e right)</span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span></span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span>private <span class="keyword">theorem</span> van_cut (p : X ⟶ Spec (.of k)) [IsProper p]</span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span>    (L : X.Modules) [Stacks.Ample.IsInvertibleModule X L] (s : L.sections)</span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span>    (reg : IsRegularSection X.sheaf.obj X.ringCatSheaf.property s)</span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span>    (M : X.Modules) [Stacks.Ample.IsInvertibleModule X M] (N : X.Modules)</span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span>    (e : M ⊗ L ≅ N) (q : ℕ)</span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span>    (v : Subsingleton (cohomologyOverField k p N q))</span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span>    (w : Subsingleton (cohomologyOverField k p M (q+1))) :</span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span>    <span class="keyword">let</span> i := (zeroScheme X L (s.eval (op ⊤))).subschemeι</span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span>    Subsingleton (cohomologyOverField k (i ≫ p) ((Scheme.Modules.pullback i).obj N) q) := <span class="keyword">by</span></span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span>  <span class="keyword">let</span> i := (zeroScheme X L (s.eval (op ⊤))).subschemeι</span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span>  obtain ⟨_,ses⟩ := shortExact_zeroScheme_twist_of_isRegularSection X L s reg M</span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span>  <span class="keyword">have</span> cut := van_quotient p ses q (van_of_iso p e.symm v) w</span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span>  <span class="keyword">apply</span> van_of_iso (i ≫ p) ((Scheme.Modules.pullback i).mapIso e)</span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span>  <span class="keyword">exact</span> (cohomologyOverFieldPushforwardIsoOfIsClosedImmersion k i p</span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span>    ((Scheme.Modules.pullback i).obj (M ⊗ L)) q).toLinearEquiv.toEquiv.subsingleton_congr.mpr cut</span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span></span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span>set_option maxHeartbeats 650000 in</span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span>/<span class="comment">-- Successive Cartier restrictions. The two ambient twists are allowed</span></span></span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a><span>to be arbitrary representatives of the differences N−L and N−2L.</span></span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a><span>No smoothness or reducedness is required of either member. -/</span></span>
+<span class="line" id="L91"><a class="ln" href="#L91">91</a><span><span class="keyword">theorem</span> h1_pair (p : X ⟶ Spec (.of k)) [IsProper p]</span></span>
+<span class="line" id="L92"><a class="ln" href="#L92">92</a><span>    (L : X.Modules) [Stacks.Ample.IsInvertibleModule X L] (s : L.sections)</span></span>
+<span class="line" id="L93"><a class="ln" href="#L93">93</a><span>    (reg : IsRegularSection X.sheaf.obj X.ringCatSheaf.property s)</span></span>
+<span class="line" id="L94"><a class="ln" href="#L94">94</a><span>    (N M R : X.Modules) [Stacks.Ample.IsInvertibleModule X M] [Stacks.Ample.IsInvertibleModule X R]</span></span>
+<span class="line" id="L95"><a class="ln" href="#L95">95</a><span>    (e : M ⊗ L ≅ N) (b : R ⊗ L ≅ M)</span></span>
+<span class="line" id="L96"><a class="ln" href="#L96">96</a><span>    (vn : Subsingleton (cohomologyOverField k p N 1))</span></span>
+<span class="line" id="L97"><a class="ln" href="#L97">97</a><span>    (vm : Subsingleton (cohomologyOverField k p M 2))</span></span>
+<span class="line" id="L98"><a class="ln" href="#L98">98</a><span>    (vr : Subsingleton (cohomologyOverField k p R 3)) :</span></span>
+<span class="line" id="L99"><a class="ln" href="#L99">99</a><span>    <span class="keyword">let</span> D := zeroScheme X L (s.eval (op ⊤))</span></span>
+<span class="line" id="L100"><a class="ln" href="#L100">100</a><span>    <span class="keyword">let</span> i := D.subschemeι</span></span>
+<span class="line" id="L101"><a class="ln" href="#L101">101</a><span>    <span class="keyword">let</span> G := (Scheme.Modules.pullback i).obj L</span></span>
+<span class="line" id="L102"><a class="ln" href="#L102">102</a><span>    letI := isInvertible_pullbackObj i L</span></span>
+<span class="line" id="L103"><a class="ln" href="#L103">103</a><span>    ∀ t : G.sections, IsRegularSection D.subscheme.sheaf.obj D.subscheme.ringCatSheaf.property t →</span></span>
+<span class="line" id="L104"><a class="ln" href="#L104">104</a><span>      <span class="keyword">let</span> j := (zeroScheme D.subscheme G (t.eval (op ⊤))).subschemeι</span></span>
+<span class="line" id="L105"><a class="ln" href="#L105">105</a><span>      Subsingleton (cohomologyOverField k (j ≫ i ≫ p) ((Scheme.Modules.pullback (j ≫ i)).obj N) 1) := <span class="keyword">by</span></span></span>
+<span class="line" id="L106"><a class="ln" href="#L106">106</a><span>  <span class="keyword">intro</span> D i G</span></span>
+<span class="line" id="L107"><a class="ln" href="#L107">107</a><span>  letI : Stacks.Ample.IsInvertibleModule D.subscheme G := isInvertible_pullbackObj i L</span></span>
+<span class="line" id="L108"><a class="ln" href="#L108">108</a><span>  <span class="keyword">intro</span> t h</span></span>
+<span class="line" id="L109"><a class="ln" href="#L109">109</a><span>  <span class="keyword">let</span> j := (zeroScheme D.subscheme G (t.eval (op ⊤))).subschemeι</span></span>
+<span class="line" id="L110"><a class="ln" href="#L110">110</a><span>  <span class="keyword">let</span> F := (Scheme.Modules.pullback i).obj M</span></span>
+<span class="line" id="L111"><a class="ln" href="#L111">111</a><span>  <span class="keyword">let</span> B := (Scheme.Modules.pullback i).obj N</span></span>
+<span class="line" id="L112"><a class="ln" href="#L112">112</a><span>  letI : Stacks.Ample.IsInvertibleModule D.subscheme F := isInvertible_pullbackObj i M</span></span>
+<span class="line" id="L113"><a class="ln" href="#L113">113</a><span>  <span class="keyword">have</span> en : F ⊗ G ≅ B :=</span></span>
+<span class="line" id="L114"><a class="ln" href="#L114">114</a><span>    (Stacks.AlgebraicGeometry.ModuleLimits.pullbackTensorIso i M L).symm ≪≫</span></span>
+<span class="line" id="L115"><a class="ln" href="#L115">115</a><span>      (Scheme.Modules.pullback i).mapIso e</span></span>
+<span class="line" id="L116"><a class="ln" href="#L116">116</a><span>  <span class="keyword">have</span> vB := van_cut p L s reg M N e 1 vn vm</span></span>
+<span class="line" id="L117"><a class="ln" href="#L117">117</a><span>  <span class="keyword">have</span> vF := van_cut p L s reg R M b 2 vm vr</span></span>
+<span class="line" id="L118"><a class="ln" href="#L118">118</a><span>  <span class="keyword">have</span> v := van_cut (i ≫ p) G t h F B en 1 vB vF</span></span>
+<span class="line" id="L119"><a class="ln" href="#L119">119</a><span>  <span class="keyword">exact</span> van_of_iso (j ≫ i ≫ p) ((Scheme.Modules.pullbackComp j i).app N) v</span></span>
+<span class="line" id="L120"><a class="ln" href="#L120">120</a><span></span></span>
+<span class="line" id="L121"><a class="ln" href="#L121">121</a><span><span class="keyword">end</span> FanoThreefolds.PanelE.GenusBound.Movable</span></span></code></pre></main></body></html>

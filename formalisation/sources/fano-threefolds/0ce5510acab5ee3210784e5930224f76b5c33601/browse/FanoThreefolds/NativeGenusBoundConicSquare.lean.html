@@ -1,0 +1,190 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FanoThreefolds/NativeGenusBoundConicSquare.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/FanoThreefolds/NativeGenusBoundConicSquare.lean">Raw source</a></p><h1>FanoThreefolds/NativeGenusBoundConicSquare.lean</h1><p class="checkpoint">Accepted checkpoint 0ce5510acab5ee3210784e5930224f76b5c33601</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> FanoThreefolds.NativeGenusBoundConicMembers</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span><span class="keyword">import</span> FanoThreefolds.NativeGenusBoundConicImmersion</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span><span class="keyword">import</span> FanoThreefolds.NativeGenusBoundLineSquare</span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span></span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span>/-! The mixed curve on a double-conic member has canonical degree</span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span>2n−4. Exact subtraction of its surface uses H¹ of the negative</span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span>exceptional divisor on the original free-conic blowup. -/</span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span></span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory MonoidalCategory</span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span><span class="keyword">open</span> Stacks.Picard (schemePullbackClassHom)</span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span><span class="keyword">open</span> Stacks.Divisors (IsEffectiveCartierDivisor divisorSheaf picardClass)</span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span><span class="keyword">open</span> Stacks.AlgebraicGeometry.ProjPolyChart (polyGrading projToSpecCoeff)</span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span><span class="keyword">open</span> FanoThreefolds.PanelB.DegreeBound.HighDegree (markingConic_integral markingConic_smooth)</span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span><span class="keyword">open</span> MMP.Threefold.Bridges (twistOne)</span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span></span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span>universe u</span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelE.GenusBound.Conic</span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span><span class="keyword">open</span> Point Flag LowGenus GenericNormal Products</span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span></span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span>attribute [local <span class="keyword">instance</span>] recognitionDivisorInvertible MvPolynomial.gradedAlgebra</span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span>attribute [local <span class="keyword">instance</span>] PanelG.RegularCut.cutTwistInvertible PanelG.RegularCut.cutBaseInvertible</span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span>attribute [local <span class="keyword">instance</span>] Stacks.ProjCoherentCohomologyFinite.isProper_projToSpecCoeff</span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span></span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span>set_option backward.isDefEq.respectTransparency false</span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span>set_option backward.isDefEq.respectTransparency.types false</span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span></span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span><span class="keyword">variable</span> {k : Type u} [Field k] [IsAlgClosed k] [CharZero k] {X Y C : Scheme.{u}} {n m : ℕ}</span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span></span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span>private <span class="keyword">theorem</span> curve_vanishing (s : Y ⟶ Spec (.of k)) [vy : IsProjectiveVariety k s] [Smooth s]</span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span>    (dy : topologicalKrullDim Y = 3) {v : ℤ} (h : AtVolume s dy v)</span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span>    (i : C ⟶ Y) [IsClosedImmersion i] [IsIntegral C] [Smooth (i ≫ s)]</span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span>    (dc : topologicalKrullDim C = 1) (nz : i.ker ≠ ⊥) :</span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span>    Subsingleton (cohomologyOverField k (blowUpToBase i.ker ≫ s)</span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span>      (SheafOfModules.unit (blowUp i.ker).ringCatSheaf) 1) := <span class="keyword">by</span></span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span>  letI : IsIntegral Y := vy.toIsVariety.toIsIntegral</span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>  letI : IsProper s := isProper_of_isProjectiveMorphism s vy.isProjective</span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span>  letI : IsLocallyNoetherian Y := LocallyOfFiniteType.isLocallyNoetherian s</span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span>  letI : CompactSpace Y := QuasiCompact.compactSpace_of_compactSpace s</span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span>  letI : IsNoetherian Y := {}</span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>  letI : IsNormal Y := isNormal_of_isRegular Y (isRegular_of_smooth_over_field s)</span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>  letI : MMP.Mori.IsVariety k s := vy.toIsVariety</span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span>  letI : IsVariety k (i ≫ s) := { toIsIntegral := inferInstance }</span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span>  letI : MMP.Mori.IsVariety k (i ≫ s) := inferInstanceAs (IsVariety k (i ≫ s))</span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span>  letI : SmoothOfRelativeDimension 3 s := MMP.Intersection.smoothOfRelativeDimension_of_isVariety s 3 dy</span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span>  letI : SmoothOfRelativeDimension 1 (i ≫ s) :=</span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span>    MMP.Intersection.smoothOfRelativeDimension_of_isVariety (i ≫ s) 1 dc</span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span>  letI : SheafOfModules.IsFiniteLocallyFreeOfRank.{u,u,u} (Stacks.Conormal.conormalSheaf i) 2 :=</span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span>    Stacks.Conormal.isFiniteLocallyFreeOfRank_conormalSheaf_of_smoothOfRelativeDimension i s 3 1</span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span>  <span class="keyword">exact</span> Line.blowup_unit_vanishing s i nz 1</span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span>    (PanelG.API20261207.fanoStructureSheafVanishingStatement_proved k Y s dy h.1 1 (<span class="keyword">by</span> decide))</span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span></span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span>private <span class="keyword">theorem</span> negative_none [IsIntegral X] (q : X ⟶ Spec (.of k)) [IsProper q]</span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span>    (vx : IsProjectiveVariety k q) (dx : topologicalKrullDim X = 3)</span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span>    (H E : X.picardGroup) {v : ℤ} (cub : Cubics q dx H E v)</span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span>    (nef : MMP.Mori.IsNef k q (picardRep (H-E))) : sections q (-E) = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span>  <span class="keyword">have</span> hn : 0 ≤ sections q (-E) := Int.natCast_nonneg _</span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span>  refine le_antisymm (le_of_not_gt fun pos =&gt; ?_) hn</span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span>  <span class="keyword">have</span> nn := nef_square_effective q vx dx (-E) (H-E) pos nef</span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span>  <span class="keyword">let</span> P := picardIntersection k q (𝟙 X) 3 dx.le</span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span>  <span class="keyword">have</span> eh : H-E = (1 : ℤ) • H - (1 : ℤ) • E :=</span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span>    congrArg₂ (· - ·) (one_smul ℤ H).symm (one_smul ℤ E).symm</span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span>  <span class="keyword">have</span> ee : -E = (0 : ℤ) • H - (1 : ℤ) • E := <span class="keyword">by</span> <span class="keyword">rw</span> [zero_smul,one_smul,zero_sub]</span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span>  <span class="keyword">have</span> mixed : P ![-E,H-E,H-E] = -4 :=</span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span>    (congrArg₂ (fun x y =&gt; P ![x,y,y]) ee eh).trans ((cub.2 0 1 1 1 1 1).trans (<span class="keyword">by</span> ring))</span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span>  <span class="keyword">exact</span> (<span class="keyword">by</span> decide : ¬ (0 : ℤ) ≤ -4) (nn.trans_eq mixed)</span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span></span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span>set_option maxHeartbeats 500000 in</span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span><span class="keyword">theorem</span> ConicProjection.negative_vanishing</span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span>    (s : Y ⟶ Spec (.of k)) [IsProjectiveVariety k s] [Smooth s]</span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span>    (dy : topologicalKrullDim Y = 3) (v : AtVolume s dy (2*(n : ℤ)+8))</span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span>    (i : (standard k).subscheme ⟶ Y) [IsClosedImmersion i]</span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span>    (tri : i ≫ s = (standard k).subschemeι ≫ projToSpecCoeff k 2)</span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span>    (h : ConicProjection s dy i.ker n) :</span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span>    <span class="keyword">let</span> q := blowUpToBase i.ker ≫ s</span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span>    <span class="keyword">let</span> E := picardClass (exceptionalIdeal i.ker)</span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span>    Subsingleton (cohomologyOverField k q (picardRep (-E)) 1) := <span class="keyword">by</span></span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span>  <span class="keyword">intro</span> q E</span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span>  obtain ⟨nz,vx,sm,dx,cls,_,data,cub,_,_,sys⟩ := h</span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span>  <span class="keyword">let</span> J := exceptionalIdeal i.ker</span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span>  letI : IsIntegral (standard k).subscheme := markingConic_integral k</span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span>  letI : Smooth (i ≫ s) := <span class="keyword">by</span> <span class="keyword">rw</span> [tri]; <span class="keyword">exact</span> markingConic_smooth k</span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span>  <span class="keyword">have</span> van := curve_vanishing s dy v i (standard_dim k) nz</span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span>  letI : IsIntegral (blowUp i.ker) := vx.toIsVariety.toIsIntegral</span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span>  letI : IsProjectiveVariety k q := vx</span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span>  letI : Smooth q := sm</span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span>  letI : IsProper q := isProper_of_isProjectiveMorphism q vx.isProjective</span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span>  letI : IsEffectiveCartierDivisor J := Stacks.Blowup.isEffectiveCartierDivisor_exceptionalIdeal i.ker</span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span>  <span class="keyword">let</span> L := sheafDual (canonicalBundle s)</span></span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a><span>  <span class="keyword">let</span> A := sheafDual (canonicalBundle q)</span></span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a><span>  letI : Stacks.Ample.IsInvertibleModule Y L := PanelG.threefoldAnticanonicalInvertible s dy</span></span>
+<span class="line" id="L91"><a class="ln" href="#L91">91</a><span>  letI : Stacks.Ample.IsInvertibleModule (blowUp i.ker) A := PanelG.threefoldAnticanonicalInvertible q dx</span></span>
+<span class="line" id="L92"><a class="ln" href="#L92">92</a><span>  <span class="keyword">let</span> H := schemePullbackClassHom (blowUpToBase i.ker) (pointLineClass L)</span></span>
+<span class="line" id="L93"><a class="ln" href="#L93">93</a><span>  <span class="keyword">have</span> nef : MMP.Mori.IsNef k q (picardRep (H-E)) := <span class="keyword">by</span></span></span>
+<span class="line" id="L94"><a class="ln" href="#L94">94</a><span>    <span class="keyword">let</span> T := picardRep (H-E)</span></span>
+<span class="line" id="L95"><a class="ln" href="#L95">95</a><span>    letI : Stacks.Ample.IsInvertibleModule (blowUp i.ker) T := isInvertible_picardRep _</span></span>
+<span class="line" id="L96"><a class="ln" href="#L96">96</a><span>    <span class="keyword">have</span> eq : pointLineClass A = pointLineClass T := cls.trans (picardClass_picardRep _).symm</span></span>
+<span class="line" id="L97"><a class="ln" href="#L97">97</a><span>    obtain ⟨e⟩ := ((blowUp i.ker).picardClass_eq_iff A T _ _).mp eq</span></span>
+<span class="line" id="L98"><a class="ln" href="#L98">98</a><span>    <span class="keyword">exact</span> generated_nef q T (ProjectionSystem.transport q dx e sys).1</span></span>
+<span class="line" id="L99"><a class="ln" href="#L99">99</a><span>  obtain ⟨surf,_⟩ := data</span></span>
+<span class="line" id="L100"><a class="ln" href="#L100">100</a><span>  letI : IsIntegral J.subscheme := surf.1.toIsVariety.toIsIntegral</span></span>
+<span class="line" id="L101"><a class="ln" href="#L101">101</a><span>  <span class="keyword">exact</span> Line.negative_cartier_h1 q J (negative_none q vx dx H E cub nef) van</span></span>
+<span class="line" id="L102"><a class="ln" href="#L102">102</a><span></span></span>
+<span class="line" id="L103"><a class="ln" href="#L103">103</a><span>private <span class="keyword">theorem</span> square_cut (q : X ⟶ Spec (.of k)) [IsProper q]</span></span>
+<span class="line" id="L104"><a class="ln" href="#L104">104</a><span>    (D : X.IdealSheafData) [IsEffectiveCartierDivisor D]</span></span>
+<span class="line" id="L105"><a class="ln" href="#L105">105</a><span>    (C : D.subscheme.IdealSheafData) [IsEffectiveCartierDivisor C]</span></span>
+<span class="line" id="L106"><a class="ln" href="#L106">106</a><span>    (A E : X.picardGroup)</span></span>
+<span class="line" id="L107"><a class="ln" href="#L107">107</a><span>    (cls : picardClass C = schemePullbackClassHom D.subschemeι A)</span></span>
+<span class="line" id="L108"><a class="ln" href="#L108">108</a><span>    (rel : picardClass D = A-E)</span></span>
+<span class="line" id="L109"><a class="ln" href="#L109">109</a><span>    (van : Subsingleton (cohomologyOverField k q (picardRep (-E)) 1))</span></span>
+<span class="line" id="L110"><a class="ln" href="#L110">110</a><span>    (bd : sections (C.subschemeι ≫ D.subschemeι ≫ q)</span></span>
+<span class="line" id="L111"><a class="ln" href="#L111">111</a><span>      ((2 : ℤ) • schemePullbackClassHom C.subschemeι</span></span>
+<span class="line" id="L112"><a class="ln" href="#L112">112</a><span>        (schemePullbackClassHom D.subschemeι (picardClass D))) = 3*(n : ℤ)-6) :</span></span>
+<span class="line" id="L113"><a class="ln" href="#L113">113</a><span>    sections q ((2 : ℤ) • picardClass D) ≤ sections q (picardClass D) +</span></span>
+<span class="line" id="L114"><a class="ln" href="#L114">114</a><span>      sections q (A-(2 : ℤ) • E) + (3*(n : ℤ)-6) := <span class="keyword">by</span></span></span>
+<span class="line" id="L115"><a class="ln" href="#L115">115</a><span>  <span class="keyword">let</span> R := schemePullbackClassHom D.subschemeι</span></span>
+<span class="line" id="L116"><a class="ln" href="#L116">116</a><span>  <span class="keyword">let</span> S := schemePullbackClassHom C.subschemeι</span></span>
+<span class="line" id="L117"><a class="ln" href="#L117">117</a><span>  <span class="keyword">let</span> B := picardClass D</span></span>
+<span class="line" id="L118"><a class="ln" href="#L118">118</a><span>  <span class="keyword">let</span> T := (2 : ℤ) • B - A</span></span>
+<span class="line" id="L119"><a class="ln" href="#L119">119</a><span>  <span class="keyword">have</span> first : (2 : ℤ) • B - B = B := <span class="keyword">by</span> module</span></span>
+<span class="line" id="L120"><a class="ln" href="#L120">120</a><span>  <span class="keyword">have</span> second : T-B = -E := <span class="keyword">by</span> unfold T B; <span class="keyword">rw</span> [rel]; module</span></span>
+<span class="line" id="L121"><a class="ln" href="#L121">121</a><span>  <span class="keyword">have</span> third : T = A-(2 : ℤ) • E := <span class="keyword">by</span> unfold T B; <span class="keyword">rw</span> [rel]; module</span></span>
+<span class="line" id="L122"><a class="ln" href="#L122">122</a><span>  <span class="keyword">have</span> h : Subsingleton (cohomologyOverField k q (picardRep (T-B)) 1) := <span class="keyword">by</span> <span class="keyword">rw</span> [second]; <span class="keyword">exact</span> van</span></span>
+<span class="line" id="L123"><a class="ln" href="#L123">123</a><span>  <span class="keyword">have</span> exactCut := exact_subtract_cartier q D T h</span></span>
+<span class="line" id="L124"><a class="ln" href="#L124">124</a><span>  <span class="keyword">have</span> main := subtract_cartier q D ((2 : ℤ) • B)</span></span>
+<span class="line" id="L125"><a class="ln" href="#L125">125</a><span>  <span class="keyword">have</span> inner := subtract_cartier (D.subschemeι ≫ q) C (R ((2 : ℤ) • B))</span></span>
+<span class="line" id="L126"><a class="ln" href="#L126">126</a><span>  <span class="keyword">have</span> comp : R ((2 : ℤ) • B) - picardClass C = R T := <span class="keyword">by</span> <span class="keyword">rw</span> [cls]; <span class="keyword">exact</span> (map_sub R _ _).symm</span></span>
+<span class="line" id="L127"><a class="ln" href="#L127">127</a><span>  <span class="keyword">have</span> twice : S (R ((2 : ℤ) • B)) = (2 : ℤ) • S (R B) := <span class="keyword">by</span> <span class="keyword">rw</span> [map_zsmul R,map_zsmul S]</span></span>
+<span class="line" id="L128"><a class="ln" href="#L128">128</a><span>  change sections q T = sections q (T-B) + sections (D.subschemeι ≫ q) (R T) at exactCut</span></span>
+<span class="line" id="L129"><a class="ln" href="#L129">129</a><span>  change sections q ((2 : ℤ) • B) ≤ sections q ((2 : ℤ) • B - B) +</span></span>
+<span class="line" id="L130"><a class="ln" href="#L130">130</a><span>    sections (D.subschemeι ≫ q) (R ((2 : ℤ) • B)) at main</span></span>
+<span class="line" id="L131"><a class="ln" href="#L131">131</a><span>  change sections (D.subschemeι ≫ q) (R ((2 : ℤ) • B)) ≤</span></span>
+<span class="line" id="L132"><a class="ln" href="#L132">132</a><span>    sections (D.subschemeι ≫ q) (R ((2 : ℤ) • B)-picardClass C) +</span></span>
+<span class="line" id="L133"><a class="ln" href="#L133">133</a><span>      sections (C.subschemeι ≫ D.subschemeι ≫ q) (S (R ((2 : ℤ) • B))) at inner</span></span>
+<span class="line" id="L134"><a class="ln" href="#L134">134</a><span>  <span class="keyword">rw</span> [first] at main</span></span>
+<span class="line" id="L135"><a class="ln" href="#L135">135</a><span>  <span class="keyword">rw</span> [comp,twice] at inner</span></span>
+<span class="line" id="L136"><a class="ln" href="#L136">136</a><span>  change sections (C.subschemeι ≫ D.subschemeι ≫ q) ((2 : ℤ) • S (R B)) = _ at bd</span></span>
+<span class="line" id="L137"><a class="ln" href="#L137">137</a><span>  <span class="keyword">have</span> nonneg : 0 ≤ sections q (T-B) := Int.natCast_nonneg _</span></span>
+<span class="line" id="L138"><a class="ln" href="#L138">138</a><span>  <span class="keyword">rw</span> [← third]</span></span>
+<span class="line" id="L139"><a class="ln" href="#L139">139</a><span>  change sections q ((2 : ℤ) • B) ≤ sections q B + sections q T + _</span></span>
+<span class="line" id="L140"><a class="ln" href="#L140">140</a><span>  omega</span></span>
+<span class="line" id="L141"><a class="ln" href="#L141">141</a><span></span></span>
+<span class="line" id="L142"><a class="ln" href="#L142">142</a><span></span></span>
+<span class="line" id="L143"><a class="ln" href="#L143">143</a><span></span></span>
+<span class="line" id="L144"><a class="ln" href="#L144">144</a><span>set_option maxHeartbeats 650000 in</span></span>
+<span class="line" id="L145"><a class="ln" href="#L145">145</a><span><span class="keyword">theorem</span> quadratic_bound (s : X ⟶ Spec (.of k)) [vx : IsProjectiveVariety k s] [Smooth s]</span></span>
+<span class="line" id="L146"><a class="ln" href="#L146">146</a><span>    [IsProper s] (dx : topologicalKrullDim X = 3) (H E : X.picardGroup)</span></span>
+<span class="line" id="L147"><a class="ln" href="#L147">147</a><span>    (cub : Cubics s dx H E (2*((n+2 : ℕ) : ℤ)+8))</span></span>
+<span class="line" id="L148"><a class="ln" href="#L148">148</a><span>    (anti : letI := PanelG.threefoldAnticanonicalInvertible s dx</span></span>
+<span class="line" id="L149"><a class="ln" href="#L149">149</a><span>            pointLineClass (sheafDual (canonicalBundle s)) = H-E) (large : 6 ≤ n)</span></span>
+<span class="line" id="L150"><a class="ln" href="#L150">150</a><span>    (rank : sections s (H-(2 : ℤ) • E) = (n : ℤ))</span></span>
+<span class="line" id="L151"><a class="ln" href="#L151">151</a><span>    (member : Line.PrimeMember X (H-(2 : ℤ) • E))</span></span>
+<span class="line" id="L152"><a class="ln" href="#L152">152</a><span>    (van : Subsingleton (cohomologyOverField k s (picardRep (-E)) 1))</span></span>
+<span class="line" id="L153"><a class="ln" href="#L153">153</a><span>    (j : X ⟶ AlgebraicGeometry.Proj (polyGrading k m)) [IsProper j]</span></span>
+<span class="line" id="L154"><a class="ln" href="#L154">154</a><span>    (tri : j ≫ projToSpecCoeff k m = s)</span></span>
+<span class="line" id="L155"><a class="ln" href="#L155">155</a><span>    (pol : (Scheme.Modules.pullback j).obj (twistOne k m) ≅ sheafDual (canonicalBundle s))</span></span>
+<span class="line" id="L156"><a class="ln" href="#L156">156</a><span>    (nd : NoSurfaceDrop j) :</span></span>
+<span class="line" id="L157"><a class="ln" href="#L157">157</a><span>    sections s ((2 : ℤ) • (H-(2 : ℤ) • E)) ≤ 4*(n : ℤ)-6 + sections s (H-(3 : ℤ) • E) := <span class="keyword">by</span></span></span>
+<span class="line" id="L158"><a class="ln" href="#L158">158</a><span>  obtain ⟨D,cart,int,dd,ord⟩ := member</span></span>
+<span class="line" id="L159"><a class="ln" href="#L159">159</a><span>  letI := cart</span></span>
+<span class="line" id="L160"><a class="ln" href="#L160">160</a><span>  letI := int</span></span>
+<span class="line" id="L161"><a class="ln" href="#L161">161</a><span>  letI : IsProper s := isProper_of_isProjectiveMorphism s vx.isProjective</span></span>
+<span class="line" id="L162"><a class="ln" href="#L162">162</a><span>  <span class="keyword">let</span> q := D.subschemeι ≫ s</span></span>
+<span class="line" id="L163"><a class="ln" href="#L163">163</a><span>  <span class="keyword">let</span> g := D.subschemeι ≫ j</span></span>
+<span class="line" id="L164"><a class="ln" href="#L164">164</a><span>  <span class="keyword">let</span> R := schemePullbackClassHom D.subschemeι</span></span>
+<span class="line" id="L165"><a class="ln" href="#L165">165</a><span>  letI : IsProper q := properCutProjection s D</span></span>
+<span class="line" id="L166"><a class="ln" href="#L166">166</a><span>  letI : IsProper g := properCutProjection j D</span></span>
+<span class="line" id="L167"><a class="ln" href="#L167">167</a><span>  letI := PanelG.threefoldAnticanonicalInvertible s dx</span></span>
+<span class="line" id="L168"><a class="ln" href="#L168">168</a><span>  <span class="keyword">have</span> face : g ≫ projToSpecCoeff k m = q :=</span></span>
+<span class="line" id="L169"><a class="ln" href="#L169">169</a><span>    (Category.assoc D.subschemeι j _).trans (congrArg (D.subschemeι ≫ ·) tri)</span></span>
+<span class="line" id="L170"><a class="ln" href="#L170">170</a><span>  obtain ⟨C,eff,ic,dc,cl⟩ := integral_surface_cut q dd g face (nd D.subscheme D.subschemeι dd)</span></span>
+<span class="line" id="L171"><a class="ln" href="#L171">171</a><span>  letI := eff</span></span>
+<span class="line" id="L172"><a class="ln" href="#L172">172</a><span>  letI := ic</span></span>
+<span class="line" id="L173"><a class="ln" href="#L173">173</a><span>  <span class="keyword">let</span> A := pointLineClass (sheafDual (canonicalBundle s))</span></span>
+<span class="line" id="L174"><a class="ln" href="#L174">174</a><span>  <span class="keyword">have</span> polClass : schemePullbackClassHom j (pointLineClass (twistOne k m)) = A :=</span></span>
+<span class="line" id="L175"><a class="ln" href="#L175">175</a><span>    DelPezzo.CubicPicard.pullbackClass_of_iso j (twistOne k m)</span></span>
+<span class="line" id="L176"><a class="ln" href="#L176">176</a><span>      (sheafDual (canonicalBundle s)) _ _ pol</span></span>
+<span class="line" id="L177"><a class="ln" href="#L177">177</a><span>  <span class="keyword">have</span> cc : picardClass C = R A := cl.trans ((pull_comp D.subschemeι j _).symm.trans (congrArg R polClass))</span></span>
+<span class="line" id="L178"><a class="ln" href="#L178">178</a><span>  change A = H-E at anti</span></span>
+<span class="line" id="L179"><a class="ln" href="#L179">179</a><span>  <span class="keyword">have</span> mixed : picardIntersection k s (𝟙 X) 3 dx.le ![A,picardClass D,picardClass D] =</span></span>
+<span class="line" id="L180"><a class="ln" href="#L180">180</a><span>      2*(n : ℤ)-4 := <span class="keyword">by</span></span></span>
+<span class="line" id="L181"><a class="ln" href="#L181">181</a><span>    <span class="keyword">rw</span> [anti,ord]</span></span>
+<span class="line" id="L182"><a class="ln" href="#L182">182</a><span>    <span class="keyword">exact</span> (cub.residual 2).2.1.trans (<span class="keyword">by</span> push_cast; ring)</span></span>
+<span class="line" id="L183"><a class="ln" href="#L183">183</a><span>  <span class="keyword">have</span> calcC := Line.section_curve_square (n:=n) s dx D dd C dc (<span class="keyword">by</span> omega) cc mixed</span></span>
+<span class="line" id="L184"><a class="ln" href="#L184">184</a><span>  <span class="keyword">have</span> rel : picardClass D = A-E := <span class="keyword">by</span> <span class="keyword">rw</span> [anti,ord]; module</span></span>
+<span class="line" id="L185"><a class="ln" href="#L185">185</a><span>  <span class="keyword">have</span> bound := square_cut (n:=n) s D C A E cc rel van calcC.2.2</span></span>
+<span class="line" id="L186"><a class="ln" href="#L186">186</a><span>  <span class="keyword">have</span> et : A-(2 : ℤ) • E = H-(3 : ℤ) • E := <span class="keyword">by</span> <span class="keyword">rw</span> [anti]; module</span></span>
+<span class="line" id="L187"><a class="ln" href="#L187">187</a><span>  <span class="keyword">rw</span> [ord,rank,et] at bound</span></span>
+<span class="line" id="L188"><a class="ln" href="#L188">188</a><span>  omega</span></span>
+<span class="line" id="L189"><a class="ln" href="#L189">189</a><span></span></span>
+<span class="line" id="L190"><a class="ln" href="#L190">190</a><span><span class="keyword">end</span> FanoThreefolds.PanelE.GenusBound.Conic</span></span></code></pre></main></body></html>

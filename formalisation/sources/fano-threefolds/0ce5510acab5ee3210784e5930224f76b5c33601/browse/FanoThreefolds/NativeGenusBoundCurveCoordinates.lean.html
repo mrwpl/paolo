@@ -1,0 +1,296 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FanoThreefolds/NativeGenusBoundCurveCoordinates.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/FanoThreefolds/NativeGenusBoundCurveCoordinates.lean">Raw source</a></p><h1>FanoThreefolds/NativeGenusBoundCurveCoordinates.lean</h1><p class="checkpoint">Accepted checkpoint 0ce5510acab5ee3210784e5930224f76b5c33601</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> FanoThreefolds.NativeGenusBoundGeometricFibre</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span><span class="keyword">import</span> FanoThreefolds.NativeGenusBoundLineSeparation</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span><span class="keyword">import</span> FanoThreefolds.NativeGenusBoundRationalNormals</span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.Curves.LinearSeries</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.Curves.SingularGenusZero</span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span></span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span>/-! Linear normality of an embedded rational line or conic.</span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span>If the conic were given <span class="keyword">by</span> a pencil, the coordinates would induce</span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span>only constant functions on the degree-two cut of one generator. -/</span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span></span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory Module TopologicalSpace</span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span><span class="keyword">open</span> Stacks.ProjectiveFromSections (resT nvOpen eq_div)</span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span><span class="keyword">open</span> Stacks.ProjectiveChart</span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span><span class="keyword">open</span> Stacks.AlgebraicGeometry.ProjPolyChart (polyGrading projToSpecCoeff)</span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span><span class="keyword">open</span> FanoThreefolds.PanelE.PointProjAtlas (openCoeffHom coordRatio)</span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span><span class="keyword">open</span> FanoThreefolds.PanelG.RegularCut (cutTwist)</span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span></span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span>universe u v</span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelE.GenusBound.Ratio</span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span><span class="keyword">open</span> Point GenericLine LowGenus Projection</span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span><span class="keyword">noncomputable</span> section</span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span></span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span>attribute [local <span class="keyword">instance</span>] recognitionDivisorInvertible</span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span>attribute [local <span class="keyword">instance</span>] MvPolynomial.gradedAlgebra MvPolynomial.weightedGradedAlgebra</span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span>attribute [local <span class="keyword">instance</span>] PanelG.RegularCut.cutTwistInvertible PanelG.RegularCut.cutBaseInvertible</span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span>attribute [local <span class="keyword">instance</span>] Stacks.ProjCoherentCohomologyFinite.isProper_projToSpecCoeff</span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span>set_option backward.isDefEq.respectTransparency false</span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span>set_option backward.isDefEq.respectTransparency.types false</span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span></span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span><span class="keyword">variable</span> {k : Type u} [Field k] {X C S : Scheme.{u}} {m : ℕ}</span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span>    {V : Type v} [AddCommGroup V] [Module k V]</span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span></span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span>private <span class="keyword">theorem</span> deficient_pair {W : Type*} [AddCommGroup W] [Module k W] [FiniteDimensional k W]</span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span>    (r : V →ₗ[k] W) (e : ℕ) (small : e ≤ 2)</span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span>    (u v : V) (nz : r u ≠ 0) (ind : ∀ a : k, a • r u ≠ r v)</span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>    (bad : ¬ e + 1 ≤ finrank k (LinearMap.range r)) :</span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span>    e = 2 ∧ ∀ w, ∃ a b : k, a • r u + b • r v = r w := <span class="keyword">by</span></span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span>  <span class="keyword">have</span> independent : LinearIndependent k ![r v,r u] := linearIndependent_fin2.mpr ⟨nz,ind⟩</span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span>  <span class="keyword">have</span> rank := finrank_span_eq_card independent</span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>  <span class="keyword">rw</span> [Matrix.range_cons_cons_empty,Fintype.card_fin] at rank</span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>  <span class="keyword">have</span> sub : Submodule.span k ({r v,r u} : Set W) ≤ LinearMap.range r := <span class="keyword">by</span></span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span>    refine Submodule.span_le.mpr ?_</span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span>    <span class="keyword">intro</span> z hz</span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span>    rcases Set.mem_insert_iff.mp hz with rfl | h</span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span>    · <span class="keyword">exact</span> ⟨v,rfl⟩</span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span>    · <span class="keyword">exact</span> ⟨u,(Set.mem_singleton_iff.mp h).symm⟩</span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span>  <span class="keyword">have</span> lower := Submodule.finrank_mono sub</span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span>  <span class="keyword">have</span> eq := Submodule.eq_of_le_of_finrank_le sub (<span class="keyword">by</span> omega)</span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span>  refine ⟨<span class="keyword">by</span> omega,fun w =&gt; ?_⟩</span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span>  <span class="keyword">have</span> mem : r w ∈ Submodule.span k ({r v,r u} : Set W) := eq.ge ⟨w,rfl⟩</span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span>  obtain ⟨a,b,h⟩ := Submodule.mem_span_pair.mp mem</span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span>  <span class="keyword">exact</span> ⟨b,a,(add_comm _ _).trans h⟩</span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span></span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span>private <span class="keyword">theorem</span> constant_algebra {A B : Type*} [CommRing A] [CommRing B]</span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span>    [Algebra k A] [Algebra k B] (r : V →ₗ[k] A) (gen : Algebra.adjoin k (Set.range r) = ⊤)</span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span>    (g : A →ₐ[k] B) (sur : Function.Surjective g)</span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span>    (const : ∀ w, ∃ c : k, g (r w) = algebraMap k B c) : finrank k B ≤ 1 := <span class="keyword">by</span></span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span>  <span class="keyword">have</span> sub : Algebra.adjoin k (Set.range r) ≤ (⊥ : Subalgebra k B).comap g := <span class="keyword">by</span></span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span>    <span class="keyword">apply</span> Algebra.adjoin_le</span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span>    rintro _ ⟨w,rfl⟩</span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span>    obtain ⟨c,h⟩ := const w</span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span>    <span class="keyword">exact</span> (show g (r w) ∈ (⊥ : Subalgebra k B) from Algebra.mem_bot.mpr ⟨c,h.symm⟩)</span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span>  <span class="keyword">rw</span> [gen] at sub</span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span>  <span class="keyword">have</span> onto : Function.Surjective (Algebra.linearMap k B) := <span class="keyword">by</span></span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span>    <span class="keyword">intro</span> t</span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span>    obtain ⟨z,rfl⟩ := sur t</span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span>    <span class="keyword">have</span> mem : g z ∈ (⊥ : Subalgebra k B) := sub (show z ∈ (⊤ : Subalgebra k A) from trivial)</span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span>    <span class="keyword">exact</span> Algebra.mem_bot.mp mem</span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span>  <span class="keyword">exact</span> (LinearMap.finrank_le_finrank_of_surjective onto).trans (finrank_self k).le</span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span></span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span>private <span class="keyword">theorem</span> app_onto (f : S ⟶ X) [IsClosedImmersion f] {U : X.Opens}</span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span>    (aff : IsAffineOpen U) {T : S.Opens} (h : f ⁻¹ᵁ U = T) :</span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span>    Function.Surjective (f.appLE U T h.ge).hom := <span class="keyword">by</span></span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span>  subst h</span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span>  <span class="keyword">rw</span> [Scheme.Hom.appLE_eq_app]</span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span>  <span class="keyword">exact</span> f.app_surjective U aff</span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span></span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span>/<span class="comment">-- The full nonvanishing chart, with its algebra generators. -/</span></span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span><span class="keyword">def</span> FullCharts (s : X ⟶ Spec (.of k)) (M : X.Modules)</span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span>    [Stacks.Ample.IsInvertibleModule X M] (R : V →ₗ[k] globalSectionsOverField k s M) : Prop :=</span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span>  ∀ x : X, ∃ u : V, ∃ U : X.Opens, x ∈ U ∧ IsAffineOpen U ∧</span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span>    ∃ eq : U = nvOpen M (R u),</span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span>      letI := (openCoeffHom s U).hom.toAlgebra</span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span>      <span class="keyword">let</span> r := (frameMap s (readBasis (R u) eq.le)).comp R</span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span>      r u = 1 ∧ Algebra.adjoin k (Set.range r) = ⊤</span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span></span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span><span class="keyword">theorem</span> imageLinear_full (b : Basis (Fin (m+1)) k V)</span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span>    (z : X ⟶ AlgebraicGeometry.Proj (polyGrading k m)) [IsClosedImmersion z] :</span></span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a><span>    FullCharts (z ≫ projToSpecCoeff k m) (cutTwist z 1) (imageLinear b z) := <span class="keyword">by</span></span></span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a><span>  <span class="keyword">intro</span> x</span></span>
+<span class="line" id="L91"><a class="ln" href="#L91">91</a><span>  <span class="keyword">have</span> covered : x ∈ ⨆ i, subschemeChart z i := <span class="keyword">by</span> <span class="keyword">rw</span> [iSup_subschemeChart_eq_top]; trivial</span></span>
+<span class="line" id="L92"><a class="ln" href="#L92">92</a><span>  obtain ⟨i,hi⟩ := Opens.mem_iSup.mp covered</span></span>
+<span class="line" id="L93"><a class="ln" href="#L93">93</a><span>  letI := chartAlgebra z i</span></span>
+<span class="line" id="L94"><a class="ln" href="#L94">94</a><span>  <span class="keyword">let</span> M := cutTwist z 1</span></span>
+<span class="line" id="L95"><a class="ln" href="#L95">95</a><span>  <span class="keyword">let</span> U := subschemeChart z i</span></span>
+<span class="line" id="L96"><a class="ln" href="#L96">96</a><span>  <span class="keyword">let</span> t : Γ(M,⊤) := imageLinear b z (b i)</span></span>
+<span class="line" id="L97"><a class="ln" href="#L97">97</a><span>  <span class="keyword">have</span> inside : U = nvOpen M t := <span class="keyword">by</span></span></span>
+<span class="line" id="L98"><a class="ln" href="#L98">98</a><span>    unfold t</span></span>
+<span class="line" id="L99"><a class="ln" href="#L99">99</a><span>    <span class="keyword">rw</span> [imageLinear_basis]</span></span>
+<span class="line" id="L100"><a class="ln" href="#L100">100</a><span>    <span class="keyword">exact</span> smallAmplePivot_open z i</span></span>
+<span class="line" id="L101"><a class="ln" href="#L101">101</a><span>  <span class="keyword">let</span> r := (frameMap (z ≫ projToSpecCoeff k m) (readBasis t inside.le)).comp (imageLinear b z)</span></span>
+<span class="line" id="L102"><a class="ln" href="#L102">102</a><span>  <span class="keyword">have</span> eq (l) : r (b l) = coordRatio z i l := <span class="keyword">by</span></span></span>
+<span class="line" id="L103"><a class="ln" href="#L103">103</a><span>    <span class="keyword">have</span> h : resT (L:=M) U (imageLinear b z (b l)) = coordRatio z i l • resT U t := <span class="keyword">by</span></span></span>
+<span class="line" id="L104"><a class="ln" href="#L104">104</a><span>      unfold t</span></span>
+<span class="line" id="L105"><a class="ln" href="#L105">105</a><span>      <span class="keyword">rw</span> [imageLinear_basis,imageLinear_basis]</span></span>
+<span class="line" id="L106"><a class="ln" href="#L106">106</a><span>      <span class="keyword">exact</span> imageLinearForm_on_standardChart z i ⟨MvPolynomial.X l,MvPolynomial.isHomogeneous_X k l⟩</span></span>
+<span class="line" id="L107"><a class="ln" href="#L107">107</a><span>    <span class="keyword">exact</span> (readBasis_apply t inside.le _).trans (eq_div t inside.le h.symm).symm</span></span>
+<span class="line" id="L108"><a class="ln" href="#L108">108</a><span>  refine ⟨b i,U,hi,isAffineOpen_subschemeChart z i,inside,(eq i).trans (normalized_self z i),?_⟩</span></span>
+<span class="line" id="L109"><a class="ln" href="#L109">109</a><span>  <span class="keyword">have</span> inc : Set.range (coordRatio z i) ⊆ Set.range r := <span class="keyword">by</span></span></span>
+<span class="line" id="L110"><a class="ln" href="#L110">110</a><span>    rintro _ ⟨l,rfl⟩</span></span>
+<span class="line" id="L111"><a class="ln" href="#L111">111</a><span>    <span class="keyword">exact</span> ⟨b l,eq l⟩</span></span>
+<span class="line" id="L112"><a class="ln" href="#L112">112</a><span>  <span class="keyword">exact</span> top_unique ((chart_generated z i).ge.trans (Algebra.adjoin_mono inc))</span></span>
+<span class="line" id="L113"><a class="ln" href="#L113">113</a><span></span></span>
+<span class="line" id="L114"><a class="ln" href="#L114">114</a><span><span class="keyword">variable</span> (s : X ⟶ Spec (.of k)) (i : C ⟶ X) [IsClosedImmersion i]</span></span>
+<span class="line" id="L115"><a class="ln" href="#L115">115</a><span>    (M : X.Modules) [Stacks.Ample.IsInvertibleModule X M]</span></span>
+<span class="line" id="L116"><a class="ln" href="#L116">116</a><span>    (R : V →ₗ[k] globalSectionsOverField k s M)</span></span>
+<span class="line" id="L117"><a class="ln" href="#L117">117</a><span></span></span>
+<span class="line" id="L118"><a class="ln" href="#L118">118</a><span>set_option maxHeartbeats 450000 in</span></span>
+<span class="line" id="L119"><a class="ln" href="#L119">119</a><span>private <span class="keyword">theorem</span> cut_constants (p : S ⟶ C) [IsClosedImmersion p]</span></span>
+<span class="line" id="L120"><a class="ln" href="#L120">120</a><span>    (u : V) (U : X.Opens) (aff : IsAffineOpen U)</span></span>
+<span class="line" id="L121"><a class="ln" href="#L121">121</a><span>    (inside : ⊤ ≤ (p ≫ i) ⁻¹ᵁ U) (good : U ≤ nvOpen M (R u))</span></span>
+<span class="line" id="L122"><a class="ln" href="#L122">122</a><span>    (one : frameMap s (readBasis (R u) good) (R u) = 1)</span></span>
+<span class="line" id="L123"><a class="ln" href="#L123">123</a><span>    (gen : letI := (openCoeffHom s U).hom.toAlgebra</span></span>
+<span class="line" id="L124"><a class="ln" href="#L124">124</a><span>      Algebra.adjoin k (Set.range ((frameMap s (readBasis (R u) good)).comp R)) = ⊤)</span></span>
+<span class="line" id="L125"><a class="ln" href="#L125">125</a><span>    (van : ∀ w, ∃ a : k, recognitionRestriction (i ≫ s) ((Scheme.Modules.pullback i).obj M)</span></span>
+<span class="line" id="L126"><a class="ln" href="#L126">126</a><span>      p (curveForms s i M R (w - a • u)) = 0) :</span></span>
+<span class="line" id="L127"><a class="ln" href="#L127">127</a><span>    letI := ((Scheme.ΓSpecIso (.of k)).inv ≫ (p ≫ i ≫ s).appTop).hom.toAlgebra</span></span>
+<span class="line" id="L128"><a class="ln" href="#L128">128</a><span>    finrank k Γ(S,⊤) ≤ 1 := <span class="keyword">by</span></span></span>
+<span class="line" id="L129"><a class="ln" href="#L129">129</a><span>  letI := (openCoeffHom s U).hom.toAlgebra</span></span>
+<span class="line" id="L130"><a class="ln" href="#L130">130</a><span>  letI := ((Scheme.ΓSpecIso (.of k)).inv ≫ (p ≫ i ≫ s).appTop).hom.toAlgebra</span></span>
+<span class="line" id="L131"><a class="ln" href="#L131">131</a><span>  <span class="keyword">let</span> h := (p ≫ i).appLE U ⊤ inside</span></span>
+<span class="line" id="L132"><a class="ln" href="#L132">132</a><span>  <span class="keyword">have</span> full : (p ≫ i) ⁻¹ᵁ U = ⊤ := eq_top_iff.mpr inside</span></span>
+<span class="line" id="L133"><a class="ln" href="#L133">133</a><span>  letI : IsAffine (⊤ : S.Opens).toScheme := (show IsAffineOpen (⊤ : S.Opens) from</span></span>
+<span class="line" id="L134"><a class="ln" href="#L134">134</a><span>    full ▸ aff.preimage (p ≫ i))</span></span>
+<span class="line" id="L135"><a class="ln" href="#L135">135</a><span>  letI : IsAffine S := IsAffine.of_isIso S.topIso.inv</span></span>
+<span class="line" id="L136"><a class="ln" href="#L136">136</a><span>  <span class="keyword">have</span> tri : openCoeffHom s U ≫ h = (Scheme.ΓSpecIso (.of k)).inv ≫ (p ≫ i ≫ s).appTop := <span class="keyword">by</span></span></span>
+<span class="line" id="L137"><a class="ln" href="#L137">137</a><span>    unfold openCoeffHom h</span></span>
+<span class="line" id="L138"><a class="ln" href="#L138">138</a><span>    <span class="keyword">rw</span> [Category.assoc,Scheme.Hom.appLE_comp_appLE,appLE_top_top_eq_appTop]</span></span>
+<span class="line" id="L139"><a class="ln" href="#L139">139</a><span>    <span class="keyword">rw</span> [Category.assoc p i s]</span></span>
+<span class="line" id="L140"><a class="ln" href="#L140">140</a><span>  <span class="keyword">let</span> g : Γ(X,U) →ₐ[k] Γ(S,⊤) :=</span></span>
+<span class="line" id="L141"><a class="ln" href="#L141">141</a><span>    { toRingHom := h.hom</span></span>
+<span class="line" id="L142"><a class="ln" href="#L142">142</a><span>      commutes&#x27; := fun a =&gt; ConcreteCategory.congr_hom tri a }</span></span>
+<span class="line" id="L143"><a class="ln" href="#L143">143</a><span>  <span class="keyword">let</span> f := readBasis (R u) good</span></span>
+<span class="line" id="L144"><a class="ln" href="#L144">144</a><span>  <span class="keyword">let</span> r := (frameMap s f).comp R</span></span>
+<span class="line" id="L145"><a class="ln" href="#L145">145</a><span>  refine constant_algebra r gen g (app_onto (p ≫ i) aff full) ?_</span></span>
+<span class="line" id="L146"><a class="ln" href="#L146">146</a><span>  <span class="keyword">intro</span> w</span></span>
+<span class="line" id="L147"><a class="ln" href="#L147">147</a><span>  obtain ⟨a,ha⟩ := van w</span></span>
+<span class="line" id="L148"><a class="ln" href="#L148">148</a><span>  <span class="keyword">have</span> hvan : pullbackGlobalSections p ((Scheme.Modules.pullback i).obj M)</span></span>
+<span class="line" id="L149"><a class="ln" href="#L149">149</a><span>      (recognitionRestriction s M i (R (w - a • u))) = 0 :=</span></span>
+<span class="line" id="L150"><a class="ln" href="#L150">150</a><span>    (restriction_value (i ≫ s) _ p _).symm.trans ha</span></span>
+<span class="line" id="L151"><a class="ln" href="#L151">151</a><span>  <span class="keyword">have</span> eq : g (r (w - a • u)) = 0 := (frame_at_point s i p aff inside f _).mp hvan</span></span>
+<span class="line" id="L152"><a class="ln" href="#L152">152</a><span>  <span class="keyword">have</span> ru : r u = 1 := one</span></span>
+<span class="line" id="L153"><a class="ln" href="#L153">153</a><span>  <span class="keyword">rw</span> [map_sub,map_smul,ru,Algebra.smul_def,mul_one,map_sub,g.commutes] at eq</span></span>
+<span class="line" id="L154"><a class="ln" href="#L154">154</a><span>  <span class="keyword">exact</span> ⟨a,sub_eq_zero.mp eq⟩</span></span>
+<span class="line" id="L155"><a class="ln" href="#L155">155</a><span></span></span>
+<span class="line" id="L156"><a class="ln" href="#L156">156</a><span>private <span class="keyword">theorem</span> nonvanishing_restricted (x : C) (w : V) :</span></span>
+<span class="line" id="L157"><a class="ln" href="#L157">157</a><span>    x ∈ nvOpen ((Scheme.Modules.pullback i).obj M) (curveForms s i M R w) ↔</span></span>
+<span class="line" id="L158"><a class="ln" href="#L158">158</a><span>      i x ∈ nvOpen M (R w) := <span class="keyword">by</span></span></span>
+<span class="line" id="L159"><a class="ln" href="#L159">159</a><span>  change x ∈ nvOpen ((Scheme.Modules.pullback i).obj M) (pullbackSectionTop i M (R w)) ↔ _</span></span>
+<span class="line" id="L160"><a class="ln" href="#L160">160</a><span>  <span class="keyword">rw</span> [← pullbackGlobalSections_eq_pullbackSectionTop]</span></span>
+<span class="line" id="L161"><a class="ln" href="#L161">161</a><span>  unfold nvOpen</span></span>
+<span class="line" id="L162"><a class="ln" href="#L162">162</a><span>  <span class="keyword">rw</span> [Stacks.AlgebraicGeometry.GeneratingSectionsRestrict.nonvanishingOpen_pullbackGlobalSections] &lt;;&gt; rfl</span></span>
+<span class="line" id="L163"><a class="ln" href="#L163">163</a><span></span></span>
+<span class="line" id="L164"><a class="ln" href="#L164">164</a><span>private <span class="keyword">theorem</span> field_subset (t : C ⟶ Spec (.of k)) (L : C.Modules)</span></span>
+<span class="line" id="L165"><a class="ln" href="#L165">165</a><span>    [Stacks.Ample.IsInvertibleModule C L] (c : k) (b : globalSectionsOverField k t L) :</span></span>
+<span class="line" id="L166"><a class="ln" href="#L166">166</a><span>    Stacks.Ample.nonvanishingLocus L (c • b : globalSectionsOverField k t L) ⊆</span></span>
+<span class="line" id="L167"><a class="ln" href="#L167">167</a><span>      Stacks.Ample.nonvanishingLocus L b := <span class="keyword">by</span></span></span>
+<span class="line" id="L168"><a class="ln" href="#L168">168</a><span>  <span class="keyword">let</span> r : Γ(C,⊤) := (openCoeffHom t ⊤).hom c</span></span>
+<span class="line" id="L169"><a class="ln" href="#L169">169</a><span>  <span class="keyword">exact</span> Stacks.Ample.nonvanishingLocus_smul_subset L r b</span></span>
+<span class="line" id="L170"><a class="ln" href="#L170">170</a><span></span></span>
+<span class="line" id="L171"><a class="ln" href="#L171">171</a><span>set_option maxHeartbeats 500000 in</span></span>
+<span class="line" id="L172"><a class="ln" href="#L172">172</a><span>/<span class="comment">-- Embedded lines and conics have sufficiently many coordinates even</span></span></span>
+<span class="line" id="L173"><a class="ln" href="#L173">173</a><span>before knowing anything about the genus or the singularities. -/</span></span>
+<span class="line" id="L174"><a class="ln" href="#L174">174</a><span><span class="keyword">theorem</span> small_curve_range [IsAlgClosed k] [IsIntegral C] [IsProper (i ≫ s)]</span></span>
+<span class="line" id="L175"><a class="ln" href="#L175">175</a><span>    (charts : FullCharts s M R) (d : topologicalKrullDim C ≤ 1)</span></span>
+<span class="line" id="L176"><a class="ln" href="#L176">176</a><span>    (e : ℕ) (pos : 1 ≤ e) (small : e ≤ 2) (deg : MMP.Mori.degreeOn k s i d M = (e : ℤ)) :</span></span>
+<span class="line" id="L177"><a class="ln" href="#L177">177</a><span>    e + 1 ≤ finrank k (LinearMap.range (curveForms s i M R)) := <span class="keyword">by</span></span></span>
+<span class="line" id="L178"><a class="ln" href="#L178">178</a><span>  <span class="keyword">let</span> L := (Scheme.Modules.pullback i).obj M</span></span>
+<span class="line" id="L179"><a class="ln" href="#L179">179</a><span>  letI : Stacks.Ample.IsInvertibleModule C L := isInvertible_pullbackObj i M</span></span>
+<span class="line" id="L180"><a class="ln" href="#L180">180</a><span>  <span class="keyword">let</span> r := curveForms s i M R</span></span>
+<span class="line" id="L181"><a class="ln" href="#L181">181</a><span>  <span class="keyword">let</span> t := i ≫ s</span></span>
+<span class="line" id="L182"><a class="ln" href="#L182">182</a><span>  letI : IsProper t := inferInstanceAs (IsProper (i ≫ s))</span></span>
+<span class="line" id="L183"><a class="ln" href="#L183">183</a><span>  letI : L.IsCoherent := SheafOfModules.isCoherent_of_isInvertible k t L</span></span>
+<span class="line" id="L184"><a class="ln" href="#L184">184</a><span>  letI := finiteDimensional_globalSectionsOverField k t L</span></span>
+<span class="line" id="L185"><a class="ln" href="#L185">185</a><span>  <span class="keyword">have</span> degree : invertibleCurveDegree k t d L = (e : ℤ) := deg</span></span>
+<span class="line" id="L186"><a class="ln" href="#L186">186</a><span>  <span class="keyword">have</span> base (x : C) : ∃ w, x ∈ nvOpen L (r w) := <span class="keyword">by</span></span></span>
+<span class="line" id="L187"><a class="ln" href="#L187">187</a><span>    obtain ⟨w,U,h,_,eq,_⟩ := charts (i x)</span></span>
+<span class="line" id="L188"><a class="ln" href="#L188">188</a><span>    <span class="keyword">exact</span> ⟨w,(nonvanishing_restricted s i M R x w).mpr (eq.le h)⟩</span></span>
+<span class="line" id="L189"><a class="ln" href="#L189">189</a><span>  obtain ⟨u,U,hu,aff,eq,one,gen⟩ := charts (i (genericPoint C))</span></span>
+<span class="line" id="L190"><a class="ln" href="#L190">190</a><span>  <span class="keyword">have</span> un : r u ≠ 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L191"><a class="ln" href="#L191">191</a><span>    <span class="keyword">have</span> nz := (nonvanishing_restricted s i M R (genericPoint C) u).mpr (eq.le hu)</span></span>
+<span class="line" id="L192"><a class="ln" href="#L192">192</a><span>    <span class="keyword">exact</span> fun h =&gt; Stacks.Ample.Γgerm_ne_zero_of_mem_nonvanishingLocus nz</span></span>
+<span class="line" id="L193"><a class="ln" href="#L193">193</a><span>      ((congrArg (L.presheaf.Γgerm (genericPoint C)).hom h).trans (map_zero _))</span></span>
+<span class="line" id="L194"><a class="ln" href="#L194">194</a><span>  <span class="keyword">have</span> someZero : ∃ x : C, x ∉ nvOpen L (r u) := <span class="keyword">by</span></span></span>
+<span class="line" id="L195"><a class="ln" href="#L195">195</a><span>    by_contra! all</span></span>
+<span class="line" id="L196"><a class="ln" href="#L196">196</a><span>    <span class="keyword">exact</span> nvOpen_ne_top_of_invertibleCurveDegree_pos t d L (<span class="keyword">by</span> <span class="keyword">rw</span> [degree]; omega)</span></span>
+<span class="line" id="L197"><a class="ln" href="#L197">197</a><span>      (r u) (eq_top_iff.mpr fun x _ =&gt; all x)</span></span>
+<span class="line" id="L198"><a class="ln" href="#L198">198</a><span>  obtain ⟨x,hx⟩ := someZero</span></span>
+<span class="line" id="L199"><a class="ln" href="#L199">199</a><span>  obtain ⟨v,hv⟩ := base x</span></span>
+<span class="line" id="L200"><a class="ln" href="#L200">200</a><span>  <span class="keyword">have</span> vn : r v ≠ 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L201"><a class="ln" href="#L201">201</a><span>    <span class="keyword">exact</span> fun h =&gt; Stacks.Ample.Γgerm_ne_zero_of_mem_nonvanishingLocus hv</span></span>
+<span class="line" id="L202"><a class="ln" href="#L202">202</a><span>      ((congrArg (L.presheaf.Γgerm x).hom h).trans (map_zero _))</span></span>
+<span class="line" id="L203"><a class="ln" href="#L203">203</a><span>  <span class="keyword">have</span> ind (a : k) : a • r u ≠ r v := <span class="keyword">by</span></span></span>
+<span class="line" id="L204"><a class="ln" href="#L204">204</a><span>    <span class="keyword">intro</span> he</span></span>
+<span class="line" id="L205"><a class="ln" href="#L205">205</a><span>    <span class="keyword">apply</span> hx</span></span>
+<span class="line" id="L206"><a class="ln" href="#L206">206</a><span>    <span class="keyword">apply</span> field_subset t L a (r u)</span></span>
+<span class="line" id="L207"><a class="ln" href="#L207">207</a><span>    <span class="keyword">rw</span> [he]</span></span>
+<span class="line" id="L208"><a class="ln" href="#L208">208</a><span>    <span class="keyword">exact</span> hv</span></span>
+<span class="line" id="L209"><a class="ln" href="#L209">209</a><span>  by_contra bad</span></span>
+<span class="line" id="L210"><a class="ln" href="#L210">210</a><span>  obtain ⟨two,span⟩ := deficient_pair r e small u v un ind bad</span></span>
+<span class="line" id="L211"><a class="ln" href="#L211">211</a><span>  <span class="keyword">let</span> D := zeroScheme C L (r v)</span></span>
+<span class="line" id="L212"><a class="ln" href="#L212">212</a><span>  <span class="keyword">let</span> p := D.subschemeι</span></span>
+<span class="line" id="L213"><a class="ln" href="#L213">213</a><span>  <span class="keyword">have</span> len : IsZeroDimensionalOfDegree (p ≫ t) 2 :=</span></span>
+<span class="line" id="L214"><a class="ln" href="#L214">214</a><span>    length_two_zero t d L (<span class="keyword">by</span> <span class="keyword">rw</span> [degree,two] &lt;;&gt; norm_num) (r v) vn</span></span>
+<span class="line" id="L215"><a class="ln" href="#L215">215</a><span>  <span class="keyword">have</span> inside : ⊤ ≤ (p ≫ i) ⁻¹ᵁ U := <span class="keyword">by</span></span></span>
+<span class="line" id="L216"><a class="ln" href="#L216">216</a><span>    <span class="keyword">intro</span> a _</span></span>
+<span class="line" id="L217"><a class="ln" href="#L217">217</a><span>    <span class="keyword">apply</span> eq.ge</span></span>
+<span class="line" id="L218"><a class="ln" href="#L218">218</a><span>    <span class="keyword">apply</span> (nonvanishing_restricted s i M R (p a) u).mp</span></span>
+<span class="line" id="L219"><a class="ln" href="#L219">219</a><span>    obtain ⟨w,hw⟩ := base (p a)</span></span>
+<span class="line" id="L220"><a class="ln" href="#L220">220</a><span>    obtain ⟨c,b,h⟩ := span w</span></span>
+<span class="line" id="L221"><a class="ln" href="#L221">221</a><span>    change p a ∈ Stacks.Ample.nonvanishingLocus L (r w) at hw</span></span>
+<span class="line" id="L222"><a class="ln" href="#L222">222</a><span>    <span class="keyword">rw</span> [← h] at hw</span></span>
+<span class="line" id="L223"><a class="ln" href="#L223">223</a><span>    rcases Stacks.Ample.nonvanishingLocus_add_subset L _ _ hw with left | right</span></span>
+<span class="line" id="L224"><a class="ln" href="#L224">224</a><span>    · <span class="keyword">exact</span> field_subset t L c (r u) left</span></span>
+<span class="line" id="L225"><a class="ln" href="#L225">225</a><span>    · <span class="keyword">exact</span> False.elim ((mem_nonvanishingLocus_iff_notMem_supportSet_zeroScheme L (r v) (p a)).mp</span></span>
+<span class="line" id="L226"><a class="ln" href="#L226">226</a><span>        (field_subset t L b (r v) right) a.property)</span></span>
+<span class="line" id="L227"><a class="ln" href="#L227">227</a><span>  <span class="keyword">have</span> van : recognitionRestriction t L p (r v) = 0 :=</span></span>
+<span class="line" id="L228"><a class="ln" href="#L228">228</a><span>    (pullbackGlobalSections_eq_pullbackSectionTop p L (r v)).symm.trans</span></span>
+<span class="line" id="L229"><a class="ln" href="#L229">229</a><span>      (pullbackGlobalSections_subschemeι_zeroScheme_eq_zero C L (r v))</span></span>
+<span class="line" id="L230"><a class="ln" href="#L230">230</a><span>  <span class="keyword">have</span> low := cut_constants s i M R p u U aff inside eq.le one gen (fun w =&gt; <span class="keyword">by</span></span></span>
+<span class="line" id="L231"><a class="ln" href="#L231">231</a><span>    obtain ⟨a,b,h⟩ := span w</span></span>
+<span class="line" id="L232"><a class="ln" href="#L232">232</a><span>    refine ⟨a,?_⟩</span></span>
+<span class="line" id="L233"><a class="ln" href="#L233">233</a><span>    change recognitionRestriction t L p (r (w - a • u)) = 0</span></span>
+<span class="line" id="L234"><a class="ln" href="#L234">234</a><span>    <span class="keyword">rw</span> [map_sub,map_smul,← h,add_comm,add_sub_cancel_right,map_smul,van,smul_zero])</span></span>
+<span class="line" id="L235"><a class="ln" href="#L235">235</a><span>  <span class="keyword">exact</span> absurd (len.2.ge.trans low) (<span class="keyword">by</span> decide)</span></span>
+<span class="line" id="L236"><a class="ln" href="#L236">236</a><span></span></span>
+<span class="line" id="L237"><a class="ln" href="#L237">237</a><span>/<span class="comment">-- The system defining the projective embedding already supplies</span></span></span>
+<span class="line" id="L238"><a class="ln" href="#L238">238</a><span>every linear section on the curve of degree one or two. -/</span></span>
+<span class="line" id="L239"><a class="ln" href="#L239">239</a><span><span class="keyword">theorem</span> rational_coordinates [IsAlgClosed k] [IsIntegral C] [IsProper (i ≫ s)]</span></span>
+<span class="line" id="L240"><a class="ln" href="#L240">240</a><span>    (charts : FullCharts s M R) (d : topologicalKrullDim C ≤ 1) (zero : genus (i ≫ s) = 0)</span></span>
+<span class="line" id="L241"><a class="ln" href="#L241">241</a><span>    (e : ℕ) (pos : 1 ≤ e) (small : e ≤ 2) (deg : MMP.Mori.degreeOn k s i d M = (e : ℤ)) :</span></span>
+<span class="line" id="L242"><a class="ln" href="#L242">242</a><span>    Function.Surjective (curveForms s i M R) := <span class="keyword">by</span></span></span>
+<span class="line" id="L243"><a class="ln" href="#L243">243</a><span>  <span class="keyword">let</span> L := (Scheme.Modules.pullback i).obj M</span></span>
+<span class="line" id="L244"><a class="ln" href="#L244">244</a><span>  letI : Stacks.Ample.IsInvertibleModule C L := isInvertible_pullbackObj i M</span></span>
+<span class="line" id="L245"><a class="ln" href="#L245">245</a><span>  letI : L.IsCoherent := SheafOfModules.isCoherent_of_isInvertible k (i ≫ s) L</span></span>
+<span class="line" id="L246"><a class="ln" href="#L246">246</a><span>  letI := finiteDimensional_globalSectionsOverField k (i ≫ s) L</span></span>
+<span class="line" id="L247"><a class="ln" href="#L247">247</a><span>  <span class="keyword">have</span> rank := small_curve_range s i M R charts d e pos small deg</span></span>
+<span class="line" id="L248"><a class="ln" href="#L248">248</a><span>  <span class="keyword">have</span> full := rational_sections (i ≫ s) d zero L e pos deg</span></span>
+<span class="line" id="L249"><a class="ln" href="#L249">249</a><span>  <span class="keyword">apply</span> LinearMap.range_eq_top.mp</span></span>
+<span class="line" id="L250"><a class="ln" href="#L250">250</a><span>  <span class="keyword">apply</span> Submodule.eq_top_of_finrank_eq</span></span>
+<span class="line" id="L251"><a class="ln" href="#L251">251</a><span>  <span class="keyword">exact</span> le_antisymm (Submodule.finrank_le _) (full.le.trans rank)</span></span>
+<span class="line" id="L252"><a class="ln" href="#L252">252</a><span></span></span>
+<span class="line" id="L253"><a class="ln" href="#L253">253</a><span>private <span class="keyword">theorem</span> regular_rational [IsAlgClosed k] (q : C ⟶ Spec (.of k))</span></span>
+<span class="line" id="L254"><a class="ln" href="#L254">254</a><span>    [IsCurve k q] [IsProper q] [IsIso ((Scheme.ΓSpecIso (.of k)).inv ≫ q.appTop)]</span></span>
+<span class="line" id="L255"><a class="ln" href="#L255">255</a><span>    (zero : genus q = 0) : Smooth q := <span class="keyword">by</span></span></span>
+<span class="line" id="L256"><a class="ln" href="#L256">256</a><span>  <span class="keyword">apply</span> smooth_of_isRegular_over_perfectField</span></span>
+<span class="line" id="L257"><a class="ln" href="#L257">257</a><span>  <span class="keyword">apply</span> ((isRegular_tfae C).out 2 1 rfl rfl).mp</span></span>
+<span class="line" id="L258"><a class="ln" href="#L258">258</a><span>  refine ⟨LocallyOfFiniteType.isLocallyNoetherian q,fun x =&gt; ?_⟩</span></span>
+<span class="line" id="L259"><a class="ln" href="#L259">259</a><span>  by_contra hx</span></span>
+<span class="line" id="L260"><a class="ln" href="#L260">260</a><span>  obtain ⟨K,_,_,_,_,_,_,_,⟨_,hlt⟩,_⟩ :=</span></span>
+<span class="line" id="L261"><a class="ln" href="#L261">261</a><span>    exists_projectiveLine_normalization_of_genus_eq_zero k q ⟨x,hx⟩ zero</span></span>
+<span class="line" id="L262"><a class="ln" href="#L262">262</a><span>  <span class="keyword">have</span> := Module.finrank_of_bijective_algebraMap</span></span>
+<span class="line" id="L263"><a class="ln" href="#L263">263</a><span>    ⟨(algebraMap k K).injective,IsSepClosed.algebraMap_surjective k K⟩</span></span>
+<span class="line" id="L264"><a class="ln" href="#L264">264</a><span>  omega</span></span>
+<span class="line" id="L265"><a class="ln" href="#L265">265</a><span></span></span>
+<span class="line" id="L266"><a class="ln" href="#L266">266</a><span>/<span class="comment">-- In particular the scheme image of a conic, once it has dimension</span></span></span>
+<span class="line" id="L267"><a class="ln" href="#L267">267</a><span>one and degree at most two, is smooth of genus zero. -/</span></span>
+<span class="line" id="L268"><a class="ln" href="#L268">268</a><span><span class="keyword">theorem</span> small_curve_rational [IsAlgClosed k] [IsIntegral C] [IsProper (i ≫ s)]</span></span>
+<span class="line" id="L269"><a class="ln" href="#L269">269</a><span>    (charts : FullCharts s M R) (d : topologicalKrullDim C = 1)</span></span>
+<span class="line" id="L270"><a class="ln" href="#L270">270</a><span>    (e : ℕ) (pos : 1 ≤ e) (small : e ≤ 2) (deg : MMP.Mori.degreeOn k s i d.le M = (e : ℤ)) :</span></span>
+<span class="line" id="L271"><a class="ln" href="#L271">271</a><span>    genus (i ≫ s) = 0 ∧ Smooth (i ≫ s) := <span class="keyword">by</span></span></span>
+<span class="line" id="L272"><a class="ln" href="#L272">272</a><span>  <span class="keyword">let</span> t := i ≫ s</span></span>
+<span class="line" id="L273"><a class="ln" href="#L273">273</a><span>  letI : IsProper t := inferInstanceAs (IsProper (i ≫ s))</span></span>
+<span class="line" id="L274"><a class="ln" href="#L274">274</a><span>  letI : IsCurve k t := (isCurve_iff k t).mpr ⟨{</span></span>
+<span class="line" id="L275"><a class="ln" href="#L275">275</a><span>    toIsIntegral := inferInstance</span></span>
+<span class="line" id="L276"><a class="ln" href="#L276">276</a><span>    toIsSeparated := IsProper.toIsSeparated (f := t)</span></span>
+<span class="line" id="L277"><a class="ln" href="#L277">277</a><span>    toLocallyOfFiniteType := IsProper.toLocallyOfFiniteType (f := t)</span></span>
+<span class="line" id="L278"><a class="ln" href="#L278">278</a><span>    toQuasiCompact := ⟨fun _ _ hU =&gt; t.isProperMap.isCompact_preimage hU⟩ },d⟩</span></span>
+<span class="line" id="L279"><a class="ln" href="#L279">279</a><span>  letI := AlgebraicGeometry.isIso_globalSections_of_isAlgClosed k t</span></span>
+<span class="line" id="L280"><a class="ln" href="#L280">280</a><span>  <span class="keyword">let</span> L := (Scheme.Modules.pullback i).obj M</span></span>
+<span class="line" id="L281"><a class="ln" href="#L281">281</a><span>  letI inv : Stacks.Ample.IsInvertibleModule C L := isInvertible_pullbackObj i M</span></span>
+<span class="line" id="L282"><a class="ln" href="#L282">282</a><span>  letI : L.IsCoherent := SheafOfModules.isCoherent_of_isInvertible k t L</span></span>
+<span class="line" id="L283"><a class="ln" href="#L283">283</a><span>  letI := finiteDimensional_globalSectionsOverField k t L</span></span>
+<span class="line" id="L284"><a class="ln" href="#L284">284</a><span>  <span class="keyword">have</span> rank : e + 1 ≤ finrank k (globalSectionsOverField k t L) :=</span></span>
+<span class="line" id="L285"><a class="ln" href="#L285">285</a><span>    (small_curve_range s i M R charts d.le e pos small deg).trans (Submodule.finrank_le _)</span></span>
+<span class="line" id="L286"><a class="ln" href="#L286">286</a><span>  <span class="keyword">rw</span> [finrank_globalSectionsOverField] at rank</span></span>
+<span class="line" id="L287"><a class="ln" href="#L287">287</a><span>  obtain ⟨v,ind⟩ := exists_linearIndependent_of_le_finrank rank</span></span>
+<span class="line" id="L288"><a class="ln" href="#L288">288</a><span>  <span class="keyword">let</span> series : LinearSeries k t d.le e e := {</span></span>
+<span class="line" id="L289"><a class="ln" href="#L289">289</a><span>    L := L, isInvertible := inv, degree_eq := deg,</span></span>
+<span class="line" id="L290"><a class="ln" href="#L290">290</a><span>    V := Submodule.span k (Set.range v)</span></span>
+<span class="line" id="L291"><a class="ln" href="#L291">291</a><span>    finrank_eq := <span class="keyword">by</span> <span class="keyword">rw</span> [finrank_span_eq_card ind,Fintype.card_fin] }</span></span>
+<span class="line" id="L292"><a class="ln" href="#L292">292</a><span>  <span class="keyword">have</span> zero := genus_eq_zero_of_linearSeries_dimension_eq_degree t series rfl pos</span></span>
+<span class="line" id="L293"><a class="ln" href="#L293">293</a><span>  <span class="keyword">exact</span> ⟨zero,regular_rational t zero⟩</span></span>
+<span class="line" id="L294"><a class="ln" href="#L294">294</a><span></span></span>
+<span class="line" id="L295"><a class="ln" href="#L295">295</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L296"><a class="ln" href="#L296">296</a><span><span class="keyword">end</span> FanoThreefolds.PanelE.GenusBound.Ratio</span></span></code></pre></main></body></html>
