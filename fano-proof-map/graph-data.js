@@ -3,9 +3,9 @@ window.FANO_GRAPH = {
   "meta": {
     "title": "The rank-one Fano proof map",
     "scope": "A curated mathematical roadmap toward the 17 deformation families of smooth complex Fano threefolds with numerical Picard number one.",
-    "snapshot": "2026-12-18T11:02:36.017223+00:00 · accepted source snapshot",
-    "checkpoint": "d5227afef01ee9d976eccb6061d37e656260fa3d",
-    "updatedAt": "2026-12-18T11:02:36.017223+00:00",
+    "snapshot": "2026-12-18T23:26:02.216701+00:00 · accepted source snapshot",
+    "checkpoint": "aba6606194d97f44680ea67c968bd09743248224",
+    "updatedAt": "2026-12-18T23:26:02.216701+00:00",
     "fieldScope": "Final classification over ℂ. Many verified local algebraic theorems hold over algebraically closed fields of characteristic zero at arbitrary Lean universe u; the regular-pair cancellation and chart theorem hold over any field.",
     "versionPins": {
       "Lean": "v4.35.0",
@@ -54,10 +54,10 @@ window.FANO_GRAPH = {
       "Low-genus actual graded-ring presentations are verified at 917b89b. General Fano structure-sheaf vanishing is now verified without Picard-rank or index assumptions; genus bounds, higher-genus recognition and deformation certificates remain separate.",
       "The general Fano vanishing endpoint passed public-root and independently expanded checks at 7e1ccac; no fresh downloaded-source build or separately implemented kernel check is claimed."
     ],
-    "mainCheckpoint": "d5227afef01ee9d976eccb6061d37e656260fa3d",
+    "mainCheckpoint": "aba6606194d97f44680ea67c968bd09743248224",
     "bookPdfPages": 161,
     "bookPdfSha256": "75f893792869d9675198f9cff1eba74e55e3d5bb02cd5d13d85d0d73e97bc93e",
-    "workstreamUpdatedAt": "2026-12-18T18:25:55.214933+00:00"
+    "workstreamUpdatedAt": "2026-12-18T23:56:39.406629+00:00"
   },
   "panels": [
     {
@@ -88,7 +88,7 @@ window.FANO_GRAPH = {
       "id": "E",
       "title": "The ten index-one genera",
       "bookPage": "148",
-      "description": "Unconditional anticanonical generation and the embedding-or-degree-two-map alternative are verified. Intrinsic recognition and full section rings in genera two through five are verified, including both genus-three presentations. The sharp intrinsic genus range is 2–10 or 12; eleven and all higher genera are excluded. Supplied-model invariants, nonempty coefficient loci and connectedness in genera 6, 7, 8, 9, 10 and 12 are separately verified, retaining ordinary and special genus-six models. Intrinsic genus-eight recognition is also verified, including the full original-field Grassmannian-section ideal and complete-section comparisons. Genus-nine intrinsic recognition is also verified, with its full original-field Lagrangian-section ideal and complete-section comparisons. Recognition in genera 6, 7, 10 and 12 remains open, with genus ten and genus seven assigned workstreams. Smooth polarized K3 sections are verified without a Picard-rank-one or Brill–Noether assertion."
+      "description": "Unconditional anticanonical generation and the embedding-or-degree-two-map alternative are verified. Intrinsic recognition and full section rings in genera two through five are verified, including both genus-three presentations. The sharp intrinsic genus range is 2–10 or 12; eleven and all higher genera are excluded. Supplied-model invariants, nonempty coefficient loci and connectedness in genera 6, 7, 8, 9, 10 and 12 are separately verified, retaining ordinary and special genus-six models. Intrinsic genus-eight recognition is also verified, including the full original-field Grassmannian-section ideal and complete-section comparisons. Genus-nine intrinsic recognition is also verified, with its full original-field Lagrangian-section ideal and complete-section comparisons. Intrinsic genus-ten recognition is verified, including the full original-field adjoint G₂ section ideal and complete-section comparisons. Recognition in genera 6, 7 and 12 remains open; genus seven is in development. Smooth polarized K3 sections are verified without a Picard-rank-one or Brill–Noether assertion."
     },
     {
       "id": "F",
@@ -4380,12 +4380,12 @@ window.FANO_GRAPH = {
         "E"
       ],
       "family": "index1",
-      "details": "Assigned on 18 December 2026. The frozen full original-field contract and its expansion of all ten native Cartan quadrics have been independently reviewed. Three guarded contract checks are required before geometric proof. This is not an accepted recognition theorem.",
+      "details": "The frozen full original-field, arbitrary-universe statement and its independent expansion of all ten native Cartan quadrics have been reviewed. The Model, Target and expanded ContractAudit passed guarded checks on 18 December 2026 at 23:34 GMT. Geometric proof development has started; intrinsic spinor reconstruction, whole-scheme equality and final public verification remain. This is not an accepted recognition theorem.",
       "leanDeclarations": [],
       "evidence": [
         {
-          "label": "Project source and documentation records retained locally.",
-          "kind": "source"
+          "kind": "verification",
+          "label": "Three frozen contract checks passed on 18 December 2026; this verifies the statement and its expansion, not recognition."
         },
         {
           "label": "Iskovskikh–Prokhorov, Fano Varieties (1999)",
@@ -4633,7 +4633,7 @@ window.FANO_GRAPH = {
       ],
       "caveats": [
         "Applies to every input satisfying the stated intrinsic hypotheses, over the original field at arbitrary universe.",
-        "The remaining intrinsic genera 6, 7, 10 and 12 and full seventeen-family classification are separate goals."
+        "The remaining intrinsic genera 6, 7 and 12 and full seventeen-family classification are separate goals."
       ],
       "dependencies": [
         "genus-bound",
@@ -4720,28 +4720,29 @@ window.FANO_GRAPH = {
     {
       "id": "g10-recognition",
       "title": "g=10: recognise every Fano",
-      "statement": "Every smooth complex rank-one index-one Fano of genus 10 is isomorphic as a polarized variety to a smooth section of the adjoint G₂ variety in ℙ¹³ by ℙ¹¹.",
+      "statement": "Every intrinsic numerical-rank-one, exact-index-one genus-ten Fano has its complete anticanonical split adjoint G₂ linear-section presentation over its original field.",
       "hypotheses": [
-        "X is a smooth projective integral threefold over an algebraically closed field k of characteristic zero.",
-        "Statements are intended at arbitrary Lean universe u unless this node explicitly restricts to ℂ.",
-        "The conventional numerical Picard number ρ(X) is one.",
-        "Pic(X)=ℤ[H], with H primitive and ample; −K_X = rH.",
-        "r=1; g=10.",
-        "X is Fano: its actual anticanonical invertible sheaf ω_X⁻¹ is ample."
+        "X is a smooth projective integral threefold over an algebraically closed field k of characteristic zero, at arbitrary Lean universe.",
+        "The actual anticanonical line is ample and numerical Picard number is one.",
+        "The exact positive integral divisibility index of its actual anticanonical Picard class is one, and its anticanonical genus is ten.",
+        "No embedding, supplied model, auxiliary bundle, K3 Picard rank, Brill-Noether or general-member premise is supplied."
       ],
-      "conclusion": "Every smooth complex rank-one index-one Fano of genus 10 is isomorphic as a polarized variety to a smooth section of the adjoint G₂ variety in ℙ¹³ by ℙ¹¹.",
-      "status": "partial",
+      "conclusion": "The complete anticanonical embedding X → P11 factors through an actual linear P11 → P13 defined by two independent original-field forms. The whole image ideal is the native split adjoint G₂ ideal plus these forms. The hyperplane pullback is anticanonical; P11 sections restrict bijectively and P13 sections surject with exactly the two-form-span kernel.",
+      "status": "verified",
       "origin": "project",
       "panels": [
         "E"
       ],
       "family": "index1",
-      "details": "Intrinsic recognition is in development using the accepted split adjoint G2 model. At the 12:47 GMT stop on 18 December, 28 of 47 current-source isolated modules had matching successful checks; the selected endpoint and final public acceptance remain outstanding. The theorem retains the original field, complete P11 in P13 presentation, whole ideal and exact two-form section kernel.",
-      "leanDeclarations": [],
+      "details": "Every smooth projective integral Fano threefold over its original algebraically closed characteristic-zero field, at arbitrary Lean universe, with numerical Picard number one, exact integral anticanonical divisibility index one and genus ten has its complete anticanonical P11 embedding followed by an actual linear P11 in P13 cut out by two independent original-field forms. The entire image ideal is the native split adjoint G2 ideal (the literal restricted Pluecker quadrics) plus these forms. The actual hyperplane pullback is anticanonical, P11 section restriction is bijective, and P13 restriction is surjective with exactly the two-form-span kernel. No supplied model, auxiliary bundle, K3 Picard-rank, Brill-Noether or general-member premise.",
+      "leanDeclarations": [
+        "FanoThreefolds.PanelE.GenusTenRecognition.genusTenRecognitionStatement_proved",
+        "FanoThreefolds.PanelE.GenusTenRecognition.genusTenRecognition_public_expanded"
+      ],
       "evidence": [
         {
-          "kind": "source",
-          "label": "Next assignment authorised on 18 December 2026. Statement and expanded-contract review precede proof access; no accepted endpoint is claimed."
+          "kind": "verification",
+          "label": "Accepted at aba6606 after independent review. Genus-ten intrinsic recognition passed all 47 ordinary task-module builds, the public-library root, the named and independently expanded public audit and a separate direct Lean public audit on 18 December 2026. Both public endpoint inventories use exactly propext, Classical.choice and Quot.sound. The adviser independently reviewed 48 accepted source hashes and 96 saved objects and Lake traces; all twelve pins and 150 pre-existing worktree entries were preserved. Cached pinned upstream proofs and the same Lean implementation were reused; no fresh downloaded-release build, whole-task artifact-cleared replay, Linux comparator or independently implemented proof-kernel verification is claimed."
         },
         {
           "label": "Iskovskikh–Prokhorov, Fano Varieties (1999)",
@@ -4755,9 +4756,10 @@ window.FANO_GRAPH = {
         }
       ],
       "caveats": [
-        "This is an assigned workstream, not a verified recognition theorem.",
-        "The intended conclusion retains the entire adjoint-section scheme ideal, actual anticanonical pullback and complete-section comparison; no supplied-model or auxiliary-bundle assumption is allowed.",
-        "The native model has thirty-five literal restricted Pluecker forms; the target does not assume they are all linearly independent."
+        "Applies to every input satisfying the stated intrinsic hypotheses, over the original field at arbitrary universe.",
+        "The remaining intrinsic genera 6, 7 and 12, exhaustive model coverage and final seventeen-family classification are separate goals.",
+        "The native adjoint model uses thirty-five literal restricted Pluecker forms; their linear independence is not assumed.",
+        "The separately dated 161-page textbook currently includes the full genus-nine argument; the newly accepted genus-ten proof is available in the Lean source release."
       ],
       "dependencies": [
         "genus-bound",
