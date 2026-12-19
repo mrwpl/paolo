@@ -3,9 +3,9 @@ window.FANO_GRAPH = {
   "meta": {
     "title": "The rank-one Fano proof map",
     "scope": "A curated mathematical roadmap toward the 17 deformation families of smooth complex Fano threefolds with numerical Picard number one.",
-    "snapshot": "2026-12-18T23:26:02.216701+00:00 · accepted source snapshot",
-    "checkpoint": "aba6606194d97f44680ea67c968bd09743248224",
-    "updatedAt": "2026-12-18T23:26:02.216701+00:00",
+    "snapshot": "2026-12-19T19:54:13.419172+00:00 · accepted source snapshot",
+    "checkpoint": "0ce5510acab5ee3210784e5930224f76b5c33601",
+    "updatedAt": "2026-12-19T19:54:13.419172+00:00",
     "fieldScope": "Final classification over ℂ. Many verified local algebraic theorems hold over algebraically closed fields of characteristic zero at arbitrary Lean universe u; the regular-pair cancellation and chart theorem hold over any field.",
     "versionPins": {
       "Lean": "v4.35.0",
@@ -54,10 +54,10 @@ window.FANO_GRAPH = {
       "Low-genus actual graded-ring presentations are verified at 917b89b. General Fano structure-sheaf vanishing is now verified without Picard-rank or index assumptions; genus bounds, higher-genus recognition and deformation certificates remain separate.",
       "The general Fano vanishing endpoint passed public-root and independently expanded checks at 7e1ccac; no fresh downloaded-source build or separately implemented kernel check is claimed."
     ],
-    "mainCheckpoint": "aba6606194d97f44680ea67c968bd09743248224",
+    "mainCheckpoint": "0ce5510acab5ee3210784e5930224f76b5c33601",
     "bookPdfPages": 161,
     "bookPdfSha256": "75f893792869d9675198f9cff1eba74e55e3d5bb02cd5d13d85d0d73e97bc93e",
-    "workstreamUpdatedAt": "2026-12-18T23:56:39.406629+00:00"
+    "workstreamUpdatedAt": "2026-12-19T23:51:48.327631+00:00"
   },
   "panels": [
     {
@@ -88,7 +88,7 @@ window.FANO_GRAPH = {
       "id": "E",
       "title": "The ten index-one genera",
       "bookPage": "148",
-      "description": "Unconditional anticanonical generation and the embedding-or-degree-two-map alternative are verified. Intrinsic recognition and full section rings in genera two through five are verified, including both genus-three presentations. The sharp intrinsic genus range is 2–10 or 12; eleven and all higher genera are excluded. Supplied-model invariants, nonempty coefficient loci and connectedness in genera 6, 7, 8, 9, 10 and 12 are separately verified, retaining ordinary and special genus-six models. Intrinsic genus-eight recognition is also verified, including the full original-field Grassmannian-section ideal and complete-section comparisons. Genus-nine intrinsic recognition is also verified, with its full original-field Lagrangian-section ideal and complete-section comparisons. Intrinsic genus-ten recognition is verified, including the full original-field adjoint G₂ section ideal and complete-section comparisons. Recognition in genera 6, 7 and 12 remains open; genus seven is in development. Smooth polarized K3 sections are verified without a Picard-rank-one or Brill–Noether assertion."
+      "description": "Unconditional anticanonical generation and the embedding-or-degree-two-map alternative are verified. Intrinsic recognition and full section rings in genera two through five are verified, including both genus-three presentations. The sharp intrinsic genus range is 2–10 or 12; eleven and all higher genera are excluded. Supplied-model invariants, nonempty coefficient loci and connectedness in genera 6, 7, 8, 9, 10 and 12 are separately verified, retaining ordinary and special genus-six models. Intrinsic genus-eight recognition is also verified, including the full original-field Grassmannian-section ideal and complete-section comparisons. Genus-nine intrinsic recognition is also verified, with its full original-field Lagrangian-section ideal and complete-section comparisons. Intrinsic genus-ten recognition is verified, including the full original-field adjoint G₂ section ideal and complete-section comparisons. Intrinsic genus-seven recognition is verified, including the full original-field spinor-section ideal and complete-section comparisons. Recognition in genera 6 and 12 remains open; genus twelve has a reviewed statement and proposed proof route. Smooth polarized K3 sections are verified without a Picard-rank-one or Brill–Noether assertion."
     },
     {
       "id": "F",
@@ -4364,28 +4364,28 @@ window.FANO_GRAPH = {
     {
       "id": "g7-recognition",
       "title": "g=7: recognise every Fano",
-      "statement": "Every smooth complex rank-one index-one Fano of genus 7 is isomorphic as a polarized variety to a smooth section of OGr₊(5,10)⊂ℙ¹⁵ by ℙ⁸.",
+      "statement": "Every intrinsic numerical-rank-one, exact-index-one genus-seven Fano has its complete anticanonical split spinor linear-section presentation over its original field.",
       "hypotheses": [
-        "X is a smooth projective integral threefold over an algebraically closed field k of characteristic zero.",
-        "Statements are intended at arbitrary Lean universe u unless this node explicitly restricts to ℂ.",
-        "The conventional numerical Picard number ρ(X) is one.",
-        "Pic(X)=ℤ[H], with H primitive and ample; −K_X = rH.",
-        "r=1; g=7.",
-        "X is Fano: its actual anticanonical invertible sheaf ω_X⁻¹ is ample."
+        "X is a smooth projective integral threefold over an algebraically closed characteristic-zero field k, at arbitrary Lean universe.",
+        "The actual anticanonical line is ample, numerical Picard number is one and its exact positive integral divisibility index is one.",
+        "The anticanonical genus is seven. No embedding, supplied model, auxiliary bundle, K3 Picard rank, Brill-Noether or general-member premise is assumed."
       ],
-      "conclusion": "Every smooth complex rank-one index-one Fano of genus 7 is isomorphic as a polarized variety to a smooth section of OGr₊(5,10)⊂ℙ¹⁵ by ℙ⁸.",
-      "status": "partial",
+      "conclusion": "The complete anticanonical embedding X → P8 factors through an actual linear P8 → P15 defined by seven independent original-field forms. The whole image ideal is the native split spinor ideal plus these forms. The hyperplane pullback is anticanonical; P8 sections restrict bijectively and P15 sections surject with exactly the seven-form-span kernel.",
+      "status": "verified",
       "origin": "project",
       "panels": [
         "E"
       ],
       "family": "index1",
-      "details": "The frozen full original-field, arbitrary-universe statement and its independent expansion of all ten native Cartan quadrics have been reviewed. The Model, Target and expanded ContractAudit passed guarded checks on 18 December 2026 at 23:34 GMT. Geometric proof development has started; intrinsic spinor reconstruction, whole-scheme equality and final public verification remain. This is not an accepted recognition theorem.",
-      "leanDeclarations": [],
+      "details": "Every intrinsic smooth projective genus-seven Fano threefold over its original algebraically closed characteristic-zero field at arbitrary universe, under numerical Picard number one and exact integral index one: complete anticanonical P8 embedding, linear P8 in P15 with seven independent forms, entire native spinor section ideal, actual hyperplane inverse-canonical line and complete section restrictions with exact seven-form kernel.",
+      "leanDeclarations": [
+        "FanoThreefolds.PanelE.GenusSevenRecognition.genusSevenRecognitionStatement_proved",
+        "FanoThreefolds.PanelE.GenusSevenRecognition.genusSevenRecognition_public_expanded"
+      ],
       "evidence": [
         {
           "kind": "verification",
-          "label": "Three frozen contract checks passed on 18 December 2026; this verifies the statement and its expansion, not recognition."
+          "label": "Accepted at 0ce5510 after independent review. Genus-seven intrinsic recognition passed all 36 ordinary task-module builds, the public-library root, the named and independently expanded public audit and a separate direct Lean public audit on 19 December 2026. Both public endpoint inventories use exactly propext, Classical.choice and Quot.sound. The adviser independently reviewed 37 accepted source hashes and 74 saved objects and Lake traces; all twelve pins and 150 pre-existing worktree entries were preserved. Cached pinned upstream proofs and the same Lean implementation were reused. No fresh downloaded-release build, artifact-cleared task replay, Linux comparator or independently implemented proof-kernel verification is claimed."
         },
         {
           "label": "Iskovskikh–Prokhorov, Fano Varieties (1999)",
@@ -4398,7 +4398,12 @@ window.FANO_GRAPH = {
           "kind": "literature"
         }
       ],
-      "caveats": [],
+      "caveats": [
+        "Applies over the original field at arbitrary universe under the stated intrinsic hypotheses.",
+        "Intrinsic genera 6 and 12, exhaustive model coverage and final seventeen-family classification remain separate goals.",
+        "The entire native Cartan-quadratic ideal and all complete-section comparisons are retained.",
+        "The separately dated 161-page PDF includes the genus-nine proof. The newly accepted genus-seven proof is available in the Lean source release."
+      ],
       "dependencies": [],
       "alternativeDependencies": [
         "mukai-route",
@@ -4633,7 +4638,7 @@ window.FANO_GRAPH = {
       ],
       "caveats": [
         "Applies to every input satisfying the stated intrinsic hypotheses, over the original field at arbitrary universe.",
-        "The remaining intrinsic genera 6, 7 and 12 and full seventeen-family classification are separate goals."
+        "The remaining intrinsic genera 6 and 12 and full seventeen-family classification are separate goals."
       ],
       "dependencies": [
         "genus-bound",
@@ -4757,7 +4762,7 @@ window.FANO_GRAPH = {
       ],
       "caveats": [
         "Applies to every input satisfying the stated intrinsic hypotheses, over the original field at arbitrary universe.",
-        "The remaining intrinsic genera 6, 7 and 12, exhaustive model coverage and final seventeen-family classification are separate goals.",
+        "The remaining intrinsic genera 6 and 12, exhaustive model coverage and final seventeen-family classification are separate goals.",
         "The native adjoint model uses thirty-five literal restricted Pluecker forms; their linear independence is not assumed.",
         "The separately dated 161-page textbook currently includes the full genus-nine argument; the newly accepted genus-ten proof is available in the Lean source release."
       ],
@@ -4882,7 +4887,7 @@ window.FANO_GRAPH = {
         "E"
       ],
       "family": "index1",
-      "details": "Universal recognition for the numerical branch, not just construction of examples or a general member.",
+      "details": "Intrinsic genus-twelve recognition remains open. The original-field arbitrary-universe statement and proposed reconstruction route have been independently reviewed; geometric reconstruction and final public verification remain. No supplied-net, auxiliary-bundle, K3-rank or Brill-Noether premise is added.",
       "leanDeclarations": [],
       "evidence": [
         {
