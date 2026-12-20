@@ -1,0 +1,289 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FanoThreefolds/NativeGenusSevenRecognitionSkewCorrection.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/FanoThreefolds/NativeGenusSevenRecognitionSkewCorrection.lean">Raw source</a></p><h1>FanoThreefolds/NativeGenusSevenRecognitionSkewCorrection.lean</h1><p class="checkpoint">Accepted checkpoint 3043fb473d1647e7264dc87eeac9530fc7c3ff24</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> FanoThreefolds.NativeGenusSevenRecognitionDoubleRank</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span></span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span>/-! A linear correction to a skew presentation is obtained <span class="keyword">by</span> lifting one</span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span>cubic relation and eliminating a <span class="keyword">variable</span> at a time. The same argument</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span>applies to any subset of the five coordinate variables. -/</span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span></span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span><span class="keyword">open</span> MvPolynomial Module</span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span></span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span>universe u v</span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span></span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelE.GenusSevenRecognition</span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span></span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span><span class="keyword">variable</span> {k : Type u} [Field k]</span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span>    {R : Type v} [CommRing R] [Algebra k R]</span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span></span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span><span class="keyword">abbrev</span> FiveForms (k : Type u) [Field k] (n : ℕ) :=</span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span>  homogeneousSubmodule (Fin 5) k n</span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span></span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span><span class="keyword">namespace</span> Koszul</span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span></span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span>private <span class="keyword">noncomputable</span> <span class="keyword">def</span> omitVar (k : Type u) [Field k] (i : Fin 5) :</span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span>    MvPolynomial (Fin 5) k →ₐ[k] MvPolynomial (Fin 5) k :=</span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span>  aeval fun j =&gt; if j = i then 0 else X j</span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span></span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span>private <span class="keyword">lemma</span> omit_same (i : Fin 5) :</span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span>    omitVar k i (X i) = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span>  <span class="keyword">simp</span> only [omitVar,aeval_X,if_pos rfl,if_true]</span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span></span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span>private <span class="keyword">lemma</span> omit_other {i j : Fin 5} (ne : j ≠ i) :</span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span>    omitVar k i (X j) = X j := <span class="keyword">by</span></span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span>  <span class="keyword">simp</span> only [omitVar,aeval_X,if_neg ne]</span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span></span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span>private <span class="keyword">theorem</span> linear_split (i : Fin 5) {f : MvPolynomial (Fin 5) k}</span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span>    (hf : f ∈ FiveForms k 1) :</span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span>    omitVar k i f ∈ FiveForms k 1 ∧ ∃ a : k, f = omitVar k i f + a • X i := <span class="keyword">by</span></span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>  change f ∈ homogeneousSubmodule (Fin 5) k 1 at hf</span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span>  <span class="keyword">rw</span> [homogeneousSubmodule_one_eq_span_X] at hf</span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span>  refine Submodule.span_induction (p := fun f _ =&gt;</span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span>    omitVar k i f ∈ FiveForms k 1 ∧ ∃ a : k, f = omitVar k i f + a • X i) ?_ ?_ ?_ ?_ hf</span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>  · rintro _ ⟨j,rfl⟩</span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>    by_cases h : j = i</span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span>    · subst j</span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span>      <span class="keyword">rw</span> [omit_same]</span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span>      <span class="keyword">exact</span> ⟨Submodule.zero_mem _,1,<span class="keyword">by</span> <span class="keyword">rw</span> [one_smul,zero_add]⟩</span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span>    · <span class="keyword">rw</span> [omit_other h]</span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span>      <span class="keyword">exact</span> ⟨isHomogeneous_X _ _,0,<span class="keyword">by</span> <span class="keyword">rw</span> [zero_smul,add_zero]⟩</span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span>  · <span class="keyword">rw</span> [map_zero]</span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span>    <span class="keyword">exact</span> ⟨Submodule.zero_mem _,0,<span class="keyword">by</span> <span class="keyword">rw</span> [zero_smul,add_zero]⟩</span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span>  · rintro f g _ _ ⟨ff,a,ea⟩ ⟨gg,b,eb⟩</span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span>    <span class="keyword">rw</span> [map_add]</span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span>    refine ⟨Submodule.add_mem _ ff gg,a+b,?_⟩</span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span>    <span class="keyword">rw</span> [add_smul,add_add_add_comm,← ea,← eb]</span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span>  · rintro a f _ ⟨ff,b,e⟩</span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span>    <span class="keyword">rw</span> [map_smul]</span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span>    <span class="keyword">exact</span> ⟨Submodule.smul_mem _ _ ff,a*b,<span class="keyword">by</span> <span class="keyword">rw</span> [mul_smul,← smul_add,← e]⟩</span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span></span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span>private <span class="keyword">theorem</span> quadratic_split (i : Fin 5) {f : MvPolynomial (Fin 5) k}</span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span>    (hf : f ∈ FiveForms k 2) :</span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span>    omitVar k i f ∈ FiveForms k 2 ∧</span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span>      ∃ g ∈ FiveForms k 1, f = omitVar k i f + g * X i := <span class="keyword">by</span></span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span>  <span class="keyword">have</span> prod : FiveForms k 1 * FiveForms k 1 = FiveForms k 2 := <span class="keyword">by</span></span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span>    <span class="keyword">rw</span> [← pow_two]</span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span>    <span class="keyword">exact</span> homogeneousSubmodule_one_pow (σ := Fin 5) k 2</span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span>  <span class="keyword">have</span> h : f ∈ FiveForms k 1 * FiveForms k 1 := prod.symm.le hf</span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span>  refine Submodule.mul_induction_on h ?_ ?_</span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span>  · <span class="keyword">intro</span> f hf g hg</span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span>    obtain ⟨ff,a,ea⟩ := linear_split i hf</span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span>    obtain ⟨gg,b,eb⟩ := linear_split i hg</span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span>    <span class="keyword">rw</span> [map_mul]</span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span>    refine ⟨prod.le (Submodule.mul_mem_mul ff gg),a • g + b • omitVar k i f,</span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span>      Submodule.add_mem _ (Submodule.smul_mem _ _ hg) (Submodule.smul_mem _ _ ff),?_⟩</span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span>    calc</span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span>      _ = (omitVar k i f + a • X i) * g := congrArg (· * g) ea</span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span>      _ = omitVar k i f * (omitVar k i g + b • X i) + (a • X i) * g := <span class="keyword">by</span></span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span>        <span class="keyword">rw</span> [add_mul,← eb]</span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span>      _ = _ := <span class="keyword">by</span></span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span>        <span class="keyword">rw</span> [mul_add,add_mul,add_assoc,add_comm (omitVar k i f * (b • X i)),</span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span>          mul_smul_comm,smul_mul_assoc,smul_mul_assoc,smul_mul_assoc,mul_comm (X i) g]</span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span>  · rintro f g ⟨ff,a,ha,ea⟩ ⟨gg,b,hb,eb⟩</span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span>    <span class="keyword">rw</span> [map_add]</span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span>    <span class="keyword">exact</span> ⟨Submodule.add_mem _ ff gg,a+b,Submodule.add_mem _ ha hb,</span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span>      <span class="keyword">by</span> <span class="keyword">rw</span> [add_mul,add_add_add_comm,← ea,← eb]⟩</span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span></span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span>private <span class="keyword">theorem</span> skew_variables (S : Finset (Fin 5))</span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span>    (B : Fin 5 → MvPolynomial (Fin 5) k) (deg : ∀ i, B i ∈ FiveForms k 2)</span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span>    (rel : ∑ i ∈ S, B i * X i = 0) :</span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span>    ∃ C : Fin 5 → Fin 5 → MvPolynomial (Fin 5) k,</span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span>      (∀ i j, C i j ∈ FiveForms k 1) ∧ (∀ i, C i i = 0) ∧</span></span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a><span>      (∀ i j, C i j = - C j i) ∧</span></span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a><span>      (∀ i ∈ S, B i = ∑ j ∈ S, C i j * X j) := <span class="keyword">by</span></span></span>
+<span class="line" id="L91"><a class="ln" href="#L91">91</a><span>  induction S using Finset.induction_on generalizing B with</span></span>
+<span class="line" id="L92"><a class="ln" href="#L92">92</a><span>  | empty =&gt;</span></span>
+<span class="line" id="L93"><a class="ln" href="#L93">93</a><span>    <span class="keyword">exact</span> ⟨fun _ _ =&gt; 0,fun _ _ =&gt; Submodule.zero_mem _,fun _ =&gt; rfl,</span></span>
+<span class="line" id="L94"><a class="ln" href="#L94">94</a><span>      fun _ _ =&gt; neg_zero.symm,<span class="keyword">by</span> <span class="keyword">simp</span>⟩</span></span>
+<span class="line" id="L95"><a class="ln" href="#L95">95</a><span>  | @insert i S hi ih =&gt;</span></span>
+<span class="line" id="L96"><a class="ln" href="#L96">96</a><span>    <span class="keyword">let</span> E := omitVar k i</span></span>
+<span class="line" id="L97"><a class="ln" href="#L97">97</a><span>    choose G hg eq using fun j =&gt; (quadratic_split i (deg j)).2</span></span>
+<span class="line" id="L98"><a class="ln" href="#L98">98</a><span>    <span class="keyword">have</span> diff (j : Fin 5) : B j = E (B j) + G j * X i := eq j</span></span>
+<span class="line" id="L99"><a class="ln" href="#L99">99</a><span>    <span class="keyword">rw</span> [Finset.sum_insert hi] at rel</span></span>
+<span class="line" id="L100"><a class="ln" href="#L100">100</a><span>    <span class="keyword">have</span> erased : ∑ j ∈ S, E (B j) * X j = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L101"><a class="ln" href="#L101">101</a><span>      <span class="keyword">have</span> q := congrArg E rel</span></span>
+<span class="line" id="L102"><a class="ln" href="#L102">102</a><span>      <span class="keyword">rw</span> [map_add,map_mul,show E (X i) = 0 from omit_same i,mul_zero,zero_add,</span></span>
+<span class="line" id="L103"><a class="ln" href="#L103">103</a><span>        map_sum,map_zero] at q</span></span>
+<span class="line" id="L104"><a class="ln" href="#L104">104</a><span>      refine Eq.trans (Finset.sum_congr rfl fun j hj =&gt; ?_) q</span></span>
+<span class="line" id="L105"><a class="ln" href="#L105">105</a><span>      <span class="keyword">have</span> h : j ≠ i := fun e =&gt; hi (e ▸ hj)</span></span>
+<span class="line" id="L106"><a class="ln" href="#L106">106</a><span>      <span class="keyword">rw</span> [map_mul,show E (X j) = X j from omit_other h]</span></span>
+<span class="line" id="L107"><a class="ln" href="#L107">107</a><span>    <span class="keyword">have</span> row : B i = ∑ j ∈ S, -G j * X j := <span class="keyword">by</span></span></span>
+<span class="line" id="L108"><a class="ln" href="#L108">108</a><span>      <span class="keyword">apply</span> mul_right_cancel₀ (X_ne_zero i)</span></span>
+<span class="line" id="L109"><a class="ln" href="#L109">109</a><span>      <span class="keyword">rw</span> [Finset.sum_mul,eq_neg_of_add_eq_zero_left rel]</span></span>
+<span class="line" id="L110"><a class="ln" href="#L110">110</a><span>      calc</span></span>
+<span class="line" id="L111"><a class="ln" href="#L111">111</a><span>        _ = (∑ j ∈ S, E (B j) * X j) - ∑ j ∈ S, B j * X j := <span class="keyword">by</span> <span class="keyword">rw</span> [erased,zero_sub]</span></span>
+<span class="line" id="L112"><a class="ln" href="#L112">112</a><span>        _ = _ := <span class="keyword">by</span></span></span>
+<span class="line" id="L113"><a class="ln" href="#L113">113</a><span>          <span class="keyword">rw</span> [← Finset.sum_sub_distrib]</span></span>
+<span class="line" id="L114"><a class="ln" href="#L114">114</a><span>          <span class="keyword">apply</span> Finset.sum_congr rfl</span></span>
+<span class="line" id="L115"><a class="ln" href="#L115">115</a><span>          <span class="keyword">intro</span> j _</span></span>
+<span class="line" id="L116"><a class="ln" href="#L116">116</a><span>          <span class="keyword">have</span> aux (a b c d : MvPolynomial (Fin 5) k) (e : a = b+c*X i) :</span></span>
+<span class="line" id="L117"><a class="ln" href="#L117">117</a><span>              b*d-a*d = -c*d*X i := <span class="keyword">by</span> <span class="keyword">rw</span> [e]; ring</span></span>
+<span class="line" id="L118"><a class="ln" href="#L118">118</a><span>          <span class="keyword">exact</span> aux _ _ _ _ (diff j)</span></span>
+<span class="line" id="L119"><a class="ln" href="#L119">119</a><span>    obtain ⟨C,lin,zero,skew,rows⟩ := ih (fun j =&gt; E (B j))</span></span>
+<span class="line" id="L120"><a class="ln" href="#L120">120</a><span>      (fun j =&gt; (quadratic_split i (deg j)).1) erased</span></span>
+<span class="line" id="L121"><a class="ln" href="#L121">121</a><span>    <span class="keyword">let</span> D (j l : Fin 5) := if j = i then (if l = i then 0 else -G l)</span></span>
+<span class="line" id="L122"><a class="ln" href="#L122">122</a><span>      else if l = i then G j else C j l</span></span>
+<span class="line" id="L123"><a class="ln" href="#L123">123</a><span>    refine ⟨D,?_,?_,?_,?_⟩</span></span>
+<span class="line" id="L124"><a class="ln" href="#L124">124</a><span>    · <span class="keyword">intro</span> j l</span></span>
+<span class="line" id="L125"><a class="ln" href="#L125">125</a><span>      by_cases a : j = i &lt;;&gt; by_cases b : l = i &lt;;&gt;</span></span>
+<span class="line" id="L126"><a class="ln" href="#L126">126</a><span>        <span class="keyword">simp</span> only [D,a,b,if_pos,if_neg] &lt;;&gt;</span></span>
+<span class="line" id="L127"><a class="ln" href="#L127">127</a><span>        first | <span class="keyword">exact</span> Submodule.zero_mem _ | <span class="keyword">exact</span> Submodule.neg_mem _ (hg _)</span></span>
+<span class="line" id="L128"><a class="ln" href="#L128">128</a><span>              | <span class="keyword">exact</span> hg _ | <span class="keyword">exact</span> lin _ _</span></span>
+<span class="line" id="L129"><a class="ln" href="#L129">129</a><span>    · <span class="keyword">intro</span> j</span></span>
+<span class="line" id="L130"><a class="ln" href="#L130">130</a><span>      by_cases a : j = i &lt;;&gt; <span class="keyword">simp</span> [D,a,zero]</span></span>
+<span class="line" id="L131"><a class="ln" href="#L131">131</a><span>    · <span class="keyword">intro</span> j l</span></span>
+<span class="line" id="L132"><a class="ln" href="#L132">132</a><span>      by_cases a : j = i &lt;;&gt; by_cases b : l = i &lt;;&gt; <span class="keyword">simp</span> [D,a,b,skew j l]</span></span>
+<span class="line" id="L133"><a class="ln" href="#L133">133</a><span>    · <span class="keyword">intro</span> j hj</span></span>
+<span class="line" id="L134"><a class="ln" href="#L134">134</a><span>      <span class="keyword">rw</span> [Finset.sum_insert hi]</span></span>
+<span class="line" id="L135"><a class="ln" href="#L135">135</a><span>      rcases Finset.mem_insert.mp hj with he | hj</span></span>
+<span class="line" id="L136"><a class="ln" href="#L136">136</a><span>      · subst j</span></span>
+<span class="line" id="L137"><a class="ln" href="#L137">137</a><span>        <span class="keyword">rw</span> [show D i i = 0 <span class="keyword">by</span> <span class="keyword">simp</span> [D],zero_mul,zero_add,row]</span></span>
+<span class="line" id="L138"><a class="ln" href="#L138">138</a><span>        <span class="keyword">exact</span> Finset.sum_congr rfl fun l hl =&gt; <span class="keyword">by</span></span></span>
+<span class="line" id="L139"><a class="ln" href="#L139">139</a><span>          <span class="keyword">have</span> h : l ≠ i := fun e =&gt; hi (e ▸ hl)</span></span>
+<span class="line" id="L140"><a class="ln" href="#L140">140</a><span>          <span class="keyword">simp</span> [D,h]</span></span>
+<span class="line" id="L141"><a class="ln" href="#L141">141</a><span>      · <span class="keyword">have</span> h : j ≠ i := fun e =&gt; hi (e ▸ hj)</span></span>
+<span class="line" id="L142"><a class="ln" href="#L142">142</a><span>        <span class="keyword">rw</span> [diff j,show E (B j) = _ from rows j hj,add_comm,show D j i = G j <span class="keyword">by</span> <span class="keyword">simp</span> [D,h]]</span></span>
+<span class="line" id="L143"><a class="ln" href="#L143">143</a><span>        congr 1</span></span>
+<span class="line" id="L144"><a class="ln" href="#L144">144</a><span>        <span class="keyword">exact</span> Finset.sum_congr rfl fun l hl =&gt; <span class="keyword">by</span></span></span>
+<span class="line" id="L145"><a class="ln" href="#L145">145</a><span>          <span class="keyword">have</span> a : l ≠ i := fun e =&gt; hi (e ▸ hl)</span></span>
+<span class="line" id="L146"><a class="ln" href="#L146">146</a><span>          <span class="keyword">simp</span> [D,h,a]</span></span>
+<span class="line" id="L147"><a class="ln" href="#L147">147</a><span></span></span>
+<span class="line" id="L148"><a class="ln" href="#L148">148</a><span><span class="keyword">end</span> Koszul</span></span>
+<span class="line" id="L149"><a class="ln" href="#L149">149</a><span></span></span>
+<span class="line" id="L150"><a class="ln" href="#L150">150</a><span><span class="keyword">theorem</span> skew_correction {U : Submodule k R} {z : Fin 5 → R}</span></span>
+<span class="line" id="L151"><a class="ln" href="#L151">151</a><span>    (gen : Submodule.span k (Set.range z) = U) (free : NoRelation k z 3)</span></span>
+<span class="line" id="L152"><a class="ln" href="#L152">152</a><span>    (S : Finset (Fin 5)) (B : Fin 5 → R) (mem : ∀ i, B i ∈ U*U)</span></span>
+<span class="line" id="L153"><a class="ln" href="#L153">153</a><span>    (rel : ∑ i ∈ S, B i * z i = 0) :</span></span>
+<span class="line" id="L154"><a class="ln" href="#L154">154</a><span>    ∃ C : Fin 5 → Fin 5 → R, (∀ i j, C i j ∈ U) ∧ (∀ i, C i i = 0) ∧</span></span>
+<span class="line" id="L155"><a class="ln" href="#L155">155</a><span>      (∀ i j, C i j = - C j i) ∧ ∀ i ∈ S, B i = ∑ j ∈ S, C i j * z j := <span class="keyword">by</span></span></span>
+<span class="line" id="L156"><a class="ln" href="#L156">156</a><span>  <span class="keyword">have</span> lift (i : Fin 5) : ∃ F ∈ FiveForms k 2, aeval z F = B i := <span class="keyword">by</span></span></span>
+<span class="line" id="L157"><a class="ln" href="#L157">157</a><span>    change B i ∈ (homogeneousSubmodule (Fin 5) k 2).map (aeval z).toLinearMap</span></span>
+<span class="line" id="L158"><a class="ln" href="#L158">158</a><span>    <span class="keyword">rw</span> [eval_power,gen,pow_two]</span></span>
+<span class="line" id="L159"><a class="ln" href="#L159">159</a><span>    <span class="keyword">exact</span> mem i</span></span>
+<span class="line" id="L160"><a class="ln" href="#L160">160</a><span>  choose F hf eq using lift</span></span>
+<span class="line" id="L161"><a class="ln" href="#L161">161</a><span>  <span class="keyword">have</span> vanish : (∑ i ∈ S, F i * X i) = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L162"><a class="ln" href="#L162">162</a><span>    <span class="keyword">have</span> h : (∑ i ∈ S, F i * X i) ∈ FiveForms k 3 :=</span></span>
+<span class="line" id="L163"><a class="ln" href="#L163">163</a><span>      Submodule.sum_mem _ fun i _ =&gt;</span></span>
+<span class="line" id="L164"><a class="ln" href="#L164">164</a><span>        (show (F i).IsHomogeneous 2 from hf i).mul (isHomogeneous_X k i)</span></span>
+<span class="line" id="L165"><a class="ln" href="#L165">165</a><span>    refine free ⟨_,h⟩ ?_</span></span>
+<span class="line" id="L166"><a class="ln" href="#L166">166</a><span>    change aeval z (∑ i ∈ S, F i * X i) = 0</span></span>
+<span class="line" id="L167"><a class="ln" href="#L167">167</a><span>    simpa only [map_sum,map_mul,aeval_X,eq] using</span></span>
+<span class="line" id="L168"><a class="ln" href="#L168">168</a><span>      (show (∑ i ∈ S, B i * z i) = 0 from rel)</span></span>
+<span class="line" id="L169"><a class="ln" href="#L169">169</a><span>  obtain ⟨C,lin,diag,skew,rows⟩ := Koszul.skew_variables S F hf vanish</span></span>
+<span class="line" id="L170"><a class="ln" href="#L170">170</a><span>  refine ⟨fun i j =&gt; aeval z (C i j),?_,?_,?_,?_⟩</span></span>
+<span class="line" id="L171"><a class="ln" href="#L171">171</a><span>  · <span class="keyword">intro</span> i j</span></span>
+<span class="line" id="L172"><a class="ln" href="#L172">172</a><span>    <span class="keyword">have</span> h : aeval z (C i j) ∈</span></span>
+<span class="line" id="L173"><a class="ln" href="#L173">173</a><span>        (homogeneousSubmodule (Fin 5) k 1).map (aeval z).toLinearMap := ⟨_,lin i j,rfl⟩</span></span>
+<span class="line" id="L174"><a class="ln" href="#L174">174</a><span>    rwa [eval_power,gen,pow_one] at h</span></span>
+<span class="line" id="L175"><a class="ln" href="#L175">175</a><span>  · <span class="keyword">intro</span> i</span></span>
+<span class="line" id="L176"><a class="ln" href="#L176">176</a><span>    change aeval z (C i i) = 0</span></span>
+<span class="line" id="L177"><a class="ln" href="#L177">177</a><span>    <span class="keyword">rw</span> [diag i,map_zero]</span></span>
+<span class="line" id="L178"><a class="ln" href="#L178">178</a><span>  · <span class="keyword">intro</span> i j</span></span>
+<span class="line" id="L179"><a class="ln" href="#L179">179</a><span>    change aeval z (C i j) = -aeval z (C j i)</span></span>
+<span class="line" id="L180"><a class="ln" href="#L180">180</a><span>    <span class="keyword">rw</span> [skew i j,map_neg]</span></span>
+<span class="line" id="L181"><a class="ln" href="#L181">181</a><span>  · <span class="keyword">intro</span> i hi</span></span>
+<span class="line" id="L182"><a class="ln" href="#L182">182</a><span>    <span class="keyword">rw</span> [← eq i,rows i hi,map_sum]</span></span>
+<span class="line" id="L183"><a class="ln" href="#L183">183</a><span>    <span class="keyword">exact</span> Finset.sum_congr rfl fun j _ =&gt; <span class="keyword">by</span> <span class="keyword">rw</span> [map_mul,aeval_X]</span></span>
+<span class="line" id="L184"><a class="ln" href="#L184">184</a><span></span></span>
+<span class="line" id="L185"><a class="ln" href="#L185">185</a><span><span class="keyword">theorem</span> pair_independent {z : Fin 5 → R} (ind : LinearIndependent k z)</span></span>
+<span class="line" id="L186"><a class="ln" href="#L186">186</a><span>    {i j : Fin 5} (ne : i ≠ j) : z i ∉ Submodule.span k {z j} := <span class="keyword">by</span></span></span>
+<span class="line" id="L187"><a class="ln" href="#L187">187</a><span>  simpa only [Set.image_singleton] using</span></span>
+<span class="line" id="L188"><a class="ln" href="#L188">188</a><span>    ind.notMem_span_image (show i ∉ ({j} : Set (Fin 5)) from ne)</span></span>
+<span class="line" id="L189"><a class="ln" href="#L189">189</a><span></span></span>
+<span class="line" id="L190"><a class="ln" href="#L190">190</a><span><span class="keyword">namespace</span> Frame</span></span>
+<span class="line" id="L191"><a class="ln" href="#L191">191</a><span></span></span>
+<span class="line" id="L192"><a class="ln" href="#L192">192</a><span><span class="keyword">variable</span> [CharZero k] [IsAlgClosed k] [IsDomain R]</span></span>
+<span class="line" id="L193"><a class="ln" href="#L193">193</a><span>    {ρ : R →ₐ[k] k} {V : Submodule k R} (f : Frame ρ) (o : Orders V ρ)</span></span>
+<span class="line" id="L194"><a class="ln" href="#L194">194</a><span>    (free : FreeQuadrics (f.leading V 2))</span></span>
+<span class="line" id="L195"><a class="ln" href="#L195">195</a><span>    (cub : 35 ≤ finrank k ((orderSpace V ρ 2)^3 : Submodule k R))</span></span>
+<span class="line" id="L196"><a class="ln" href="#L196">196</a><span></span></span>
+<span class="line" id="L197"><a class="ln" href="#L197">197</a><span>include o in</span></span>
+<span class="line" id="L198"><a class="ln" href="#L198">198</a><span><span class="keyword">theorem</span> lift_axes (t : Ternary k) :</span></span>
+<span class="line" id="L199"><a class="ln" href="#L199">199</a><span>    ∃ a b c : R, a ∈ orderSpace V ρ 1 ∧ b ∈ orderSpace V ρ 1 ∧ c ∈ orderSpace V ρ 1 ∧</span></span>
+<span class="line" id="L200"><a class="ln" href="#L200">200</a><span>      f.lead 1 a = t.x ∧ f.lead 1 b = t.y ∧ f.lead 1 c = t.z := <span class="keyword">by</span></span></span>
+<span class="line" id="L201"><a class="ln" href="#L201">201</a><span>  <span class="keyword">have</span> hit {x : PlaneRing k} (hx : x ∈ Forms k 1) :</span></span>
+<span class="line" id="L202"><a class="ln" href="#L202">202</a><span>      ∃ a ∈ orderSpace V ρ 1, f.lead 1 a = x := (f.leading_first o).ge hx</span></span>
+<span class="line" id="L203"><a class="ln" href="#L203">203</a><span>  obtain ⟨a,ha,ea⟩ := hit t.hx</span></span>
+<span class="line" id="L204"><a class="ln" href="#L204">204</a><span>  obtain ⟨b,hb,eb⟩ := hit t.hy</span></span>
+<span class="line" id="L205"><a class="ln" href="#L205">205</a><span>  obtain ⟨c,hc,ec⟩ := hit t.hz</span></span>
+<span class="line" id="L206"><a class="ln" href="#L206">206</a><span>  <span class="keyword">exact</span> ⟨a,b,c,ha,hb,hc,ea,eb,ec⟩</span></span>
+<span class="line" id="L207"><a class="ln" href="#L207">207</a><span></span></span>
+<span class="line" id="L208"><a class="ln" href="#L208">208</a><span>include o cub in</span></span>
+<span class="line" id="L209"><a class="ln" href="#L209">209</a><span><span class="keyword">theorem</span> lift_five {l : Fin 5 → PlaneRing k}</span></span>
+<span class="line" id="L210"><a class="ln" href="#L210">210</a><span>    (mem : ∀ i, l i ∈ f.leading V 2) (ind : LinearIndependent k l) :</span></span>
+<span class="line" id="L211"><a class="ln" href="#L211">211</a><span>    ∃ z : Fin 5 → R, (∀ i, z i ∈ orderSpace V ρ 2) ∧</span></span>
+<span class="line" id="L212"><a class="ln" href="#L212">212</a><span>      (∀ i, f.lead 2 (z i) = l i) ∧ LinearIndependent k z ∧</span></span>
+<span class="line" id="L213"><a class="ln" href="#L213">213</a><span>      Submodule.span k (Set.range z) = orderSpace V ρ 2 ∧ NoRelation k z 3 := <span class="keyword">by</span></span></span>
+<span class="line" id="L214"><a class="ln" href="#L214">214</a><span>  obtain ⟨z,hz,eq⟩ := f.lift_family mem</span></span>
+<span class="line" id="L215"><a class="ln" href="#L215">215</a><span>  <span class="keyword">have</span> lin := f.lift_independent eq ind</span></span>
+<span class="line" id="L216"><a class="ln" href="#L216">216</a><span>  <span class="keyword">have</span> span := span_five o.dim_second hz lin</span></span>
+<span class="line" id="L217"><a class="ln" href="#L217">217</a><span>  refine ⟨z,hz,eq,lin,span,(no_relation_iff span 3).mpr ?_⟩</span></span>
+<span class="line" id="L218"><a class="ln" href="#L218">218</a><span>  <span class="keyword">have</span> dim : finrank k (homogeneousSubmodule (Fin 5) k 3) = 35 := <span class="keyword">by</span></span></span>
+<span class="line" id="L219"><a class="ln" href="#L219">219</a><span>    <span class="keyword">rw</span> [finrank_homogeneousSubmodule,Fintype.card_fin]</span></span>
+<span class="line" id="L220"><a class="ln" href="#L220">220</a><span>    decide</span></span>
+<span class="line" id="L221"><a class="ln" href="#L221">221</a><span>  <span class="keyword">exact</span> dim.le.trans cub</span></span>
+<span class="line" id="L222"><a class="ln" href="#L222">222</a><span></span></span>
+<span class="line" id="L223"><a class="ln" href="#L223">223</a><span>include o free in</span></span>
+<span class="line" id="L224"><a class="ln" href="#L224">224</a><span>private <span class="keyword">theorem</span> cross_product {a b x y : R} (ha : a ∈ orderSpace V ρ 1)</span></span>
+<span class="line" id="L225"><a class="ln" href="#L225">225</a><span>    (hb : b ∈ orderSpace V ρ 1) (hx : x ∈ orderSpace V ρ 2) (hy : y ∈ orderSpace V ρ 2)</span></span>
+<span class="line" id="L226"><a class="ln" href="#L226">226</a><span>    (e : f.lead 1 a * f.lead 2 x = f.lead 1 b * f.lead 2 y) :</span></span>
+<span class="line" id="L227"><a class="ln" href="#L227">227</a><span>    a*x-b*y ∈ orderSpace V ρ 2 * orderSpace V ρ 2 := <span class="keyword">by</span></span></span>
+<span class="line" id="L228"><a class="ln" href="#L228">228</a><span>  <span class="keyword">have</span> ax := order_mul ha hx</span></span>
+<span class="line" id="L229"><a class="ln" href="#L229">229</a><span>  <span class="keyword">have</span> <span class="keyword">by</span>&#x27; := order_mul hb hy</span></span>
+<span class="line" id="L230"><a class="ln" href="#L230">230</a><span>  <span class="keyword">have</span> mem := (orderSpace (V*V) ρ (1+2)).sub_mem ax <span class="keyword">by</span>&#x27;</span></span>
+<span class="line" id="L231"><a class="ln" href="#L231">231</a><span>  <span class="keyword">have</span> vanish : f.lead (1+2) (a*x-b*y) = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L232"><a class="ln" href="#L232">232</a><span>    <span class="keyword">rw</span> [map_sub,f.lead_mul ha.2 hx.2,f.lead_mul hb.2 hy.2,e,sub_self]</span></span>
+<span class="line" id="L233"><a class="ln" href="#L233">233</a><span>  <span class="keyword">rw</span> [show (1+2 : ℕ) = 3 from rfl] at mem vanish</span></span>
+<span class="line" id="L234"><a class="ln" href="#L234">234</a><span>  <span class="keyword">exact</span> f.correct_product o free (f.double_products o free) (x := a*x-b*y) mem vanish</span></span>
+<span class="line" id="L235"><a class="ln" href="#L235">235</a><span></span></span>
+<span class="line" id="L236"><a class="ln" href="#L236">236</a><span>private <span class="keyword">theorem</span> sum_last {A : Type*} [AddCommMonoid A] (g : Fin 5 → A) :</span></span>
+<span class="line" id="L237"><a class="ln" href="#L237">237</a><span>    ∑ i ∈ ({2,3,4} : Finset (Fin 5)), g i = g 2 + (g 3 + g 4) := <span class="keyword">by</span></span></span>
+<span class="line" id="L238"><a class="ln" href="#L238">238</a><span>  <span class="keyword">rw</span> [Finset.sum_insert (<span class="keyword">by</span> decide : (2 : Fin 5) ∉ ({3,4} : Finset (Fin 5))),</span></span>
+<span class="line" id="L239"><a class="ln" href="#L239">239</a><span>    Finset.sum_insert (<span class="keyword">by</span> decide : (3 : Fin 5) ∉ ({4} : Finset (Fin 5))),</span></span>
+<span class="line" id="L240"><a class="ln" href="#L240">240</a><span>    Finset.sum_singleton]</span></span>
+<span class="line" id="L241"><a class="ln" href="#L241">241</a><span></span></span>
+<span class="line" id="L242"><a class="ln" href="#L242">242</a><span>include o free cub in</span></span>
+<span class="line" id="L243"><a class="ln" href="#L243">243</a><span>private <span class="keyword">theorem</span> no_diagonal (t : Ternary k)</span></span>
+<span class="line" id="L244"><a class="ln" href="#L244">244</a><span>    (mem : ∀ i, t.flat i ∈ f.leading V 2) : False := <span class="keyword">by</span></span></span>
+<span class="line" id="L245"><a class="ln" href="#L245">245</a><span>  obtain ⟨a,b,c,ha,hb,hc,ea,eb,ec⟩ := f.lift_axes o t</span></span>
+<span class="line" id="L246"><a class="ln" href="#L246">246</a><span>  obtain ⟨z,hz,eq,lin,gen,nr⟩ := f.lift_five o cub mem t.flat_independent</span></span>
+<span class="line" id="L247"><a class="ln" href="#L247">247</a><span>  <span class="keyword">have</span> e₂ : f.lead 2 (z 2) = t.z*t.z := eq 2</span></span>
+<span class="line" id="L248"><a class="ln" href="#L248">248</a><span>  <span class="keyword">have</span> e₃ : f.lead 2 (z 3) = t.x*t.z := eq 3</span></span>
+<span class="line" id="L249"><a class="ln" href="#L249">249</a><span>  <span class="keyword">have</span> e₄ : f.lead 2 (z 4) = t.y*t.z := eq 4</span></span>
+<span class="line" id="L250"><a class="ln" href="#L250">250</a><span>  <span class="keyword">let</span> U := orderSpace V ρ 2</span></span>
+<span class="line" id="L251"><a class="ln" href="#L251">251</a><span>  <span class="keyword">let</span> B : Fin 5 → R := ![0,0,b*z 3-a*z 4,c*z 4-b*z 2,a*z 2-c*z 3]</span></span>
+<span class="line" id="L252"><a class="ln" href="#L252">252</a><span>  <span class="keyword">have</span> mb (i : Fin 5) : B i ∈ U*U := <span class="keyword">by</span></span></span>
+<span class="line" id="L253"><a class="ln" href="#L253">253</a><span>    fin_cases i</span></span>
+<span class="line" id="L254"><a class="ln" href="#L254">254</a><span>    · <span class="keyword">exact</span> Submodule.zero_mem _</span></span>
+<span class="line" id="L255"><a class="ln" href="#L255">255</a><span>    · <span class="keyword">exact</span> Submodule.zero_mem _</span></span>
+<span class="line" id="L256"><a class="ln" href="#L256">256</a><span>    · <span class="keyword">exact</span> f.cross_product o free hb ha (hz 3) (hz 4) (<span class="keyword">by</span> <span class="keyword">rw</span> [ea,eb,e₃,e₄]; ring)</span></span>
+<span class="line" id="L257"><a class="ln" href="#L257">257</a><span>    · <span class="keyword">exact</span> f.cross_product o free hc hb (hz 4) (hz 2) (<span class="keyword">by</span> <span class="keyword">rw</span> [eb,ec,e₂,e₄]; ring)</span></span>
+<span class="line" id="L258"><a class="ln" href="#L258">258</a><span>    · <span class="keyword">exact</span> f.cross_product o free ha hc (hz 2) (hz 3) (<span class="keyword">by</span> <span class="keyword">rw</span> [ea,ec,e₂,e₃]; ring)</span></span>
+<span class="line" id="L259"><a class="ln" href="#L259">259</a><span>  <span class="keyword">have</span> rel : ∑ i ∈ ({2,3,4} : Finset (Fin 5)), B i * z i = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L260"><a class="ln" href="#L260">260</a><span>    <span class="keyword">rw</span> [sum_last]</span></span>
+<span class="line" id="L261"><a class="ln" href="#L261">261</a><span>    change (b*z 3-a*z 4)*z 2+((c*z 4-b*z 2)*z 3+(a*z 2-c*z 3)*z 4) = 0</span></span>
+<span class="line" id="L262"><a class="ln" href="#L262">262</a><span>    ring</span></span>
+<span class="line" id="L263"><a class="ln" href="#L263">263</a><span>  obtain ⟨C,hC,diag,_,rows⟩ := skew_correction gen nr _ B mb rel</span></span>
+<span class="line" id="L264"><a class="ln" href="#L264">264</a><span>  <span class="keyword">have</span> e := rows 4 (<span class="keyword">by</span> decide)</span></span>
+<span class="line" id="L265"><a class="ln" href="#L265">265</a><span>  <span class="keyword">rw</span> [sum_last,diag,zero_mul,add_zero] at e</span></span>
+<span class="line" id="L266"><a class="ln" href="#L266">266</a><span>  change a*z 2-c*z 3 = C 4 2*z 2 + C 4 3*z 3 at e</span></span>
+<span class="line" id="L267"><a class="ln" href="#L267">267</a><span>  <span class="keyword">have</span> h : z 2*(a-C 4 2) = z 3*(c+C 4 3) := <span class="keyword">by</span> linear_combination e</span></span>
+<span class="line" id="L268"><a class="ln" href="#L268">268</a><span>  <span class="keyword">have</span> dep := o.primitive.line (hz 2).1 (hz 3).1 (lin.ne_zero 2)</span></span>
+<span class="line" id="L269"><a class="ln" href="#L269">269</a><span>    (pair_independent lin (<span class="keyword">by</span> decide : (3 : Fin 5) ≠ 2))</span></span>
+<span class="line" id="L270"><a class="ln" href="#L270">270</a><span>    (V.sub_mem ha.1 (hC 4 2).1) (V.add_mem hc.1 (hC 4 3).1) h</span></span>
+<span class="line" id="L271"><a class="ln" href="#L271">271</a><span>  obtain ⟨d,ed⟩ := Submodule.mem_span_singleton.mp dep</span></span>
+<span class="line" id="L272"><a class="ln" href="#L272">272</a><span>  <span class="keyword">have</span> vanish := congrArg (f.lead 1) ed</span></span>
+<span class="line" id="L273"><a class="ln" href="#L273">273</a><span>  <span class="keyword">rw</span> [map_smul,map_add,f.lead_high 1 (hz 2).2,f.lead_high 1 (hC 4 3).2,smul_zero,</span></span>
+<span class="line" id="L274"><a class="ln" href="#L274">274</a><span>    add_zero,ec] at vanish</span></span>
+<span class="line" id="L275"><a class="ln" href="#L275">275</a><span>  <span class="keyword">exact</span> t.nz vanish.symm</span></span>
+<span class="line" id="L276"><a class="ln" href="#L276">276</a><span></span></span>
+<span class="line" id="L277"><a class="ln" href="#L277">277</a><span>include o free cub in</span></span>
+<span class="line" id="L278"><a class="ln" href="#L278">278</a><span><span class="keyword">theorem</span> spin_tuple :</span></span>
+<span class="line" id="L279"><a class="ln" href="#L279">279</a><span>    ∃ (t : Ternary k) (z : Fin 5 → R), (∀ i, z i ∈ orderSpace V ρ 2) ∧</span></span>
+<span class="line" id="L280"><a class="ln" href="#L280">280</a><span>      (∀ i, f.lead 2 (z i) = t.spin i) ∧ LinearIndependent k z ∧</span></span>
+<span class="line" id="L281"><a class="ln" href="#L281">281</a><span>      Submodule.span k (Set.range z) = orderSpace V ρ 2 ∧ NoRelation k z 3 := <span class="keyword">by</span></span></span>
+<span class="line" id="L282"><a class="ln" href="#L282">282</a><span>  <span class="keyword">have</span> le := f.leading_le V 2</span></span>
+<span class="line" id="L283"><a class="ln" href="#L283">283</a><span>  <span class="keyword">have</span> rank := f.second_rank o free</span></span>
+<span class="line" id="L284"><a class="ln" href="#L284">284</a><span>  obtain ⟨t,d|d⟩ := ternary_alternatives le rank free</span></span>
+<span class="line" id="L285"><a class="ln" href="#L285">285</a><span>  · <span class="keyword">exact</span> (f.no_diagonal o free cub t (t.flat_mem le rank d)).elim</span></span>
+<span class="line" id="L286"><a class="ln" href="#L286">286</a><span>  · <span class="keyword">exact</span> ⟨t,f.lift_five o cub (t.spin_mem le rank d) t.spin_independent⟩</span></span>
+<span class="line" id="L287"><a class="ln" href="#L287">287</a><span></span></span>
+<span class="line" id="L288"><a class="ln" href="#L288">288</a><span><span class="keyword">end</span> Frame</span></span>
+<span class="line" id="L289"><a class="ln" href="#L289">289</a><span><span class="keyword">end</span> FanoThreefolds.PanelE.GenusSevenRecognition</span></span></code></pre></main></body></html>

@@ -1,0 +1,443 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FanoThreefolds/NativeGenusTwelveRecognitionCubicIndependence.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/FanoThreefolds/NativeGenusTwelveRecognitionCubicIndependence.lean">Raw source</a></p><h1>FanoThreefolds/NativeGenusTwelveRecognitionCubicIndependence.lean</h1><p class="checkpoint">Accepted checkpoint 3043fb473d1647e7264dc87eeac9530fc7c3ff24</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> FanoThreefolds.NativeGenusTwelveRecognitionJetCalculus</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span><span class="keyword">import</span> FanoThreefolds.NativeGenusTwelveRecognitionCubicLine</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span></span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span>/-! Division in the complete system excludes cubic relations on the</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span>four triple-point sections. We first write a cubic through a line as</span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span>the sum of its two linear equations times quadrics. -/</span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span></span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span><span class="keyword">open</span> Module MvPolynomial</span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span>universe u v</span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelE.GenusTwelveRecognition</span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span><span class="keyword">noncomputable</span> section</span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span></span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span><span class="keyword">variable</span> {k : Type u} [Field k] {R : Type v} [CommRing R] [Algebra k R]</span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span></span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span><span class="keyword">def</span> NoRelation (k : Type u) [Field k] {A : Type v} [CommRing A] [Algebra k A]</span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span>    (z : Fin 4 → A) (n : ℕ) : Prop :=</span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span>  ∀ F : homogeneousSubmodule (Fin 4) k n, aeval z F.val = 0 → F.val = 0</span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span></span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span><span class="keyword">theorem</span> eval_power {ι : Type*} (k : Type u) [Field k] {A : Type v} [CommRing A] [Algebra k A]</span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span>    (z : ι → A) (n : ℕ) :</span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span>    (homogeneousSubmodule ι k n).map (aeval z).toLinearMap =</span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span>      (Submodule.span k (Set.range z))^n := <span class="keyword">by</span></span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span>  <span class="keyword">rw</span> [← homogeneousSubmodule_one_pow,Submodule.map_pow,homogeneousSubmodule_one_eq_span_X,</span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span>    Submodule.map_span,← Set.range_comp&#x27;]</span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span>  <span class="keyword">have</span> e : (fun i =&gt; (aeval z : MvPolynomial ι k →ₐ[k] A).toLinearMap (X i)) = z := funext fun i =&gt;</span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span>    aeval_X z i</span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span>  <span class="keyword">rw</span> [e]</span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span></span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span><span class="keyword">theorem</span> no_relation_iff {U : Submodule k R} {z : Fin 4 → R}</span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span>    (gen : Submodule.span k (Set.range z) = U) (n : ℕ) :</span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span>    NoRelation k z n ↔ finrank k (homogeneousSubmodule (Fin 4) k n) ≤</span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span>      finrank k (U^n : Submodule k R) := <span class="keyword">by</span></span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span>  <span class="keyword">let</span> H := homogeneousSubmodule (Fin 4) k n</span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span>  <span class="keyword">let</span> e : MvPolynomial (Fin 4) k →ₗ[k] R := (aeval z).toLinearMap</span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span>  <span class="keyword">let</span> K := H ⊓ LinearMap.ker e</span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>  letI : FiniteDimensional k K := Submodule.finiteDimensional_of_le</span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span>    (show K ≤ H from inf_le_left)</span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span>  <span class="keyword">have</span> r : finrank k (U^n : Submodule k R) + finrank k K = finrank k H := <span class="keyword">by</span></span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span>    <span class="keyword">rw</span> [← gen,← eval_power]</span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>    <span class="keyword">exact</span> rank_split H e</span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>  constructor</span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span>  · <span class="keyword">intro</span> h</span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span>    <span class="keyword">have</span> bot : K = ⊥ := bot_unique fun x hx =&gt; show x = 0 from h ⟨x,hx.1⟩ hx.2</span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span>    <span class="keyword">rw</span> [bot,finrank_bot,add_zero] at r</span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span>    <span class="keyword">exact</span> r.ge</span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span>  · <span class="keyword">intro</span> h F vanish</span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span>    change finrank k H ≤ _ at h</span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span>    <span class="keyword">have</span> bot : K = ⊥ := Submodule.finrank_eq_zero.mp (<span class="keyword">by</span> omega)</span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span>    <span class="keyword">have</span> mem : F.val ∈ K := ⟨F.property,vanish⟩</span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span>    <span class="keyword">exact</span> (show F.val ∈ (⊥ : Submodule k (MvPolynomial (Fin 4) k)) from bot.le mem)</span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span></span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span></span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span><span class="keyword">abbrev</span> FourForms (k : Type u) [Field k] (n : ℕ) :=</span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span>  homogeneousSubmodule (Fin 4) k n</span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span></span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span><span class="keyword">namespace</span> CubicLine</span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span></span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span>private <span class="keyword">theorem</span> linear_diff (r : Fin 4 → MvPolynomial (Fin 4) k)</span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span>    (A B : MvPolynomial (Fin 4) k)</span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span>    (e : ∀ i, X i - r i = 0 ∨ X i - r i = A ∨ X i - r i = B)</span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span>    {F : MvPolynomial (Fin 4) k} (h : F ∈ FourForms k 1) :</span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span>    ∃ a b : k, F - aeval r F = a • A + b • B := <span class="keyword">by</span></span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span>  change F ∈ homogeneousSubmodule (Fin 4) k 1 at h</span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span>  <span class="keyword">rw</span> [homogeneousSubmodule_one_eq_span_X] at h</span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span>  refine Submodule.span_induction (p := fun p _ =&gt;</span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span>    ∃ a b : k, p - aeval r p = a • A + b • B) ?_ ?_ ?_ ?_ h</span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span>  · rintro _ ⟨i,rfl⟩</span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span>    <span class="keyword">rw</span> [aeval_X]</span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span>    rcases e i with h|h|h</span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span>    · <span class="keyword">exact</span> ⟨0,0,<span class="keyword">by</span> <span class="keyword">rw</span> [h,zero_smul,zero_smul,add_zero]⟩</span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span>    · <span class="keyword">exact</span> ⟨1,0,<span class="keyword">by</span> <span class="keyword">rw</span> [h,one_smul,zero_smul,add_zero]⟩</span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span>    · <span class="keyword">exact</span> ⟨0,1,<span class="keyword">by</span> <span class="keyword">rw</span> [h,zero_smul,one_smul,zero_add]⟩</span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span>  · <span class="keyword">exact</span> ⟨0,0,<span class="keyword">by</span> <span class="keyword">simp</span>⟩</span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span>  · rintro p q _ _ ⟨a,b,ha⟩ ⟨c,d,hc⟩</span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span>    <span class="keyword">exact</span> ⟨a+c,b+d,<span class="keyword">by</span> <span class="keyword">rw</span> [map_add,add_sub_add_comm,ha,hc,add_smul,add_smul,add_add_add_comm]⟩</span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span>  · rintro c p _ ⟨a,b,ha⟩</span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span>    <span class="keyword">exact</span> ⟨c*a,c*b,<span class="keyword">by</span> <span class="keyword">rw</span> [map_smul,← smul_sub,ha,smul_add,mul_smul,mul_smul]⟩</span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span></span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span>private <span class="keyword">theorem</span> homogeneous_diff (r : Fin 4 → MvPolynomial (Fin 4) k)</span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span>    (hr : ∀ i, (r i).IsHomogeneous 1)</span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span>    (A B : MvPolynomial (Fin 4) k)</span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span>    (e : ∀ i, X i - r i = 0 ∨ X i - r i = A ∨ X i - r i = B)</span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span>    (n : ℕ) {F : MvPolynomial (Fin 4) k} (h : F ∈ FourForms k (n+1)) :</span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span>    ∃ P ∈ FourForms k n, ∃ Q ∈ FourForms k n, F - aeval r F = A*P+B*Q := <span class="keyword">by</span></span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span>  induction n generalizing F with</span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span>  | zero =&gt;</span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span>    obtain ⟨a,b,eq⟩ := linear_diff r A B e h</span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span>    <span class="keyword">exact</span> ⟨C a,isHomogeneous_C _ _,C b,isHomogeneous_C _ _,<span class="keyword">by</span></span></span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a><span>      <span class="keyword">rw</span> [eq,smul_eq_C_mul,smul_eq_C_mul,mul_comm A,mul_comm B]⟩</span></span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a><span>  | succ n ih =&gt;</span></span>
+<span class="line" id="L91"><a class="ln" href="#L91">91</a><span>    change F ∈ homogeneousSubmodule (Fin 4) k ((n+1)+1) at h</span></span>
+<span class="line" id="L92"><a class="ln" href="#L92">92</a><span>    <span class="keyword">rw</span> [← homogeneousSubmodule_one_pow,pow_succ,homogeneousSubmodule_one_pow] at h</span></span>
+<span class="line" id="L93"><a class="ln" href="#L93">93</a><span>    refine Submodule.mul_induction_on h ?_ ?_</span></span>
+<span class="line" id="L94"><a class="ln" href="#L94">94</a><span>    · <span class="keyword">intro</span> p hp q hq</span></span>
+<span class="line" id="L95"><a class="ln" href="#L95">95</a><span>      obtain ⟨P,hP,Q,hQ,d⟩ := ih hp</span></span>
+<span class="line" id="L96"><a class="ln" href="#L96">96</a><span>      obtain ⟨a,b,w⟩ := linear_diff r A B e hq</span></span>
+<span class="line" id="L97"><a class="ln" href="#L97">97</a><span>      <span class="keyword">have</span> hy : aeval r p ∈ FourForms k (n+1) := <span class="keyword">by</span></span></span>
+<span class="line" id="L98"><a class="ln" href="#L98">98</a><span>        change (aeval r p).IsHomogeneous (n+1)</span></span>
+<span class="line" id="L99"><a class="ln" href="#L99">99</a><span>        simpa only [one_mul] using (show p.IsHomogeneous (n+1) from hp).aeval r hr</span></span>
+<span class="line" id="L100"><a class="ln" href="#L100">100</a><span>      <span class="keyword">have</span> member (L : MvPolynomial (Fin 4) k) (hL : L ∈ FourForms k n) (c : k) :</span></span>
+<span class="line" id="L101"><a class="ln" href="#L101">101</a><span>          L*q+c • aeval r p ∈ FourForms k (n+1) :=</span></span>
+<span class="line" id="L102"><a class="ln" href="#L102">102</a><span>        Submodule.add_mem _ ((show L.IsHomogeneous n from hL).mul</span></span>
+<span class="line" id="L103"><a class="ln" href="#L103">103</a><span>          (show q.IsHomogeneous 1 from hq)) (Submodule.smul_mem _ _ hy)</span></span>
+<span class="line" id="L104"><a class="ln" href="#L104">104</a><span>      refine ⟨_,member P hP a,_,member Q hQ b,?_⟩</span></span>
+<span class="line" id="L105"><a class="ln" href="#L105">105</a><span>      <span class="keyword">rw</span> [map_mul]</span></span>
+<span class="line" id="L106"><a class="ln" href="#L106">106</a><span>      calc</span></span>
+<span class="line" id="L107"><a class="ln" href="#L107">107</a><span>        _ = (p-aeval r p)*q + aeval r p*(q-aeval r q) := <span class="keyword">by</span> ring</span></span>
+<span class="line" id="L108"><a class="ln" href="#L108">108</a><span>        _ = _ := <span class="keyword">by</span> <span class="keyword">rw</span> [d,w]; <span class="keyword">simp</span> only [smul_eq_C_mul]; ring</span></span>
+<span class="line" id="L109"><a class="ln" href="#L109">109</a><span>    · rintro p q ⟨P,hP,Q,hQ,d⟩ ⟨W,hW,T,hT,w⟩</span></span>
+<span class="line" id="L110"><a class="ln" href="#L110">110</a><span>      refine ⟨P+W,Submodule.add_mem _ hP hW,Q+T,Submodule.add_mem _ hQ hT,?_⟩</span></span>
+<span class="line" id="L111"><a class="ln" href="#L111">111</a><span>      <span class="keyword">rw</span> [map_add,add_sub_add_comm,d,w,mul_add,mul_add,add_add_add_comm]</span></span>
+<span class="line" id="L112"><a class="ln" href="#L112">112</a><span></span></span>
+<span class="line" id="L113"><a class="ln" href="#L113">113</a><span>private <span class="keyword">theorem</span> remaining : ∀ i j : Fin 4, i ≠ j →</span></span>
+<span class="line" id="L114"><a class="ln" href="#L114">114</a><span>    ∃ a b : Fin 4, a ≠ b ∧ i ≠ a ∧ i ≠ b ∧ j ≠ a ∧ j ≠ b ∧</span></span>
+<span class="line" id="L115"><a class="ln" href="#L115">115</a><span>      ∀ l : Fin 4, l = i ∨ l = j ∨ l = a ∨ l = b := <span class="keyword">by</span> decide</span></span>
+<span class="line" id="L116"><a class="ln" href="#L116">116</a><span></span></span>
+<span class="line" id="L117"><a class="ln" href="#L117">117</a><span>private <span class="keyword">theorem</span> evaluate_substitution (r : Fin 4 → MvPolynomial (Fin 4) k)</span></span>
+<span class="line" id="L118"><a class="ln" href="#L118">118</a><span>    (v : Fin 4 → k) (F : MvPolynomial (Fin 4) k) :</span></span>
+<span class="line" id="L119"><a class="ln" href="#L119">119</a><span>    eval v (aeval r F) = eval (fun i =&gt; eval v (r i)) F := <span class="keyword">by</span></span></span>
+<span class="line" id="L120"><a class="ln" href="#L120">120</a><span>  <span class="keyword">have</span> hc : (eval v).comp (algebraMap k (MvPolynomial (Fin 4) k)) = RingHom.id k :=</span></span>
+<span class="line" id="L121"><a class="ln" href="#L121">121</a><span>    RingHom.ext fun x =&gt; eval_C (f := v) x</span></span>
+<span class="line" id="L122"><a class="ln" href="#L122">122</a><span>  <span class="keyword">rw</span> [map_aeval,hc] &lt;;&gt; rfl</span></span>
+<span class="line" id="L123"><a class="ln" href="#L123">123</a><span></span></span>
+<span class="line" id="L124"><a class="ln" href="#L124">124</a><span><span class="keyword">theorem</span> two_products [CharZero k] [IsAlgClosed k]</span></span>
+<span class="line" id="L125"><a class="ln" href="#L125">125</a><span>    (F : MvPolynomial (Fin 4) k) (h : F.IsHomogeneous 3) :</span></span>
+<span class="line" id="L126"><a class="ln" href="#L126">126</a><span>    ∃ A ∈ FourForms k 1, ∃ B ∈ FourForms k 1,</span></span>
+<span class="line" id="L127"><a class="ln" href="#L127">127</a><span>      A ≠ 0 ∧ B ∉ Submodule.span k {A} ∧</span></span>
+<span class="line" id="L128"><a class="ln" href="#L128">128</a><span>      ∃ P ∈ FourForms k 2, ∃ Q ∈ FourForms k 2, F = A*P+B*Q := <span class="keyword">by</span></span></span>
+<span class="line" id="L129"><a class="ln" href="#L129">129</a><span>  obtain ⟨i,j,p,q,ne,pi,pj,qi,qj,van⟩ := exists_line F h</span></span>
+<span class="line" id="L130"><a class="ln" href="#L130">130</a><span>  obtain ⟨a,b,ab,ia,ib,ja,jb,all⟩ := remaining i j ne</span></span>
+<span class="line" id="L131"><a class="ln" href="#L131">131</a><span>  <span class="keyword">let</span> r (l : Fin 4) : MvPolynomial (Fin 4) k := C (p l)*X i + C (q l)*X j</span></span>
+<span class="line" id="L132"><a class="ln" href="#L132">132</a><span>  <span class="keyword">let</span> A := X a - r a</span></span>
+<span class="line" id="L133"><a class="ln" href="#L133">133</a><span>  <span class="keyword">let</span> B := X b - r b</span></span>
+<span class="line" id="L134"><a class="ln" href="#L134">134</a><span>  <span class="keyword">have</span> hr (l : Fin 4) : (r l).IsHomogeneous 1 :=</span></span>
+<span class="line" id="L135"><a class="ln" href="#L135">135</a><span>    (isHomogeneous_C_mul_X _ _).add (isHomogeneous_C_mul_X _ _)</span></span>
+<span class="line" id="L136"><a class="ln" href="#L136">136</a><span>  <span class="keyword">have</span> e (l : Fin 4) : X l - r l = 0 ∨ X l - r l = A ∨ X l - r l = B := <span class="keyword">by</span></span></span>
+<span class="line" id="L137"><a class="ln" href="#L137">137</a><span>    rcases all l with h|h|h|h</span></span>
+<span class="line" id="L138"><a class="ln" href="#L138">138</a><span>    · left; <span class="keyword">simp</span> [h,r,pi,qi]</span></span>
+<span class="line" id="L139"><a class="ln" href="#L139">139</a><span>    · left; <span class="keyword">simp</span> [h,r,pj,qj]</span></span>
+<span class="line" id="L140"><a class="ln" href="#L140">140</a><span>    · <span class="keyword">exact</span> .inr (.inl (congrArg (fun m =&gt; X m - r m) h))</span></span>
+<span class="line" id="L141"><a class="ln" href="#L141">141</a><span>    · <span class="keyword">exact</span> .inr (.inr (congrArg (fun m =&gt; X m - r m) h))</span></span>
+<span class="line" id="L142"><a class="ln" href="#L142">142</a><span>  <span class="keyword">have</span> sub : aeval r F = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L143"><a class="ln" href="#L143">143</a><span>    <span class="keyword">apply</span> MvPolynomial.funext</span></span>
+<span class="line" id="L144"><a class="ln" href="#L144">144</a><span>    <span class="keyword">intro</span> v</span></span>
+<span class="line" id="L145"><a class="ln" href="#L145">145</a><span>    <span class="keyword">rw</span> [evaluate_substitution,map_zero]</span></span>
+<span class="line" id="L146"><a class="ln" href="#L146">146</a><span>    <span class="keyword">have</span> w : (fun i =&gt; eval v (r i)) = fun l =&gt; v i * p l + v j * q l := <span class="keyword">by</span></span></span>
+<span class="line" id="L147"><a class="ln" href="#L147">147</a><span>      funext l</span></span>
+<span class="line" id="L148"><a class="ln" href="#L148">148</a><span>      <span class="keyword">simp</span> only [r,map_add,map_mul,eval_C,eval_X,mul_comm]</span></span>
+<span class="line" id="L149"><a class="ln" href="#L149">149</a><span>    <span class="keyword">rw</span> [w]</span></span>
+<span class="line" id="L150"><a class="ln" href="#L150">150</a><span>    <span class="keyword">exact</span> van _ _</span></span>
+<span class="line" id="L151"><a class="ln" href="#L151">151</a><span>  obtain ⟨P,hP,Q,hQ,eq⟩ := homogeneous_diff r hr A B e 2 h</span></span>
+<span class="line" id="L152"><a class="ln" href="#L152">152</a><span>  <span class="keyword">rw</span> [sub,sub_zero] at eq</span></span>
+<span class="line" id="L153"><a class="ln" href="#L153">153</a><span>  refine ⟨A,(isHomogeneous_X _ _).sub (hr _),B,(isHomogeneous_X _ _).sub (hr _),?_,?_,</span></span>
+<span class="line" id="L154"><a class="ln" href="#L154">154</a><span>    P,hP,Q,hQ,eq⟩</span></span>
+<span class="line" id="L155"><a class="ln" href="#L155">155</a><span>  · <span class="keyword">intro</span> zero</span></span>
+<span class="line" id="L156"><a class="ln" href="#L156">156</a><span>    <span class="keyword">have</span> := congrArg (eval (Pi.single a (1:k))) zero</span></span>
+<span class="line" id="L157"><a class="ln" href="#L157">157</a><span>    simpa [A,r,Pi.single_apply,ia,ja,Ne.symm ia,Ne.symm ja] using this</span></span>
+<span class="line" id="L158"><a class="ln" href="#L158">158</a><span>  · <span class="keyword">intro</span> mem</span></span>
+<span class="line" id="L159"><a class="ln" href="#L159">159</a><span>    obtain ⟨c,hc⟩ := Submodule.mem_span_singleton.mp mem</span></span>
+<span class="line" id="L160"><a class="ln" href="#L160">160</a><span>    <span class="keyword">have</span> := congrArg (eval (Pi.single b (1:k))) hc</span></span>
+<span class="line" id="L161"><a class="ln" href="#L161">161</a><span>    simpa [A,B,r,Pi.single_apply,ib,jb,ab,Ne.symm ib,Ne.symm jb,Ne.symm ab,smul_eq_C_mul] using this</span></span>
+<span class="line" id="L162"><a class="ln" href="#L162">162</a><span></span></span>
+<span class="line" id="L163"><a class="ln" href="#L163">163</a><span><span class="keyword">end</span> CubicLine</span></span>
+<span class="line" id="L164"><a class="ln" href="#L164">164</a><span></span></span>
+<span class="line" id="L165"><a class="ln" href="#L165">165</a><span><span class="keyword">theorem</span> power_eval {z : Fin 4 → R} {n : ℕ} {P : MvPolynomial (Fin 4) k}</span></span>
+<span class="line" id="L166"><a class="ln" href="#L166">166</a><span>    (h : P ∈ FourForms k n) :</span></span>
+<span class="line" id="L167"><a class="ln" href="#L167">167</a><span>    aeval z P ∈ (Submodule.span k (Set.range z))^n := <span class="keyword">by</span></span></span>
+<span class="line" id="L168"><a class="ln" href="#L168">168</a><span>  <span class="keyword">rw</span> [← eval_power]</span></span>
+<span class="line" id="L169"><a class="ln" href="#L169">169</a><span>  <span class="keyword">exact</span> ⟨P,h,rfl⟩</span></span>
+<span class="line" id="L170"><a class="ln" href="#L170">170</a><span></span></span>
+<span class="line" id="L171"><a class="ln" href="#L171">171</a><span><span class="keyword">namespace</span> Frame</span></span>
+<span class="line" id="L172"><a class="ln" href="#L172">172</a><span></span></span>
+<span class="line" id="L173"><a class="ln" href="#L173">173</a><span><span class="keyword">variable</span> [CharZero k] [IsAlgClosed k] [IsDomain R]</span></span>
+<span class="line" id="L174"><a class="ln" href="#L174">174</a><span>    {ρ : R →ₐ[k] k} {V : Submodule k R} (f : Frame ρ) (o : Orders V ρ)</span></span>
+<span class="line" id="L175"><a class="ln" href="#L175">175</a><span></span></span>
+<span class="line" id="L176"><a class="ln" href="#L176">176</a><span>include f in</span></span>
+<span class="line" id="L177"><a class="ln" href="#L177">177</a><span><span class="keyword">theorem</span> cancel_order {x y : R} {m : ℕ} (hx : x ∈ RingHom.ker ρ ^ m)</span></span>
+<span class="line" id="L178"><a class="ln" href="#L178">178</a><span>    (exactx : x ∉ RingHom.ker ρ ^ (m+1)) (n : ℕ)</span></span>
+<span class="line" id="L179"><a class="ln" href="#L179">179</a><span>    (h : x*y ∈ RingHom.ker ρ ^ (m+n)) : y ∈ RingHom.ker ρ ^ n := <span class="keyword">by</span></span></span>
+<span class="line" id="L180"><a class="ln" href="#L180">180</a><span>  induction n with</span></span>
+<span class="line" id="L181"><a class="ln" href="#L181">181</a><span>  | zero =&gt; <span class="keyword">simp</span></span></span>
+<span class="line" id="L182"><a class="ln" href="#L182">182</a><span>  | succ n ih =&gt;</span></span>
+<span class="line" id="L183"><a class="ln" href="#L183">183</a><span>    <span class="keyword">have</span> hy := ih (Ideal.pow_le_pow_right (Nat.le_succ (m+n)) h)</span></span>
+<span class="line" id="L184"><a class="ln" href="#L184">184</a><span>    <span class="keyword">apply</span> (f.lead_eq_zero_iff hy).mp</span></span>
+<span class="line" id="L185"><a class="ln" href="#L185">185</a><span>    <span class="keyword">have</span> e : f.lead m x * f.lead n y = 0 :=</span></span>
+<span class="line" id="L186"><a class="ln" href="#L186">186</a><span>      (f.lead_mul hx hy).symm.trans (f.lead_high (m+n) h)</span></span>
+<span class="line" id="L187"><a class="ln" href="#L187">187</a><span>    <span class="keyword">exact</span> (mul_eq_zero.mp e).resolve_left (fun h =&gt; exactx ((f.lead_eq_zero_iff hx).mp h))</span></span>
+<span class="line" id="L188"><a class="ln" href="#L188">188</a><span></span></span>
+<span class="line" id="L189"><a class="ln" href="#L189">189</a><span><span class="keyword">variable</span> {z : Fin 4 → R} (gen : Submodule.span k (Set.range z) = orderSpace V ρ 3)</span></span>
+<span class="line" id="L190"><a class="ln" href="#L190">190</a><span></span></span>
+<span class="line" id="L191"><a class="ln" href="#L191">191</a><span>include f o gen</span></span>
+<span class="line" id="L192"><a class="ln" href="#L192">192</a><span></span></span>
+<span class="line" id="L193"><a class="ln" href="#L193">193</a><span><span class="keyword">theorem</span> triple_linear : NoRelation k z 1 := <span class="keyword">by</span></span></span>
+<span class="line" id="L194"><a class="ln" href="#L194">194</a><span>  <span class="keyword">apply</span> (no_relation_iff gen 1).mpr</span></span>
+<span class="line" id="L195"><a class="ln" href="#L195">195</a><span>  <span class="keyword">rw</span> [pow_one,f.dim_third o,finrank_homogeneousSubmodule,Fintype.card_fin]</span></span>
+<span class="line" id="L196"><a class="ln" href="#L196">196</a><span>  decide</span></span>
+<span class="line" id="L197"><a class="ln" href="#L197">197</a><span></span></span>
+<span class="line" id="L198"><a class="ln" href="#L198">198</a><span><span class="keyword">theorem</span> triple_square : NoRelation k z 2 := <span class="keyword">by</span></span></span>
+<span class="line" id="L199"><a class="ln" href="#L199">199</a><span>  <span class="keyword">apply</span> (no_relation_iff gen 2).mpr</span></span>
+<span class="line" id="L200"><a class="ln" href="#L200">200</a><span>  <span class="keyword">rw</span> [pow_two,finrank_homogeneousSubmodule,Fintype.card_fin]</span></span>
+<span class="line" id="L201"><a class="ln" href="#L201">201</a><span>  <span class="keyword">exact</span> f.square_lower o</span></span>
+<span class="line" id="L202"><a class="ln" href="#L202">202</a><span></span></span>
+<span class="line" id="L203"><a class="ln" href="#L203">203</a><span>private <span class="keyword">theorem</span> triple_evaluation {A : MvPolynomial (Fin 4) k}</span></span>
+<span class="line" id="L204"><a class="ln" href="#L204">204</a><span>    (ha : A ∈ FourForms k 1) :</span></span>
+<span class="line" id="L205"><a class="ln" href="#L205">205</a><span>    aeval z A ∈ orderSpace V ρ 3 := <span class="keyword">by</span></span></span>
+<span class="line" id="L206"><a class="ln" href="#L206">206</a><span>  <span class="keyword">have</span> h := power_eval (z := z) ha</span></span>
+<span class="line" id="L207"><a class="ln" href="#L207">207</a><span>  rwa [gen,pow_one] at h</span></span>
+<span class="line" id="L208"><a class="ln" href="#L208">208</a><span></span></span>
+<span class="line" id="L209"><a class="ln" href="#L209">209</a><span>private <span class="keyword">theorem</span> square_evaluation {P : MvPolynomial (Fin 4) k}</span></span>
+<span class="line" id="L210"><a class="ln" href="#L210">210</a><span>    (hp : P ∈ FourForms k 2) :</span></span>
+<span class="line" id="L211"><a class="ln" href="#L211">211</a><span>    aeval z P ∈ orderSpace (V*V) ρ 6 := <span class="keyword">by</span></span></span>
+<span class="line" id="L212"><a class="ln" href="#L212">212</a><span>  <span class="keyword">have</span> h := power_eval (z := z) hp</span></span>
+<span class="line" id="L213"><a class="ln" href="#L213">213</a><span>  <span class="keyword">rw</span> [gen,pow_two] at h</span></span>
+<span class="line" id="L214"><a class="ln" href="#L214">214</a><span>  <span class="keyword">exact</span> order_product V V ρ 3 3 h</span></span>
+<span class="line" id="L215"><a class="ln" href="#L215">215</a><span></span></span>
+<span class="line" id="L216"><a class="ln" href="#L216">216</a><span>/<span class="comment">-- A cubic relation would split along two independent linear equations.</span></span></span>
+<span class="line" id="L217"><a class="ln" href="#L217">217</a><span>Dividing <span class="keyword">by</span> a primitive section produces another triple-point section, so</span></span>
+<span class="line" id="L218"><a class="ln" href="#L218">218</a><span>quadratic independence already implies the relation is trivial. -/</span></span>
+<span class="line" id="L219"><a class="ln" href="#L219">219</a><span><span class="keyword">theorem</span> triple_cubic : NoRelation k z 3 := <span class="keyword">by</span></span></span>
+<span class="line" id="L220"><a class="ln" href="#L220">220</a><span>  rintro ⟨F,hF⟩ vanish</span></span>
+<span class="line" id="L221"><a class="ln" href="#L221">221</a><span>  change aeval z F = 0 at vanish</span></span>
+<span class="line" id="L222"><a class="ln" href="#L222">222</a><span>  change F = 0</span></span>
+<span class="line" id="L223"><a class="ln" href="#L223">223</a><span>  obtain ⟨A,hA,B,hB,ne,out,P,hP,Q,hQ,eq⟩ := CubicLine.two_products F hF</span></span>
+<span class="line" id="L224"><a class="ln" href="#L224">224</a><span>  <span class="keyword">rw</span> [eq,map_add,map_mul,map_mul] at vanish</span></span>
+<span class="line" id="L225"><a class="ln" href="#L225">225</a><span>  <span class="keyword">have</span> a := f.triple_evaluation o gen hA</span></span>
+<span class="line" id="L226"><a class="ln" href="#L226">226</a><span>  <span class="keyword">have</span> b := f.triple_evaluation o gen hB</span></span>
+<span class="line" id="L227"><a class="ln" href="#L227">227</a><span>  <span class="keyword">have</span> p := f.square_evaluation o gen hP</span></span>
+<span class="line" id="L228"><a class="ln" href="#L228">228</a><span>  <span class="keyword">have</span> q := f.square_evaluation o gen hQ</span></span>
+<span class="line" id="L229"><a class="ln" href="#L229">229</a><span>  <span class="keyword">have</span> nz : aeval z A ≠ 0 := fun h =&gt; ne (f.triple_linear o gen ⟨_,hA⟩ h)</span></span>
+<span class="line" id="L230"><a class="ln" href="#L230">230</a><span>  <span class="keyword">have</span> no : aeval z B ∉ Submodule.span k {aeval z A} := <span class="keyword">by</span></span></span>
+<span class="line" id="L231"><a class="ln" href="#L231">231</a><span>    <span class="keyword">intro</span> mem</span></span>
+<span class="line" id="L232"><a class="ln" href="#L232">232</a><span>    obtain ⟨c,hc⟩ := Submodule.mem_span_singleton.mp mem</span></span>
+<span class="line" id="L233"><a class="ln" href="#L233">233</a><span>    <span class="keyword">have</span> zero : c • A - B = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L234"><a class="ln" href="#L234">234</a><span>      refine f.triple_linear o gen ⟨_,(FourForms k 1).sub_mem</span></span>
+<span class="line" id="L235"><a class="ln" href="#L235">235</a><span>        ((FourForms k 1).smul_mem c hA) hB⟩ ?_</span></span>
+<span class="line" id="L236"><a class="ln" href="#L236">236</a><span>      change aeval z (c • A - B) = 0</span></span>
+<span class="line" id="L237"><a class="ln" href="#L237">237</a><span>      <span class="keyword">rw</span> [map_sub,map_smul,hc,sub_self]</span></span>
+<span class="line" id="L238"><a class="ln" href="#L238">238</a><span>    <span class="keyword">exact</span> out (Submodule.mem_span_singleton.mpr ⟨c,sub_eq_zero.mp zero⟩)</span></span>
+<span class="line" id="L239"><a class="ln" href="#L239">239</a><span>  <span class="keyword">have</span> row : aeval z A * aeval z P = aeval z B * (-aeval z Q) := <span class="keyword">by</span></span></span>
+<span class="line" id="L240"><a class="ln" href="#L240">240</a><span>    <span class="keyword">rw</span> [mul_neg]</span></span>
+<span class="line" id="L241"><a class="ln" href="#L241">241</a><span>    <span class="keyword">exact</span> eq_neg_of_add_eq_zero_left vanish</span></span>
+<span class="line" id="L242"><a class="ln" href="#L242">242</a><span>  obtain ⟨w,hw,ew⟩ := o.primitive.quad a.1 b.1 nz no p.1 ((V*V : Submodule k R).neg_mem q.1) row</span></span>
+<span class="line" id="L243"><a class="ln" href="#L243">243</a><span>  <span class="keyword">have</span> ord : w ∈ orderSpace V ρ 3 := <span class="keyword">by</span></span></span>
+<span class="line" id="L244"><a class="ln" href="#L244">244</a><span>    refine ⟨hw,f.cancel_order a.2 (fun high =&gt; nz (o.no_fourth a.1 high)) 3 ?_⟩</span></span>
+<span class="line" id="L245"><a class="ln" href="#L245">245</a><span>    <span class="keyword">rw</span> [← ew]</span></span>
+<span class="line" id="L246"><a class="ln" href="#L246">246</a><span>    <span class="keyword">exact</span> Submodule.neg_mem (RingHom.ker ρ ^ 6 : Ideal R) q.2</span></span>
+<span class="line" id="L247"><a class="ln" href="#L247">247</a><span>  <span class="keyword">have</span> lift : ∃ W ∈ FourForms k 1, aeval z W = w := <span class="keyword">by</span></span></span>
+<span class="line" id="L248"><a class="ln" href="#L248">248</a><span>    change w ∈ (homogeneousSubmodule (Fin 4) k 1).map (aeval z).toLinearMap</span></span>
+<span class="line" id="L249"><a class="ln" href="#L249">249</a><span>    <span class="keyword">rw</span> [eval_power,gen,pow_one]</span></span>
+<span class="line" id="L250"><a class="ln" href="#L250">250</a><span>    <span class="keyword">exact</span> ord</span></span>
+<span class="line" id="L251"><a class="ln" href="#L251">251</a><span>  obtain ⟨W,hW,eW⟩ := lift</span></span>
+<span class="line" id="L252"><a class="ln" href="#L252">252</a><span>  <span class="keyword">have</span> ep : aeval z P = aeval z B * w := <span class="keyword">by</span></span></span>
+<span class="line" id="L253"><a class="ln" href="#L253">253</a><span>    <span class="keyword">apply</span> mul_left_cancel₀ nz</span></span>
+<span class="line" id="L254"><a class="ln" href="#L254">254</a><span>    <span class="keyword">rw</span> [row,ew,mul_left_comm]</span></span>
+<span class="line" id="L255"><a class="ln" href="#L255">255</a><span>  <span class="keyword">have</span> zP : P - B*W = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L256"><a class="ln" href="#L256">256</a><span>    refine f.triple_square o gen ⟨_,(FourForms k 2).sub_mem hP</span></span>
+<span class="line" id="L257"><a class="ln" href="#L257">257</a><span>      ((show B.IsHomogeneous 1 from hB).mul (show W.IsHomogeneous 1 from hW))⟩ ?_</span></span>
+<span class="line" id="L258"><a class="ln" href="#L258">258</a><span>    change aeval z (P-B*W) = 0</span></span>
+<span class="line" id="L259"><a class="ln" href="#L259">259</a><span>    <span class="keyword">rw</span> [map_sub,map_mul,eW,ep,sub_self]</span></span>
+<span class="line" id="L260"><a class="ln" href="#L260">260</a><span>  <span class="keyword">have</span> zQ : -Q - A*W = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L261"><a class="ln" href="#L261">261</a><span>    refine f.triple_square o gen ⟨_,(FourForms k 2).sub_mem ((FourForms k 2).neg_mem hQ)</span></span>
+<span class="line" id="L262"><a class="ln" href="#L262">262</a><span>      ((show A.IsHomogeneous 1 from hA).mul (show W.IsHomogeneous 1 from hW))⟩ ?_</span></span>
+<span class="line" id="L263"><a class="ln" href="#L263">263</a><span>    change aeval z (-Q-A*W) = 0</span></span>
+<span class="line" id="L264"><a class="ln" href="#L264">264</a><span>    <span class="keyword">rw</span> [map_sub,map_neg,map_mul,eW,ew,sub_self]</span></span>
+<span class="line" id="L265"><a class="ln" href="#L265">265</a><span>  <span class="keyword">have</span> eQ : Q = -(A*W) := <span class="keyword">by</span> <span class="keyword">rw</span> [← sub_eq_zero.mp zQ,neg_neg]</span></span>
+<span class="line" id="L266"><a class="ln" href="#L266">266</a><span>  <span class="keyword">rw</span> [eq,sub_eq_zero.mp zP,eQ]</span></span>
+<span class="line" id="L267"><a class="ln" href="#L267">267</a><span>  ring</span></span>
+<span class="line" id="L268"><a class="ln" href="#L268">268</a><span></span></span>
+<span class="line" id="L269"><a class="ln" href="#L269">269</a><span><span class="keyword">end</span> Frame</span></span>
+<span class="line" id="L270"><a class="ln" href="#L270">270</a><span></span></span>
+<span class="line" id="L271"><a class="ln" href="#L271">271</a><span><span class="keyword">namespace</span> Koszul</span></span>
+<span class="line" id="L272"><a class="ln" href="#L272">272</a><span></span></span>
+<span class="line" id="L273"><a class="ln" href="#L273">273</a><span>private <span class="keyword">noncomputable</span> <span class="keyword">def</span> omitVar (k : Type u) [Field k] (i : Fin 4) :</span></span>
+<span class="line" id="L274"><a class="ln" href="#L274">274</a><span>    MvPolynomial (Fin 4) k →ₐ[k] MvPolynomial (Fin 4) k :=</span></span>
+<span class="line" id="L275"><a class="ln" href="#L275">275</a><span>  aeval fun j =&gt; if j = i then 0 else X j</span></span>
+<span class="line" id="L276"><a class="ln" href="#L276">276</a><span></span></span>
+<span class="line" id="L277"><a class="ln" href="#L277">277</a><span>private <span class="keyword">lemma</span> omit_same (i : Fin 4) :</span></span>
+<span class="line" id="L278"><a class="ln" href="#L278">278</a><span>    omitVar k i (X i) = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L279"><a class="ln" href="#L279">279</a><span>  <span class="keyword">simp</span> only [omitVar,aeval_X,if_pos rfl,if_true]</span></span>
+<span class="line" id="L280"><a class="ln" href="#L280">280</a><span></span></span>
+<span class="line" id="L281"><a class="ln" href="#L281">281</a><span>private <span class="keyword">lemma</span> omit_other {i j : Fin 4} (ne : j ≠ i) :</span></span>
+<span class="line" id="L282"><a class="ln" href="#L282">282</a><span>    omitVar k i (X j) = X j := <span class="keyword">by</span></span></span>
+<span class="line" id="L283"><a class="ln" href="#L283">283</a><span>  <span class="keyword">simp</span> only [omitVar,aeval_X,if_neg ne]</span></span>
+<span class="line" id="L284"><a class="ln" href="#L284">284</a><span></span></span>
+<span class="line" id="L285"><a class="ln" href="#L285">285</a><span>private <span class="keyword">theorem</span> linear_split (i : Fin 4) {f : MvPolynomial (Fin 4) k}</span></span>
+<span class="line" id="L286"><a class="ln" href="#L286">286</a><span>    (hf : f ∈ FourForms k 1) :</span></span>
+<span class="line" id="L287"><a class="ln" href="#L287">287</a><span>    omitVar k i f ∈ FourForms k 1 ∧ ∃ a : k, f = omitVar k i f + a • X i := <span class="keyword">by</span></span></span>
+<span class="line" id="L288"><a class="ln" href="#L288">288</a><span>  change f ∈ homogeneousSubmodule (Fin 4) k 1 at hf</span></span>
+<span class="line" id="L289"><a class="ln" href="#L289">289</a><span>  <span class="keyword">rw</span> [homogeneousSubmodule_one_eq_span_X] at hf</span></span>
+<span class="line" id="L290"><a class="ln" href="#L290">290</a><span>  refine Submodule.span_induction (p := fun f _ =&gt;</span></span>
+<span class="line" id="L291"><a class="ln" href="#L291">291</a><span>    omitVar k i f ∈ FourForms k 1 ∧ ∃ a : k, f = omitVar k i f + a • X i) ?_ ?_ ?_ ?_ hf</span></span>
+<span class="line" id="L292"><a class="ln" href="#L292">292</a><span>  · rintro _ ⟨j,rfl⟩</span></span>
+<span class="line" id="L293"><a class="ln" href="#L293">293</a><span>    by_cases h : j = i</span></span>
+<span class="line" id="L294"><a class="ln" href="#L294">294</a><span>    · subst j</span></span>
+<span class="line" id="L295"><a class="ln" href="#L295">295</a><span>      <span class="keyword">rw</span> [omit_same]</span></span>
+<span class="line" id="L296"><a class="ln" href="#L296">296</a><span>      <span class="keyword">exact</span> ⟨Submodule.zero_mem _,1,<span class="keyword">by</span> <span class="keyword">rw</span> [one_smul,zero_add]⟩</span></span>
+<span class="line" id="L297"><a class="ln" href="#L297">297</a><span>    · <span class="keyword">rw</span> [omit_other h]</span></span>
+<span class="line" id="L298"><a class="ln" href="#L298">298</a><span>      <span class="keyword">exact</span> ⟨isHomogeneous_X _ _,0,<span class="keyword">by</span> <span class="keyword">rw</span> [zero_smul,add_zero]⟩</span></span>
+<span class="line" id="L299"><a class="ln" href="#L299">299</a><span>  · <span class="keyword">rw</span> [map_zero]</span></span>
+<span class="line" id="L300"><a class="ln" href="#L300">300</a><span>    <span class="keyword">exact</span> ⟨Submodule.zero_mem _,0,<span class="keyword">by</span> <span class="keyword">rw</span> [zero_smul,add_zero]⟩</span></span>
+<span class="line" id="L301"><a class="ln" href="#L301">301</a><span>  · rintro f g _ _ ⟨ff,a,ea⟩ ⟨gg,b,eb⟩</span></span>
+<span class="line" id="L302"><a class="ln" href="#L302">302</a><span>    <span class="keyword">rw</span> [map_add]</span></span>
+<span class="line" id="L303"><a class="ln" href="#L303">303</a><span>    refine ⟨Submodule.add_mem _ ff gg,a+b,?_⟩</span></span>
+<span class="line" id="L304"><a class="ln" href="#L304">304</a><span>    <span class="keyword">rw</span> [add_smul,add_add_add_comm,← ea,← eb]</span></span>
+<span class="line" id="L305"><a class="ln" href="#L305">305</a><span>  · rintro a f _ ⟨ff,b,e⟩</span></span>
+<span class="line" id="L306"><a class="ln" href="#L306">306</a><span>    <span class="keyword">rw</span> [map_smul]</span></span>
+<span class="line" id="L307"><a class="ln" href="#L307">307</a><span>    <span class="keyword">exact</span> ⟨Submodule.smul_mem _ _ ff,a*b,<span class="keyword">by</span> <span class="keyword">rw</span> [mul_smul,← smul_add,← e]⟩</span></span>
+<span class="line" id="L308"><a class="ln" href="#L308">308</a><span></span></span>
+<span class="line" id="L309"><a class="ln" href="#L309">309</a><span>private <span class="keyword">theorem</span> quadratic_split (i : Fin 4) {f : MvPolynomial (Fin 4) k}</span></span>
+<span class="line" id="L310"><a class="ln" href="#L310">310</a><span>    (hf : f ∈ FourForms k 2) :</span></span>
+<span class="line" id="L311"><a class="ln" href="#L311">311</a><span>    omitVar k i f ∈ FourForms k 2 ∧</span></span>
+<span class="line" id="L312"><a class="ln" href="#L312">312</a><span>      ∃ g ∈ FourForms k 1, f = omitVar k i f + g * X i := <span class="keyword">by</span></span></span>
+<span class="line" id="L313"><a class="ln" href="#L313">313</a><span>  <span class="keyword">have</span> prod : FourForms k 1 * FourForms k 1 = FourForms k 2 := <span class="keyword">by</span></span></span>
+<span class="line" id="L314"><a class="ln" href="#L314">314</a><span>    <span class="keyword">rw</span> [← pow_two]</span></span>
+<span class="line" id="L315"><a class="ln" href="#L315">315</a><span>    <span class="keyword">exact</span> homogeneousSubmodule_one_pow (σ := Fin 4) k 2</span></span>
+<span class="line" id="L316"><a class="ln" href="#L316">316</a><span>  <span class="keyword">have</span> h : f ∈ FourForms k 1 * FourForms k 1 := prod.symm.le hf</span></span>
+<span class="line" id="L317"><a class="ln" href="#L317">317</a><span>  refine Submodule.mul_induction_on h ?_ ?_</span></span>
+<span class="line" id="L318"><a class="ln" href="#L318">318</a><span>  · <span class="keyword">intro</span> f hf g hg</span></span>
+<span class="line" id="L319"><a class="ln" href="#L319">319</a><span>    obtain ⟨ff,a,ea⟩ := linear_split i hf</span></span>
+<span class="line" id="L320"><a class="ln" href="#L320">320</a><span>    obtain ⟨gg,b,eb⟩ := linear_split i hg</span></span>
+<span class="line" id="L321"><a class="ln" href="#L321">321</a><span>    <span class="keyword">rw</span> [map_mul]</span></span>
+<span class="line" id="L322"><a class="ln" href="#L322">322</a><span>    refine ⟨prod.le (Submodule.mul_mem_mul ff gg),a • g + b • omitVar k i f,</span></span>
+<span class="line" id="L323"><a class="ln" href="#L323">323</a><span>      Submodule.add_mem _ (Submodule.smul_mem _ _ hg) (Submodule.smul_mem _ _ ff),?_⟩</span></span>
+<span class="line" id="L324"><a class="ln" href="#L324">324</a><span>    calc</span></span>
+<span class="line" id="L325"><a class="ln" href="#L325">325</a><span>      _ = (omitVar k i f + a • X i) * g := congrArg (· * g) ea</span></span>
+<span class="line" id="L326"><a class="ln" href="#L326">326</a><span>      _ = omitVar k i f * (omitVar k i g + b • X i) + (a • X i) * g := <span class="keyword">by</span></span></span>
+<span class="line" id="L327"><a class="ln" href="#L327">327</a><span>        <span class="keyword">rw</span> [add_mul,← eb]</span></span>
+<span class="line" id="L328"><a class="ln" href="#L328">328</a><span>      _ = _ := <span class="keyword">by</span></span></span>
+<span class="line" id="L329"><a class="ln" href="#L329">329</a><span>        <span class="keyword">rw</span> [mul_add,add_mul,add_assoc,add_comm (omitVar k i f * (b • X i)),</span></span>
+<span class="line" id="L330"><a class="ln" href="#L330">330</a><span>          mul_smul_comm,smul_mul_assoc,smul_mul_assoc,smul_mul_assoc,mul_comm (X i) g]</span></span>
+<span class="line" id="L331"><a class="ln" href="#L331">331</a><span>  · rintro f g ⟨ff,a,ha,ea⟩ ⟨gg,b,hb,eb⟩</span></span>
+<span class="line" id="L332"><a class="ln" href="#L332">332</a><span>    <span class="keyword">rw</span> [map_add]</span></span>
+<span class="line" id="L333"><a class="ln" href="#L333">333</a><span>    <span class="keyword">exact</span> ⟨Submodule.add_mem _ ff gg,a+b,Submodule.add_mem _ ha hb,</span></span>
+<span class="line" id="L334"><a class="ln" href="#L334">334</a><span>      <span class="keyword">by</span> <span class="keyword">rw</span> [add_mul,add_add_add_comm,← ea,← eb]⟩</span></span>
+<span class="line" id="L335"><a class="ln" href="#L335">335</a><span></span></span>
+<span class="line" id="L336"><a class="ln" href="#L336">336</a><span>private <span class="keyword">theorem</span> skew_variables (S : Finset (Fin 4))</span></span>
+<span class="line" id="L337"><a class="ln" href="#L337">337</a><span>    (B : Fin 4 → MvPolynomial (Fin 4) k) (deg : ∀ i, B i ∈ FourForms k 2)</span></span>
+<span class="line" id="L338"><a class="ln" href="#L338">338</a><span>    (rel : ∑ i ∈ S, B i * X i = 0) :</span></span>
+<span class="line" id="L339"><a class="ln" href="#L339">339</a><span>    ∃ C : Fin 4 → Fin 4 → MvPolynomial (Fin 4) k,</span></span>
+<span class="line" id="L340"><a class="ln" href="#L340">340</a><span>      (∀ i j, C i j ∈ FourForms k 1) ∧ (∀ i, C i i = 0) ∧</span></span>
+<span class="line" id="L341"><a class="ln" href="#L341">341</a><span>      (∀ i j, C i j = - C j i) ∧</span></span>
+<span class="line" id="L342"><a class="ln" href="#L342">342</a><span>      (∀ i ∈ S, B i = ∑ j ∈ S, C i j * X j) := <span class="keyword">by</span></span></span>
+<span class="line" id="L343"><a class="ln" href="#L343">343</a><span>  induction S using Finset.induction_on generalizing B with</span></span>
+<span class="line" id="L344"><a class="ln" href="#L344">344</a><span>  | empty =&gt;</span></span>
+<span class="line" id="L345"><a class="ln" href="#L345">345</a><span>    <span class="keyword">exact</span> ⟨fun _ _ =&gt; 0,fun _ _ =&gt; Submodule.zero_mem _,fun _ =&gt; rfl,</span></span>
+<span class="line" id="L346"><a class="ln" href="#L346">346</a><span>      fun _ _ =&gt; neg_zero.symm,<span class="keyword">by</span> <span class="keyword">simp</span>⟩</span></span>
+<span class="line" id="L347"><a class="ln" href="#L347">347</a><span>  | @insert i S hi ih =&gt;</span></span>
+<span class="line" id="L348"><a class="ln" href="#L348">348</a><span>    <span class="keyword">let</span> E := omitVar k i</span></span>
+<span class="line" id="L349"><a class="ln" href="#L349">349</a><span>    choose G hg eq using fun j =&gt; (quadratic_split i (deg j)).2</span></span>
+<span class="line" id="L350"><a class="ln" href="#L350">350</a><span>    <span class="keyword">have</span> diff (j : Fin 4) : B j = E (B j) + G j * X i := eq j</span></span>
+<span class="line" id="L351"><a class="ln" href="#L351">351</a><span>    <span class="keyword">rw</span> [Finset.sum_insert hi] at rel</span></span>
+<span class="line" id="L352"><a class="ln" href="#L352">352</a><span>    <span class="keyword">have</span> erased : ∑ j ∈ S, E (B j) * X j = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L353"><a class="ln" href="#L353">353</a><span>      <span class="keyword">have</span> q := congrArg E rel</span></span>
+<span class="line" id="L354"><a class="ln" href="#L354">354</a><span>      <span class="keyword">rw</span> [map_add,map_mul,show E (X i) = 0 from omit_same i,mul_zero,zero_add,</span></span>
+<span class="line" id="L355"><a class="ln" href="#L355">355</a><span>        map_sum,map_zero] at q</span></span>
+<span class="line" id="L356"><a class="ln" href="#L356">356</a><span>      refine Eq.trans (Finset.sum_congr rfl fun j hj =&gt; ?_) q</span></span>
+<span class="line" id="L357"><a class="ln" href="#L357">357</a><span>      <span class="keyword">have</span> h : j ≠ i := fun e =&gt; hi (e ▸ hj)</span></span>
+<span class="line" id="L358"><a class="ln" href="#L358">358</a><span>      <span class="keyword">rw</span> [map_mul,show E (X j) = X j from omit_other h]</span></span>
+<span class="line" id="L359"><a class="ln" href="#L359">359</a><span>    <span class="keyword">have</span> row : B i = ∑ j ∈ S, -G j * X j := <span class="keyword">by</span></span></span>
+<span class="line" id="L360"><a class="ln" href="#L360">360</a><span>      <span class="keyword">apply</span> mul_right_cancel₀ (X_ne_zero i)</span></span>
+<span class="line" id="L361"><a class="ln" href="#L361">361</a><span>      <span class="keyword">rw</span> [Finset.sum_mul,eq_neg_of_add_eq_zero_left rel]</span></span>
+<span class="line" id="L362"><a class="ln" href="#L362">362</a><span>      calc</span></span>
+<span class="line" id="L363"><a class="ln" href="#L363">363</a><span>        _ = (∑ j ∈ S, E (B j) * X j) - ∑ j ∈ S, B j * X j := <span class="keyword">by</span> <span class="keyword">rw</span> [erased,zero_sub]</span></span>
+<span class="line" id="L364"><a class="ln" href="#L364">364</a><span>        _ = _ := <span class="keyword">by</span></span></span>
+<span class="line" id="L365"><a class="ln" href="#L365">365</a><span>          <span class="keyword">rw</span> [← Finset.sum_sub_distrib]</span></span>
+<span class="line" id="L366"><a class="ln" href="#L366">366</a><span>          <span class="keyword">apply</span> Finset.sum_congr rfl</span></span>
+<span class="line" id="L367"><a class="ln" href="#L367">367</a><span>          <span class="keyword">intro</span> j _</span></span>
+<span class="line" id="L368"><a class="ln" href="#L368">368</a><span>          <span class="keyword">have</span> aux (a b c d : MvPolynomial (Fin 4) k) (e : a = b+c*X i) :</span></span>
+<span class="line" id="L369"><a class="ln" href="#L369">369</a><span>              b*d-a*d = -c*d*X i := <span class="keyword">by</span> <span class="keyword">rw</span> [e]; ring</span></span>
+<span class="line" id="L370"><a class="ln" href="#L370">370</a><span>          <span class="keyword">exact</span> aux _ _ _ _ (diff j)</span></span>
+<span class="line" id="L371"><a class="ln" href="#L371">371</a><span>    obtain ⟨C,lin,zero,skew,rows⟩ := ih (fun j =&gt; E (B j))</span></span>
+<span class="line" id="L372"><a class="ln" href="#L372">372</a><span>      (fun j =&gt; (quadratic_split i (deg j)).1) erased</span></span>
+<span class="line" id="L373"><a class="ln" href="#L373">373</a><span>    <span class="keyword">let</span> D (j l : Fin 4) := if j = i then (if l = i then 0 else -G l)</span></span>
+<span class="line" id="L374"><a class="ln" href="#L374">374</a><span>      else if l = i then G j else C j l</span></span>
+<span class="line" id="L375"><a class="ln" href="#L375">375</a><span>    refine ⟨D,?_,?_,?_,?_⟩</span></span>
+<span class="line" id="L376"><a class="ln" href="#L376">376</a><span>    · <span class="keyword">intro</span> j l</span></span>
+<span class="line" id="L377"><a class="ln" href="#L377">377</a><span>      by_cases a : j = i &lt;;&gt; by_cases b : l = i &lt;;&gt;</span></span>
+<span class="line" id="L378"><a class="ln" href="#L378">378</a><span>        <span class="keyword">simp</span> only [D,a,b,if_pos,if_neg] &lt;;&gt;</span></span>
+<span class="line" id="L379"><a class="ln" href="#L379">379</a><span>        first | <span class="keyword">exact</span> Submodule.zero_mem _ | <span class="keyword">exact</span> Submodule.neg_mem _ (hg _)</span></span>
+<span class="line" id="L380"><a class="ln" href="#L380">380</a><span>              | <span class="keyword">exact</span> hg _ | <span class="keyword">exact</span> lin _ _</span></span>
+<span class="line" id="L381"><a class="ln" href="#L381">381</a><span>    · <span class="keyword">intro</span> j</span></span>
+<span class="line" id="L382"><a class="ln" href="#L382">382</a><span>      by_cases a : j = i &lt;;&gt; <span class="keyword">simp</span> [D,a,zero]</span></span>
+<span class="line" id="L383"><a class="ln" href="#L383">383</a><span>    · <span class="keyword">intro</span> j l</span></span>
+<span class="line" id="L384"><a class="ln" href="#L384">384</a><span>      by_cases a : j = i &lt;;&gt; by_cases b : l = i &lt;;&gt; <span class="keyword">simp</span> [D,a,b,skew j l]</span></span>
+<span class="line" id="L385"><a class="ln" href="#L385">385</a><span>    · <span class="keyword">intro</span> j hj</span></span>
+<span class="line" id="L386"><a class="ln" href="#L386">386</a><span>      <span class="keyword">rw</span> [Finset.sum_insert hi]</span></span>
+<span class="line" id="L387"><a class="ln" href="#L387">387</a><span>      rcases Finset.mem_insert.mp hj with he | hj</span></span>
+<span class="line" id="L388"><a class="ln" href="#L388">388</a><span>      · subst j</span></span>
+<span class="line" id="L389"><a class="ln" href="#L389">389</a><span>        <span class="keyword">rw</span> [show D i i = 0 <span class="keyword">by</span> <span class="keyword">simp</span> [D],zero_mul,zero_add,row]</span></span>
+<span class="line" id="L390"><a class="ln" href="#L390">390</a><span>        <span class="keyword">exact</span> Finset.sum_congr rfl fun l hl =&gt; <span class="keyword">by</span></span></span>
+<span class="line" id="L391"><a class="ln" href="#L391">391</a><span>          <span class="keyword">have</span> h : l ≠ i := fun e =&gt; hi (e ▸ hl)</span></span>
+<span class="line" id="L392"><a class="ln" href="#L392">392</a><span>          <span class="keyword">simp</span> [D,h]</span></span>
+<span class="line" id="L393"><a class="ln" href="#L393">393</a><span>      · <span class="keyword">have</span> h : j ≠ i := fun e =&gt; hi (e ▸ hj)</span></span>
+<span class="line" id="L394"><a class="ln" href="#L394">394</a><span>        <span class="keyword">rw</span> [diff j,show E (B j) = _ from rows j hj,add_comm,show D j i = G j <span class="keyword">by</span> <span class="keyword">simp</span> [D,h]]</span></span>
+<span class="line" id="L395"><a class="ln" href="#L395">395</a><span>        congr 1</span></span>
+<span class="line" id="L396"><a class="ln" href="#L396">396</a><span>        <span class="keyword">exact</span> Finset.sum_congr rfl fun l hl =&gt; <span class="keyword">by</span></span></span>
+<span class="line" id="L397"><a class="ln" href="#L397">397</a><span>          <span class="keyword">have</span> a : l ≠ i := fun e =&gt; hi (e ▸ hl)</span></span>
+<span class="line" id="L398"><a class="ln" href="#L398">398</a><span>          <span class="keyword">simp</span> [D,h,a]</span></span>
+<span class="line" id="L399"><a class="ln" href="#L399">399</a><span></span></span>
+<span class="line" id="L400"><a class="ln" href="#L400">400</a><span><span class="keyword">end</span> Koszul</span></span>
+<span class="line" id="L401"><a class="ln" href="#L401">401</a><span></span></span>
+<span class="line" id="L402"><a class="ln" href="#L402">402</a><span><span class="keyword">theorem</span> skew_correction {U : Submodule k R} {z : Fin 4 → R}</span></span>
+<span class="line" id="L403"><a class="ln" href="#L403">403</a><span>    (gen : Submodule.span k (Set.range z) = U) (free : NoRelation k z 3)</span></span>
+<span class="line" id="L404"><a class="ln" href="#L404">404</a><span>    (S : Finset (Fin 4)) (B : Fin 4 → R) (mem : ∀ i, B i ∈ U*U)</span></span>
+<span class="line" id="L405"><a class="ln" href="#L405">405</a><span>    (rel : ∑ i ∈ S, B i * z i = 0) :</span></span>
+<span class="line" id="L406"><a class="ln" href="#L406">406</a><span>    ∃ C : Fin 4 → Fin 4 → R, (∀ i j, C i j ∈ U) ∧ (∀ i, C i i = 0) ∧</span></span>
+<span class="line" id="L407"><a class="ln" href="#L407">407</a><span>      (∀ i j, C i j = - C j i) ∧ ∀ i ∈ S, B i = ∑ j ∈ S, C i j * z j := <span class="keyword">by</span></span></span>
+<span class="line" id="L408"><a class="ln" href="#L408">408</a><span>  <span class="keyword">have</span> lift (i : Fin 4) : ∃ F ∈ FourForms k 2, aeval z F = B i := <span class="keyword">by</span></span></span>
+<span class="line" id="L409"><a class="ln" href="#L409">409</a><span>    change B i ∈ (homogeneousSubmodule (Fin 4) k 2).map (aeval z).toLinearMap</span></span>
+<span class="line" id="L410"><a class="ln" href="#L410">410</a><span>    <span class="keyword">rw</span> [eval_power,gen,pow_two]</span></span>
+<span class="line" id="L411"><a class="ln" href="#L411">411</a><span>    <span class="keyword">exact</span> mem i</span></span>
+<span class="line" id="L412"><a class="ln" href="#L412">412</a><span>  choose F hf eq using lift</span></span>
+<span class="line" id="L413"><a class="ln" href="#L413">413</a><span>  <span class="keyword">have</span> vanish : (∑ i ∈ S, F i * X i) = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L414"><a class="ln" href="#L414">414</a><span>    <span class="keyword">have</span> h : (∑ i ∈ S, F i * X i) ∈ FourForms k 3 :=</span></span>
+<span class="line" id="L415"><a class="ln" href="#L415">415</a><span>      Submodule.sum_mem _ fun i _ =&gt;</span></span>
+<span class="line" id="L416"><a class="ln" href="#L416">416</a><span>        (show (F i).IsHomogeneous 2 from hf i).mul (isHomogeneous_X k i)</span></span>
+<span class="line" id="L417"><a class="ln" href="#L417">417</a><span>    refine free ⟨_,h⟩ ?_</span></span>
+<span class="line" id="L418"><a class="ln" href="#L418">418</a><span>    change aeval z (∑ i ∈ S, F i * X i) = 0</span></span>
+<span class="line" id="L419"><a class="ln" href="#L419">419</a><span>    simpa only [map_sum,map_mul,aeval_X,eq] using</span></span>
+<span class="line" id="L420"><a class="ln" href="#L420">420</a><span>      (show (∑ i ∈ S, B i * z i) = 0 from rel)</span></span>
+<span class="line" id="L421"><a class="ln" href="#L421">421</a><span>  obtain ⟨C,lin,diag,skew,rows⟩ := Koszul.skew_variables S F hf vanish</span></span>
+<span class="line" id="L422"><a class="ln" href="#L422">422</a><span>  refine ⟨fun i j =&gt; aeval z (C i j),?_,?_,?_,?_⟩</span></span>
+<span class="line" id="L423"><a class="ln" href="#L423">423</a><span>  · <span class="keyword">intro</span> i j</span></span>
+<span class="line" id="L424"><a class="ln" href="#L424">424</a><span>    <span class="keyword">have</span> h : aeval z (C i j) ∈</span></span>
+<span class="line" id="L425"><a class="ln" href="#L425">425</a><span>        (homogeneousSubmodule (Fin 4) k 1).map (aeval z).toLinearMap := ⟨_,lin i j,rfl⟩</span></span>
+<span class="line" id="L426"><a class="ln" href="#L426">426</a><span>    rwa [eval_power,gen,pow_one] at h</span></span>
+<span class="line" id="L427"><a class="ln" href="#L427">427</a><span>  · <span class="keyword">intro</span> i</span></span>
+<span class="line" id="L428"><a class="ln" href="#L428">428</a><span>    change aeval z (C i i) = 0</span></span>
+<span class="line" id="L429"><a class="ln" href="#L429">429</a><span>    <span class="keyword">rw</span> [diag i,map_zero]</span></span>
+<span class="line" id="L430"><a class="ln" href="#L430">430</a><span>  · <span class="keyword">intro</span> i j</span></span>
+<span class="line" id="L431"><a class="ln" href="#L431">431</a><span>    change aeval z (C i j) = -aeval z (C j i)</span></span>
+<span class="line" id="L432"><a class="ln" href="#L432">432</a><span>    <span class="keyword">rw</span> [skew i j,map_neg]</span></span>
+<span class="line" id="L433"><a class="ln" href="#L433">433</a><span>  · <span class="keyword">intro</span> i hi</span></span>
+<span class="line" id="L434"><a class="ln" href="#L434">434</a><span>    <span class="keyword">rw</span> [← eq i,rows i hi,map_sum]</span></span>
+<span class="line" id="L435"><a class="ln" href="#L435">435</a><span>    <span class="keyword">exact</span> Finset.sum_congr rfl fun j _ =&gt; <span class="keyword">by</span> <span class="keyword">rw</span> [map_mul,aeval_X]</span></span>
+<span class="line" id="L436"><a class="ln" href="#L436">436</a><span></span></span>
+<span class="line" id="L437"><a class="ln" href="#L437">437</a><span><span class="keyword">theorem</span> pair_independent {z : Fin 4 → R} (ind : LinearIndependent k z)</span></span>
+<span class="line" id="L438"><a class="ln" href="#L438">438</a><span>    {i j : Fin 4} (ne : i ≠ j) : z i ∉ Submodule.span k {z j} := <span class="keyword">by</span></span></span>
+<span class="line" id="L439"><a class="ln" href="#L439">439</a><span>  simpa only [Set.image_singleton] using</span></span>
+<span class="line" id="L440"><a class="ln" href="#L440">440</a><span>    ind.notMem_span_image (show i ∉ ({j} : Set (Fin 4)) from ne)</span></span>
+<span class="line" id="L441"><a class="ln" href="#L441">441</a><span></span></span>
+<span class="line" id="L442"><a class="ln" href="#L442">442</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L443"><a class="ln" href="#L443">443</a><span><span class="keyword">end</span> FanoThreefolds.PanelE.GenusTwelveRecognition</span></span></code></pre></main></body></html>

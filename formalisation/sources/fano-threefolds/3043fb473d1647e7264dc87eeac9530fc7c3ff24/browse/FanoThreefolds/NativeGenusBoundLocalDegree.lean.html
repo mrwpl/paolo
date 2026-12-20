@@ -1,0 +1,155 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FanoThreefolds/NativeGenusBoundLocalDegree.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/FanoThreefolds/NativeGenusBoundLocalDegree.lean">Raw source</a></p><h1>FanoThreefolds/NativeGenusBoundLocalDegree.lean</h1><p class="checkpoint">Accepted checkpoint 3043fb473d1647e7264dc87eeac9530fc7c3ff24</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> FanoThreefolds.NativeGenusBoundMapFamily</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span></span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span>/-! Degree comparison in a family near a chosen parameter.</span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span>We use the fibre Euler characteristic calculation for a product from RationalCurveCharP. -/</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span></span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span><span class="keyword">open</span> CategoryTheory AlgebraicGeometry Limits MMP.Threefold.Resolution</span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span><span class="keyword">open</span> MMP MMP.Mori</span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span></span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span>universe u</span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span></span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelE.GenusBound.Movable</span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span></span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span><span class="keyword">open</span> AlgebraicGeometry.ProperFlatFibreEulerCharacteristic</span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span></span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span>private <span class="keyword">theorem</span> isFlatOver_of_isInvertibleModule {X S : Scheme.{u}} (π : X ⟶ S) [Flat π]</span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span>    (F : X.Modules) [Stacks.Ample.IsInvertibleModule X F] :</span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span>    IsFlatOver π.toLRSHom.toShHom F := <span class="keyword">by</span></span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span>  <span class="keyword">have</span> h0 : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 F :=</span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span>    (Stacks.InvertiblePullback.stacksIsInvertible_iff_algebraicGeometryIsInvertible</span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span>      X.presheaf _ _).mp ‹_›</span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span>  <span class="keyword">have</span> : F.IsQuasicoherent := Stacks.AmpleGlobalGeneration.isQuasicoherent_of_isInvertibleModule F</span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span>  <span class="keyword">have</span> hflf : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree.{u, u, u} F :=</span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span>    (Stacks.FiniteLocallyFree.isFiniteLocallyFree_iff_algebraicGeometry F).mp</span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span>      (@Stacks.Divisors.isFiniteLocallyFree_of_isInvertible _ F h0)</span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span>  obtain ⟨-, hfree⟩ :=</span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span>    ((Stacks.FiniteLocallyFree.ModuleTFAE.finiteLocallyFree_tfae F).out 4 2).mp hflf</span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span>  <span class="keyword">intro</span> x</span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span>  letI := (π.stalkMap x).hom.toAlgebra</span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span>  <span class="keyword">have</span> : Module.Flat (S.presheaf.stalk (π x)) (X.presheaf.stalk x) := Flat.stalkMap π x</span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span>  <span class="keyword">have</span> := hfree x</span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span>  letI : Module (S.presheaf.stalk (π x)) (F.presheaf.stalk x) :=</span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span>    Module.compHom _ (π.stalkMap x).hom</span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span>  <span class="keyword">have</span> : IsScalarTower (S.presheaf.stalk (π x)) (X.presheaf.stalk x) (F.presheaf.stalk x) :=</span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span>    IsScalarTower.of_algebraMap_smul fun _ _ =&gt; rfl</span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span>  <span class="keyword">have</span> : Module.Flat (X.presheaf.stalk x) (F.presheaf.stalk x) := Module.Flat.of_free</span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>  <span class="keyword">exact</span> Module.Flat.trans (S.presheaf.stalk (π x)) (X.presheaf.stalk x) (F.presheaf.stalk x)</span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span></span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span><span class="keyword">variable</span> {k : Type u} [Field k]</span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span></span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>/<span class="comment">-- The Euler characteristic of an invertible module on `C ×ₖ W`, restricted to the slice</span></span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>`C × {t}` of a `k`-point `t` of `W`, is the fibre Euler characteristic at `t`. -/</span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span>private <span class="keyword">theorem</span> eulerSum_pullback_lift_eq {C W : Scheme.{u}} (sC : C ⟶ Spec (.of k))</span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span>    [IsProper sC] [Flat sC] [LocallyOfFinitePresentation sC] (sW : W ⟶ Spec (.of k))</span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span>    (F : (pullback sC sW).Modules) [Stacks.Ample.IsInvertibleModule _ F]</span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span>    (t : Spec (.of k) ⟶ W) (ht : t ≫ sW = 𝟙 _) (pt : Spec (.of k)) :</span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span>    eulerSum k sC ((Scheme.Modules.pullback</span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span>        (pullback.lift (𝟙 C) (sC ≫ t) (<span class="keyword">by</span> <span class="keyword">simp</span> [ht]))).obj F) =</span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span>      fibreEulerCharacteristic (pullback.snd sC sW) F (t pt) := <span class="keyword">by</span></span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span>  <span class="keyword">have</span> hfp : FinitePresentation (pullback.snd sC sW) :=</span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span>    ⟨inferInstance, inferInstanceAs (QuasiCompact (pullback.snd sC sW)),</span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span>      @IsSeparated.instQuasiSeparated _ _ _ IsProper.toIsSeparated⟩</span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span>  <span class="keyword">have</span> hF : F.IsFinitePresentation :=</span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span>    @Stacks.Divisors.isFinitePresentation_of_isInvertible _ F</span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span>      ((Stacks.InvertiblePullback.stacksIsInvertible_iff_algebraicGeometryIsInvertible</span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span>        _ _ _).mp ‹_›)</span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span>  <span class="keyword">have</span> hflat := isFlatOver_of_isInvertibleModule (pullback.snd sC sW) F</span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span>  <span class="keyword">have</span> hsq : IsPullback (pullback.lift (𝟙 C) (sC ≫ t) (<span class="keyword">by</span> <span class="keyword">simp</span> [ht])) sC</span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span>      (pullback.snd sC sW) t := <span class="keyword">by</span></span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span>    <span class="keyword">have</span> hR : IsPullback (pullback.fst sC sW) (pullback.snd sC sW) sC sW :=</span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span>      IsPullback.of_hasPullback sC sW</span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span>    <span class="keyword">have</span> hO : IsPullback (pullback.lift (𝟙 C) (sC ≫ t) (<span class="keyword">by</span> <span class="keyword">simp</span> [ht]) ≫ pullback.fst sC sW) sC</span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span>        sC (t ≫ sW) := <span class="keyword">by</span></span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span>      <span class="keyword">rw</span> [pullback.lift_fst, ht]</span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span>      <span class="keyword">exact</span> IsPullback.of_horiz_isIso ⟨<span class="keyword">by</span> <span class="keyword">simp</span>⟩</span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span>    <span class="keyword">exact</span> IsPullback.of_right hO (pullback.lift_snd _ _ _) hR</span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span>  <span class="keyword">have</span> h := chiDerivedFibre_eq_eulerSum (pullback.snd sC sW) hfp F hF hflat k t _ sC hsq pt</span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span>  <span class="keyword">rw</span> [← h, fibreEulerCharacteristic_eq_chiDerivedFibre _ hfp F hF hflat]</span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span></span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span>/<span class="comment">-- The parameter scheme need not be reduced or connected. -/</span></span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span><span class="keyword">theorem</span> degree_near {C W V : Scheme.{u}}</span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span>    (sC : C ⟶ Spec (.of k)) [IsProper sC] [Flat sC] [LocallyOfFinitePresentation sC]</span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span>    (hC : topologicalKrullDim C ≤ 1) (sW : W ⟶ Spec (.of k))</span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span>    (Φ : pullback sC sW ⟶ V) (H : V.Modules) [Stacks.Ample.IsInvertibleModule V H]</span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span>    (t : Spec (.of k) ⟶ W) (ht : t ≫ sW = 𝟙 _) :</span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span>    ∃ O : W.Opens, t default ∈ O ∧</span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span>      ∀ (t&#x27; : Spec (.of k) ⟶ W) (ht&#x27; : t&#x27; ≫ sW = 𝟙 _), t&#x27; default ∈ O →</span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span>        invertibleCurveDegree k sC hC ((Scheme.Modules.pullback (member Φ t&#x27; ht&#x27;)).obj H) =</span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span>          invertibleCurveDegree k sC hC ((Scheme.Modules.pullback (member Φ t ht)).obj H) := <span class="keyword">by</span></span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span>  <span class="keyword">let</span> pt : Spec (.of k) := default</span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span>  <span class="keyword">have</span> hfp : FinitePresentation (pullback.snd sC sW) :=</span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span>    ⟨inferInstance, inferInstanceAs (QuasiCompact (pullback.snd sC sW)),</span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span>      @IsSeparated.instQuasiSeparated _ _ _ IsProper.toIsSeparated⟩</span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span>  <span class="keyword">have</span> hlc (F : (pullback sC sW).Modules) [Stacks.Ample.IsInvertibleModule _ F] :</span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span>      IsLocallyConstant (fibreEulerCharacteristic (pullback.snd sC sW) F) :=</span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span>    isLocallyConstant_fibreEulerCharacteristic _ hfp F</span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span>      (@Stacks.Divisors.isFinitePresentation_of_isInvertible _ F</span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span>        ((Stacks.InvertiblePullback.stacksIsInvertible_iff_algebraicGeometryIsInvertible</span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span>          _ _ _).mp ‹_›))</span></span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a><span>      (isFlatOver_of_isInvertibleModule _ F)</span></span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a><span>  <span class="keyword">have</span> key : ∀ (s : Spec (.of k) ⟶ W) (hs : s ≫ sW = 𝟙 _),</span></span>
+<span class="line" id="L91"><a class="ln" href="#L91">91</a><span>      invertibleCurveDegree k sC hC ((Scheme.Modules.pullback (member Φ s hs)).obj H) =</span></span>
+<span class="line" id="L92"><a class="ln" href="#L92">92</a><span>        fibreEulerCharacteristic (pullback.snd sC sW) ((Scheme.Modules.pullback Φ).obj H) (s pt) -</span></span>
+<span class="line" id="L93"><a class="ln" href="#L93">93</a><span>          fibreEulerCharacteristic (pullback.snd sC sW)</span></span>
+<span class="line" id="L94"><a class="ln" href="#L94">94</a><span>            (SheafOfModules.unit (pullback sC sW).ringCatSheaf) (s pt) := <span class="keyword">by</span></span></span>
+<span class="line" id="L95"><a class="ln" href="#L95">95</a><span>    <span class="keyword">intro</span> s hs</span></span>
+<span class="line" id="L96"><a class="ln" href="#L96">96</a><span>    haveI hu : Stacks.Ample.IsInvertibleModule _</span></span>
+<span class="line" id="L97"><a class="ln" href="#L97">97</a><span>        (SheafOfModules.unit (pullback sC sW).ringCatSheaf) := inferInstance</span></span>
+<span class="line" id="L98"><a class="ln" href="#L98">98</a><span>    <span class="keyword">have</span> e1 := eulerSum_pullback_lift_eq sC sW ((Scheme.Modules.pullback Φ).obj H) s hs pt</span></span>
+<span class="line" id="L99"><a class="ln" href="#L99">99</a><span>    <span class="keyword">have</span> e2 := eulerSum_pullback_lift_eq sC sW</span></span>
+<span class="line" id="L100"><a class="ln" href="#L100">100</a><span>      (SheafOfModules.unit (pullback sC sW).ringCatSheaf) s hs pt</span></span>
+<span class="line" id="L101"><a class="ln" href="#L101">101</a><span>    <span class="keyword">rw</span> [← e1, ← e2]</span></span>
+<span class="line" id="L102"><a class="ln" href="#L102">102</a><span>    <span class="keyword">have</span> c1 := eulerSum_congr k sC ((Scheme.Modules.pullbackComp</span></span>
+<span class="line" id="L103"><a class="ln" href="#L103">103</a><span>      (pullback.lift (𝟙 C) (sC ≫ s) (<span class="keyword">by</span> <span class="keyword">simp</span> [hs])) Φ).app H)</span></span>
+<span class="line" id="L104"><a class="ln" href="#L104">104</a><span>    <span class="keyword">have</span> c2 := eulerSum_congr k sC (Scheme.Modules.pullbackUnitIso</span></span>
+<span class="line" id="L105"><a class="ln" href="#L105">105</a><span>      (pullback.lift (f := sC) (g := sW) (𝟙 C) (sC ≫ s) (<span class="keyword">by</span> <span class="keyword">simp</span> [hs])))</span></span>
+<span class="line" id="L106"><a class="ln" href="#L106">106</a><span>    refine Eq.trans ?_ (congrArg₂ (· - ·) c1.symm c2.symm)</span></span>
+<span class="line" id="L107"><a class="ln" href="#L107">107</a><span>    rfl</span></span>
+<span class="line" id="L108"><a class="ln" href="#L108">108</a><span>  haveI : Stacks.Ample.IsInvertibleModule _ (SheafOfModules.unit (pullback sC sW).ringCatSheaf) :=</span></span>
+<span class="line" id="L109"><a class="ln" href="#L109">109</a><span>    inferInstance</span></span>
+<span class="line" id="L110"><a class="ln" href="#L110">110</a><span>  <span class="keyword">let</span> A := fibreEulerCharacteristic (pullback.snd sC sW) ((Scheme.Modules.pullback Φ).obj H)</span></span>
+<span class="line" id="L111"><a class="ln" href="#L111">111</a><span>  <span class="keyword">let</span> B := fibreEulerCharacteristic (pullback.snd sC sW)</span></span>
+<span class="line" id="L112"><a class="ln" href="#L112">112</a><span>    (SheafOfModules.unit (pullback sC sW).ringCatSheaf)</span></span>
+<span class="line" id="L113"><a class="ln" href="#L113">113</a><span>  <span class="keyword">have</span> hA : IsLocallyConstant A := hlc ((Scheme.Modules.pullback Φ).obj H)</span></span>
+<span class="line" id="L114"><a class="ln" href="#L114">114</a><span>  <span class="keyword">have</span> hB : IsLocallyConstant B := hlc (SheafOfModules.unit (pullback sC sW).ringCatSheaf)</span></span>
+<span class="line" id="L115"><a class="ln" href="#L115">115</a><span>  refine ⟨⟨{x | A x = A (t pt)} ∩ {x | B x = B (t pt)},</span></span>
+<span class="line" id="L116"><a class="ln" href="#L116">116</a><span>    (hA.isOpen_fiber _).inter (hB.isOpen_fiber _)⟩, ⟨rfl, rfl⟩, ?_⟩</span></span>
+<span class="line" id="L117"><a class="ln" href="#L117">117</a><span>  <span class="keyword">intro</span> t&#x27; ht&#x27; ho</span></span>
+<span class="line" id="L118"><a class="ln" href="#L118">118</a><span>  change A (t&#x27; pt) = A (t pt) ∧ B (t&#x27; pt) = B (t pt) at ho</span></span>
+<span class="line" id="L119"><a class="ln" href="#L119">119</a><span>  <span class="keyword">rw</span> [key t&#x27; ht&#x27;, key t ht]</span></span>
+<span class="line" id="L120"><a class="ln" href="#L120">120</a><span>  <span class="keyword">exact</span> congrArg₂ (· - ·) ho.1 ho.2</span></span>
+<span class="line" id="L121"><a class="ln" href="#L121">121</a><span></span></span>
+<span class="line" id="L122"><a class="ln" href="#L122">122</a><span>/<span class="comment">-- Simultaneously fixing degree and the central map imposes no smoothness or</span></span></span>
+<span class="line" id="L123"><a class="ln" href="#L123">123</a><span>irreducibility condition on its space of deformations. -/</span></span>
+<span class="line" id="L124"><a class="ln" href="#L124">124</a><span><span class="keyword">theorem</span> family_fixed_degree [IsAlgClosed k] {C U : Scheme.{u}} (sC : C ⟶ Spec (.of k))</span></span>
+<span class="line" id="L125"><a class="ln" href="#L125">125</a><span>    [AlgebraicGeometry.IsProjectiveVariety k sC] [AlgebraicGeometry.IsCurve k sC] [Smooth sC]</span></span>
+<span class="line" id="L126"><a class="ln" href="#L126">126</a><span>    (sU : U ⟶ Spec (.of k)) [AlgebraicGeometry.IsQuasiProjectiveVariety k sU]</span></span>
+<span class="line" id="L127"><a class="ln" href="#L127">127</a><span>    [SmoothOfRelativeDimension 3 sU] (f : C ⟶ U) (hf : f ≫ sU = sC)</span></span>
+<span class="line" id="L128"><a class="ln" href="#L128">128</a><span>    (gen : genus sC = 0)</span></span>
+<span class="line" id="L129"><a class="ln" href="#L129">129</a><span>    (negative : letI := Stacks.Discriminant.isInvertible_relativeDifferentialForms sU 3;</span></span>
+<span class="line" id="L130"><a class="ln" href="#L130">130</a><span>                invertibleCurveDegree k sC (AlgebraicGeometry.IsCurve.topologicalKrullDim_eq_one</span></span>
+<span class="line" id="L131"><a class="ln" href="#L131">131</a><span>                  (f := sC)).le ((Scheme.Modules.pullback f).obj</span></span>
+<span class="line" id="L132"><a class="ln" href="#L132">132</a><span>                    (Scheme.Hom.relativeDifferentialForms sU 3)) &lt; 0)</span></span>
+<span class="line" id="L133"><a class="ln" href="#L133">133</a><span>    (H : U.Modules) [Stacks.Ample.IsInvertibleModule U H] :</span></span>
+<span class="line" id="L134"><a class="ln" href="#L134">134</a><span>    ∃ (M : Scheme.{u}) (sM : M ⟶ Spec (.of k)) (m : Spec (.of k) ⟶ M)</span></span>
+<span class="line" id="L135"><a class="ln" href="#L135">135</a><span>      (F : pullback sC sM ⟶ U) (hm : m ≫ sM = 𝟙 _) (O : M.Opens),</span></span>
+<span class="line" id="L136"><a class="ln" href="#L136">136</a><span>      LocallyOfFiniteType sM ∧ QuasiCompact sM ∧</span></span>
+<span class="line" id="L137"><a class="ln" href="#L137">137</a><span>      F ≫ sU = pullback.fst sC sM ≫ sC ∧ member F m hm = f ∧</span></span>
+<span class="line" id="L138"><a class="ln" href="#L138">138</a><span>      (∀ (t : Spec (.of k) ⟶ M) (ht : t ≫ sM = 𝟙 _), member F t ht = f → t = m) ∧</span></span>
+<span class="line" id="L139"><a class="ln" href="#L139">139</a><span>      (4 : WithBot ℕ∞) ≤ ringKrullDim (M.presheaf.stalk (m.base default)) ∧</span></span>
+<span class="line" id="L140"><a class="ln" href="#L140">140</a><span>      m default ∈ O ∧</span></span>
+<span class="line" id="L141"><a class="ln" href="#L141">141</a><span>      ∀ (t : Spec (.of k) ⟶ M) (ht : t ≫ sM = 𝟙 _), t default ∈ O →</span></span>
+<span class="line" id="L142"><a class="ln" href="#L142">142</a><span>        invertibleCurveDegree k sC (AlgebraicGeometry.IsCurve.topologicalKrullDim_eq_one</span></span>
+<span class="line" id="L143"><a class="ln" href="#L143">143</a><span>          (f := sC)).le ((Scheme.Modules.pullback (member F t ht)).obj H) =</span></span>
+<span class="line" id="L144"><a class="ln" href="#L144">144</a><span>        invertibleCurveDegree k sC (AlgebraicGeometry.IsCurve.topologicalKrullDim_eq_one</span></span>
+<span class="line" id="L145"><a class="ln" href="#L145">145</a><span>          (f := sC)).le ((Scheme.Modules.pullback f).obj H) := <span class="keyword">by</span></span></span>
+<span class="line" id="L146"><a class="ln" href="#L146">146</a><span>  obtain ⟨M,sM,m,F,hm,lft,qc,overk,fm,hinj,d⟩ := family_dimension sC sU f hf gen negative</span></span>
+<span class="line" id="L147"><a class="ln" href="#L147">147</a><span>  obtain ⟨O,mo,degrees⟩ := degree_near sC</span></span>
+<span class="line" id="L148"><a class="ln" href="#L148">148</a><span>    (AlgebraicGeometry.IsCurve.topologicalKrullDim_eq_one (f := sC)).le sM F H m hm</span></span>
+<span class="line" id="L149"><a class="ln" href="#L149">149</a><span>  refine ⟨M,sM,m,F,hm,O,lft,qc,overk,fm,hinj,d,mo,?_⟩</span></span>
+<span class="line" id="L150"><a class="ln" href="#L150">150</a><span>  <span class="keyword">intro</span> t ht toO</span></span>
+<span class="line" id="L151"><a class="ln" href="#L151">151</a><span>  <span class="keyword">have</span> eq := degrees t ht toO</span></span>
+<span class="line" id="L152"><a class="ln" href="#L152">152</a><span>  <span class="keyword">rw</span> [fm] at eq</span></span>
+<span class="line" id="L153"><a class="ln" href="#L153">153</a><span>  <span class="keyword">exact</span> eq</span></span>
+<span class="line" id="L154"><a class="ln" href="#L154">154</a><span></span></span>
+<span class="line" id="L155"><a class="ln" href="#L155">155</a><span><span class="keyword">end</span> FanoThreefolds.PanelE.GenusBound.Movable</span></span></code></pre></main></body></html>

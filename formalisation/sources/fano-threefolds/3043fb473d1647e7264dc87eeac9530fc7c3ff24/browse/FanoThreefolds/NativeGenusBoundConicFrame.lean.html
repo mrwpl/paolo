@@ -1,0 +1,119 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FanoThreefolds/NativeGenusBoundConicFrame.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/FanoThreefolds/NativeGenusBoundConicFrame.lean">Raw source</a></p><h1>FanoThreefolds/NativeGenusBoundConicFrame.lean</h1><p class="checkpoint">Accepted checkpoint 3043fb473d1647e7264dc87eeac9530fc7c3ff24</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> FanoThreefolds.NativeGenusBoundPlanePolar</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span></span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span>/-! Choose a tangent and a transverse vector in the plane of an</span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span>integral marked conic, and recover a transcendental pencil parameter. -/</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span></span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span><span class="keyword">open</span> MvPolynomial</span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span><span class="keyword">open</span> Stacks.AlgebraicGeometry.ProjPolyChart (polyGrading)</span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span></span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span>universe u</span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelE.GenusBound.Conic</span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span><span class="keyword">open</span> Projection</span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span></span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span><span class="keyword">variable</span> {k R : Type u} [Field k] [CommRing R] [Algebra k R] [IsDomain R]</span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span>  {n : ℕ}</span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span></span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span>/<span class="comment">-- The quadric on the affine plane has the form</span></span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span>`D s + Q r² + B r s + C s²` with `D Q ≠ 0`. -/</span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span><span class="keyword">structure</span> Adapted (a i j : Fin (n+1)) (x b c : Fin (n+1) → k)</span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span>    (δ : Fin (n+1) → R) (r s : R) (F : polyGrading k n 2) : Prop <span class="keyword">where</span></span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span>  atMark : b a = 0 ∧ c a = 0</span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span>  first : b i = 1 ∧ c i = 0</span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span>  second : c j = 1</span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span>  tangent : directional x b F.val = 0</span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span>  transverse : directional x c F.val ≠ 0</span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span>  tangentSquare : aeval b F.val ≠ 0</span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span>  firstNe : r ≠ 0</span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span>  notScalar : ∀ t : k, t • r ≠ s</span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span>  coordinates : ∀ l, r * algebraMap k R (b l) + s * algebraMap k R (c l) = δ l</span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span>  relation : s * algebraMap k R (directional x c F.val) +</span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span>    (r^2 * algebraMap k R (aeval b F.val) +</span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span>    r*s * algebraMap k R (directional b c F.val) +</span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span>    s^2 * algebraMap k R (aeval c F.val)) = 0</span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span></span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span>private <span class="keyword">theorem</span> swap_free {r s : R} (hr : r ≠ 0) (ind : ∀ t : k, t • r ≠ s) :</span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span>    s ≠ 0 ∧ ∀ t : k, t • s ≠ r := <span class="keyword">by</span></span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>  refine ⟨fun e =&gt; ind 0 ((zero_smul k r).trans e.symm),?_⟩</span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span>  <span class="keyword">intro</span> t eq</span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span>  <span class="keyword">have</span> nt : t ≠ 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span>    <span class="keyword">intro</span> e</span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>    <span class="keyword">rw</span> [e,zero_smul] at eq</span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>    <span class="keyword">exact</span> hr eq.symm</span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span>  <span class="keyword">apply</span> ind t⁻¹</span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span>  <span class="keyword">rw</span> [← eq,inv_smul_smul₀ nt]</span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span></span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span>private <span class="keyword">theorem</span> adjust (a i j : Fin (n+1)) (x u v : Fin (n+1) → k)</span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span>    (δ : Fin (n+1) → R) (ρ : R →ₐ[k] k) (mark : ∀ l, ρ (δ l) = 0)</span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span>    (piv : Pivots a i j u v)</span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span>    (ni : δ i ≠ 0) (ind : ∀ t : k, t • δ i ≠ δ j)</span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span>    (decomp : ∀ l, u l • δ i + v l • δ j = δ l)</span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span>    (F : polyGrading k n 2) (atx : aeval x F.val = 0)</span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span>    (along : aeval (fun l =&gt; algebraMap k R (x l) + δ l) F.val = 0)</span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span>    (transverse : directional x v F.val ≠ 0) :</span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span>    ∃ b s, Adapted a i j x b v δ (δ i) s F := <span class="keyword">by</span></span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span>  <span class="keyword">let</span> t := directional x u F.val / directional x v F.val</span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span>  <span class="keyword">let</span> b (l) := u l - t * v l</span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span>  <span class="keyword">let</span> s := δ j + algebraMap k R t * δ i</span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span>  <span class="keyword">have</span> miss (z : k) : z • δ i ≠ s := <span class="keyword">by</span></span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span>    <span class="keyword">intro</span> eq</span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span>    <span class="keyword">apply</span> ind (z-t)</span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span>    <span class="keyword">rw</span> [sub_smul,eq,Algebra.smul_def]</span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span>    <span class="keyword">exact</span> add_sub_cancel_right _ _</span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span>  <span class="keyword">have</span> ns : s ≠ 0 := fun e =&gt; miss 0 ((zero_smul k _).trans e.symm)</span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span>  <span class="keyword">have</span> ms : ρ s = 0 := <span class="keyword">by</span> <span class="keyword">simp</span> only [s,map_add,map_mul,mark,mul_zero,add_zero]</span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span>  <span class="keyword">have</span> coord (l) : δ i * algebraMap k R (b l) + s * algebraMap k R (v l) = δ l := <span class="keyword">by</span></span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span>    refine Eq.trans ?_ (decomp l)</span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span>    <span class="keyword">simp</span> only [b,s,map_sub,map_mul,Algebra.smul_def]</span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span>    ring</span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span>  <span class="keyword">have</span> tan : directional x b F.val = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span>    <span class="keyword">have</span> eq : directional x b F.val = directional x u F.val - t * directional x v F.val := <span class="keyword">by</span></span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span>      <span class="keyword">simp</span> only [directional,b,sub_mul,mul_assoc,Finset.sum_sub_distrib,Finset.mul_sum]</span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span>    <span class="keyword">rw</span> [eq,show t * directional x v F.val = directional x u F.val from</span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span>      div_mul_cancel₀ _ transverse,sub_self]</span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span>  <span class="keyword">have</span> plane : aeval (fun l =&gt; algebraMap k R (x l) +</span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span>      (δ i * algebraMap k R (b l) + s * algebraMap k R (v l))) F.val = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span>    <span class="keyword">simp</span> only [coord]</span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span>    <span class="keyword">exact</span> along</span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span>  <span class="keyword">have</span> square := tangent_square x b v (δ i) s ρ (mark i) ms ns F atx tan transverse plane</span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span>  <span class="keyword">have</span> rel := plane_relation x b v (δ i) s F atx plane</span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span>  <span class="keyword">rw</span> [tan,map_zero,mul_zero,zero_add] at rel</span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span>  refine ⟨b,s,⟨⟨?_,piv.atMark.2⟩,⟨?_,piv.first.2⟩,piv.second.2,</span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span>    tan,transverse,square,ni,miss,coord,rel⟩⟩</span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span>  · <span class="keyword">simp</span> only [b,piv.atMark.1,piv.atMark.2,mul_zero,sub_zero]</span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span>  · <span class="keyword">simp</span> only [b,piv.first.1,piv.first.2,mul_zero,sub_zero]</span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span></span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span><span class="keyword">theorem</span> frame (a i j : Fin (n+1)) (x u v : Fin (n+1) → k)</span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span>    (δ : Fin (n+1) → R) (ρ : R →ₐ[k] k) (mark : ∀ l, ρ (δ l) = 0)</span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span>    (piv : Pivots a i j u v) (ind : LinearIndependent k ![δ i,δ j])</span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span>    (decomp : ∀ l, u l • δ i + v l • δ j = δ l)</span></span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a><span>    (F : polyGrading k n 2) (atx : aeval x F.val = 0)</span></span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a><span>    (along : aeval (fun l =&gt; algebraMap k R (x l) + δ l) F.val = 0)</span></span>
+<span class="line" id="L91"><a class="ln" href="#L91">91</a><span>    (polar : aeval δ (polarForm x F).val ≠ 0) :</span></span>
+<span class="line" id="L92"><a class="ln" href="#L92">92</a><span>    ∃ i j b c r s, Adapted a i j x b c δ r s F := <span class="keyword">by</span></span></span>
+<span class="line" id="L93"><a class="ln" href="#L93">93</a><span>  <span class="keyword">have</span> independent : δ j ≠ 0 ∧ ∀ t : k, t • δ j ≠ δ i := linearIndependent_fin2.mp ind</span></span>
+<span class="line" id="L94"><a class="ln" href="#L94">94</a><span>  rcases plane_orientation x u v δ (δ i) (δ j) decomp F polar with left|right</span></span>
+<span class="line" id="L95"><a class="ln" href="#L95">95</a><span>  · <span class="keyword">have</span> swapped : Pivots a j i v u :=</span></span>
+<span class="line" id="L96"><a class="ln" href="#L96">96</a><span>      ⟨piv.atMark.symm,piv.second.symm,piv.first.symm⟩</span></span>
+<span class="line" id="L97"><a class="ln" href="#L97">97</a><span>    obtain ⟨b,s,good⟩ := adjust a j i x v u δ ρ mark swapped independent.1 independent.2</span></span>
+<span class="line" id="L98"><a class="ln" href="#L98">98</a><span>      (fun l =&gt; (add_comm _ _).trans (decomp l)) F atx along left</span></span>
+<span class="line" id="L99"><a class="ln" href="#L99">99</a><span>    <span class="keyword">exact</span> ⟨j,i,b,u,δ j,s,good⟩</span></span>
+<span class="line" id="L100"><a class="ln" href="#L100">100</a><span>  · obtain ⟨ni,no⟩ := swap_free independent.1 independent.2</span></span>
+<span class="line" id="L101"><a class="ln" href="#L101">101</a><span>    obtain ⟨b,s,good⟩ := adjust a i j x u v δ ρ mark piv ni no decomp F atx along right</span></span>
+<span class="line" id="L102"><a class="ln" href="#L102">102</a><span>    <span class="keyword">exact</span> ⟨i,j,b,v,δ i,s,good⟩</span></span>
+<span class="line" id="L103"><a class="ln" href="#L103">103</a><span></span></span>
+<span class="line" id="L104"><a class="ln" href="#L104">104</a><span><span class="keyword">theorem</span> transcendental_slope [IsAlgClosed k] (r s : R)</span></span>
+<span class="line" id="L105"><a class="ln" href="#L105">105</a><span>    (nr : r ≠ 0) (ind : ∀ t : k, t • r ≠ s) :</span></span>
+<span class="line" id="L106"><a class="ln" href="#L106">106</a><span>    Transcendental k (algebraMap R (FractionRing R) s / algebraMap R (FractionRing R) r) := <span class="keyword">by</span></span></span>
+<span class="line" id="L107"><a class="ln" href="#L107">107</a><span>  <span class="keyword">let</span> K := FractionRing R</span></span>
+<span class="line" id="L108"><a class="ln" href="#L108">108</a><span>  <span class="keyword">let</span> t := algebraMap R K s / algebraMap R K r</span></span>
+<span class="line" id="L109"><a class="ln" href="#L109">109</a><span>  <span class="keyword">intro</span> alg</span></span>
+<span class="line" id="L110"><a class="ln" href="#L110">110</a><span>  <span class="keyword">let</span> z : integralClosure k K := ⟨t,alg.isIntegral⟩</span></span>
+<span class="line" id="L111"><a class="ln" href="#L111">111</a><span>  obtain ⟨a,ha⟩ := (IsAlgClosed.algebraMap_bijective_of_isIntegral</span></span>
+<span class="line" id="L112"><a class="ln" href="#L112">112</a><span>    (k := k) (K := integralClosure k K)).surjective z</span></span>
+<span class="line" id="L113"><a class="ln" href="#L113">113</a><span>  <span class="keyword">have</span> eq : algebraMap k K a = t := congrArg (fun b : integralClosure k K =&gt; (b : K)) ha</span></span>
+<span class="line" id="L114"><a class="ln" href="#L114">114</a><span>  <span class="keyword">apply</span> ind a</span></span>
+<span class="line" id="L115"><a class="ln" href="#L115">115</a><span>  <span class="keyword">apply</span> IsFractionRing.injective R K</span></span>
+<span class="line" id="L116"><a class="ln" href="#L116">116</a><span>  <span class="keyword">rw</span> [Algebra.smul_def,map_mul,← IsScalarTower.algebraMap_apply k R K,eq]</span></span>
+<span class="line" id="L117"><a class="ln" href="#L117">117</a><span>  <span class="keyword">exact</span> div_mul_cancel₀ _ ((map_ne_zero_iff _ (IsFractionRing.injective R K)).mpr nr)</span></span>
+<span class="line" id="L118"><a class="ln" href="#L118">118</a><span></span></span>
+<span class="line" id="L119"><a class="ln" href="#L119">119</a><span><span class="keyword">end</span> FanoThreefolds.PanelE.GenusBound.Conic</span></span></code></pre></main></body></html>
