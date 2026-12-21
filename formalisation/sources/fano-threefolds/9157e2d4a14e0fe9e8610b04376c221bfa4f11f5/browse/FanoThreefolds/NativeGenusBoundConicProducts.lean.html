@@ -1,0 +1,155 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FanoThreefolds/NativeGenusBoundConicProducts.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/FanoThreefolds/NativeGenusBoundConicProducts.lean">Raw source</a></p><h1>FanoThreefolds/NativeGenusBoundConicProducts.lean</h1><p class="checkpoint">Accepted checkpoint 9157e2d4a14e0fe9e8610b04376c221bfa4f11f5</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> FanoThreefolds.NativeGenusBoundConicRestriction</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span><span class="keyword">import</span> FanoThreefolds.NativeGenusBoundPointProducts</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span></span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span>/-! The complete cubic form on pullback and exceptional generators of</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span>the conic blowup, including signed residual multiplicities. -/</span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span></span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory</span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span><span class="keyword">open</span> Stacks.Divisors (picardClass)</span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span><span class="keyword">open</span> Stacks.Picard (schemePullbackClassHom)</span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span></span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span>universe u</span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelE.GenusBound.Conic</span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span><span class="keyword">open</span> Flag Point</span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span></span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span>set_option backward.isDefEq.respectTransparency false</span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span>set_option backward.isDefEq.respectTransparency.types false</span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span></span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span>private <span class="keyword">theorem</span> ruling_pair {G : Type*} [AddCommGroup G] (B : G →+ G →+ ℤ)</span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span>    (sym : ∀ x y, B x y = B y x) (x z : G)</span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span>    (xx : B x x = 0) (xz : B x z = -2) (zz : B z z = 0)</span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span>    (a b c e : ℤ) :</span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span>    B (a • x-b • z) (c • x-e • z) = 2 * (a*e+b*c) := <span class="keyword">by</span></span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span>  <span class="keyword">have</span> hx : B (a • x-b • z) x = 2*b := <span class="keyword">by</span></span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span>    <span class="keyword">rw</span> [sym,map_sub,map_zsmul,map_zsmul,smul_eq_mul,smul_eq_mul,xx,xz]</span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span>    ring</span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span>  <span class="keyword">have</span> hz : B (a • x-b • z) z = -2*a := <span class="keyword">by</span></span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span>    <span class="keyword">rw</span> [sym,map_sub,map_zsmul,map_zsmul,smul_eq_mul,smul_eq_mul,sym z x,xz,zz]</span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span>    ring</span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span>  <span class="keyword">rw</span> [map_sub (B (a • x-b • z)),map_zsmul,map_zsmul,smul_eq_mul,smul_eq_mul,hx,hz]</span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span>  ring</span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span></span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span>private <span class="keyword">theorem</span> cubic_expansion {G : Type*} [AddCommGroup G]</span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span>    (P : MultilinearMap ℤ (fun _ : Fin 3 =&gt; G) ℤ) (H E : G) (v : ℤ)</span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span>    (rot : ∀ x y z : G, P ![x,y,z] = P ![y,z,x])</span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span>    (vol : v = P ![H,H,H])</span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>    (cut : ∀ a b c e : ℤ, P ![E,a • H-b • E,c • H-e • E] = 2*(a*e+b*c))</span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span>    (a b c e m n : ℤ) :</span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span>    P ![a • H-b • E,c • H-e • E,m • H-n • E] =</span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span>      a*c*m*v - 2*(a*e*n+b*c*n+b*e*m) := <span class="keyword">by</span></span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>  <span class="keyword">have</span> hh : P ![E,H,H] = 0 := <span class="keyword">by</span> simpa using cut 1 0 1 0</span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>  <span class="keyword">have</span> he : P ![E,m • H-n • E,H] = 2*n := <span class="keyword">by</span> simpa using cut m n 1 0</span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span>  <span class="keyword">have</span> ph : P ![m • H-n • E,H,H] = m*v := <span class="keyword">by</span></span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span>    <span class="keyword">rw</span> [combination_first,hh,vol,mul_zero,sub_zero]</span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span>  <span class="keyword">have</span> py : P ![H,c • H-e • E,m • H-n • E] = c*m*v - 2*e*n := <span class="keyword">by</span></span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span>    <span class="keyword">rw</span> [rot H,combination_first,he,rot H,ph]</span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span>    ring</span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span>  <span class="keyword">rw</span> [combination_first,py,cut]</span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span>  ring</span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span></span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span><span class="keyword">variable</span> {k : Type u} [Field k] {X Y : Scheme.{u}}</span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span></span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span>/<span class="comment">-- Numerical identities on the actual proper threefold, phrased with</span></span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span>the intersection map of its full integral Picard group. -/</span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span><span class="keyword">def</span> Cubics (q : X ⟶ Spec (.of k)) [IsProper q] (d : topologicalKrullDim X = 3)</span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span>    (H E : X.picardGroup) (v : ℤ) : Prop :=</span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span>  <span class="keyword">let</span> P := picardIntersection k q (𝟙 X) 3 d.le</span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span>  (∀ a b c e : ℤ, P ![E,a • H-b • E,c • H-e • E] = 2*(a*e+b*c)) ∧</span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span>  ∀ a b c e m n : ℤ, P ![a • H-b • E,c • H-e • E,m • H-n • E] =</span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span>    a*c*m*v - 2*(a*e*n+b*c*n+b*e*m)</span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span></span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span><span class="keyword">theorem</span> conic_products [IsIntegral Y] [IsLocallyNoetherian Y]</span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span>    (s : Y ⟶ Spec (.of k)) [IsProper s] (dy : topologicalKrullDim Y = 3)</span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span>    (I : Y.IdealSheafData) (nz : I ≠ ⊥)</span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span>    (dx : topologicalKrullDim (blowUp I) = 3) (a : Y.picardGroup)</span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span>    (data : RestrictionNumbers ((exceptionalIdeal I).subschemeι ≫ blowUpToBase I ≫ s)</span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span>      (schemePullbackClassHom (exceptionalIdeal I).subschemeι</span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span>        (schemePullbackClassHom (blowUpToBase I) a))</span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span>      (schemePullbackClassHom (exceptionalIdeal I).subschemeι (picardClass (exceptionalIdeal I)))) :</span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span>    Cubics (blowUpToBase I ≫ s) dx (schemePullbackClassHom (blowUpToBase I) a)</span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span>      (picardClass (exceptionalIdeal I)) (cube s dy a) := <span class="keyword">by</span></span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span>  <span class="keyword">let</span> f := blowUpToBase I</span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span>  <span class="keyword">let</span> q := f ≫ s</span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span>  <span class="keyword">let</span> D := exceptionalIdeal I</span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span>  <span class="keyword">let</span> E := picardClass D</span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span>  <span class="keyword">let</span> H := schemePullbackClassHom f a</span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span>  <span class="keyword">let</span> R := schemePullbackClassHom D.subschemeι</span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span>  letI : IsIntegral (blowUp I) := isIntegral_blowUp I nz</span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span>  letI : IsProper q := inferInstanceAs (IsProper (blowUpToBase I ≫ s))</span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span>  <span class="keyword">have</span> bir : IsBirational f := isBirational_blowUpToBase I nz</span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span>  letI : IsDominant f := bir.isDominant</span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span>  <span class="keyword">have</span> vol : cube q dx H = cube s dy a := <span class="keyword">by</span></span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span>    <span class="keyword">have</span> v := cube_pullback s f dx dy a</span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span>    <span class="keyword">rw</span> [(degree_one_iff_isBirational f).mpr bir,Nat.cast_one,one_mul] at v</span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span>    <span class="keyword">exact</span> v</span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span>  <span class="keyword">let</span> P := picardIntersection k q (𝟙 _) 3 dx.le</span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span>  obtain ⟨surf,xx,xz,zz,_,_⟩ := data</span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span>  <span class="keyword">let</span> B := DelPezzo.CubicPicard.form (D.subschemeι ≫ q) surf</span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span>  <span class="keyword">have</span> cut (u v : (blowUp I).picardGroup) : P ![E,u,v] = B (R u) (R v) :=</span></span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a><span>    Section.cartier_pair q dx _ surf D.subschemeι rfl D D.ker_subschemeι u v</span></span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a><span>  <span class="keyword">have</span> pair (a b c e : ℤ) : P ![E,a • H-b • E,c • H-e • E] = 2*(a*e+b*c) := <span class="keyword">by</span></span></span>
+<span class="line" id="L91"><a class="ln" href="#L91">91</a><span>    <span class="keyword">rw</span> [cut]</span></span>
+<span class="line" id="L92"><a class="ln" href="#L92">92</a><span>    <span class="keyword">simp</span> only [map_sub R,map_zsmul R]</span></span>
+<span class="line" id="L93"><a class="ln" href="#L93">93</a><span>    <span class="keyword">exact</span> ruling_pair B (DelPezzo.surfacePicardForm_comm _ surf.2.2.le) (R H) (R E)</span></span>
+<span class="line" id="L94"><a class="ln" href="#L94">94</a><span>      xx xz zz a b c e</span></span>
+<span class="line" id="L95"><a class="ln" href="#L95">95</a><span>  <span class="keyword">exact</span> ⟨pair,cubic_expansion P H E (cube s dy a) (rotate_product q dx)</span></span>
+<span class="line" id="L96"><a class="ln" href="#L96">96</a><span>    (vol.symm.trans (cube_diag q dx H)) pair⟩</span></span>
+<span class="line" id="L97"><a class="ln" href="#L97">97</a><span></span></span>
+<span class="line" id="L98"><a class="ln" href="#L98">98</a><span><span class="keyword">variable</span> {q : X ⟶ Spec (.of k)} [IsProper q] {d : topologicalKrullDim X = 3}</span></span>
+<span class="line" id="L99"><a class="ln" href="#L99">99</a><span>  {H E : X.picardGroup} {v : ℤ}</span></span>
+<span class="line" id="L100"><a class="ln" href="#L100">100</a><span></span></span>
+<span class="line" id="L101"><a class="ln" href="#L101">101</a><span><span class="keyword">theorem</span> Cubics.volume (h : Cubics q d H E v) (m n : ℤ) :</span></span>
+<span class="line" id="L102"><a class="ln" href="#L102">102</a><span>    cube q d (m • H-n • E) = m^3*v - 6*m*n^2 := <span class="keyword">by</span></span></span>
+<span class="line" id="L103"><a class="ln" href="#L103">103</a><span>  <span class="keyword">rw</span> [cube_diag,h.2 m n m n m n]</span></span>
+<span class="line" id="L104"><a class="ln" href="#L104">104</a><span>  ring</span></span>
+<span class="line" id="L105"><a class="ln" href="#L105">105</a><span></span></span>
+<span class="line" id="L106"><a class="ln" href="#L106">106</a><span><span class="keyword">theorem</span> Cubics.residual (h : Cubics q d H E v) (r : ℤ) :</span></span>
+<span class="line" id="L107"><a class="ln" href="#L107">107</a><span>    <span class="keyword">let</span> P := picardIntersection k q (𝟙 X) 3 d.le</span></span>
+<span class="line" id="L108"><a class="ln" href="#L108">108</a><span>    <span class="keyword">let</span> A := H-E</span></span>
+<span class="line" id="L109"><a class="ln" href="#L109">109</a><span>    <span class="keyword">let</span> D := H-r • E</span></span>
+<span class="line" id="L110"><a class="ln" href="#L110">110</a><span>    P ![A,A,D] = v-2-4*r ∧ P ![A,D,D] = v-4*r-2*r^2 ∧ P ![E,A,D] = 2*(r+1) := <span class="keyword">by</span></span></span>
+<span class="line" id="L111"><a class="ln" href="#L111">111</a><span>  <span class="keyword">have</span> first := h.2 1 1 1 1 1 r</span></span>
+<span class="line" id="L112"><a class="ln" href="#L112">112</a><span>  <span class="keyword">have</span> second := h.2 1 1 1 r 1 r</span></span>
+<span class="line" id="L113"><a class="ln" href="#L113">113</a><span>  <span class="keyword">have</span> third := h.1 1 1 1 r</span></span>
+<span class="line" id="L114"><a class="ln" href="#L114">114</a><span>  <span class="keyword">let</span> P := picardIntersection k q (𝟙 X) 3 d.le</span></span>
+<span class="line" id="L115"><a class="ln" href="#L115">115</a><span>  <span class="keyword">have</span> ea : H-E = (1 : ℤ) • H - (1 : ℤ) • E :=</span></span>
+<span class="line" id="L116"><a class="ln" href="#L116">116</a><span>    congrArg₂ (· - ·) (one_smul ℤ H).symm (one_smul ℤ E).symm</span></span>
+<span class="line" id="L117"><a class="ln" href="#L117">117</a><span>  <span class="keyword">have</span> ed : H-r • E = (1 : ℤ) • H - r • E := congrArg (· - r • E) (one_smul ℤ H).symm</span></span>
+<span class="line" id="L118"><a class="ln" href="#L118">118</a><span>  constructor</span></span>
+<span class="line" id="L119"><a class="ln" href="#L119">119</a><span>  · refine Eq.trans (congrArg₂ (fun x y =&gt; P ![x,x,y]) ea ed) (first.trans ?_)</span></span>
+<span class="line" id="L120"><a class="ln" href="#L120">120</a><span>    ring</span></span>
+<span class="line" id="L121"><a class="ln" href="#L121">121</a><span>  constructor</span></span>
+<span class="line" id="L122"><a class="ln" href="#L122">122</a><span>  · refine Eq.trans (congrArg₂ (fun x y =&gt; P ![x,y,y]) ea ed) (second.trans ?_)</span></span>
+<span class="line" id="L123"><a class="ln" href="#L123">123</a><span>    ring</span></span>
+<span class="line" id="L124"><a class="ln" href="#L124">124</a><span>  · refine Eq.trans (congrArg₂ (fun x y =&gt; P ![E,x,y]) ea ed) (third.trans ?_)</span></span>
+<span class="line" id="L125"><a class="ln" href="#L125">125</a><span>    ring</span></span>
+<span class="line" id="L126"><a class="ln" href="#L126">126</a><span></span></span>
+<span class="line" id="L127"><a class="ln" href="#L127">127</a><span><span class="keyword">theorem</span> Cubics.strict_restriction (h : Cubics q d H E v) (r : ℤ) (large : 2 ≤ r) :</span></span>
+<span class="line" id="L128"><a class="ln" href="#L128">128</a><span>    <span class="keyword">let</span> P := picardIntersection k q (𝟙 X) 3 d.le</span></span>
+<span class="line" id="L129"><a class="ln" href="#L129">129</a><span>    <span class="keyword">let</span> A := H-E</span></span>
+<span class="line" id="L130"><a class="ln" href="#L130">130</a><span>    <span class="keyword">let</span> D := H-r • E</span></span>
+<span class="line" id="L131"><a class="ln" href="#L131">131</a><span>    P ![A,D,D] &lt; P ![A,A,D] := <span class="keyword">by</span></span></span>
+<span class="line" id="L132"><a class="ln" href="#L132">132</a><span>  obtain ⟨l,m,_⟩ := h.residual r</span></span>
+<span class="line" id="L133"><a class="ln" href="#L133">133</a><span>  <span class="keyword">exact</span> lt_of_eq_of_lt m (lt_of_lt_of_eq (<span class="keyword">by</span> nlinarith) l.symm)</span></span>
+<span class="line" id="L134"><a class="ln" href="#L134">134</a><span></span></span>
+<span class="line" id="L135"><a class="ln" href="#L135">135</a><span>/<span class="comment">-- The curve-cut bound forces multiplicity exactly two, and forces</span></span></span>
+<span class="line" id="L136"><a class="ln" href="#L136">136</a><span>surjectivity numerically for the first restriction to the exceptional surface. -/</span></span>
+<span class="line" id="L137"><a class="ln" href="#L137">137</a><span><span class="keyword">theorem</span> Cubics.residual_equality (h : Cubics q d H E v) (r : ℤ) (large : 2 ≤ r)</span></span>
+<span class="line" id="L138"><a class="ln" href="#L138">138</a><span>    (lower : v ≤ 2 * sections q (H-E))</span></span>
+<span class="line" id="L139"><a class="ln" href="#L139">139</a><span>    (cost : sections q (H-E) ≤ sections q (H-r • E) + 6)</span></span>
+<span class="line" id="L140"><a class="ln" href="#L140">140</a><span>    (upper : 2 * sections q (H-r • E) ≤</span></span>
+<span class="line" id="L141"><a class="ln" href="#L141">141</a><span>      picardIntersection k q (𝟙 X) 3 d.le ![H-E,H-r • E,H-r • E] + 4) :</span></span>
+<span class="line" id="L142"><a class="ln" href="#L142">142</a><span>    r = 2 ∧ 2 * sections q (H-E) = v ∧ 2 * sections q (H-r • E) = v-12 := <span class="keyword">by</span></span></span>
+<span class="line" id="L143"><a class="ln" href="#L143">143</a><span>  <span class="keyword">have</span> bound := (h.residual r).2.1</span></span>
+<span class="line" id="L144"><a class="ln" href="#L144">144</a><span>  change picardIntersection k q (𝟙 X) 3 d.le ![H-E,H-r • E,H-r • E] = v-4*r-2*r^2 at bound</span></span>
+<span class="line" id="L145"><a class="ln" href="#L145">145</a><span>  <span class="keyword">rw</span> [bound] at upper</span></span>
+<span class="line" id="L146"><a class="ln" href="#L146">146</a><span>  <span class="keyword">have</span> two : r = 2 := <span class="keyword">by</span></span></span>
+<span class="line" id="L147"><a class="ln" href="#L147">147</a><span>    by_contra ne</span></span>
+<span class="line" id="L148"><a class="ln" href="#L148">148</a><span>    <span class="keyword">have</span> big : 3 ≤ r := <span class="keyword">by</span> omega</span></span>
+<span class="line" id="L149"><a class="ln" href="#L149">149</a><span>    <span class="keyword">have</span> sq : 9 ≤ r^2 := <span class="keyword">by</span> nlinarith</span></span>
+<span class="line" id="L150"><a class="ln" href="#L150">150</a><span>    omega</span></span>
+<span class="line" id="L151"><a class="ln" href="#L151">151</a><span>  <span class="keyword">rw</span> [two] at upper cost ⊢</span></span>
+<span class="line" id="L152"><a class="ln" href="#L152">152</a><span>  norm_num at upper</span></span>
+<span class="line" id="L153"><a class="ln" href="#L153">153</a><span>  <span class="keyword">exact</span> ⟨rfl,<span class="keyword">by</span> omega,<span class="keyword">by</span> omega⟩</span></span>
+<span class="line" id="L154"><a class="ln" href="#L154">154</a><span></span></span>
+<span class="line" id="L155"><a class="ln" href="#L155">155</a><span><span class="keyword">end</span> FanoThreefolds.PanelE.GenusBound.Conic</span></span></code></pre></main></body></html>

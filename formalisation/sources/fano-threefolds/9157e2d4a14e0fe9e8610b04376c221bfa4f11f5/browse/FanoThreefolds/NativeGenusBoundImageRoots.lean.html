@@ -1,0 +1,139 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FanoThreefolds/NativeGenusBoundImageRoots.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/FanoThreefolds/NativeGenusBoundImageRoots.lean">Raw source</a></p><h1>FanoThreefolds/NativeGenusBoundImageRoots.lean</h1><p class="checkpoint">Accepted checkpoint 9157e2d4a14e0fe9e8610b04376c221bfa4f11f5</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> FanoThreefolds.NativeGenusBoundImageThickening</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span><span class="keyword">import</span> FanoThreefolds.PanelERamificationPicard</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span><span class="keyword">import</span> FanoThreefolds.CubicPicardAlgebraization</span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span><span class="keyword">import</span> FanoThreefolds.IntrinsicFixedDivisors</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span></span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory</span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span><span class="keyword">open</span> Stacks.Picard (ofScheme schemePullbackClass schemePullbackClassHom schemePullbackClass_comp</span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span>  picardRepresentative classOf_picardRepresentative)</span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span><span class="keyword">open</span> Stacks.Coherent (IdealPowerStageModules idealPowerStageSucc idealPowerStageSucc_subschemeι)</span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span></span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span>universe u</span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span></span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelE.GenusBound.ImageRoots</span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span></span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span>/-! Algebraize a compatible sequence of roots and use injectivity of</span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span>restriction to test the ambient <span class="keyword">class</span> with an integral functional. -/</span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span></span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span>private <span class="keyword">theorem</span> ambient_class_for_root_at_stage_zero {k : Type u} [Field k] [CharZero k]</span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span>    {X : Scheme.{u}} (s : X ⟶ Spec (.of k)) [IsProperVariety k s] [Smooth s]</span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span>    (dim : (3 : WithBot ℕ∞) ≤ topologicalKrullDim X)</span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span>    (D : X.IdealSheafData) [Stacks.Divisors.IsEffectiveCartierDivisor D]</span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span>    (ample : Scheme.Modules.IsAmple X (Stacks.Divisors.divisorSheaf D))</span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span>    (a : ofScheme X) (m : ℤ) (hm : m ≠ 0) (b : ofScheme (D ^ (0+1)).subscheme)</span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span>    (hb : m • b = schemePullbackClass (D ^ (0+1)).subschemeι a) :</span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span>    ∃ x : ofScheme X, schemePullbackClass (D ^ (0+1)).subschemeι x = b := <span class="keyword">by</span></span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span>  classical</span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span>  letI : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian s</span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span>  letI : CompactSpace X := (quasiCompact_iff_compactSpace s).1 inferInstance</span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span>  letI : IsNoetherian X := ⟨⟩</span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span>  <span class="keyword">let</span> P (n : ℕ) := (D ^ (n+1)).subscheme</span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span>  <span class="keyword">let</span> A (n : ℕ) := schemePullbackClass (D ^ (n+1)).subschemeι a</span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span>  <span class="keyword">let</span> R (n : ℕ) := {y : ofScheme (P n) // m • y = A n}</span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span>  <span class="keyword">have</span> step (n : ℕ) (w : R n) :</span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span>      ∃ w&#x27; : R (n+1), schemePullbackClass (idealPowerStageSucc D n) w&#x27;.1 = w.1 := <span class="keyword">by</span></span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span>    <span class="keyword">let</span> i := idealPowerStageSucc D n</span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>    <span class="keyword">let</span> p := (D ^ (n+1)).subschemeι ≫ s</span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span>    <span class="keyword">let</span> φ := ((Scheme.ΓSpecIso (.of k)).inv ≫ p.appTop).hom</span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span>    <span class="keyword">have</span> u : IsUnit (m : Γ(P n, ⊤)) := <span class="keyword">by</span></span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span>      simpa only [map_intCast] using ((isUnit_iff_ne_zero).2</span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>        (Int.cast_ne_zero.mpr hm : (m : k) ≠ 0)).map φ</span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>    <span class="keyword">have</span> eqn : m • w.1 = schemePullbackClass i (A (n+1)) := <span class="keyword">by</span></span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span>      <span class="keyword">rw</span> [w.2]</span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span>      dsimp only [A, i]</span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span>      <span class="keyword">rw</span> [schemePullbackClass_comp (idealPowerStageSucc D n) (D ^ (n+1+1)).subschemeι a,</span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span>        idealPowerStageSucc_subschemeι D n]</span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span>    obtain ⟨z, hz, hpow⟩ := lift_across_thickening i</span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span>      ((idealPowerThickeningTower D).isFirstOrderThickening n).isThickening m u _ _ eqn</span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span>    <span class="keyword">exact</span> ⟨⟨z, hpow⟩, hz⟩</span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span>  <span class="keyword">let</span> c : (n : ℕ) → R n := Nat.rec ⟨b, hb⟩ (fun n w =&gt; (step n w).choose)</span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span>  <span class="keyword">have</span> comp (n : ℕ) : schemePullbackClass (idealPowerStageSucc D n) (c (n+1)).1 = (c n).1 :=</span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span>    (step n (c n)).choose_spec</span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span>  <span class="keyword">let</span> line (n : ℕ) : (P n).Modules := (picardRepresentative _ (c n).1).obj</span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span>  <span class="keyword">have</span> inv (n : ℕ) : Stacks.SheafOfModules.IsInvertible (P n).presheaf</span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span>      (P n).ringCatSheaf.2 (line n) := (picardRepresentative _ (c n).1).property</span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span>  <span class="keyword">have</span> stepIso (n : ℕ) :</span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span>      Nonempty ((Scheme.Modules.pullback (idealPowerStageSucc D n)).obj (line (n+1)) ≅ line n) :=</span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span>    (Stacks.SheafOfModules.picardClass_eq_iff _ _ _ _</span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span>      (Stacks.RingedSpace.modulePullback_isInvertible_of (idealPowerStageSucc D n).toLRSHom.toShHom</span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span>        _ (inv (n+1))) (inv n)).1</span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span>        ((comp n).trans (classOf_picardRepresentative _ (c n).1).symm)</span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span>  <span class="keyword">let</span> M : IdealPowerStageModules D := {</span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span>    obj := line</span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span>    isCoherent n := @Stacks.AlgebraicGeometry.CoherenceCriteria.isCoherent_of_isInvertible _</span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span>      (isLocallyNoetherian_of_isClosedImmersion (D ^ (n+1)).subschemeι) _ (inv n)</span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span>    transitionIso n := (stepIso n).some }</span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span>  <span class="keyword">have</span> free (n : ℕ) : Scheme.Modules.IsFiniteLocallyFree (M.obj n) := <span class="keyword">by</span></span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span>    <span class="keyword">let</span> Y := P n</span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span>    letI : AlgebraicGeometry.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 (line n) :=</span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span>      (Stacks.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ _).1 (inv n)</span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span>    letI : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u,u,u} (line n) 1 :=</span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span>      AlgebraicGeometry.SheafOfModules.isFiniteLocallyFreeOfRank_one_of_isInvertible Y (line n)</span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span>    <span class="keyword">exact</span> (Scheme.Modules.isFiniteLocallyFree_iff _).2</span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span>      (AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.isFiniteLocallyFree (line n) 1)</span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span>  <span class="keyword">have</span> reg := isRegular_of_smooth_over_field s</span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span>  <span class="keyword">have</span> sk := (isCohenMacaulay_iff_forall_hasPropertySk X).1 (isCohenMacaulay_of_isRegular reg) 3</span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span>  refine exists_ambient_picardClass_of_idealPowerStageModules s D ample sk dim ?_ b M free</span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span>    ⟨Iso.refl _⟩</span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span>  <span class="keyword">intro</span> x</span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span>  letI := isRegularLocalRing_stalk_of_smooth_over_field s x</span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span>  <span class="keyword">exact</span> IsRegularLocalRing.uniqueFactorizationMonoid _</span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span></span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span>/<span class="comment">-- Over the original characteristic-zero field, the image of restriction of</span></span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span>actual line bundles to an ample Cartier divisor in a smooth proper variety of</span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span>dimension at least three is saturated for every nonzero integer. -/</span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span><span class="keyword">theorem</span> saturated {k : Type u} [Field k] [CharZero k]</span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span>    {X : Scheme.{u}} (s : X ⟶ Spec (.of k)) [IsProperVariety k s] [Smooth s]</span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span>    (dim : (3 : WithBot ℕ∞) ≤ topologicalKrullDim X)</span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span>    (D : X.IdealSheafData) [Stacks.Divisors.IsEffectiveCartierDivisor D]</span></span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a><span>    (ample : Scheme.Modules.IsAmple X (Stacks.Divisors.divisorSheaf D))</span></span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a><span>    (m : ℤ) (hm : m ≠ 0) (b : ofScheme D.subscheme)</span></span>
+<span class="line" id="L91"><a class="ln" href="#L91">91</a><span>    (h : m • b ∈ Set.range (schemePullbackClass D.subschemeι)) :</span></span>
+<span class="line" id="L92"><a class="ln" href="#L92">92</a><span>    b ∈ Set.range (schemePullbackClass D.subschemeι) := <span class="keyword">by</span></span></span>
+<span class="line" id="L93"><a class="ln" href="#L93">93</a><span>  obtain ⟨a, ha⟩ := h</span></span>
+<span class="line" id="L94"><a class="ln" href="#L94">94</a><span>  <span class="keyword">have</span> tower : ∀ (b₀ : ofScheme (D ^ (0+1)).subscheme),</span></span>
+<span class="line" id="L95"><a class="ln" href="#L95">95</a><span>      m • b₀ = schemePullbackClass (D ^ (0+1)).subschemeι a →</span></span>
+<span class="line" id="L96"><a class="ln" href="#L96">96</a><span>      ∃ x : ofScheme X, schemePullbackClass (D ^ (0+1)).subschemeι x = b₀ :=</span></span>
+<span class="line" id="L97"><a class="ln" href="#L97">97</a><span>    ambient_class_for_root_at_stage_zero s dim D ample a m hm</span></span>
+<span class="line" id="L98"><a class="ln" href="#L98">98</a><span>  <span class="keyword">have</span> eqD : D ^ (0+1) = D := pow_one D</span></span>
+<span class="line" id="L99"><a class="ln" href="#L99">99</a><span>  <span class="keyword">rw</span> [eqD] at tower</span></span>
+<span class="line" id="L100"><a class="ln" href="#L100">100</a><span>  <span class="keyword">exact</span> tower b ha.symm</span></span>
+<span class="line" id="L101"><a class="ln" href="#L101">101</a><span></span></span>
+<span class="line" id="L102"><a class="ln" href="#L102">102</a><span>private <span class="keyword">theorem</span> product_ne_one (m n : ℤ) (large : 1 &lt; m) : m * n ≠ 1 := <span class="keyword">by</span></span></span>
+<span class="line" id="L103"><a class="ln" href="#L103">103</a><span>  <span class="keyword">intro</span> e</span></span>
+<span class="line" id="L104"><a class="ln" href="#L104">104</a><span>  by_cases hn : n ≤ 0</span></span>
+<span class="line" id="L105"><a class="ln" href="#L105">105</a><span>  · <span class="keyword">have</span> z := mul_nonpos_of_nonneg_of_nonpos (show 0 ≤ m <span class="keyword">by</span> omega) hn</span></span>
+<span class="line" id="L106"><a class="ln" href="#L106">106</a><span>    omega</span></span>
+<span class="line" id="L107"><a class="ln" href="#L107">107</a><span>  · <span class="keyword">have</span> z := mul_le_mul_of_nonneg_left (show (1 : ℤ) ≤ n <span class="keyword">by</span> omega) (show 0 ≤ m <span class="keyword">by</span> omega)</span></span>
+<span class="line" id="L108"><a class="ln" href="#L108">108</a><span>    <span class="keyword">rw</span> [mul_one] at z</span></span>
+<span class="line" id="L109"><a class="ln" href="#L109">109</a><span>    omega</span></span>
+<span class="line" id="L110"><a class="ln" href="#L110">110</a><span></span></span>
+<span class="line" id="L111"><a class="ln" href="#L111">111</a><span>/<span class="comment">-- A functional taking value one on the ambient class rules out</span></span></span>
+<span class="line" id="L112"><a class="ln" href="#L112">112</a><span>proper integral roots on any nonempty ample hyperplane. -/</span></span>
+<span class="line" id="L113"><a class="ln" href="#L113">113</a><span><span class="keyword">theorem</span> no_root {k : Type u} [Field k] [IsAlgClosed k] [CharZero k]</span></span>
+<span class="line" id="L114"><a class="ln" href="#L114">114</a><span>    {X : Scheme.{u}} (s : X ⟶ Spec (.of k)) [vx : IsProjectiveVariety k s] [Smooth s]</span></span>
+<span class="line" id="L115"><a class="ln" href="#L115">115</a><span>    (dx : topologicalKrullDim X = 3)</span></span>
+<span class="line" id="L116"><a class="ln" href="#L116">116</a><span>    (D : X.IdealSheafData) [Stacks.Divisors.IsEffectiveCartierDivisor D] [Nonempty D.subscheme]</span></span>
+<span class="line" id="L117"><a class="ln" href="#L117">117</a><span>    (amp : Scheme.Modules.IsAmple X (Stacks.Divisors.divisorSheaf D))</span></span>
+<span class="line" id="L118"><a class="ln" href="#L118">118</a><span>    (a : X.picardGroup) (l : X.picardGroup →+ ℤ) (unit : l a = 1)</span></span>
+<span class="line" id="L119"><a class="ln" href="#L119">119</a><span>    (m : ℤ) (large : 1 &lt; m) (b : D.subscheme.picardGroup) :</span></span>
+<span class="line" id="L120"><a class="ln" href="#L120">120</a><span>    m • b ≠ schemePullbackClassHom D.subschemeι a := <span class="keyword">by</span></span></span>
+<span class="line" id="L121"><a class="ln" href="#L121">121</a><span>  <span class="keyword">intro</span> equation</span></span>
+<span class="line" id="L122"><a class="ln" href="#L122">122</a><span>  letI : IsProper s := isProper_of_isProjectiveMorphism s vx.isProjective</span></span>
+<span class="line" id="L123"><a class="ln" href="#L123">123</a><span>  letI : IsProperVariety k s := (isProperVariety_iff k s).2 ⟨vx.toIsVariety,inferInstance⟩</span></span>
+<span class="line" id="L124"><a class="ln" href="#L124">124</a><span>  <span class="keyword">let</span> R := schemePullbackClassHom D.subschemeι</span></span>
+<span class="line" id="L125"><a class="ln" href="#L125">125</a><span>  <span class="keyword">have</span> inj : Function.Injective R := <span class="keyword">by</span></span></span>
+<span class="line" id="L126"><a class="ln" href="#L126">126</a><span>    <span class="keyword">intro</span> x y same</span></span>
+<span class="line" id="L127"><a class="ln" href="#L127">127</a><span>    <span class="keyword">apply</span> RamificationPicard.injective_ramificationRestriction s dx D amp inferInstance</span></span>
+<span class="line" id="L128"><a class="ln" href="#L128">128</a><span>    <span class="keyword">rw</span> [← schemePullbackClass_eq_pullbackPicardHom,← schemePullbackClass_eq_pullbackPicardHom]</span></span>
+<span class="line" id="L129"><a class="ln" href="#L129">129</a><span>    <span class="keyword">exact</span> same</span></span>
+<span class="line" id="L130"><a class="ln" href="#L130">130</a><span>  obtain ⟨x,hx⟩ := saturated s dx.ge D amp m (<span class="keyword">by</span> omega) b ⟨a,equation.symm⟩</span></span>
+<span class="line" id="L131"><a class="ln" href="#L131">131</a><span>  <span class="keyword">have</span> bx : R x = b := hx</span></span>
+<span class="line" id="L132"><a class="ln" href="#L132">132</a><span>  <span class="keyword">have</span> pow : m • x = a := inj ((map_zsmul R m x).trans ((congrArg (m • ·) bx).trans equation))</span></span>
+<span class="line" id="L133"><a class="ln" href="#L133">133</a><span>  <span class="keyword">have</span> num : m * l x = 1 := <span class="keyword">by</span></span></span>
+<span class="line" id="L134"><a class="ln" href="#L134">134</a><span>    <span class="keyword">have</span> eq := (congrArg l pow).trans unit</span></span>
+<span class="line" id="L135"><a class="ln" href="#L135">135</a><span>    <span class="keyword">rw</span> [map_zsmul,zsmul_eq_mul,Int.cast_id] at eq</span></span>
+<span class="line" id="L136"><a class="ln" href="#L136">136</a><span>    <span class="keyword">exact</span> eq</span></span>
+<span class="line" id="L137"><a class="ln" href="#L137">137</a><span>  <span class="keyword">exact</span> product_ne_one m (l x) large num</span></span>
+<span class="line" id="L138"><a class="ln" href="#L138">138</a><span></span></span>
+<span class="line" id="L139"><a class="ln" href="#L139">139</a><span><span class="keyword">end</span> FanoThreefolds.PanelE.GenusBound.ImageRoots</span></span></code></pre></main></body></html>

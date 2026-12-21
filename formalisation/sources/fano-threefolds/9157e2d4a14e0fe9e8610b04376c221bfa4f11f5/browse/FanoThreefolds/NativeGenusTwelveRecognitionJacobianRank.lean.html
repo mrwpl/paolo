@@ -1,0 +1,224 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FanoThreefolds/NativeGenusTwelveRecognitionJacobianRank.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/FanoThreefolds/NativeGenusTwelveRecognitionJacobianRank.lean">Raw source</a></p><h1>FanoThreefolds/NativeGenusTwelveRecognitionJacobianRank.lean</h1><p class="checkpoint">Accepted checkpoint 9157e2d4a14e0fe9e8610b04376c221bfa4f11f5</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> FanoThreefolds.NativeGenusTwelveRecognitionGradient</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span><span class="keyword">import</span> FanoThreefolds.NativeGenusTwelveConstructionPresentation</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span><span class="keyword">import</span> FanoThreefolds.APIGenusEightConstructionUnit20</span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span></span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span>/-! The native Jacobian has a nonzero maximal minor precisely when</span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span>the eighteen frame and polar rows can be completed <span class="keyword">by</span> three coordinate rows. -/</span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span></span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span><span class="keyword">open</span> AlgebraicGeometry MvPolynomial</span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span><span class="keyword">open</span> FanoThreefolds.PanelE.API20261208.GenusEight.Jets (minor_iff)</span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span><span class="keyword">open</span> scoped Matrix</span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span>universe u v</span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelE.GenusTwelveRecognition.Pivot</span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span><span class="keyword">noncomputable</span> section</span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span><span class="keyword">open</span> GenusTwelve (Column ChartVars Net mapNet Polys universalFrame equations)</span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span><span class="keyword">open</span> Augmented</span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span></span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span><span class="keyword">def</span> slot (q : Column) (a : ChartVars.{u} q) : Slots := (a.down.2,a.down.1.val)</span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span></span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span><span class="keyword">def</span> fixed (q : Column) (i : BlockSlots) : Slots := (i.1,q i.2)</span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span></span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span>private <span class="keyword">theorem</span> free_inj (q : Column) : Function.Injective (slot.{u} q) := <span class="keyword">by</span></span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span>  rintro ⟨⟨⟨a,ha⟩,i⟩⟩ ⟨⟨⟨b,hb⟩,j⟩⟩ h</span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span>  obtain ⟨rfl,rfl⟩ := Prod.mk.inj (show (i,a) = (j,b) from h)</span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span>  rfl</span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span></span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span>private <span class="keyword">theorem</span> fixed_inj (q : Column) : Function.Injective (fixed q) := <span class="keyword">by</span></span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span>  rintro ⟨i,a⟩ ⟨j,b⟩ h</span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span>  obtain ⟨rfl,e⟩ := Prod.mk.inj (show (i,q a) = (j,q b) from h)</span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span>  <span class="keyword">rw</span> [q.injective e]</span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span></span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span>private <span class="keyword">theorem</span> disjoint (q : Column) (i : BlockSlots) (a : ChartVars.{u} q) :</span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span>    fixed q i ≠ slot q a :=</span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span>  fun h =&gt; a.down.1.property ⟨i.2,congrArg Prod.snd h⟩</span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span></span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span>private <span class="keyword">theorem</span> slots_cover (q : Column) (p : Slots) :</span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>    p ∈ Set.range (fixed q) ∨ p ∈ Set.range (slot.{u} q) := <span class="keyword">by</span></span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span>  rcases p with ⟨i,a⟩</span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span>  by_cases h : a ∈ Set.range q</span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span>  · obtain ⟨j,rfl⟩ := h</span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>    <span class="keyword">exact</span> .inl ⟨(i,j),rfl⟩</span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>  · <span class="keyword">exact</span> .inr ⟨ULift.up (⟨a,h⟩,i),rfl⟩</span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span></span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span><span class="keyword">def</span> rowOrder : Fin 9 ≃ BlockSlots :=</span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span>  (finProdFinEquiv (m := 3) (n := 3)).symm.trans (Equiv.prodComm _ _)</span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span></span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span><span class="keyword">variable</span> {k : Type u} [Field k] {K : Type v} [Field K]</span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span></span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span>private <span class="keyword">theorem</span> diff_entry (k : Type u) [Field k] (q : Column) (a : ChartVars.{u} q) :</span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span>    diff (pderiv a) (universalFrame k q) = Pi.single (slot q a) 1 := <span class="keyword">by</span></span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span>  classical</span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span>  funext p</span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span>  rcases slots_cover.{u} q p with ⟨⟨i,j⟩,rfl⟩ | ⟨b,rfl⟩</span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span>  · <span class="keyword">rw</span> [Pi.single_eq_of_ne (disjoint q (i,j) a)]</span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span>    change pderiv a (universalFrame k q i (q j)) = 0</span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span>    <span class="keyword">rw</span> [GenusTwelve.Reference.homogeneous_frame q i j]</span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span>    split &lt;;&gt; <span class="keyword">simp</span></span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span>  · <span class="keyword">have</span> var : universalFrame k q (slot q b).1 (slot q b).2 = X b := <span class="keyword">by</span></span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span>      rcases b with ⟨⟨⟨b,hb⟩,i⟩⟩</span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span>      <span class="keyword">exact</span> Grassmannian.chartMatrix_apply_of_notMem (k := 4) (n := 7) q X i hb</span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span>    change pderiv a (universalFrame k q (slot q b).1 (slot q b).2) = _</span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span>    <span class="keyword">rw</span> [var]</span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span>    by_cases h : b = a</span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span>    · subst b</span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span>      <span class="keyword">simp</span></span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span>    · <span class="keyword">rw</span> [Pi.single_eq_of_ne (mt (@free_inj q b a) h),pderiv_X_of_ne h]</span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span></span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span><span class="keyword">theorem</span> derivative_entry (B : Net k) (q : Column) (a : ChartVars.{u} q) (j : Fin 9) :</span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span>    pderiv a (equations B q j) =</span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span>      gradient (mapNet C B) (universalFrame k q) (rowOrder j) (slot q a) := <span class="keyword">by</span></span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span>  <span class="keyword">let</span> i := (finProdFinEquiv (m := 3) (n := 3)).symm j</span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span>  <span class="keyword">have</span> eq : equations B q j = values (mapNet C B) (universalFrame k q) (rowOrder j) :=</span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span>    (values_apply _ _ i.2 i.1).symm</span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span>  <span class="keyword">have</span> h := gradient_differential (pderiv a) (mapNet C B) (universalFrame k q)</span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span>    (fun t l m =&gt; pderiv_C)</span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span>  <span class="keyword">rw</span> [diff_entry] at h</span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span>  <span class="keyword">rw</span> [eq]</span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span>  <span class="keyword">exact</span> (congrFun h (rowOrder j)).symm.trans (<span class="keyword">by</span> <span class="keyword">simp</span> [act,Pi.single_apply,smul_ite])</span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span></span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span><span class="keyword">def</span> rawMinor (B : Net k) (q : Column) (e : Fin 9 ↪ ChartVars.{u} q) : Polys k q :=</span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span>  (Matrix.of fun a b : Fin 9 =&gt; pderiv (e a) (equations B q b)).det</span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span></span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span><span class="keyword">def</span> freeRows (G : Matrix BlockSlots Slots K) (q : Column) :</span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span>    Matrix (ChartVars.{u} q) (Fin 9) K :=</span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span>  Matrix.of fun a j =&gt; G (rowOrder j) (slot q a)</span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span></span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span><span class="keyword">theorem</span> minor_value (B : Net k) (q : Column) (φ : Polys k q →+* K)</span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span>    (e : Fin 9 ↪ ChartVars.{u} q) :</span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span>    φ (rawMinor B q e) =</span></span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a><span>      ((freeRows (gradient (mapNet (φ.comp C) B) ((universalFrame k q).map φ)) q).submatrix e id).det := <span class="keyword">by</span></span></span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a><span>  <span class="keyword">rw</span> [rawMinor,RingHom.map_det]</span></span>
+<span class="line" id="L91"><a class="ln" href="#L91">91</a><span>  <span class="keyword">apply</span> congrArg Matrix.det</span></span>
+<span class="line" id="L92"><a class="ln" href="#L92">92</a><span>  ext i j</span></span>
+<span class="line" id="L93"><a class="ln" href="#L93">93</a><span>  change φ (pderiv (e i) (equations B q j)) =</span></span>
+<span class="line" id="L94"><a class="ln" href="#L94">94</a><span>    gradient (mapNet (φ.comp C) B) ((universalFrame k q).map φ) (rowOrder j) (slot q (e i))</span></span>
+<span class="line" id="L95"><a class="ln" href="#L95">95</a><span>  <span class="keyword">have</span> entry := congrArg (fun T : Matrix BlockSlots Slots K =&gt; T (rowOrder j) (slot q (e i)))</span></span>
+<span class="line" id="L96"><a class="ln" href="#L96">96</a><span>    (gradient_map φ (mapNet C B) (universalFrame k q))</span></span>
+<span class="line" id="L97"><a class="ln" href="#L97">97</a><span>  <span class="keyword">exact</span> (congrArg φ (derivative_entry B q (e i) j)).trans entry</span></span>
+<span class="line" id="L98"><a class="ln" href="#L98">98</a><span></span></span>
+<span class="line" id="L99"><a class="ln" href="#L99">99</a><span>private <span class="keyword">theorem</span> fixed_read (q : Column) (i : BlockSlots) (p : Slots) :</span></span>
+<span class="line" id="L100"><a class="ln" href="#L100">100</a><span>    read K q i p = if fixed q i = p then 1 else 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L101"><a class="ln" href="#L101">101</a><span>  rcases i with ⟨i,j⟩</span></span>
+<span class="line" id="L102"><a class="ln" href="#L102">102</a><span>  rcases p with ⟨a,b⟩</span></span>
+<span class="line" id="L103"><a class="ln" href="#L103">103</a><span>  <span class="keyword">simp</span> only [fixed,read,post,sel,Matrix.of_apply,Matrix.submatrix_apply,</span></span>
+<span class="line" id="L104"><a class="ln" href="#L104">104</a><span>    Equiv.refl_apply,Matrix.one_apply,Prod.mk.injEq]</span></span>
+<span class="line" id="L105"><a class="ln" href="#L105">105</a><span>  by_cases h : i = a</span></span>
+<span class="line" id="L106"><a class="ln" href="#L106">106</a><span>  · by_cases hb : b = q j</span></span>
+<span class="line" id="L107"><a class="ln" href="#L107">107</a><span>    · <span class="keyword">simp</span> [h,hb]</span></span>
+<span class="line" id="L108"><a class="ln" href="#L108">108</a><span>    · <span class="keyword">simp</span> [h,hb,Ne.symm hb]</span></span>
+<span class="line" id="L109"><a class="ln" href="#L109">109</a><span>  · <span class="keyword">simp</span> [h]</span></span>
+<span class="line" id="L110"><a class="ln" href="#L110">110</a><span></span></span>
+<span class="line" id="L111"><a class="ln" href="#L111">111</a><span>private <span class="keyword">theorem</span> left_null (G : Matrix BlockSlots Slots K) (q : Column)</span></span>
+<span class="line" id="L112"><a class="ln" href="#L112">112</a><span>    (v : Fin 9 → K) (hv : (show Matrix (ChartVars.{u} q) (Fin 9) K from freeRows G q) *ᵥ v = 0) :</span></span>
+<span class="line" id="L113"><a class="ln" href="#L113">113</a><span>    ∃ t : Constraints → K, (∀ j, t (.inl (rowOrder j)) = v j) ∧</span></span>
+<span class="line" id="L114"><a class="ln" href="#L114">114</a><span>        t ᵥ* stack G (read K q) = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L115"><a class="ln" href="#L115">115</a><span>  classical</span></span>
+<span class="line" id="L116"><a class="ln" href="#L116">116</a><span>  <span class="keyword">let</span> x : BlockSlots → K := v ∘ rowOrder.symm</span></span>
+<span class="line" id="L117"><a class="ln" href="#L117">117</a><span>  <span class="keyword">let</span> a := x ᵥ* G</span></span>
+<span class="line" id="L118"><a class="ln" href="#L118">118</a><span>  <span class="keyword">let</span> y : BlockSlots → K := fun i =&gt; -a (fixed q i)</span></span>
+<span class="line" id="L119"><a class="ln" href="#L119">119</a><span>  refine ⟨Sum.elim x y,fun j =&gt; <span class="keyword">by</span> <span class="keyword">simp</span> [x],?_⟩</span></span>
+<span class="line" id="L120"><a class="ln" href="#L120">120</a><span>  funext p</span></span>
+<span class="line" id="L121"><a class="ln" href="#L121">121</a><span>  change (∑ i : Constraints, Sum.elim x y i * stack G (read K q) i p) = (0 : K)</span></span>
+<span class="line" id="L122"><a class="ln" href="#L122">122</a><span>  <span class="keyword">rw</span> [Fintype.sum_sum_type]</span></span>
+<span class="line" id="L123"><a class="ln" href="#L123">123</a><span>  change a p + (∑ i : BlockSlots, y i * read K q i p) = 0</span></span>
+<span class="line" id="L124"><a class="ln" href="#L124">124</a><span>  rcases slots_cover.{u} q p with ⟨i,rfl⟩ | ⟨b,rfl⟩</span></span>
+<span class="line" id="L125"><a class="ln" href="#L125">125</a><span>  · <span class="keyword">simp</span> [fixed_read,(fixed_inj q).eq_iff,y,mul_ite]</span></span>
+<span class="line" id="L126"><a class="ln" href="#L126">126</a><span>  · <span class="keyword">have</span> z : a (slot q b) = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L127"><a class="ln" href="#L127">127</a><span>      change ∑ i : BlockSlots, x i * G i (slot q b) = 0</span></span>
+<span class="line" id="L128"><a class="ln" href="#L128">128</a><span>      <span class="keyword">rw</span> [← Equiv.sum_comp rowOrder]</span></span>
+<span class="line" id="L129"><a class="ln" href="#L129">129</a><span>      simpa only [x,Function.comp_apply,Equiv.symm_apply_apply,Matrix.mulVec,</span></span>
+<span class="line" id="L130"><a class="ln" href="#L130">130</a><span>        dotProduct,freeRows,Matrix.of_apply,Pi.zero_apply,mul_comm] using congrFun hv b</span></span>
+<span class="line" id="L131"><a class="ln" href="#L131">131</a><span>    <span class="keyword">simp</span> [fixed_read,disjoint,z]</span></span>
+<span class="line" id="L132"><a class="ln" href="#L132">132</a><span></span></span>
+<span class="line" id="L133"><a class="ln" href="#L133">133</a><span><span class="keyword">theorem</span> minor_of_delta (B : Net k) (q : Column) (φ : Polys k q →+* K)</span></span>
+<span class="line" id="L134"><a class="ln" href="#L134">134</a><span>    (V : Matrix Three Slots K)</span></span>
+<span class="line" id="L135"><a class="ln" href="#L135">135</a><span>    (h : delta indexOrder (system (mapNet (φ.comp C) B) ((universalFrame k q).map φ) q) V ≠ 0) :</span></span>
+<span class="line" id="L136"><a class="ln" href="#L136">136</a><span>    ∃ e, φ (rawMinor B q e) ≠ 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L137"><a class="ln" href="#L137">137</a><span>  classical</span></span>
+<span class="line" id="L138"><a class="ln" href="#L138">138</a><span>  letI : Fintype (ChartVars.{u} q) := Fintype.ofFinite _</span></span>
+<span class="line" id="L139"><a class="ln" href="#L139">139</a><span>  <span class="keyword">let</span> G := gradient (mapNet (φ.comp C) B) ((universalFrame k q).map φ)</span></span>
+<span class="line" id="L140"><a class="ln" href="#L140">140</a><span>  suffices ∃ e : Fin 9 ↪ ChartVars.{u} q, ((freeRows G q).submatrix e id).det ≠ 0 <span class="keyword">by</span></span></span>
+<span class="line" id="L141"><a class="ln" href="#L141">141</a><span>    obtain ⟨e,he⟩ := this</span></span>
+<span class="line" id="L142"><a class="ln" href="#L142">142</a><span>    <span class="keyword">exact</span> ⟨e,<span class="keyword">by</span> <span class="keyword">rw</span> [minor_value]; <span class="keyword">exact</span> he⟩</span></span>
+<span class="line" id="L143"><a class="ln" href="#L143">143</a><span>  <span class="keyword">apply</span> (minor_iff (show Matrix (ChartVars.{u} q) (Fin 9) K from freeRows G q)).mpr</span></span>
+<span class="line" id="L144"><a class="ln" href="#L144">144</a><span>  <span class="keyword">intro</span> v hv</span></span>
+<span class="line" id="L145"><a class="ln" href="#L145">145</a><span>  obtain ⟨t,tv,zero⟩ := left_null G q v hv</span></span>
+<span class="line" id="L146"><a class="ln" href="#L146">146</a><span>  <span class="keyword">let</span> T := stack G (read K q)</span></span>
+<span class="line" id="L147"><a class="ln" href="#L147">147</a><span>  <span class="keyword">let</span> w : Rows → K := Sum.elim t 0</span></span>
+<span class="line" id="L148"><a class="ln" href="#L148">148</a><span>  <span class="keyword">have</span> zw : w ᵥ* square indexOrder T V = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L149"><a class="ln" href="#L149">149</a><span>    funext j</span></span>
+<span class="line" id="L150"><a class="ln" href="#L150">150</a><span>    change ∑ i : Rows, w i * square indexOrder T V i j = (0 : K)</span></span>
+<span class="line" id="L151"><a class="ln" href="#L151">151</a><span>    <span class="keyword">rw</span> [Fintype.sum_sum_type]</span></span>
+<span class="line" id="L152"><a class="ln" href="#L152">152</a><span>    change (∑ i, t i * T i (indexOrder j)) + ∑ i : Three, (0 : K) * V i (indexOrder j) = 0</span></span>
+<span class="line" id="L153"><a class="ln" href="#L153">153</a><span>    simpa only [zero_mul,Finset.sum_const_zero,add_zero] using</span></span>
+<span class="line" id="L154"><a class="ln" href="#L154">154</a><span>      (show (∑ i, t i * T i (indexOrder j)) = 0 from congrFun zero (indexOrder j))</span></span>
+<span class="line" id="L155"><a class="ln" href="#L155">155</a><span>  <span class="keyword">have</span> vanish := Matrix.eq_zero_of_vecMul_eq_zero h zw</span></span>
+<span class="line" id="L156"><a class="ln" href="#L156">156</a><span>  <span class="keyword">exact</span> funext fun j =&gt; (tv j).symm.trans (congrFun vanish (.inl (.inl (rowOrder j))))</span></span>
+<span class="line" id="L157"><a class="ln" href="#L157">157</a><span></span></span>
+<span class="line" id="L158"><a class="ln" href="#L158">158</a><span>private <span class="keyword">theorem</span> zero_on (G : Matrix BlockSlots Slots K) (q : Column)</span></span>
+<span class="line" id="L159"><a class="ln" href="#L159">159</a><span>    (e : Fin 9 ↪ ChartVars.{u} q) (minor : ((freeRows G q).submatrix e id).det ≠ 0)</span></span>
+<span class="line" id="L160"><a class="ln" href="#L160">160</a><span>    (x : Slots → K) (z : G *ᵥ x = 0)</span></span>
+<span class="line" id="L161"><a class="ln" href="#L161">161</a><span>    (off : ∀ i ∉ Set.range (slot q ∘ e), x i = 0) : x = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L162"><a class="ln" href="#L162">162</a><span>  <span class="keyword">let</span> L := (freeRows G q).submatrix e id</span></span>
+<span class="line" id="L163"><a class="ln" href="#L163">163</a><span>  <span class="keyword">have</span> dep : (x ∘ slot q ∘ e) ᵥ* L = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L164"><a class="ln" href="#L164">164</a><span>    funext j</span></span>
+<span class="line" id="L165"><a class="ln" href="#L165">165</a><span>    <span class="keyword">have</span> sum := Fintype.sum_of_injective (slot q ∘ e) ((free_inj q).comp e.injective)</span></span>
+<span class="line" id="L166"><a class="ln" href="#L166">166</a><span>      (fun a =&gt; x (slot q (e a)) * L a j)</span></span>
+<span class="line" id="L167"><a class="ln" href="#L167">167</a><span>      (fun p =&gt; x p * G (rowOrder j) p)</span></span>
+<span class="line" id="L168"><a class="ln" href="#L168">168</a><span>      (fun p h =&gt; <span class="keyword">by</span> <span class="keyword">rw</span> [off p h,zero_mul]) (fun a =&gt; rfl)</span></span>
+<span class="line" id="L169"><a class="ln" href="#L169">169</a><span>    <span class="keyword">apply</span> sum.trans</span></span>
+<span class="line" id="L170"><a class="ln" href="#L170">170</a><span>    simpa only [Matrix.mulVec,dotProduct,mul_comm,Pi.zero_apply] using congrFun z (rowOrder j)</span></span>
+<span class="line" id="L171"><a class="ln" href="#L171">171</a><span>  <span class="keyword">have</span> eq := Matrix.eq_zero_of_vecMul_eq_zero minor dep</span></span>
+<span class="line" id="L172"><a class="ln" href="#L172">172</a><span>  funext p</span></span>
+<span class="line" id="L173"><a class="ln" href="#L173">173</a><span>  by_cases hp : p ∈ Set.range (slot q ∘ e)</span></span>
+<span class="line" id="L174"><a class="ln" href="#L174">174</a><span>  · obtain ⟨i,rfl⟩ := hp</span></span>
+<span class="line" id="L175"><a class="ln" href="#L175">175</a><span>    <span class="keyword">exact</span> congrFun eq i</span></span>
+<span class="line" id="L176"><a class="ln" href="#L176">176</a><span>  · <span class="keyword">exact</span> off p hp</span></span>
+<span class="line" id="L177"><a class="ln" href="#L177">177</a><span></span></span>
+<span class="line" id="L178"><a class="ln" href="#L178">178</a><span>private <span class="keyword">theorem</span> completion (G : Matrix BlockSlots Slots K) (q : Column)</span></span>
+<span class="line" id="L179"><a class="ln" href="#L179">179</a><span>    (e : Fin 9 ↪ ChartVars.{u} q) (minor : ((freeRows G q).submatrix e id).det ≠ 0) :</span></span>
+<span class="line" id="L180"><a class="ln" href="#L180">180</a><span>    ∃ b : Three → Slots, delta indexOrder (stack G (read K q)) (tests K b) ≠ 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L181"><a class="ln" href="#L181">181</a><span>  classical</span></span>
+<span class="line" id="L182"><a class="ln" href="#L182">182</a><span>  letI : Fintype (ChartVars.{u} q) := Fintype.ofFinite _</span></span>
+<span class="line" id="L183"><a class="ln" href="#L183">183</a><span>  <span class="keyword">have</span> dim : Fintype.card (ChartVars.{u} q) = 12 :=</span></span>
+<span class="line" id="L184"><a class="ln" href="#L184">184</a><span>    Nat.card_eq_fintype_card.symm.trans (GenusTwelve.chartVars_card q)</span></span>
+<span class="line" id="L185"><a class="ln" href="#L185">185</a><span>  <span class="keyword">let</span> c : Three ≃ ↥((Set.range e)ᶜ : Set (ChartVars.{u} q)) := Fintype.equivOfCardEq (<span class="keyword">by</span></span></span>
+<span class="line" id="L186"><a class="ln" href="#L186">186</a><span>    <span class="keyword">rw</span> [Fintype.card_compl_set,Fintype.card_range,dim,Fintype.card_fin,Fintype.card_fin])</span></span>
+<span class="line" id="L187"><a class="ln" href="#L187">187</a><span>  <span class="keyword">let</span> b : Three → Slots := fun i =&gt; slot q (c i).val</span></span>
+<span class="line" id="L188"><a class="ln" href="#L188">188</a><span>  refine ⟨b,fun h =&gt; ?_⟩</span></span>
+<span class="line" id="L189"><a class="ln" href="#L189">189</a><span>  <span class="keyword">let</span> F := stack G (read K q)</span></span>
+<span class="line" id="L190"><a class="ln" href="#L190">190</a><span>  <span class="keyword">let</span> V := tests K b</span></span>
+<span class="line" id="L191"><a class="ln" href="#L191">191</a><span>  obtain ⟨v,nv,hv⟩ := Matrix.exists_mulVec_eq_zero_iff.mpr</span></span>
+<span class="line" id="L192"><a class="ln" href="#L192">192</a><span>    (show (square indexOrder F V).det = 0 from h)</span></span>
+<span class="line" id="L193"><a class="ln" href="#L193">193</a><span>  <span class="keyword">let</span> x := v ∘ indexOrder.symm</span></span>
+<span class="line" id="L194"><a class="ln" href="#L194">194</a><span>  <span class="keyword">have</span> z : stack F V *ᵥ x = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L195"><a class="ln" href="#L195">195</a><span>    <span class="keyword">rw</span> [square,Matrix.submatrix_mulVec_equiv] at hv</span></span>
+<span class="line" id="L196"><a class="ln" href="#L196">196</a><span>    <span class="keyword">exact</span> hv</span></span>
+<span class="line" id="L197"><a class="ln" href="#L197">197</a><span>  <span class="keyword">have</span> zg : G *ᵥ x = 0 := funext fun i =&gt; congrFun z (.inl (.inl i))</span></span>
+<span class="line" id="L198"><a class="ln" href="#L198">198</a><span>  <span class="keyword">have</span> zr : read K q *ᵥ x = 0 := funext fun i =&gt; congrFun z (.inl (.inr i))</span></span>
+<span class="line" id="L199"><a class="ln" href="#L199">199</a><span>  <span class="keyword">have</span> zt : V *ᵥ x = 0 := funext fun i =&gt; congrFun z (.inr i)</span></span>
+<span class="line" id="L200"><a class="ln" href="#L200">200</a><span>  <span class="keyword">have</span> eq : x = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L201"><a class="ln" href="#L201">201</a><span>    <span class="keyword">apply</span> zero_on G q e minor x zg</span></span>
+<span class="line" id="L202"><a class="ln" href="#L202">202</a><span>    <span class="keyword">intro</span> p hp</span></span>
+<span class="line" id="L203"><a class="ln" href="#L203">203</a><span>    rcases slots_cover.{u} q p with ⟨i,rfl⟩ | ⟨a,rfl⟩</span></span>
+<span class="line" id="L204"><a class="ln" href="#L204">204</a><span>    · simpa [Matrix.mulVec,dotProduct,fixed_read,ite_mul] using congrFun zr i</span></span>
+<span class="line" id="L205"><a class="ln" href="#L205">205</a><span>    · <span class="keyword">have</span> ne : a ∉ Set.range e := fun ⟨i,hi⟩ =&gt; hp ⟨i,congrArg (slot q) hi⟩</span></span>
+<span class="line" id="L206"><a class="ln" href="#L206">206</a><span>      obtain ⟨j,hj⟩ := c.surjective ⟨a,ne⟩</span></span>
+<span class="line" id="L207"><a class="ln" href="#L207">207</a><span>      <span class="keyword">have</span> ex : b j = slot q a := congrArg (fun u : ↥((Set.range e)ᶜ : Set (ChartVars.{u} q)) =&gt; slot q u.val) hj</span></span>
+<span class="line" id="L208"><a class="ln" href="#L208">208</a><span>      <span class="keyword">rw</span> [← ex]</span></span>
+<span class="line" id="L209"><a class="ln" href="#L209">209</a><span>      simpa [Matrix.mulVec,dotProduct,V,tests,ite_mul] using congrFun zt j</span></span>
+<span class="line" id="L210"><a class="ln" href="#L210">210</a><span>  <span class="keyword">apply</span> nv</span></span>
+<span class="line" id="L211"><a class="ln" href="#L211">211</a><span>  funext i</span></span>
+<span class="line" id="L212"><a class="ln" href="#L212">212</a><span>  simpa only [x,Function.comp_apply,Equiv.symm_apply_apply,Pi.zero_apply] using</span></span>
+<span class="line" id="L213"><a class="ln" href="#L213">213</a><span>    congrFun eq (indexOrder i)</span></span>
+<span class="line" id="L214"><a class="ln" href="#L214">214</a><span></span></span>
+<span class="line" id="L215"><a class="ln" href="#L215">215</a><span><span class="keyword">theorem</span> delta_of_minor (B : Net k) (q : Column) (φ : Polys k q →+* K)</span></span>
+<span class="line" id="L216"><a class="ln" href="#L216">216</a><span>    (e : Fin 9 ↪ ChartVars.{u} q) (hm : φ (rawMinor B q e) ≠ 0) :</span></span>
+<span class="line" id="L217"><a class="ln" href="#L217">217</a><span>    ∃ b : Three → Slots,</span></span>
+<span class="line" id="L218"><a class="ln" href="#L218">218</a><span>      delta indexOrder (system (mapNet (φ.comp C) B) ((universalFrame k q).map φ) q)</span></span>
+<span class="line" id="L219"><a class="ln" href="#L219">219</a><span>        (tests K b) ≠ 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L220"><a class="ln" href="#L220">220</a><span>  <span class="keyword">rw</span> [minor_value] at hm</span></span>
+<span class="line" id="L221"><a class="ln" href="#L221">221</a><span>  <span class="keyword">exact</span> completion _ q e hm</span></span>
+<span class="line" id="L222"><a class="ln" href="#L222">222</a><span></span></span>
+<span class="line" id="L223"><a class="ln" href="#L223">223</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L224"><a class="ln" href="#L224">224</a><span><span class="keyword">end</span> FanoThreefolds.PanelE.GenusTwelveRecognition.Pivot</span></span></code></pre></main></body></html>

@@ -1,0 +1,204 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FanoThreefolds/NativeGenusNineRecognitionJetSpan.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/FanoThreefolds/NativeGenusNineRecognitionJetSpan.lean">Raw source</a></p><h1>FanoThreefolds/NativeGenusNineRecognitionJetSpan.lean</h1><p class="checkpoint">Accepted checkpoint 9157e2d4a14e0fe9e8610b04376c221bfa4f11f5</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> FanoThreefolds.NativeGenusNineRecognitionJetProducts</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span><span class="keyword">import</span> FanoThreefolds.NativeGenusNineRecognitionLeadingSpan</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span></span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span><span class="keyword">open</span> Module MvPolynomial</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span>universe u v w</span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelE.GenusNineRecognition</span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span><span class="keyword">open</span> GenusBound.Products Sym</span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span></span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span><span class="keyword">namespace</span> Leading</span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span></span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span><span class="keyword">variable</span> {k : Type u} [Field k] {V : Type v} [AddCommGroup V] [Module k V]</span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span>  {W : Type w} [AddCommGroup W] [Module k W] {R : Type u} [CommRing R] [Algebra k R]</span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span>  {U : Seven k →ₗ[k] V} {r : Seven k →ₗ[k] PlaneForms k 2}</span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span>  {I : Seven k →ₗ[k] W} {J : W →ₗ[k] V} {A : V →ₗ[k] R}</span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span></span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span>private <span class="keyword">theorem</span> restrict_matrix (L : R →ₗ[k] PlaneRing k)</span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span>    (a b : Six R) (x y : Six (PlaneRing k)) (t : R)</span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span>    (prod : ∀ i j, L (a i * b j) = x i * y j)</span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span>    (rel : mat a * mat b = t • (1 : Matrix (Fin 3) (Fin 3) R)) :</span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span>    mat x * mat y = L t • (1 : Matrix (Fin 3) (Fin 3) (PlaneRing k)) := <span class="keyword">by</span></span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span>  <span class="keyword">apply</span> Matrix.ext</span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span>  <span class="keyword">intro</span> i j</span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span>  <span class="keyword">have</span> h := congrArg (fun M : Matrix (Fin 3) (Fin 3) R =&gt; L (M i j)) rel</span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span>  by_cases e : i = j &lt;;&gt;</span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span>    simpa only [Matrix.mul_apply,mat_apply,Matrix.smul_apply,smul_eq_mul,Matrix.one_apply,</span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span>      map_sum,prod,e,if_true,if_false,mul_one,mul_zero,map_zero] using h</span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span></span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span>private <span class="keyword">theorem</span> Jets.order_one (p : Jets U r A I J)</span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span>    {z : Seven k} (hz : r z = 0) (b : Six (Seven k)) (l : Six V) (w : V)</span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span>    (ind : LinearIndependent k (fun i =&gt; (r (b i)).val))</span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span>    (rel : Graph (A (U z)) (A ∘ (U ∘ b)) (A ∘ l) (A w)) :</span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span>    ∃ a : Six W, J ∘ a = l := <span class="keyword">by</span></span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span>  <span class="keyword">let</span> x := fun i =&gt; (r (b i)).val</span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span>  <span class="keyword">let</span> y := fun i =&gt; (p.r0 (l i)).val</span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span>  <span class="keyword">have</span> eq := restrict_matrix p.read0 (A ∘ (U ∘ b)) (A ∘ l) x y (A (U z) * A w)</span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>    (fun i j =&gt; p.mul0 (b i) (l j)) rel.mix</span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span>  <span class="keyword">have</span> zero : p.read0 (A (U z) * A w) = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span>    <span class="keyword">rw</span> [p.mul0,hz,Submodule.coe_zero,zero_mul]</span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span>  <span class="keyword">rw</span> [zero,zero_smul] at eq</span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>  <span class="keyword">have</span> hy : y = 0 := constant_kernel x y ind (fun i =&gt; (p.r0 (l i)).property) eq</span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>  <span class="keyword">have</span> mem (i : Fin 6) : ∃ w, J w = l i := <span class="keyword">by</span></span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span>    <span class="keyword">apply</span> p.step0.le</span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span>    <span class="keyword">apply</span> LinearMap.mem_ker.mpr</span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span>    <span class="keyword">exact</span> Subtype.ext (congrFun hy i)</span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span>  choose a ha using mem</span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span>  <span class="keyword">exact</span> ⟨a,funext ha⟩</span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span></span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span>private <span class="keyword">theorem</span> Jets.linear_ne (p : Jets U r A I J)</span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span>    {z : Seven k} (hz : r z = 0) (b : Six (Seven k)) (a : Six W) (w : V)</span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span>    (rank : cof (fun i =&gt; (r (b i)).val) ≠ 0)</span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span>    (rel : Graph (A (U z)) (A ∘ (U ∘ b)) (A ∘ (J ∘ a)) (A w)) :</span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span>    p.r1 ∘ a ≠ 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span>  <span class="keyword">intro</span> zero</span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span>  <span class="keyword">have</span> mem (i : Fin 6) : a i ∈ LinearMap.range I := <span class="keyword">by</span></span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span>    <span class="keyword">rw</span> [← p.step1,LinearMap.mem_ker]</span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span>    <span class="keyword">exact</span> congrFun zero i</span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span>  <span class="keyword">apply</span> rank</span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span>  funext i</span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span>  obtain ⟨y,hy⟩ := mem i</span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span>  <span class="keyword">have</span> eq := congrArg p.read2 (congrFun rel.cof_b i)</span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span>  change p.read2 (cof (A ∘ (U ∘ b)) i) = p.read2 (A (U z) * A (J (a i))) at eq</span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span>  <span class="keyword">rw</span> [← hy,p.comp,p.mul2,hz,Submodule.coe_zero,zero_mul] at eq</span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span>  <span class="keyword">rw</span> [cof_positions] at eq ⊢</span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span>  simpa only [diffProd,Function.comp_apply,map_sub,p.mul2,Pi.zero_apply] using eq</span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span></span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span><span class="keyword">theorem</span> Jets.leading (p : Jets U r A I J)</span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span>    {z : Seven k} (hz : r z = 0) (b : Six (Seven k)) (l : Six V) (w : V)</span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span>    (ind : LinearIndependent k (fun i =&gt; (r (b i)).val))</span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span>    (rank : cof (fun i =&gt; (r (b i)).val) ≠ 0)</span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span>    (rel : Graph (A (U z)) (A ∘ (U ∘ b)) (A ∘ l) (A w)) :</span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span>    p.r0 w ≠ 0 ∧ ∃ a : Six W, J ∘ a = l ∧ Submodule.span k (Set.range (p.r1 ∘ a)) = ⊤ ∧</span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span>      ∃ δ : PlaneRing k, δ ≠ 0 ∧ mat (fun i =&gt; (r (b i)).val) * mat (fun i =&gt; (p.r1 (a i)).val) =</span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span>        δ • (1 : Matrix (Fin 3) (Fin 3) (PlaneRing k)) := <span class="keyword">by</span></span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span>  obtain ⟨a,rfl⟩ := p.order_one hz b l w ind rel</span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span>  <span class="keyword">have</span> ne := p.linear_ne hz b a w rank rel</span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span>  <span class="keyword">let</span> x := fun i =&gt; (r (b i)).val</span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span>  <span class="keyword">let</span> y := fun i =&gt; (p.r1 (a i)).val</span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span>  <span class="keyword">have</span> eq := restrict_matrix p.read1 (A ∘ (U ∘ b)) (A ∘ (J ∘ a)) x y (A (U z) * A w)</span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span>    (fun i j =&gt; p.mul1 (b i) (a j)) rel.mix</span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span>  obtain ⟨nz,span⟩ := leading_span x (p.r1 ∘ a) _ ind rank ne eq</span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span>  refine ⟨?_,a,rfl,span,_,nz,eq⟩</span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span>  <span class="keyword">intro</span> h</span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span>  obtain ⟨v,hv⟩ := p.step0.le (LinearMap.mem_ker.mpr h)</span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span>  <span class="keyword">apply</span> nz</span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span>  <span class="keyword">rw</span> [← hv,p.mul1,hz,Submodule.coe_zero,zero_mul]</span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span></span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span>private <span class="keyword">theorem</span> full_step {D : Type*} [AddCommGroup D] [Module k D]</span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span>    (r : V →ₗ[k] D) (P : Submodule k V)</span></span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a><span>    (ker : LinearMap.ker r ≤ P) (surj : P.map r = ⊤) : P = ⊤ := <span class="keyword">by</span></span></span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a><span>  <span class="keyword">apply</span> top_unique</span></span>
+<span class="line" id="L91"><a class="ln" href="#L91">91</a><span>  <span class="keyword">intro</span> x _</span></span>
+<span class="line" id="L92"><a class="ln" href="#L92">92</a><span>  <span class="keyword">have</span> mem : r x ∈ P.map r := surj.ge (Submodule.mem_top)</span></span>
+<span class="line" id="L93"><a class="ln" href="#L93">93</a><span>  obtain ⟨y,hy,eq⟩ := mem</span></span>
+<span class="line" id="L94"><a class="ln" href="#L94">94</a><span>  <span class="keyword">have</span> h : x - y ∈ P := ker (LinearMap.mem_ker.mpr (<span class="keyword">by</span> <span class="keyword">rw</span> [map_sub,eq,sub_self]))</span></span>
+<span class="line" id="L95"><a class="ln" href="#L95">95</a><span>  simpa only [sub_add_cancel] using P.add_mem h hy</span></span>
+<span class="line" id="L96"><a class="ln" href="#L96">96</a><span></span></span>
+<span class="line" id="L97"><a class="ln" href="#L97">97</a><span>private <span class="keyword">theorem</span> Jets.span (p : Jets U r A I J)</span></span>
+<span class="line" id="L98"><a class="ln" href="#L98">98</a><span>    (l : Six V) (w : V) (nw : p.r0 w ≠ 0)</span></span>
+<span class="line" id="L99"><a class="ln" href="#L99">99</a><span>    (span : ∃ a : Six W, J ∘ a = l ∧ Submodule.span k (Set.range (p.r1 ∘ a)) = ⊤)</span></span>
+<span class="line" id="L100"><a class="ln" href="#L100">100</a><span>    (P : Submodule k V) (hw : w ∈ P) (hl : ∀ i, l i ∈ P)</span></span>
+<span class="line" id="L101"><a class="ln" href="#L101">101</a><span>    (hu : ∀ x, U x ∈ P) : P = ⊤ := <span class="keyword">by</span></span></span>
+<span class="line" id="L102"><a class="ln" href="#L102">102</a><span>  obtain ⟨a,rfl,ha⟩ := span</span></span>
+<span class="line" id="L103"><a class="ln" href="#L103">103</a><span>  <span class="keyword">have</span> next : P.comap J = ⊤ := <span class="keyword">by</span></span></span>
+<span class="line" id="L104"><a class="ln" href="#L104">104</a><span>    <span class="keyword">apply</span> full_step p.r1</span></span>
+<span class="line" id="L105"><a class="ln" href="#L105">105</a><span>    · <span class="keyword">rw</span> [p.step1]</span></span>
+<span class="line" id="L106"><a class="ln" href="#L106">106</a><span>      rintro _ ⟨x,rfl⟩</span></span>
+<span class="line" id="L107"><a class="ln" href="#L107">107</a><span>      <span class="keyword">exact</span> (show J (I x) ∈ P from (p.comp x).symm ▸ hu x)</span></span>
+<span class="line" id="L108"><a class="ln" href="#L108">108</a><span>    · <span class="keyword">apply</span> top_unique</span></span>
+<span class="line" id="L109"><a class="ln" href="#L109">109</a><span>      <span class="keyword">rw</span> [← ha]</span></span>
+<span class="line" id="L110"><a class="ln" href="#L110">110</a><span>      <span class="keyword">apply</span> Submodule.span_le.mpr</span></span>
+<span class="line" id="L111"><a class="ln" href="#L111">111</a><span>      rintro _ ⟨i,rfl⟩</span></span>
+<span class="line" id="L112"><a class="ln" href="#L112">112</a><span>      <span class="keyword">exact</span> ⟨a i,hl i,rfl⟩</span></span>
+<span class="line" id="L113"><a class="ln" href="#L113">113</a><span>  <span class="keyword">apply</span> full_step p.r0</span></span>
+<span class="line" id="L114"><a class="ln" href="#L114">114</a><span>  · <span class="keyword">rw</span> [p.step0]</span></span>
+<span class="line" id="L115"><a class="ln" href="#L115">115</a><span>    rintro _ ⟨x,rfl⟩</span></span>
+<span class="line" id="L116"><a class="ln" href="#L116">116</a><span>    <span class="keyword">exact</span> (show x ∈ P.comap J from next.ge Submodule.mem_top)</span></span>
+<span class="line" id="L117"><a class="ln" href="#L117">117</a><span>  · letI : Module.Finite k (PlaneForms k 0) :=</span></span>
+<span class="line" id="L118"><a class="ln" href="#L118">118</a><span>      Module.Finite.of_fg (homogeneousSubmodule_fg (Fin 3) k 0)</span></span>
+<span class="line" id="L119"><a class="ln" href="#L119">119</a><span>    <span class="keyword">have</span> dim : finrank k (PlaneForms k 0) = 1 := <span class="keyword">by</span></span></span>
+<span class="line" id="L120"><a class="ln" href="#L120">120</a><span>      <span class="keyword">rw</span> [PlaneForms,finrank_homogeneousSubmodule,Fintype.card_fin]; decide</span></span>
+<span class="line" id="L121"><a class="ln" href="#L121">121</a><span>    <span class="keyword">have</span> full : Submodule.span k {p.r0 w} = ⊤ :=</span></span>
+<span class="line" id="L122"><a class="ln" href="#L122">122</a><span>      Submodule.eq_top_of_finrank_eq (<span class="keyword">by</span> <span class="keyword">rw</span> [finrank_span_singleton nw,dim])</span></span>
+<span class="line" id="L123"><a class="ln" href="#L123">123</a><span>    <span class="keyword">apply</span> top_unique</span></span>
+<span class="line" id="L124"><a class="ln" href="#L124">124</a><span>    <span class="keyword">rw</span> [← full]</span></span>
+<span class="line" id="L125"><a class="ln" href="#L125">125</a><span>    <span class="keyword">exact</span> Submodule.span_le.mpr (Set.singleton_subset_iff.mpr ⟨w,hw,rfl⟩)</span></span>
+<span class="line" id="L126"><a class="ln" href="#L126">126</a><span></span></span>
+<span class="line" id="L127"><a class="ln" href="#L127">127</a><span>/<span class="comment">-- Linear tests on the complete system used to compare the full</span></span></span>
+<span class="line" id="L128"><a class="ln" href="#L128">128</a><span>quadratic equation space at the image. -/</span></span>
+<span class="line" id="L129"><a class="ln" href="#L129">129</a><span><span class="keyword">structure</span> Witnesses (k : Type u) [Field k] {V : Type v} [AddCommGroup V] [Module k V]</span></span>
+<span class="line" id="L130"><a class="ln" href="#L130">130</a><span>    (z : V) (b l : Six V) (w : V) : Prop <span class="keyword">where</span></span></span>
+<span class="line" id="L131"><a class="ln" href="#L131">131</a><span>  nz : z ≠ 0</span></span>
+<span class="line" id="L132"><a class="ln" href="#L132">132</a><span>  span : ∀ P : Submodule k V, z ∈ P → w ∈ P → (∀ i, b i ∈ P) → (∀ i, l i ∈ P) → P = ⊤</span></span>
+<span class="line" id="L133"><a class="ln" href="#L133">133</a><span>  free : ∀ x : Six (PlaneRing k), ∃ ρ : V →ₗ[k] PlaneRing k, ρ z = 0 ∧ ρ ∘ b = x</span></span>
+<span class="line" id="L134"><a class="ln" href="#L134">134</a><span>  point : ∃ ρ : V →ₗ[k] PlaneRing k, ρ z = 0 ∧ ρ ∘ b = 0 ∧ ρ ∘ l = 0 ∧ ρ w ≠ 0</span></span>
+<span class="line" id="L135"><a class="ln" href="#L135">135</a><span>  tangent : ∃ (ρ : V →ₗ[k] PlaneRing k) (x : Six (PlaneRing k)) (δ : PlaneRing k),</span></span>
+<span class="line" id="L136"><a class="ln" href="#L136">136</a><span>    ρ z = 0 ∧ ρ ∘ b = 0 ∧ LinearIndependent k x ∧ δ ≠ 0 ∧</span></span>
+<span class="line" id="L137"><a class="ln" href="#L137">137</a><span>      mat x * mat (ρ ∘ l) = δ • (1 : Matrix (Fin 3) (Fin 3) (PlaneRing k))</span></span>
+<span class="line" id="L138"><a class="ln" href="#L138">138</a><span></span></span>
+<span class="line" id="L139"><a class="ln" href="#L139">139</a><span>/<span class="comment">-- The two adjugate blocks, the point coordinate and its opposite coordinate</span></span></span>
+<span class="line" id="L140"><a class="ln" href="#L140">140</a><span>span the complete system, <span class="keyword">by</span> successively taking leading terms on the same plane. -/</span></span>
+<span class="line" id="L141"><a class="ln" href="#L141">141</a><span><span class="keyword">theorem</span> Jets.generate [CharZero k] [IsAlgClosed k] (p : Jets U r A I J)</span></span>
+<span class="line" id="L142"><a class="ln" href="#L142">142</a><span>    (f : Frame r) (onto : Function.Surjective r) {a : Vec (Six k)} (n : Net a)</span></span>
+<span class="line" id="L143"><a class="ln" href="#L143">143</a><span>    (e : Six k ≃ₗ[k] Six k) (eq : e.toLinearMap = cofactorAction n.T)</span></span>
+<span class="line" id="L144"><a class="ln" href="#L144">144</a><span>    (l : Six V) (w : V) (rel : Graph (A (U f.z))</span></span>
+<span class="line" id="L145"><a class="ln" href="#L145">145</a><span>      (A ∘ (U ∘ act e.symm.toLinearMap f.y)) (A ∘ l) (A w))</span></span>
+<span class="line" id="L146"><a class="ln" href="#L146">146</a><span>    (iu : Function.Injective U) (ij : Function.Injective J) :</span></span>
+<span class="line" id="L147"><a class="ln" href="#L147">147</a><span>    Witnesses k (U f.z) (U ∘ act e.symm.toLinearMap f.y) l w := <span class="keyword">by</span></span></span>
+<span class="line" id="L148"><a class="ln" href="#L148">148</a><span>  <span class="keyword">let</span> L := (PlaneForms k 2).subtype.comp r</span></span>
+<span class="line" id="L149"><a class="ln" href="#L149">149</a><span>  <span class="keyword">let</span> b := act e.symm.toLinearMap f.y</span></span>
+<span class="line" id="L150"><a class="ln" href="#L150">150</a><span>  <span class="keyword">have</span> leading : L ∘ b = act e.symm.toLinearMap (Sym.sq MvPolynomial.X) := <span class="keyword">by</span></span></span>
+<span class="line" id="L151"><a class="ln" href="#L151">151</a><span>    <span class="keyword">have</span> val : L ∘ f.y = Sym.sq MvPolynomial.X := funext f.read_y</span></span>
+<span class="line" id="L152"><a class="ln" href="#L152">152</a><span>    <span class="keyword">exact</span> (act_map e.symm.toLinearMap f.y L).symm.trans (congrArg (act e.symm.toLinearMap) val)</span></span>
+<span class="line" id="L153"><a class="ln" href="#L153">153</a><span>  <span class="keyword">have</span> ind : LinearIndependent k (L ∘ b) := <span class="keyword">by</span></span></span>
+<span class="line" id="L154"><a class="ln" href="#L154">154</a><span>    <span class="keyword">rw</span> [leading]</span></span>
+<span class="line" id="L155"><a class="ln" href="#L155">155</a><span>    <span class="keyword">exact</span> act_li e.symm _ (Fintype.linearIndependent_iff.mpr</span></span>
+<span class="line" id="L156"><a class="ln" href="#L156">156</a><span>      (fun c h i =&gt; congrFun (sq_independent c h) i))</span></span>
+<span class="line" id="L157"><a class="ln" href="#L157">157</a><span>  <span class="keyword">have</span> rank : cof (L ∘ b) ≠ 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L158"><a class="ln" href="#L158">158</a><span>    <span class="keyword">rw</span> [leading]</span></span>
+<span class="line" id="L159"><a class="ln" href="#L159">159</a><span>    <span class="keyword">exact</span> f.inverse_cof_ne onto n e eq</span></span>
+<span class="line" id="L160"><a class="ln" href="#L160">160</a><span>  obtain ⟨nw,a₁,ha,span,δ,nz,diag⟩ := p.leading f.read_z b l w ind rank rel</span></span>
+<span class="line" id="L161"><a class="ln" href="#L161">161</a><span>  refine ⟨(map_ne_zero_iff U iu).mpr f.nz,?_,?_,?_,?_⟩</span></span>
+<span class="line" id="L162"><a class="ln" href="#L162">162</a><span>  · <span class="keyword">intro</span> P hz hw hb hl</span></span>
+<span class="line" id="L163"><a class="ln" href="#L163">163</a><span>    <span class="keyword">apply</span> p.span l w nw ⟨a₁,ha,span⟩ P hw hl</span></span>
+<span class="line" id="L164"><a class="ln" href="#L164">164</a><span>    <span class="keyword">have</span> hy (i : Fin 6) : U (f.y i) ∈ P := <span class="keyword">by</span></span></span>
+<span class="line" id="L165"><a class="ln" href="#L165">165</a><span>      <span class="keyword">rw</span> [← congrFun (act_inverse e.symm f.y) i,act,map_sum]</span></span>
+<span class="line" id="L166"><a class="ln" href="#L166">166</a><span>      <span class="keyword">exact</span> Submodule.sum_mem _ fun j _ =&gt; <span class="keyword">by</span></span></span>
+<span class="line" id="L167"><a class="ln" href="#L167">167</a><span>        <span class="keyword">rw</span> [map_smul]</span></span>
+<span class="line" id="L168"><a class="ln" href="#L168">168</a><span>        <span class="keyword">exact</span> P.smul_mem _ (hb j)</span></span>
+<span class="line" id="L169"><a class="ln" href="#L169">169</a><span>    <span class="keyword">intro</span> t</span></span>
+<span class="line" id="L170"><a class="ln" href="#L170">170</a><span>    obtain ⟨⟨c,d⟩,rfl⟩ := f.combine_bijective.2 t</span></span>
+<span class="line" id="L171"><a class="ln" href="#L171">171</a><span>    change U ((∑ i, c i • f.y i) + d • f.z) ∈ P</span></span>
+<span class="line" id="L172"><a class="ln" href="#L172">172</a><span>    <span class="keyword">rw</span> [map_add,map_sum,map_smul]</span></span>
+<span class="line" id="L173"><a class="ln" href="#L173">173</a><span>    <span class="keyword">exact</span> P.add_mem (Submodule.sum_mem _ fun i _ =&gt; <span class="keyword">by</span> <span class="keyword">rw</span> [map_smul]; <span class="keyword">exact</span> P.smul_mem _ (hy i))</span></span>
+<span class="line" id="L174"><a class="ln" href="#L174">174</a><span>      (P.smul_mem _ hz)</span></span>
+<span class="line" id="L175"><a class="ln" href="#L175">175</a><span>  · <span class="keyword">intro</span> x</span></span>
+<span class="line" id="L176"><a class="ln" href="#L176">176</a><span>    obtain ⟨s,g,hy,hz⟩ := f.reframe e</span></span>
+<span class="line" id="L177"><a class="ln" href="#L177">177</a><span>    obtain ⟨t,ht,zero⟩ := g.assign x 0</span></span>
+<span class="line" id="L178"><a class="ln" href="#L178">178</a><span>    obtain ⟨d,hd⟩ := U.exists_leftInverse_of_injective (LinearMap.ker_eq_bot.mpr iu)</span></span>
+<span class="line" id="L179"><a class="ln" href="#L179">179</a><span>    <span class="keyword">have</span> v (y) : t (d (U y)) = t y := congrArg t (LinearMap.congr_fun hd y)</span></span>
+<span class="line" id="L180"><a class="ln" href="#L180">180</a><span>    refine ⟨t.comp d,(v _).trans ((congrArg t hz.symm).trans zero),?_⟩</span></span>
+<span class="line" id="L181"><a class="ln" href="#L181">181</a><span>    <span class="keyword">exact</span> funext fun i =&gt; (v _).trans ((congrArg t (congrFun hy.symm i)).trans (ht i))</span></span>
+<span class="line" id="L182"><a class="ln" href="#L182">182</a><span>  · <span class="keyword">let</span> c := (PlaneForms k 0).subtype.comp p.r0</span></span>
+<span class="line" id="L183"><a class="ln" href="#L183">183</a><span>    <span class="keyword">have</span> kill (x) : c (J x) = 0 :=</span></span>
+<span class="line" id="L184"><a class="ln" href="#L184">184</a><span>      congrArg Subtype.val (LinearMap.mem_ker.mp (p.step0.ge (LinearMap.mem_range_self J x)))</span></span>
+<span class="line" id="L185"><a class="ln" href="#L185">185</a><span>    <span class="keyword">have</span> kill&#x27; (x) : c (U x) = 0 := (congrArg c (p.comp x).symm).trans (kill (I x))</span></span>
+<span class="line" id="L186"><a class="ln" href="#L186">186</a><span>    refine ⟨c,kill&#x27; _,funext fun i =&gt; kill&#x27; (act e.symm.toLinearMap f.y i),?_,fun eq =&gt; nw (Subtype.ext eq)⟩</span></span>
+<span class="line" id="L187"><a class="ln" href="#L187">187</a><span>    <span class="keyword">rw</span> [← ha]</span></span>
+<span class="line" id="L188"><a class="ln" href="#L188">188</a><span>    <span class="keyword">exact</span> funext fun i =&gt; kill (a₁ i)</span></span>
+<span class="line" id="L189"><a class="ln" href="#L189">189</a><span>  · obtain ⟨d,hd⟩ := J.exists_leftInverse_of_injective (LinearMap.ker_eq_bot.mpr ij)</span></span>
+<span class="line" id="L190"><a class="ln" href="#L190">190</a><span>    <span class="keyword">let</span> t := (PlaneForms k 1).subtype.comp p.r1</span></span>
+<span class="line" id="L191"><a class="ln" href="#L191">191</a><span>    <span class="keyword">let</span> c := t.comp d</span></span>
+<span class="line" id="L192"><a class="ln" href="#L192">192</a><span>    <span class="keyword">have</span> val (y) : c (J y) = (p.r1 y).val := congrArg t (LinearMap.congr_fun hd y)</span></span>
+<span class="line" id="L193"><a class="ln" href="#L193">193</a><span>    <span class="keyword">have</span> kill (x) : c (U x) = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L194"><a class="ln" href="#L194">194</a><span>      <span class="keyword">rw</span> [← p.comp,val]</span></span>
+<span class="line" id="L195"><a class="ln" href="#L195">195</a><span>      <span class="keyword">exact</span> congrArg Subtype.val (LinearMap.mem_ker.mp (p.step1.ge (LinearMap.mem_range_self I x)))</span></span>
+<span class="line" id="L196"><a class="ln" href="#L196">196</a><span>    refine ⟨c,L ∘ b,δ,kill _,funext fun i =&gt; kill (act e.symm.toLinearMap f.y i),ind,nz,?_⟩</span></span>
+<span class="line" id="L197"><a class="ln" href="#L197">197</a><span>    <span class="keyword">have</span> eq : c ∘ l = fun i =&gt; (p.r1 (a₁ i)).val := <span class="keyword">by</span></span></span>
+<span class="line" id="L198"><a class="ln" href="#L198">198</a><span>      <span class="keyword">rw</span> [← ha]</span></span>
+<span class="line" id="L199"><a class="ln" href="#L199">199</a><span>      <span class="keyword">exact</span> funext fun i =&gt; val (a₁ i)</span></span>
+<span class="line" id="L200"><a class="ln" href="#L200">200</a><span>    <span class="keyword">rw</span> [eq]</span></span>
+<span class="line" id="L201"><a class="ln" href="#L201">201</a><span>    <span class="keyword">exact</span> diag</span></span>
+<span class="line" id="L202"><a class="ln" href="#L202">202</a><span></span></span>
+<span class="line" id="L203"><a class="ln" href="#L203">203</a><span><span class="keyword">end</span> Leading</span></span>
+<span class="line" id="L204"><a class="ln" href="#L204">204</a><span><span class="keyword">end</span> FanoThreefolds.PanelE.GenusNineRecognition</span></span></code></pre></main></body></html>
