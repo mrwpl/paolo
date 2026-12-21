@@ -1,0 +1,277 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FanoThreefolds/NativeGenusTwelveRecognitionRankDrop.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/FanoThreefolds/NativeGenusTwelveRecognitionRankDrop.lean">Raw source</a></p><h1>FanoThreefolds/NativeGenusTwelveRecognitionRankDrop.lean</h1><p class="checkpoint">Accepted checkpoint 5c89fff8ee1ea505284defed1b0c023f977c707d</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> FanoThreefolds.NativeGenusBoundGramForm</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span></span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span>/-! A rank drop over three variables for a rectangular polynomial matrix.</span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span>Entry degrees can vary. The parameter space for the rank-deficient cone</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span>has a chain obtained <span class="keyword">by</span> releasing pivots, row multipliers, then entries. -/</span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span></span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span><span class="keyword">open</span> MvPolynomial</span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span><span class="keyword">open</span> FanoThreefolds.PanelE.GenusBound.Products</span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span></span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span>universe u v</span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelE.GenusTwelveRecognition.RankDrop</span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span><span class="keyword">variable</span> {k : Type u} [Field k] {m : ℕ}</span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span></span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span>private <span class="keyword">abbrev</span> Params (m : ℕ) :=</span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span>  (Fin m × Fin (m+1)) ⊕ ((Fin 2 × Fin m) ⊕ Fin 3)</span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span></span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span>private <span class="keyword">abbrev</span> Rows (m : ℕ) := Fin m ⊕ Fin 2</span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span>private <span class="keyword">abbrev</span> Places (m : ℕ) := (Rows m × Fin (m+1)) ⊕ Fin 3</span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span></span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span>private <span class="keyword">def</span> coord (i : Fin m) (j : Fin (m+1)) : Params m := .inl (i,j)</span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span>private <span class="keyword">def</span> mult (b : Fin 2) (i : Fin m) : Params m := .inr (.inl (b,i))</span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span>private <span class="keyword">def</span> axis (m : ℕ) (l : Fin 3) : Params m := .inr (.inr l)</span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span></span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span>private <span class="keyword">noncomputable</span> <span class="keyword">def</span> model (k : Type u) [Field k] (m : ℕ) :</span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span>    Places m → MvPolynomial (Params m) k</span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span>  | .inl (.inl i,j) =&gt; X (coord i j)</span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span>  | .inl (.inr b,j) =&gt; ∑ i, X (mult b i)*X (coord i j)</span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span>  | .inr l =&gt; X (axis m l)</span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span></span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span>private <span class="keyword">theorem</span> origin (k : Type u) [Field k] (m : ℕ) (x : Places m) :</span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span>    keep k (∅ : Set (Params m)) (model k m x) = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span>  classical</span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span>  rcases x with (⟨i|b,j⟩|l) &lt;;&gt; <span class="keyword">simp</span> [model,keep_X]</span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span></span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span>private <span class="keyword">def</span> Safe (s : Finset (Params m)) : Prop :=</span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>  ∀ b i, mult b i ∈ s → ∀ j, coord j j.castSucc ∈ s</span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span></span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span>private <span class="keyword">theorem</span> pin {s : Finset (Params m)}</span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span>    (diag : ∀ i, coord i i.castSucc ∈ s)</span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>    (off : ∀ i j, coord i j ∈ s → j = i.castSucc)</span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>    (b : Fin 2) (j : Fin m) :</span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span>    keep k (s : Set (Params m)) (model k m (.inl (.inr b,j.castSucc))) =</span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span>      keep k (s : Set (Params m)) (X (mult b j)) * X (coord j j.castSucc) := <span class="keyword">by</span></span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span>  classical</span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span>  <span class="keyword">simp</span> only [model,map_sum,map_mul]</span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span>  <span class="keyword">rw</span> [Finset.sum_eq_single j]</span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span>  · <span class="keyword">rw</span> [keep_X _ (coord j j.castSucc),if_pos (show coord j j.castSucc ∈</span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span>        (s : Set (Params m)) from diag _)]</span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span>  · <span class="keyword">intro</span> i _ ne</span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span>    <span class="keyword">have</span> no : coord i j.castSucc ∉ (s : Set (Params m)) :=</span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span>      fun h =&gt; ne (Fin.castSucc_injective _ (off i _ h).symm)</span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span>    <span class="keyword">rw</span> [keep_X _ (coord i j.castSucc),if_neg no,mul_zero]</span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span>  · <span class="keyword">simp</span></span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span></span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span>private <span class="keyword">theorem</span> release (k : Type u) [Field k] {s : Finset (Params m)}</span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span>    (good : Safe s) (ne : s.Nonempty) :</span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span>    ∃ (a : Params m), a ∈ s ∧ Safe (s.erase a) ∧</span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span>      (parameterPrime (model k m) s).height + 1 ≤</span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span>        (parameterPrime (model k m) (s.erase a)).height := <span class="keyword">by</span></span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span>  classical</span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span>  <span class="keyword">have</span> direct (a : Params m) (mem : a ∈ s) (x : Places m) (eq : model k m x = X a) :</span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span>      (parameterPrime (model k m) s).height + 1 ≤</span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span>        (parameterPrime (model k m) (s.erase a)).height := <span class="keyword">by</span></span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span>    refine parameter_step _ (fun _ h =&gt; Finset.mem_of_mem_erase h) x ?_ ?_</span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span>    · <span class="keyword">simp</span> [eq,keep_X]</span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span>    · <span class="keyword">simp</span> [eq,keep_X,mem,X_ne_zero]</span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span>  by_cases outside : ∃ i j, coord i j ∈ s ∧ j ≠ i.castSucc</span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span>  · obtain ⟨i,j,h,nd⟩ := outside</span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span>    refine ⟨coord i j,h,?_,direct _ h (.inl (.inl i,j)) rfl⟩</span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span>    <span class="keyword">intro</span> b l mem t</span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span>    refine Finset.mem_erase.mpr ⟨?_,good b l (Finset.mem_of_mem_erase mem) t⟩</span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span>    <span class="keyword">intro</span> e</span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span>    <span class="keyword">have</span> ht : t = i ∧ t.castSucc = j := <span class="keyword">by</span> simpa [coord] using e</span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span>    <span class="keyword">apply</span> nd</span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span>    <span class="keyword">exact</span> ht.2.symm.trans (congrArg Fin.castSucc ht.1)</span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span>  push Not at outside</span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span>  by_cases extra : ∃ b i, mult b i ∈ s</span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span>  · obtain ⟨b,i,h⟩ := extra</span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span>    <span class="keyword">have</span> diag := good b i h</span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span>    <span class="keyword">have</span> diag&#x27; (j : Fin m) : coord j j.castSucc ∈ s.erase (mult b i) :=</span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span>      Finset.mem_erase.mpr ⟨<span class="keyword">by</span> <span class="keyword">simp</span> [coord,mult],diag j⟩</span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span>    refine ⟨mult b i,h,fun _ _ _ =&gt; diag&#x27;,?_⟩</span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span>    refine parameter_step _ (fun _ h =&gt; Finset.mem_of_mem_erase h)</span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span>      (.inl (.inr b,i.castSucc)) ?_ ?_</span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span>    · <span class="keyword">rw</span> [pin diag&#x27; (fun r c h =&gt; outside r c (Finset.mem_of_mem_erase h))]</span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span>      <span class="keyword">simp</span> [keep_X]</span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span>    · <span class="keyword">rw</span> [pin diag outside]</span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span>      <span class="keyword">simp</span> [keep_X,h,X_ne_zero]</span></span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a><span>  push Not at extra</span></span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a><span>  <span class="keyword">have</span> safe (a : Params m) : Safe (s.erase a) :=</span></span>
+<span class="line" id="L91"><a class="ln" href="#L91">91</a><span>    fun b i h =&gt; (extra b i (Finset.mem_of_mem_erase h)).elim</span></span>
+<span class="line" id="L92"><a class="ln" href="#L92">92</a><span>  obtain ⟨a,ha⟩ := ne</span></span>
+<span class="line" id="L93"><a class="ln" href="#L93">93</a><span>  rcases a with (⟨i,j⟩|⟨b,i⟩|l)</span></span>
+<span class="line" id="L94"><a class="ln" href="#L94">94</a><span>  · <span class="keyword">exact</span> ⟨_,ha,safe _,direct _ ha (.inl (.inl i,j)) rfl⟩</span></span>
+<span class="line" id="L95"><a class="ln" href="#L95">95</a><span>  · <span class="keyword">exact</span> (extra b i ha).elim</span></span>
+<span class="line" id="L96"><a class="ln" href="#L96">96</a><span>  · <span class="keyword">exact</span> ⟨_,ha,safe _,direct _ ha (.inr l) rfl⟩</span></span>
+<span class="line" id="L97"><a class="ln" href="#L97">97</a><span></span></span>
+<span class="line" id="L98"><a class="ln" href="#L98">98</a><span>private <span class="keyword">theorem</span> chain (k : Type u) [Field k] (s : Finset (Params m)) (good : Safe s) :</span></span>
+<span class="line" id="L99"><a class="ln" href="#L99">99</a><span>    (parameterPrime (model k m) s).height + (s.card : ℕ∞) ≤</span></span>
+<span class="line" id="L100"><a class="ln" href="#L100">100</a><span>      (parameterPrime (model k m) ∅).height := <span class="keyword">by</span></span></span>
+<span class="line" id="L101"><a class="ln" href="#L101">101</a><span>  classical</span></span>
+<span class="line" id="L102"><a class="ln" href="#L102">102</a><span>  induction s using Finset.strongInductionOn with</span></span>
+<span class="line" id="L103"><a class="ln" href="#L103">103</a><span>  | _ s ih =&gt;</span></span>
+<span class="line" id="L104"><a class="ln" href="#L104">104</a><span>    by_cases ne : s.Nonempty</span></span>
+<span class="line" id="L105"><a class="ln" href="#L105">105</a><span>    · obtain ⟨a,ha,safe,le⟩ := release k good ne</span></span>
+<span class="line" id="L106"><a class="ln" href="#L106">106</a><span>      <span class="keyword">have</span> rest := ih _ (Finset.erase_ssubset ha) safe</span></span>
+<span class="line" id="L107"><a class="ln" href="#L107">107</a><span>      <span class="keyword">rw</span> [← Finset.card_erase_add_one ha,Nat.cast_succ,← add_assoc,</span></span>
+<span class="line" id="L108"><a class="ln" href="#L108">108</a><span>        add_right_comm _ _ (1 : ℕ∞)]</span></span>
+<span class="line" id="L109"><a class="ln" href="#L109">109</a><span>      <span class="keyword">exact</span> (add_le_add le le_rfl).trans rest</span></span>
+<span class="line" id="L110"><a class="ln" href="#L110">110</a><span>    · <span class="keyword">simp</span> [Finset.not_nonempty_iff_eq_empty.mp ne]</span></span>
+<span class="line" id="L111"><a class="ln" href="#L111">111</a><span></span></span>
+<span class="line" id="L112"><a class="ln" href="#L112">112</a><span>private <span class="keyword">theorem</span> large (k : Type u) [Field k] (m : ℕ) :</span></span>
+<span class="line" id="L113"><a class="ln" href="#L113">113</a><span>    (↑(Fintype.card (Rows m × Fin (m+1))) : ℕ∞) &lt; (parameterPrime (model k m) ∅).height := <span class="keyword">by</span></span></span>
+<span class="line" id="L114"><a class="ln" href="#L114">114</a><span>  <span class="keyword">have</span> h := chain k (Finset.univ : Finset (Params m)) (fun _ _ _ _ =&gt; Finset.mem_univ _)</span></span>
+<span class="line" id="L115"><a class="ln" href="#L115">115</a><span>  <span class="keyword">have</span> size : Fintype.card (Rows m × Fin (m+1)) &lt; (Finset.univ : Finset (Params m)).card := <span class="keyword">by</span></span></span>
+<span class="line" id="L116"><a class="ln" href="#L116">116</a><span>    <span class="keyword">simp</span> only [Rows,Params,Finset.card_univ,Fintype.card_sum,Fintype.card_prod,Fintype.card_fin]</span></span>
+<span class="line" id="L117"><a class="ln" href="#L117">117</a><span>    <span class="keyword">rw</span> [add_mul]</span></span>
+<span class="line" id="L118"><a class="ln" href="#L118">118</a><span>    omega</span></span>
+<span class="line" id="L119"><a class="ln" href="#L119">119</a><span>  <span class="keyword">have</span> low : (↑(Fintype.card (Rows m × Fin (m+1))) : ℕ∞) &lt;</span></span>
+<span class="line" id="L120"><a class="ln" href="#L120">120</a><span>      ((Finset.univ : Finset (Params m)).card : ℕ∞) := <span class="keyword">by</span> exact_mod_cast size</span></span>
+<span class="line" id="L121"><a class="ln" href="#L121">121</a><span>  <span class="keyword">exact</span> low.trans_le (le_add_self.trans h)</span></span>
+<span class="line" id="L122"><a class="ln" href="#L122">122</a><span></span></span>
+<span class="line" id="L123"><a class="ln" href="#L123">123</a><span>private <span class="keyword">theorem</span> no_inverse (k : Type u) [Field k] (m : ℕ)</span></span>
+<span class="line" id="L124"><a class="ln" href="#L124">124</a><span>    (a : Places m → k) (ha : a ∈ zeroLocus k (relations (model k m)))</span></span>
+<span class="line" id="L125"><a class="ln" href="#L125">125</a><span>    (D : Matrix (Fin (m+1)) (Rows m) k) :</span></span>
+<span class="line" id="L126"><a class="ln" href="#L126">126</a><span>    (D * Matrix.of (fun i j =&gt; a (.inl (i,j)))).det = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L127"><a class="ln" href="#L127">127</a><span>  classical</span></span>
+<span class="line" id="L128"><a class="ln" href="#L128">128</a><span>  <span class="keyword">let</span> G : Matrix (Rows m) (Fin (m+1)) (MvPolynomial (Places m) k) :=</span></span>
+<span class="line" id="L129"><a class="ln" href="#L129">129</a><span>    Matrix.of fun i j =&gt; X (.inl (i,j))</span></span>
+<span class="line" id="L130"><a class="ln" href="#L130">130</a><span>  <span class="keyword">let</span> C₀ := D.map (C : k →+* MvPolynomial (Places m) k)</span></span>
+<span class="line" id="L131"><a class="ln" href="#L131">131</a><span>  <span class="keyword">let</span> U : Matrix (Rows m) (Fin m) (MvPolynomial (Params m) k) :=</span></span>
+<span class="line" id="L132"><a class="ln" href="#L132">132</a><span>    Matrix.of fun i j =&gt; Sum.elim (fun l =&gt; if l = j then 1 else 0)</span></span>
+<span class="line" id="L133"><a class="ln" href="#L133">133</a><span>      (fun b =&gt; X (mult b j)) i</span></span>
+<span class="line" id="L134"><a class="ln" href="#L134">134</a><span>  <span class="keyword">let</span> V : Matrix (Fin m) (Fin (m+1)) (MvPolynomial (Params m) k) :=</span></span>
+<span class="line" id="L135"><a class="ln" href="#L135">135</a><span>    Matrix.of fun i j =&gt; X (coord i j)</span></span>
+<span class="line" id="L136"><a class="ln" href="#L136">136</a><span>  <span class="keyword">have</span> rel : (C₀ * G).det ∈ relations (model k m) := <span class="keyword">by</span></span></span>
+<span class="line" id="L137"><a class="ln" href="#L137">137</a><span>    <span class="keyword">let</span> r := aeval (R := k) (model k m)</span></span>
+<span class="line" id="L138"><a class="ln" href="#L138">138</a><span>    change r (C₀ * G).det = 0</span></span>
+<span class="line" id="L139"><a class="ln" href="#L139">139</a><span>    <span class="keyword">rw</span> [AlgHom.map_det]</span></span>
+<span class="line" id="L140"><a class="ln" href="#L140">140</a><span>    change ((C₀ * G).map r).det = 0</span></span>
+<span class="line" id="L141"><a class="ln" href="#L141">141</a><span>    <span class="keyword">have</span> eq : G.map r = U * V := <span class="keyword">by</span></span></span>
+<span class="line" id="L142"><a class="ln" href="#L142">142</a><span>      <span class="keyword">apply</span> Matrix.ext</span></span>
+<span class="line" id="L143"><a class="ln" href="#L143">143</a><span>      <span class="keyword">intro</span> i j</span></span>
+<span class="line" id="L144"><a class="ln" href="#L144">144</a><span>      change aeval (R := k) (model k m) (X (.inl (i,j))) = _</span></span>
+<span class="line" id="L145"><a class="ln" href="#L145">145</a><span>      <span class="keyword">rw</span> [aeval_X,Matrix.mul_apply]</span></span>
+<span class="line" id="L146"><a class="ln" href="#L146">146</a><span>      rcases i with i|b</span></span>
+<span class="line" id="L147"><a class="ln" href="#L147">147</a><span>      · <span class="keyword">simp</span> [model,U,V,ite_mul]</span></span>
+<span class="line" id="L148"><a class="ln" href="#L148">148</a><span>      · <span class="keyword">simp</span> [model,U,V]</span></span>
+<span class="line" id="L149"><a class="ln" href="#L149">149</a><span>    <span class="keyword">rw</span> [Matrix.map_mul,eq,← Matrix.mul_assoc]</span></span>
+<span class="line" id="L150"><a class="ln" href="#L150">150</a><span>    by_contra ne</span></span>
+<span class="line" id="L151"><a class="ln" href="#L151">151</a><span>    <span class="keyword">have</span> low := (Matrix.rank_mul_le_left (C₀.map r * U) V).trans</span></span>
+<span class="line" id="L152"><a class="ln" href="#L152">152</a><span>      (Matrix.rank_le_width (C₀.map r * U))</span></span>
+<span class="line" id="L153"><a class="ln" href="#L153">153</a><span>    <span class="keyword">rw</span> [Matrix.rank_of_det_ne_zero ne,Fintype.card_fin] at low</span></span>
+<span class="line" id="L154"><a class="ln" href="#L154">154</a><span>    <span class="keyword">exact</span> (Nat.not_succ_le_self _) low</span></span>
+<span class="line" id="L155"><a class="ln" href="#L155">155</a><span>  <span class="keyword">have</span> zero := ha _ rel</span></span>
+<span class="line" id="L156"><a class="ln" href="#L156">156</a><span>  <span class="keyword">rw</span> [AlgHom.map_det] at zero</span></span>
+<span class="line" id="L157"><a class="ln" href="#L157">157</a><span>  change ((C₀ * G).map (aeval a)).det = 0 at zero</span></span>
+<span class="line" id="L158"><a class="ln" href="#L158">158</a><span>  <span class="keyword">have</span> l : C₀.map (aeval a) = D := <span class="keyword">by</span> ext i j; <span class="keyword">simp</span> [C₀]</span></span>
+<span class="line" id="L159"><a class="ln" href="#L159">159</a><span>  <span class="keyword">have</span> g : G.map (aeval a) = Matrix.of (fun i j =&gt; a (.inl (i,j))) := <span class="keyword">by</span> ext i j; <span class="keyword">simp</span> [G]</span></span>
+<span class="line" id="L160"><a class="ln" href="#L160">160</a><span>  <span class="keyword">rw</span> [Matrix.map_mul,l,g] at zero</span></span>
+<span class="line" id="L161"><a class="ln" href="#L161">161</a><span>  <span class="keyword">exact</span> zero</span></span>
+<span class="line" id="L162"><a class="ln" href="#L162">162</a><span></span></span>
+<span class="line" id="L163"><a class="ln" href="#L163">163</a><span>private <span class="keyword">theorem</span> evaluate_equation {ι : Type} (a : (ι ⊕ Fin 3) → k)</span></span>
+<span class="line" id="L164"><a class="ln" href="#L164">164</a><span>    (p : ι) (P : MvPolynomial (Fin 3) k) :</span></span>
+<span class="line" id="L165"><a class="ln" href="#L165">165</a><span>    aeval a ((X (Sum.inl p) : MvPolynomial (ι ⊕ Fin 3) k) - rename Sum.inr P) =</span></span>
+<span class="line" id="L166"><a class="ln" href="#L166">166</a><span>      a (.inl p) - aeval (fun t =&gt; a (.inr t)) P := <span class="keyword">by</span></span></span>
+<span class="line" id="L167"><a class="ln" href="#L167">167</a><span>  <span class="keyword">rw</span> [map_sub,aeval_X,aeval_rename] &lt;;&gt; rfl</span></span>
+<span class="line" id="L168"><a class="ln" href="#L168">168</a><span></span></span>
+<span class="line" id="L169"><a class="ln" href="#L169">169</a><span>private <span class="keyword">theorem</span> solution [IsAlgClosed k]</span></span>
+<span class="line" id="L170"><a class="ln" href="#L170">170</a><span>    (M : Matrix (Rows m) (Fin (m+1)) (MvPolynomial (Fin 3) k))</span></span>
+<span class="line" id="L171"><a class="ln" href="#L171">171</a><span>    (originM : ∀ i j, aeval (0 : Fin 3 → k) (M i j) = 0) :</span></span>
+<span class="line" id="L172"><a class="ln" href="#L172">172</a><span>    ∃ (s : Fin 3 → k), s ≠ 0 ∧ ∃ c : Fin (m+1) → k, c ≠ 0 ∧</span></span>
+<span class="line" id="L173"><a class="ln" href="#L173">173</a><span>      ∀ i, ∑ j, aeval s (M i j) * c j = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L174"><a class="ln" href="#L174">174</a><span>  classical</span></span>
+<span class="line" id="L175"><a class="ln" href="#L175">175</a><span>  <span class="keyword">let</span> E (p : Rows m × Fin (m+1)) : MvPolynomial (Places m) k :=</span></span>
+<span class="line" id="L176"><a class="ln" href="#L176">176</a><span>    X (.inl p) - rename Sum.inr (M p.1 p.2)</span></span>
+<span class="line" id="L177"><a class="ln" href="#L177">177</a><span>  <span class="keyword">have</span> value (a : Places m → k) (p : Rows m × Fin (m+1)) :</span></span>
+<span class="line" id="L178"><a class="ln" href="#L178">178</a><span>      aeval a (E p) = a (.inl p) - aeval (fun t =&gt; a (.inr t)) (M p.1 p.2) :=</span></span>
+<span class="line" id="L179"><a class="ln" href="#L179">179</a><span>    evaluate_equation (ι := Rows m × Fin (m+1)) a p (M p.1 p.2)</span></span>
+<span class="line" id="L180"><a class="ln" href="#L180">180</a><span>  <span class="keyword">let</span> e := Fintype.equivFin (Rows m × Fin (m+1))</span></span>
+<span class="line" id="L181"><a class="ln" href="#L181">181</a><span>  <span class="keyword">have</span> base (i) : aeval (0 : Places m → k) (E (e.symm i)) = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L182"><a class="ln" href="#L182">182</a><span>    <span class="keyword">rw</span> [value]</span></span>
+<span class="line" id="L183"><a class="ln" href="#L183">183</a><span>    change 0 - aeval (0 : Fin 3 → k) (M (e.symm i).1 (e.symm i).2) = 0</span></span>
+<span class="line" id="L184"><a class="ln" href="#L184">184</a><span>    <span class="keyword">rw</span> [originM,sub_zero]</span></span>
+<span class="line" id="L185"><a class="ln" href="#L185">185</a><span>  obtain ⟨a,ne,ha,hE⟩ := nonzero_solution (model k m) (origin k m)</span></span>
+<span class="line" id="L186"><a class="ln" href="#L186">186</a><span>    (large k m) (fun i =&gt; E (e.symm i)) base</span></span>
+<span class="line" id="L187"><a class="ln" href="#L187">187</a><span>  <span class="keyword">let</span> s (t : Fin 3) := a (.inr t)</span></span>
+<span class="line" id="L188"><a class="ln" href="#L188">188</a><span>  <span class="keyword">have</span> ev (i j) : a (.inl (i,j)) = aeval s (M i j) := <span class="keyword">by</span></span></span>
+<span class="line" id="L189"><a class="ln" href="#L189">189</a><span>    <span class="keyword">have</span> r : aeval a (E (i,j)) = 0 := <span class="keyword">by</span> simpa using hE (e (i,j))</span></span>
+<span class="line" id="L190"><a class="ln" href="#L190">190</a><span>    <span class="keyword">exact</span> sub_eq_zero.mp ((value _ _).symm.trans r)</span></span>
+<span class="line" id="L191"><a class="ln" href="#L191">191</a><span>  <span class="keyword">have</span> nz : s ≠ 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L192"><a class="ln" href="#L192">192</a><span>    <span class="keyword">intro</span> h</span></span>
+<span class="line" id="L193"><a class="ln" href="#L193">193</a><span>    <span class="keyword">apply</span> ne</span></span>
+<span class="line" id="L194"><a class="ln" href="#L194">194</a><span>    funext p</span></span>
+<span class="line" id="L195"><a class="ln" href="#L195">195</a><span>    rcases p with ⟨i,j⟩|t</span></span>
+<span class="line" id="L196"><a class="ln" href="#L196">196</a><span>    · <span class="keyword">rw</span> [ev,h,originM] &lt;;&gt; rfl</span></span>
+<span class="line" id="L197"><a class="ln" href="#L197">197</a><span>    · <span class="keyword">exact</span> congrFun h t</span></span>
+<span class="line" id="L198"><a class="ln" href="#L198">198</a><span>  refine ⟨s,nz,?_⟩</span></span>
+<span class="line" id="L199"><a class="ln" href="#L199">199</a><span>  <span class="keyword">let</span> A := Matrix.of (fun (i : Rows m) (j : Fin (m+1)) =&gt; a (.inl (i,j)))</span></span>
+<span class="line" id="L200"><a class="ln" href="#L200">200</a><span>  by_contra! none</span></span>
+<span class="line" id="L201"><a class="ln" href="#L201">201</a><span>  <span class="keyword">have</span> inj : ∀ c : Fin (m+1) → k, A.mulVec c = 0 → c = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L202"><a class="ln" href="#L202">202</a><span>    <span class="keyword">intro</span> c hc</span></span>
+<span class="line" id="L203"><a class="ln" href="#L203">203</a><span>    by_contra ne</span></span>
+<span class="line" id="L204"><a class="ln" href="#L204">204</a><span>    obtain ⟨i,bad⟩ := none c ne</span></span>
+<span class="line" id="L205"><a class="ln" href="#L205">205</a><span>    <span class="keyword">apply</span> bad</span></span>
+<span class="line" id="L206"><a class="ln" href="#L206">206</a><span>    simpa only [A,Matrix.mulVec,dotProduct,Matrix.of_apply,ev,Pi.zero_apply] using congrFun hc i</span></span>
+<span class="line" id="L207"><a class="ln" href="#L207">207</a><span>  obtain ⟨g,hg⟩ := (Matrix.toLin&#x27; A).exists_leftInverse_of_injective</span></span>
+<span class="line" id="L208"><a class="ln" href="#L208">208</a><span>    (LinearMap.ker_eq_bot&#x27;.mpr inj)</span></span>
+<span class="line" id="L209"><a class="ln" href="#L209">209</a><span>  <span class="keyword">let</span> D := LinearMap.toMatrix&#x27; g</span></span>
+<span class="line" id="L210"><a class="ln" href="#L210">210</a><span>  <span class="keyword">have</span> inv : D * A = 1 := <span class="keyword">by</span></span></span>
+<span class="line" id="L211"><a class="ln" href="#L211">211</a><span>    simpa only [D,LinearMap.toMatrix&#x27;_comp,LinearMap.toMatrix&#x27;_toLin&#x27;,LinearMap.toMatrix&#x27;_id]</span></span>
+<span class="line" id="L212"><a class="ln" href="#L212">212</a><span>      using congrArg LinearMap.toMatrix&#x27; hg</span></span>
+<span class="line" id="L213"><a class="ln" href="#L213">213</a><span>  <span class="keyword">have</span> fail : (D * A).det = 0 := no_inverse k m a ha D</span></span>
+<span class="line" id="L214"><a class="ln" href="#L214">214</a><span>  <span class="keyword">rw</span> [inv,Matrix.det_one] at fail</span></span>
+<span class="line" id="L215"><a class="ln" href="#L215">215</a><span>  <span class="keyword">exact</span> one_ne_zero fail</span></span>
+<span class="line" id="L216"><a class="ln" href="#L216">216</a><span></span></span>
+<span class="line" id="L217"><a class="ln" href="#L217">217</a><span>/<span class="comment">-- An arbitrary (m+2) by (m+1) polynomial array in three variables,</span></span></span>
+<span class="line" id="L218"><a class="ln" href="#L218">218</a><span>zero at the origin, has a nonzero parameter and nonzero column kernel.</span></span>
+<span class="line" id="L219"><a class="ln" href="#L219">219</a><span>The bottom row may <span class="keyword">have</span> higher degree than the other rows. -/</span></span>
+<span class="line" id="L220"><a class="ln" href="#L220">220</a><span><span class="keyword">theorem</span> rectangular [IsAlgClosed k]</span></span>
+<span class="line" id="L221"><a class="ln" href="#L221">221</a><span>    (M : Fin (m+1) → Fin (m+1) → MvPolynomial (Fin 3) k)</span></span>
+<span class="line" id="L222"><a class="ln" href="#L222">222</a><span>    (b : Fin (m+1) → MvPolynomial (Fin 3) k)</span></span>
+<span class="line" id="L223"><a class="ln" href="#L223">223</a><span>    (zeroM : ∀ i j, aeval (0 : Fin 3 → k) (M i j) = 0)</span></span>
+<span class="line" id="L224"><a class="ln" href="#L224">224</a><span>    (zerob : ∀ j, aeval (0 : Fin 3 → k) (b j) = 0) :</span></span>
+<span class="line" id="L225"><a class="ln" href="#L225">225</a><span>    ∃ s : Fin 3 → k, s ≠ 0 ∧ ∃ c : Fin (m+1) → k, c ≠ 0 ∧</span></span>
+<span class="line" id="L226"><a class="ln" href="#L226">226</a><span>      (∀ i, ∑ j, aeval s (M i j)*c j = 0) ∧ ∑ j, aeval s (b j)*c j = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L227"><a class="ln" href="#L227">227</a><span>  <span class="keyword">let</span> A : Matrix (Rows m) (Fin (m+1)) (MvPolynomial (Fin 3) k) :=</span></span>
+<span class="line" id="L228"><a class="ln" href="#L228">228</a><span>    Matrix.of fun i j =&gt; Sum.elim (fun r =&gt; M r.succ j)</span></span>
+<span class="line" id="L229"><a class="ln" href="#L229">229</a><span>      (fun l =&gt; if l = 0 then M 0 j else b j) i</span></span>
+<span class="line" id="L230"><a class="ln" href="#L230">230</a><span>  <span class="keyword">have</span> base (i j) : aeval (0 : Fin 3 → k) (A i j) = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L231"><a class="ln" href="#L231">231</a><span>    rcases i with r|l</span></span>
+<span class="line" id="L232"><a class="ln" href="#L232">232</a><span>    · <span class="keyword">exact</span> zeroM _ _</span></span>
+<span class="line" id="L233"><a class="ln" href="#L233">233</a><span>    · by_cases eq : l = 0 &lt;;&gt; <span class="keyword">simp</span> [A,eq,zeroM,zerob]</span></span>
+<span class="line" id="L234"><a class="ln" href="#L234">234</a><span>  obtain ⟨s,hs,c,hc,h⟩ := solution A base</span></span>
+<span class="line" id="L235"><a class="ln" href="#L235">235</a><span>  refine ⟨s,hs,c,hc,?_,h (.inr 1)⟩</span></span>
+<span class="line" id="L236"><a class="ln" href="#L236">236</a><span>  <span class="keyword">intro</span> i</span></span>
+<span class="line" id="L237"><a class="ln" href="#L237">237</a><span>  refine Fin.cases ?_ (fun r =&gt; ?_) i</span></span>
+<span class="line" id="L238"><a class="ln" href="#L238">238</a><span>  · <span class="keyword">exact</span> h (.inr 0)</span></span>
+<span class="line" id="L239"><a class="ln" href="#L239">239</a><span>  · <span class="keyword">exact</span> h (.inl r)</span></span>
+<span class="line" id="L240"><a class="ln" href="#L240">240</a><span></span></span>
+<span class="line" id="L241"><a class="ln" href="#L241">241</a><span><span class="keyword">variable</span> {V : Type v} [AddCommGroup V] [Module k V]</span></span>
+<span class="line" id="L242"><a class="ln" href="#L242">242</a><span></span></span>
+<span class="line" id="L243"><a class="ln" href="#L243">243</a><span>/<span class="comment">-- Seven linear equations and one quadratic equation, all in the same</span></span></span>
+<span class="line" id="L244"><a class="ln" href="#L244">244</a><span>unknown vector indexed <span class="keyword">by</span> the columns. -/</span></span>
+<span class="line" id="L245"><a class="ln" href="#L245">245</a><span><span class="keyword">theorem</span> weighted [IsAlgClosed k]</span></span>
+<span class="line" id="L246"><a class="ln" href="#L246">246</a><span>    (p : V →ₗ[k] (Fin (m+1) → k)) (q : V →ₗ[k] (Fin 3 → k))</span></span>
+<span class="line" id="L247"><a class="ln" href="#L247">247</a><span>    (A : Fin (m+1) → Fin 3 → V) :</span></span>
+<span class="line" id="L248"><a class="ln" href="#L248">248</a><span>    ∃ s : Fin 3 → k, s ≠ 0 ∧ ∃ c : Fin (m+1) → k, c ≠ 0 ∧</span></span>
+<span class="line" id="L249"><a class="ln" href="#L249">249</a><span>      <span class="keyword">let</span> x := ∑ i, s i • (∑ j, c j • A j i)</span></span>
+<span class="line" id="L250"><a class="ln" href="#L250">250</a><span>      p x = 0 ∧ ∑ i, s i * q x i = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L251"><a class="ln" href="#L251">251</a><span>  <span class="keyword">let</span> L (f : V →ₗ[k] k) (j : Fin (m+1)) : MvPolynomial (Fin 3) k :=</span></span>
+<span class="line" id="L252"><a class="ln" href="#L252">252</a><span>    ∑ i, X i*C (f (A j i))</span></span>
+<span class="line" id="L253"><a class="ln" href="#L253">253</a><span>  <span class="keyword">let</span> M (i j : Fin (m+1)) := L ((LinearMap.proj i).comp p) j</span></span>
+<span class="line" id="L254"><a class="ln" href="#L254">254</a><span>  <span class="keyword">let</span> Q (i : Fin 3) (j : Fin (m+1)) := L ((LinearMap.proj i).comp q) j</span></span>
+<span class="line" id="L255"><a class="ln" href="#L255">255</a><span>  <span class="keyword">let</span> b (j : Fin (m+1)) := ∑ i : Fin 3, X i*Q i j</span></span>
+<span class="line" id="L256"><a class="ln" href="#L256">256</a><span>  <span class="keyword">have</span> value (f : V →ₗ[k] k) (s : Fin 3 → k) (c : Fin (m+1) → k) :</span></span>
+<span class="line" id="L257"><a class="ln" href="#L257">257</a><span>      ∑ j, aeval s (L f j)*c j = f (∑ i, s i • (∑ j, c j • A j i)) := <span class="keyword">by</span></span></span>
+<span class="line" id="L258"><a class="ln" href="#L258">258</a><span>    <span class="keyword">simp</span> only [L,map_sum,map_mul,aeval_X,aeval_C,Algebra.algebraMap_self_apply,</span></span>
+<span class="line" id="L259"><a class="ln" href="#L259">259</a><span>      map_smul,smul_eq_mul,Finset.sum_mul,Finset.mul_sum]</span></span>
+<span class="line" id="L260"><a class="ln" href="#L260">260</a><span>    <span class="keyword">rw</span> [Finset.sum_comm]</span></span>
+<span class="line" id="L261"><a class="ln" href="#L261">261</a><span>    <span class="keyword">apply</span> Finset.sum_congr rfl</span></span>
+<span class="line" id="L262"><a class="ln" href="#L262">262</a><span>    <span class="keyword">intro</span> i _</span></span>
+<span class="line" id="L263"><a class="ln" href="#L263">263</a><span>    <span class="keyword">apply</span> Finset.sum_congr rfl</span></span>
+<span class="line" id="L264"><a class="ln" href="#L264">264</a><span>    <span class="keyword">intro</span> j _</span></span>
+<span class="line" id="L265"><a class="ln" href="#L265">265</a><span>    ring</span></span>
+<span class="line" id="L266"><a class="ln" href="#L266">266</a><span>  obtain ⟨s,ns,c,nc,rows,quad⟩ := rectangular M b</span></span>
+<span class="line" id="L267"><a class="ln" href="#L267">267</a><span>    (<span class="keyword">by</span> <span class="keyword">intro</span> i j; <span class="keyword">simp</span> [M,L]) (<span class="keyword">by</span> <span class="keyword">intro</span> j; <span class="keyword">simp</span> [b])</span></span>
+<span class="line" id="L268"><a class="ln" href="#L268">268</a><span>  refine ⟨s,ns,c,nc,?_,?_⟩</span></span>
+<span class="line" id="L269"><a class="ln" href="#L269">269</a><span>  · funext i</span></span>
+<span class="line" id="L270"><a class="ln" href="#L270">270</a><span>    <span class="keyword">exact</span> (value ((LinearMap.proj i).comp p) s c).symm.trans (rows i)</span></span>
+<span class="line" id="L271"><a class="ln" href="#L271">271</a><span>  · <span class="keyword">simp</span> only [b,map_sum,map_mul,aeval_X,Finset.sum_mul] at quad</span></span>
+<span class="line" id="L272"><a class="ln" href="#L272">272</a><span>    <span class="keyword">rw</span> [Finset.sum_comm] at quad</span></span>
+<span class="line" id="L273"><a class="ln" href="#L273">273</a><span>    refine Eq.trans (Finset.sum_congr rfl fun i _ =&gt; ?_) quad</span></span>
+<span class="line" id="L274"><a class="ln" href="#L274">274</a><span>    <span class="keyword">simp</span> only [mul_assoc,← Finset.mul_sum]</span></span>
+<span class="line" id="L275"><a class="ln" href="#L275">275</a><span>    <span class="keyword">exact</span> congrArg (fun y =&gt; s i*y) (value ((LinearMap.proj i).comp q) s c).symm</span></span>
+<span class="line" id="L276"><a class="ln" href="#L276">276</a><span></span></span>
+<span class="line" id="L277"><a class="ln" href="#L277">277</a><span><span class="keyword">end</span> FanoThreefolds.PanelE.GenusTwelveRecognition.RankDrop</span></span></code></pre></main></body></html>

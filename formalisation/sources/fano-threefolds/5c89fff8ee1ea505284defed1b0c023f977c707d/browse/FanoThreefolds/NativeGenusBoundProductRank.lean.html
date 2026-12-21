@@ -1,0 +1,122 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FanoThreefolds/NativeGenusBoundProductRank.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/FanoThreefolds/NativeGenusBoundProductRank.lean">Raw source</a></p><h1>FanoThreefolds/NativeGenusBoundProductRank.lean</h1><p class="checkpoint">Accepted checkpoint 5c89fff8ee1ea505284defed1b0c023f977c707d</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> FanoThreefolds.NativeGenusBoundGramForm</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span><span class="keyword">import</span> Mathlib.Tactic.Abel</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span><span class="keyword">import</span> Mathlib.Algebra.BigOperators.Fin</span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span><span class="keyword">import</span> Mathlib.LinearAlgebra.Dimension.Free</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span></span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span>/-! A dimension bound for systems whose products <span class="keyword">have</span> unique linear factors. -/</span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span></span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span><span class="keyword">open</span> MvPolynomial Module</span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span></span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span>universe u v w</span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelE.GenusBound.Products</span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span></span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span><span class="keyword">variable</span> {k : Type u} [Field k] {V : Type v} [AddCommGroup V] [Module k V]</span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span>  {W : Type w} [AddCommGroup W] [Module k W]</span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span></span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span>/<span class="comment">-- Every equality of two products remains true under arbitrary linear evaluation. -/</span></span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span><span class="keyword">def</span> ProductIdentity (μ : V →ₗ[k] V →ₗ[k] W) : Prop :=</span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span>  ∀ a b c d : V, μ a b = μ c d → ∀ L : V →ₗ[k] k, L a * L b = L c * L d</span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span></span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span><span class="keyword">theorem</span> product_identity (μ : V →ₗ[k] V →ₗ[k] W)</span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span>    (symm : ∀ a b, μ a b = μ b a) (cancel : ∀ a, a ≠ 0 → Function.Injective (μ a))</span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span>    (exchange : ∀ a b c d, a ≠ 0 → μ a b = μ c d →</span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span>      c ∈ Submodule.span k {a} ∨ d ∈ Submodule.span k {a}) : ProductIdentity μ := <span class="keyword">by</span></span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span>  <span class="keyword">intro</span> a b c d eq L</span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span>  by_cases ha : a = 0</span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span>  · subst a</span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span>    by_cases hc : c = 0</span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span>    · <span class="keyword">simp</span> [hc]</span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span>    <span class="keyword">have</span> hd : d = 0 := cancel c hc (<span class="keyword">by</span> <span class="keyword">rw</span> [← eq]; <span class="keyword">simp</span>)</span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span>    <span class="keyword">simp</span> [hd]</span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span>  rcases exchange a b c d ha eq with hc | hd</span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span>  · obtain ⟨r,rfl⟩ := Submodule.mem_span_singleton.mp hc</span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span>    <span class="keyword">have</span> h : b = r • d := cancel a ha (<span class="keyword">by</span> <span class="keyword">rw</span> [eq,map_smul,LinearMap.smul_apply,map_smul])</span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span>    <span class="keyword">rw</span> [h,map_smul,map_smul,smul_eq_mul,smul_eq_mul]</span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span>    ring</span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>  · obtain ⟨r,rfl⟩ := Submodule.mem_span_singleton.mp hd</span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span>    <span class="keyword">have</span> h : b = r • c := cancel a ha (<span class="keyword">by</span> <span class="keyword">rw</span> [eq,symm c,map_smul,LinearMap.smul_apply,map_smul])</span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span>    <span class="keyword">rw</span> [h,map_smul,map_smul,smul_eq_mul,smul_eq_mul]</span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span>    ring</span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span></span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span><span class="keyword">variable</span> [IsAlgClosed k] [CharZero k]</span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span></span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span>private <span class="keyword">theorem</span> four_squares (μ : V →ₗ[k] V →ₗ[k] W)</span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span>    (symm : ∀ a b, μ a b = μ b a) (prim : ProductIdentity μ) (v : Fin 4 → V)</span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span>    (zero : ∑ i, μ (v i) (v i) = 0) (L : V →ₗ[k] k) :</span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span>    ∑ i, (L (v i))^2 = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span>  obtain ⟨r,hr⟩ := IsAlgClosed.exists_pow_nat_eq (-1 : k) zero_lt_two</span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span>  <span class="keyword">have</span> fact (x y : V) : μ (x + r • y) (x - r • y) = μ x x + μ y y := <span class="keyword">by</span></span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span>    <span class="keyword">simp</span> only [map_add,LinearMap.add_apply,map_sub,map_smul,LinearMap.smul_apply,</span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span>      smul_add,smul_sub,smul_smul,← pow_two,hr,neg_one_smul,symm y x]</span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span>    abel</span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span>  <span class="keyword">have</span> ev (x y : V) : L (x + r • y) * L (x - r • y) = L x ^ 2 + L y ^ 2 := <span class="keyword">by</span></span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span>    <span class="keyword">rw</span> [map_add,map_sub,map_smul,smul_eq_mul,← sq_sub_sq,mul_pow,hr]</span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span>    ring</span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span>  <span class="keyword">have</span> rel : μ (v 0 + r • v 1) (v 0 - r • v 1) =</span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span>      μ (v 2 + r • v 3) (-(v 2 - r • v 3)) := <span class="keyword">by</span></span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span>    <span class="keyword">rw</span> [fact,map_neg,fact]</span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span>    <span class="keyword">rw</span> [Fin.sum_univ_four,add_assoc (_ + _)] at zero</span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span>    <span class="keyword">exact</span> eq_neg_of_add_eq_zero_left zero</span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span>  <span class="keyword">have</span> h := prim _ _ _ _ rel L</span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span>  <span class="keyword">rw</span> [map_neg,mul_neg,ev,ev] at h</span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span>  <span class="keyword">rw</span> [Fin.sum_univ_four,add_assoc (_ + _),h,neg_add_cancel]</span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span></span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span>private <span class="keyword">theorem</span> factor_zero {n : ℕ} (b : Basis (Fin n) k V)</span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span>    (μ : V →ₗ[k] V →ₗ[k] W) (symm : ∀ a b, μ a b = μ b a) (prim : ProductIdentity μ)</span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span>    (u : Fin 4 → Fin n → k) (a : Fin n × Fin n → k)</span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span>    (rep : ∀ i j, a (i,j) = ∑ l, u l i * u l j)</span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span>    (zero : ∑ i, ∑ j, a (i,j) • μ (b i) (b j) = 0) : a = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span>  <span class="keyword">let</span> v (l : Fin 4) := ∑ i, u l i • b i</span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span>  <span class="keyword">have</span> prod (l : Fin 4) : μ (v l) (v l) =</span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span>      ∑ i, ∑ j, (u l i * u l j) • μ (b i) (b j) := <span class="keyword">by</span></span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span>    unfold v</span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span>    <span class="keyword">rw</span> [map_sum μ,LinearMap.sum_apply]</span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span>    refine Finset.sum_congr rfl fun i _ =&gt; ?_</span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span>    <span class="keyword">rw</span> [map_smul μ,LinearMap.smul_apply,map_sum,Finset.smul_sum]</span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span>    <span class="keyword">exact</span> Finset.sum_congr rfl fun j _ =&gt; <span class="keyword">by</span> <span class="keyword">rw</span> [map_smul,smul_smul]</span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span>  <span class="keyword">have</span> sum : ∑ l, μ (v l) (v l) = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span>    simp_rw [prod]</span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span>    <span class="keyword">rw</span> [Finset.sum_comm]</span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span>    refine Eq.trans ?_ zero</span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span>    refine Finset.sum_congr rfl fun i _ =&gt; ?_</span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span>    <span class="keyword">rw</span> [Finset.sum_comm]</span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span>    <span class="keyword">exact</span> Finset.sum_congr rfl fun j _ =&gt; <span class="keyword">by</span> <span class="keyword">rw</span> [rep,Finset.sum_smul]</span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span>  <span class="keyword">have</span> coord (i l) : b.coord i (v l) = u l i := <span class="keyword">by</span></span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span>    <span class="keyword">simp</span> [v,map_sum,Finsupp.single_apply]</span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span>  <span class="keyword">have</span> diag (i) : ∑ l, u l i ^ 2 = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span>    simpa only [coord] using four_squares μ symm prim v sum (b.coord i)</span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span>  funext ij</span></span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a><span>  obtain ⟨i,j⟩ := ij</span></span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a><span>  change a (i,j) = 0</span></span>
+<span class="line" id="L91"><a class="ln" href="#L91">91</a><span>  <span class="keyword">rw</span> [rep]</span></span>
+<span class="line" id="L92"><a class="ln" href="#L92">92</a><span>  <span class="keyword">have</span> mixed := four_squares μ symm prim v sum (b.coord i + b.coord j)</span></span>
+<span class="line" id="L93"><a class="ln" href="#L93">93</a><span>  <span class="keyword">simp</span> only [LinearMap.add_apply,coord,add_sq,Finset.sum_add_distrib,diag,zero_add,add_zero] at mixed</span></span>
+<span class="line" id="L94"><a class="ln" href="#L94">94</a><span>  <span class="keyword">have</span> eq : (2 : k) * (∑ l, u l i * u l j) = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L95"><a class="ln" href="#L95">95</a><span>    simpa only [Finset.mul_sum,mul_assoc] using mixed</span></span>
+<span class="line" id="L96"><a class="ln" href="#L96">96</a><span>  <span class="keyword">exact</span> (mul_eq_zero.mp eq).resolve_left (<span class="keyword">by</span> norm_num)</span></span>
+<span class="line" id="L97"><a class="ln" href="#L97">97</a><span></span></span>
+<span class="line" id="L98"><a class="ln" href="#L98">98</a><span>/<span class="comment">-- In dimension n ≥ 4 the space of products has dimension at least 4n−6. -/</span></span></span>
+<span class="line" id="L99"><a class="ln" href="#L99">99</a><span><span class="keyword">theorem</span> product_rank [FiniteDimensional k V] [FiniteDimensional k W]</span></span>
+<span class="line" id="L100"><a class="ln" href="#L100">100</a><span>    (μ : V →ₗ[k] V →ₗ[k] W) (symm : ∀ a b, μ a b = μ b a)</span></span>
+<span class="line" id="L101"><a class="ln" href="#L101">101</a><span>    (prim : ProductIdentity μ) (enough : 4 ≤ Module.finrank k V) :</span></span>
+<span class="line" id="L102"><a class="ln" href="#L102">102</a><span>    4 * Module.finrank k V - 6 ≤ Module.finrank k W := <span class="keyword">by</span></span></span>
+<span class="line" id="L103"><a class="ln" href="#L103">103</a><span>  classical</span></span>
+<span class="line" id="L104"><a class="ln" href="#L104">104</a><span>  <span class="keyword">let</span> n := Module.finrank k V</span></span>
+<span class="line" id="L105"><a class="ln" href="#L105">105</a><span>  <span class="keyword">let</span> m := Module.finrank k W</span></span>
+<span class="line" id="L106"><a class="ln" href="#L106">106</a><span>  <span class="keyword">let</span> b : Basis (Fin n) k V := Module.finBasis k V</span></span>
+<span class="line" id="L107"><a class="ln" href="#L107">107</a><span>  <span class="keyword">let</span> c : Basis (Fin m) k W := Module.finBasis k W</span></span>
+<span class="line" id="L108"><a class="ln" href="#L108">108</a><span>  <span class="keyword">let</span> E (l : Fin m) : MvPolynomial (Fin n × Fin n) k :=</span></span>
+<span class="line" id="L109"><a class="ln" href="#L109">109</a><span>    ∑ i, ∑ j, X (i,j) * C (c.coord l (μ (b i) (b j)))</span></span>
+<span class="line" id="L110"><a class="ln" href="#L110">110</a><span>  by_contra bad</span></span>
+<span class="line" id="L111"><a class="ln" href="#L111">111</a><span>  <span class="keyword">have</span> lt : m &lt; 4*n-6 := lt_of_not_ge bad</span></span>
+<span class="line" id="L112"><a class="ln" href="#L112">112</a><span>  <span class="keyword">have</span> z (l) : aeval (0 : Fin n × Fin n → k) (E l) = 0 := <span class="keyword">by</span> <span class="keyword">simp</span> [E]</span></span>
+<span class="line" id="L113"><a class="ln" href="#L113">113</a><span>  obtain ⟨a,ne,rel,all⟩ := gram_solution k n enough lt E z</span></span>
+<span class="line" id="L114"><a class="ln" href="#L114">114</a><span>  obtain ⟨u,hu⟩ := gram_form rel</span></span>
+<span class="line" id="L115"><a class="ln" href="#L115">115</a><span>  <span class="keyword">apply</span> ne</span></span>
+<span class="line" id="L116"><a class="ln" href="#L116">116</a><span>  refine factor_zero b μ symm prim u a hu ?_</span></span>
+<span class="line" id="L117"><a class="ln" href="#L117">117</a><span>  <span class="keyword">apply</span> c.repr.injective</span></span>
+<span class="line" id="L118"><a class="ln" href="#L118">118</a><span>  ext l</span></span>
+<span class="line" id="L119"><a class="ln" href="#L119">119</a><span>  change c.coord l (∑ i, ∑ j, a (i,j) • μ (b i) (b j)) = c.coord l 0</span></span>
+<span class="line" id="L120"><a class="ln" href="#L120">120</a><span>  simpa [E,map_sum,smul_eq_mul] using all l</span></span>
+<span class="line" id="L121"><a class="ln" href="#L121">121</a><span></span></span>
+<span class="line" id="L122"><a class="ln" href="#L122">122</a><span><span class="keyword">end</span> FanoThreefolds.PanelE.GenusBound.Products</span></span></code></pre></main></body></html>

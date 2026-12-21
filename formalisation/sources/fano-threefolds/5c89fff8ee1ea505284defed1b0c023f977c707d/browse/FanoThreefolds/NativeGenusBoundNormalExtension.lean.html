@@ -1,0 +1,186 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FanoThreefolds/NativeGenusBoundNormalExtension.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/FanoThreefolds/NativeGenusBoundNormalExtension.lean">Raw source</a></p><h1>FanoThreefolds/NativeGenusBoundNormalExtension.lean</h1><p class="checkpoint">Accepted checkpoint 5c89fff8ee1ea505284defed1b0c023f977c707d</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.Divisors.FittingIdeals.Basic</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span><span class="keyword">import</span> StacksFrontier.AlgebraicGeometry.FunctionField.SectionsIntersectionStalks</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span></span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span>/-! Extending a generic normal functional from a generating family.</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span>Checking regularity on each of the generators suffices, even on <span class="keyword">open</span></span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span>sets on which those generators <span class="keyword">have</span> no distinguished global lifts. -/</span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span></span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory TopologicalSpace</span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span>universe u</span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span></span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelE.GenusBound.Conic</span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span></span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span><span class="keyword">noncomputable</span> section</span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span>set_option backward.isDefEq.respectTransparency false</span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span>set_option backward.isDefEq.respectTransparency.types false</span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span></span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span><span class="keyword">variable</span> {Y T : Scheme.{u}} [IsIntegral T] (f : T ⟶ Y)</span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span></span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span>/<span class="comment">-- Only linearity on the ideal of the generic point is needed. -/</span></span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span><span class="keyword">structure</span> GenericNormal <span class="keyword">where</span></span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span>  δ : Y.presheaf.stalk (f (genericPoint T)) →+ T.functionField</span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span>  linear : ∀ a b, (f.stalkMap (genericPoint T)) b = 0 →</span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span>    δ (a * b) = (f.stalkMap (genericPoint T)) a * δ b</span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span></span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span><span class="keyword">namespace</span> GenericNormal</span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span></span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span><span class="keyword">variable</span> {f} (D : GenericNormal f)</span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span></span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span>/<span class="comment">-- The ideal of local equations on which the given normal functional</span></span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span>has no pole at the indicated point of the curve. -/</span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span><span class="keyword">def</span> regularIdeal (x : T) : Ideal (Y.presheaf.stalk (f x)) :=</span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span>  <span class="keyword">let</span> φ := (Y.presheaf.stalkSpecializes ((genericPoint_specializes x).map f.continuous)).hom</span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span>  <span class="keyword">let</span> ψ := (f.stalkMap (genericPoint T)).hom</span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span>  <span class="keyword">let</span> R := algebraMap (T.presheaf.stalk x) T.functionField</span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span>  { carrier := {b | ψ (φ b) = 0 ∧ D.δ (φ b) ∈ R.range}</span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>    zero_mem&#x27; := <span class="keyword">by</span></span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span>      change ψ (φ 0) = 0 ∧ D.δ (φ 0) ∈ R.range</span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span>      <span class="keyword">rw</span> [map_zero,map_zero,map_zero]</span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span>      <span class="keyword">exact</span> ⟨rfl,R.range.zero_mem⟩</span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>    add_mem&#x27; := <span class="keyword">by</span></span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>      rintro a b ⟨ha,ha&#x27;⟩ ⟨hb,hb&#x27;⟩</span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span>      change ψ (φ (a+b)) = 0 ∧ D.δ (φ (a+b)) ∈ R.range</span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span>      <span class="keyword">rw</span> [map_add,map_add,map_add,ha,hb,add_zero]</span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span>      <span class="keyword">exact</span> ⟨rfl,R.range.add_mem ha&#x27; hb&#x27;⟩</span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span>    smul_mem&#x27; := <span class="keyword">by</span></span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span>      rintro a b ⟨hb,hb&#x27;⟩</span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span>      change ψ (φ (a*b)) = 0 ∧ D.δ (φ (a*b)) ∈ R.range</span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span>      <span class="keyword">rw</span> [map_mul,map_mul,hb,mul_zero,D.linear _ _ hb]</span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span>      refine ⟨rfl,R.range.mul_mem ?_ hb&#x27;⟩</span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span>      <span class="keyword">exact</span> ⟨(f.stalkMap x) a,(f.stalkSpecializes_stalkMap_apply (genericPoint T) x</span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span>        (genericPoint_specializes x) a).symm⟩ }</span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span></span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span><span class="keyword">def</span> RegularAt (x : T) : Prop :=</span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span>  AlgebraicGeometry.IdealSheafData.stalk f.ker (f x) ≤ D.regularIdeal x</span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span></span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span><span class="keyword">def</span> Regular : Prop := ∀ x, D.RegularAt x</span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span></span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span><span class="keyword">theorem</span> of_generators (x : T) (U : Y.affineOpens) (hx : f x ∈ U.1)</span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span>    {ι : Type*} (a : ι → Γ(Y,U.1)) (span : f.ker.ideal U = Ideal.span (Set.range a))</span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span>    (b : ι → Γ(T,f ⁻¹ᵁ U.1))</span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span>    (regular : ∀ i, ∀ h : f (genericPoint T) ∈ U.1,</span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span>      D.δ (Y.presheaf.germ U.1 (f (genericPoint T)) h (a i)) =</span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span>        T.presheaf.germ (f ⁻¹ᵁ U.1) (genericPoint T) h (b i)) : D.RegularAt x := <span class="keyword">by</span></span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span>  <span class="keyword">rw</span> [RegularAt,AlgebraicGeometry.IdealSheafData.stalk_eq_map_germ f.ker (f x) U hx,span,</span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span>    Ideal.map_le_iff_le_comap,Ideal.span_le]</span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span>  rintro _ ⟨i,rfl⟩</span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span>  <span class="keyword">let</span> h := (genericPoint_specializes x).map f.continuous</span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span>  <span class="keyword">let</span> ρ := Y.presheaf.stalkSpecializes h</span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span>  <span class="keyword">let</span> g := Y.presheaf.germ U.1 (f x) hx (a i)</span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span>  <span class="keyword">have</span> eg : ρ g = Y.presheaf.germ U.1 (f (genericPoint T)) (h.mem_open U.1.isOpen hx) (a i) :=</span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span>    TopCat.Presheaf.germ_stalkSpecializes_apply _ _ _ _</span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span>  <span class="keyword">have</span> mem : a i ∈ f.ker.ideal U := <span class="keyword">by</span></span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span>    <span class="keyword">rw</span> [span]</span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span>    <span class="keyword">exact</span> Ideal.subset_span (Set.mem_range_self i)</span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span>  <span class="keyword">have</span> zero : f.app U.1 (a i) = 0 := f.ideal_ker_le U mem</span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span>  change (f.stalkMap (genericPoint T)) (ρ g) = 0 ∧</span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span>    D.δ (ρ g) ∈ (algebraMap (T.presheaf.stalk x) T.functionField).range</span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span>  <span class="keyword">rw</span> [eg,Scheme.Hom.germ_stalkMap_apply,zero,regular]</span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span>  haveI : Nonempty (f ⁻¹ᵁ U.1) := ⟨⟨x,hx⟩⟩</span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span>  <span class="keyword">exact</span> ⟨map_zero (T.presheaf.germ (f ⁻¹ᵁ U.1) (genericPoint T) (h.mem_open U.1.isOpen hx)).hom,</span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span>    T.presheaf.germ (f ⁻¹ᵁ U.1) x hx (b i),T.algebraMap_germ_eq_germToFunctionField</span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span>      (U := f ⁻¹ᵁ U.1) (x := x) hx (b i)⟩</span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span></span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span>private <span class="keyword">theorem</span> germ_in_ideal [QuasiCompact f] {U : Y.Opens} (x : T) (hx : f x ∈ U)</span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span>    (a : Γ(Y,U)) (ha : f.app U a = 0) :</span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span>    Y.presheaf.germ U (f x) hx a ∈ AlgebraicGeometry.IdealSheafData.stalk f.ker (f x) := <span class="keyword">by</span></span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span>  obtain ⟨V,aff,hit,sub⟩ := exists_isAffineOpen_mem_and_subset hx</span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span>  <span class="keyword">let</span> i := homOfLE (show V ≤ U from sub)</span></span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a><span>  <span class="keyword">rw</span> [AlgebraicGeometry.IdealSheafData.stalk_eq_map_germ f.ker (f x) ⟨V,aff⟩ hit,</span></span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a><span>    ← Y.presheaf.germ_res_apply i (f x) hit a]</span></span>
+<span class="line" id="L91"><a class="ln" href="#L91">91</a><span>  <span class="keyword">apply</span> Ideal.mem_map_of_mem</span></span>
+<span class="line" id="L92"><a class="ln" href="#L92">92</a><span>  <span class="keyword">rw</span> [Scheme.Hom.ker_apply]</span></span>
+<span class="line" id="L93"><a class="ln" href="#L93">93</a><span>  change f.app V (Y.presheaf.map i.op a) = 0</span></span>
+<span class="line" id="L94"><a class="ln" href="#L94">94</a><span>  <span class="keyword">apply</span> germ_injective_of_isIntegral T x (show x ∈ f ⁻¹ᵁ V from hit)</span></span>
+<span class="line" id="L95"><a class="ln" href="#L95">95</a><span>  <span class="keyword">rw</span> [← Scheme.Hom.germ_stalkMap_apply,Y.presheaf.germ_res_apply,</span></span>
+<span class="line" id="L96"><a class="ln" href="#L96">96</a><span>    Scheme.Hom.germ_stalkMap_apply,ha]</span></span>
+<span class="line" id="L97"><a class="ln" href="#L97">97</a><span>  <span class="keyword">exact</span> (map_zero (T.presheaf.germ (f ⁻¹ᵁ U) x hx).hom).trans</span></span>
+<span class="line" id="L98"><a class="ln" href="#L98">98</a><span>    (map_zero (T.presheaf.germ (f ⁻¹ᵁ V) x hit).hom).symm</span></span>
+<span class="line" id="L99"><a class="ln" href="#L99">99</a><span></span></span>
+<span class="line" id="L100"><a class="ln" href="#L100">100</a><span><span class="keyword">variable</span> [QuasiCompact f]</span></span>
+<span class="line" id="L101"><a class="ln" href="#L101">101</a><span></span></span>
+<span class="line" id="L102"><a class="ln" href="#L102">102</a><span><span class="keyword">theorem</span> extends_to_sections (reg : D.Regular) (U : Y.Opens)</span></span>
+<span class="line" id="L103"><a class="ln" href="#L103">103</a><span>    (a : Γ(Y,U)) (ha : f.app U a = 0) :</span></span>
+<span class="line" id="L104"><a class="ln" href="#L104">104</a><span>    ∃ b : Γ(T,f ⁻¹ᵁ U), ∀ h : f (genericPoint T) ∈ U,</span></span>
+<span class="line" id="L105"><a class="ln" href="#L105">105</a><span>      T.presheaf.germ (f ⁻¹ᵁ U) (genericPoint T) h b =</span></span>
+<span class="line" id="L106"><a class="ln" href="#L106">106</a><span>        D.δ (Y.presheaf.germ U (f (genericPoint T)) h a) := <span class="keyword">by</span></span></span>
+<span class="line" id="L107"><a class="ln" href="#L107">107</a><span>  by_cases h : f (genericPoint T) ∈ U</span></span>
+<span class="line" id="L108"><a class="ln" href="#L108">108</a><span>  · haveI : Nonempty (f ⁻¹ᵁ U) := ⟨⟨genericPoint T,h⟩⟩</span></span>
+<span class="line" id="L109"><a class="ln" href="#L109">109</a><span>    <span class="keyword">let</span> z := D.δ (Y.presheaf.germ U (f (genericPoint T)) h a)</span></span>
+<span class="line" id="L110"><a class="ln" href="#L110">110</a><span>    suffices w : ∀ x : f ⁻¹ᵁ U, ∃ b : T.presheaf.stalk x.val,</span></span>
+<span class="line" id="L111"><a class="ln" href="#L111">111</a><span>        algebraMap (T.presheaf.stalk x.val) T.functionField b = z <span class="keyword">by</span></span></span>
+<span class="line" id="L112"><a class="ln" href="#L112">112</a><span>      obtain ⟨b,hb⟩ := exists_germToFunctionField_eq_of_forall_mem_range T (f ⁻¹ᵁ U) z w</span></span>
+<span class="line" id="L113"><a class="ln" href="#L113">113</a><span>      <span class="keyword">exact</span> ⟨b,fun _ =&gt; hb⟩</span></span>
+<span class="line" id="L114"><a class="ln" href="#L114">114</a><span>    <span class="keyword">intro</span> x</span></span>
+<span class="line" id="L115"><a class="ln" href="#L115">115</a><span>    <span class="keyword">have</span> good := (reg x.val (germ_in_ideal x.val x.property a ha)).2</span></span>
+<span class="line" id="L116"><a class="ln" href="#L116">116</a><span>    <span class="keyword">let</span> spec := (genericPoint_specializes x.val).map f.continuous</span></span>
+<span class="line" id="L117"><a class="ln" href="#L117">117</a><span>    change D.δ (Y.presheaf.stalkSpecializes spec (Y.presheaf.germ U (f x.val) x.property a)) ∈</span></span>
+<span class="line" id="L118"><a class="ln" href="#L118">118</a><span>      (algebraMap (T.presheaf.stalk x.val) T.functionField).range at good</span></span>
+<span class="line" id="L119"><a class="ln" href="#L119">119</a><span>    <span class="keyword">rw</span> [TopCat.Presheaf.germ_stalkSpecializes_apply] at good</span></span>
+<span class="line" id="L120"><a class="ln" href="#L120">120</a><span>    <span class="keyword">exact</span> good</span></span>
+<span class="line" id="L121"><a class="ln" href="#L121">121</a><span>  · <span class="keyword">exact</span> ⟨0,fun e =&gt; (h e).elim⟩</span></span>
+<span class="line" id="L122"><a class="ln" href="#L122">122</a><span></span></span>
+<span class="line" id="L123"><a class="ln" href="#L123">123</a><span><span class="keyword">def</span> value (reg : D.Regular) {U : Y.Opens} (a : Γ(Y,U)) (ha : f.app U a = 0) :</span></span>
+<span class="line" id="L124"><a class="ln" href="#L124">124</a><span>    Γ(T,f ⁻¹ᵁ U) := (D.extends_to_sections reg U a ha).choose</span></span>
+<span class="line" id="L125"><a class="ln" href="#L125">125</a><span></span></span>
+<span class="line" id="L126"><a class="ln" href="#L126">126</a><span><span class="keyword">theorem</span> germ_value (reg : D.Regular) {U : Y.Opens} (a : Γ(Y,U)) (ha : f.app U a = 0)</span></span>
+<span class="line" id="L127"><a class="ln" href="#L127">127</a><span>    (h : f (genericPoint T) ∈ U) :</span></span>
+<span class="line" id="L128"><a class="ln" href="#L128">128</a><span>    T.presheaf.germ (f ⁻¹ᵁ U) (genericPoint T) h (D.value reg a ha) =</span></span>
+<span class="line" id="L129"><a class="ln" href="#L129">129</a><span>      D.δ (Y.presheaf.germ U (f (genericPoint T)) h a) :=</span></span>
+<span class="line" id="L130"><a class="ln" href="#L130">130</a><span>  (D.extends_to_sections reg U a ha).choose_spec h</span></span>
+<span class="line" id="L131"><a class="ln" href="#L131">131</a><span></span></span>
+<span class="line" id="L132"><a class="ln" href="#L132">132</a><span>private <span class="keyword">theorem</span> section_ext {U : T.Opens} (a b : Γ(T,U))</span></span>
+<span class="line" id="L133"><a class="ln" href="#L133">133</a><span>    (h : ∀ h : genericPoint T ∈ U, T.presheaf.germ U (genericPoint T) h a =</span></span>
+<span class="line" id="L134"><a class="ln" href="#L134">134</a><span>      T.presheaf.germ U (genericPoint T) h b) : a = b := <span class="keyword">by</span></span></span>
+<span class="line" id="L135"><a class="ln" href="#L135">135</a><span>  by_cases e : U = ⊥</span></span>
+<span class="line" id="L136"><a class="ln" href="#L136">136</a><span>  · subst U</span></span>
+<span class="line" id="L137"><a class="ln" href="#L137">137</a><span>    <span class="keyword">exact</span> Subsingleton.elim _ _</span></span>
+<span class="line" id="L138"><a class="ln" href="#L138">138</a><span>  · obtain ⟨x,hx⟩ := Set.nonempty_iff_ne_empty.mpr</span></span>
+<span class="line" id="L139"><a class="ln" href="#L139">139</a><span>      (show (U : Set T) ≠ ∅ from fun h =&gt; e (SetLike.coe_injective h))</span></span>
+<span class="line" id="L140"><a class="ln" href="#L140">140</a><span>    <span class="keyword">have</span> hit := (genericPoint_specializes x).mem_open U.isOpen hx</span></span>
+<span class="line" id="L141"><a class="ln" href="#L141">141</a><span>    <span class="keyword">exact</span> germ_injective_of_isIntegral T _ hit (h hit)</span></span>
+<span class="line" id="L142"><a class="ln" href="#L142">142</a><span></span></span>
+<span class="line" id="L143"><a class="ln" href="#L143">143</a><span><span class="keyword">theorem</span> value_add (reg : D.Regular) {U : Y.Opens} {a b c : Γ(Y,U)}</span></span>
+<span class="line" id="L144"><a class="ln" href="#L144">144</a><span>    (ha : f.app U a = 0) (hb : f.app U b = 0) (hc : f.app U c = 0) (e : c = a+b) :</span></span>
+<span class="line" id="L145"><a class="ln" href="#L145">145</a><span>    D.value reg c hc = D.value reg a ha + D.value reg b hb := <span class="keyword">by</span></span></span>
+<span class="line" id="L146"><a class="ln" href="#L146">146</a><span>  refine section_ext _ _ fun h =&gt; ?_</span></span>
+<span class="line" id="L147"><a class="ln" href="#L147">147</a><span>  <span class="keyword">let</span> g := Y.presheaf.germ U (f (genericPoint T)) h</span></span>
+<span class="line" id="L148"><a class="ln" href="#L148">148</a><span>  <span class="keyword">let</span> q := T.presheaf.germ (f ⁻¹ᵁ U) (genericPoint T) h</span></span>
+<span class="line" id="L149"><a class="ln" href="#L149">149</a><span>  calc</span></span>
+<span class="line" id="L150"><a class="ln" href="#L150">150</a><span>    _ = D.δ (g c) := D.germ_value reg c hc h</span></span>
+<span class="line" id="L151"><a class="ln" href="#L151">151</a><span>    _ = D.δ (g a + g b) := congrArg D.δ ((congrArg g e).trans (map_add g.hom a b))</span></span>
+<span class="line" id="L152"><a class="ln" href="#L152">152</a><span>    _ = D.δ (g a) + D.δ (g b) := map_add D.δ _ _</span></span>
+<span class="line" id="L153"><a class="ln" href="#L153">153</a><span>    _ = q (D.value reg a ha) + q (D.value reg b hb) := congrArg₂ (· + ·)</span></span>
+<span class="line" id="L154"><a class="ln" href="#L154">154</a><span>      (D.germ_value reg a ha h).symm (D.germ_value reg b hb h).symm</span></span>
+<span class="line" id="L155"><a class="ln" href="#L155">155</a><span>    _ = _ := (map_add q.hom _ _).symm</span></span>
+<span class="line" id="L156"><a class="ln" href="#L156">156</a><span></span></span>
+<span class="line" id="L157"><a class="ln" href="#L157">157</a><span><span class="keyword">theorem</span> value_mul (reg : D.Regular) {U : Y.Opens} (a : Γ(Y,U)) {b c : Γ(Y,U)}</span></span>
+<span class="line" id="L158"><a class="ln" href="#L158">158</a><span>    (hb : f.app U b = 0) (hc : f.app U c = 0) (e : c = a*b) :</span></span>
+<span class="line" id="L159"><a class="ln" href="#L159">159</a><span>    D.value reg c hc = f.app U a * D.value reg b hb := <span class="keyword">by</span></span></span>
+<span class="line" id="L160"><a class="ln" href="#L160">160</a><span>  refine section_ext _ _ fun h =&gt; ?_</span></span>
+<span class="line" id="L161"><a class="ln" href="#L161">161</a><span>  <span class="keyword">let</span> g := Y.presheaf.germ U (f (genericPoint T)) h</span></span>
+<span class="line" id="L162"><a class="ln" href="#L162">162</a><span>  <span class="keyword">let</span> q := T.presheaf.germ (f ⁻¹ᵁ U) (genericPoint T) h</span></span>
+<span class="line" id="L163"><a class="ln" href="#L163">163</a><span>  <span class="keyword">have</span> zero : f.stalkMap (genericPoint T) (g b) = 0 :=</span></span>
+<span class="line" id="L164"><a class="ln" href="#L164">164</a><span>    (f.germ_stalkMap_apply U (genericPoint T) h b).trans</span></span>
+<span class="line" id="L165"><a class="ln" href="#L165">165</a><span>      ((congrArg q hb).trans (map_zero q.hom))</span></span>
+<span class="line" id="L166"><a class="ln" href="#L166">166</a><span>  calc</span></span>
+<span class="line" id="L167"><a class="ln" href="#L167">167</a><span>    _ = D.δ (g c) := D.germ_value reg c hc h</span></span>
+<span class="line" id="L168"><a class="ln" href="#L168">168</a><span>    _ = D.δ (g a * g b) := congrArg D.δ ((congrArg g e).trans (map_mul g.hom a b))</span></span>
+<span class="line" id="L169"><a class="ln" href="#L169">169</a><span>    _ = f.stalkMap (genericPoint T) (g a) * D.δ (g b) := D.linear _ _ zero</span></span>
+<span class="line" id="L170"><a class="ln" href="#L170">170</a><span>    _ = q (f.app U a) * q (D.value reg b hb) := congrArg₂ (· * ·)</span></span>
+<span class="line" id="L171"><a class="ln" href="#L171">171</a><span>      (f.germ_stalkMap_apply U (genericPoint T) h a) (D.germ_value reg b hb h).symm</span></span>
+<span class="line" id="L172"><a class="ln" href="#L172">172</a><span>    _ = _ := (map_mul q.hom _ _).symm</span></span>
+<span class="line" id="L173"><a class="ln" href="#L173">173</a><span></span></span>
+<span class="line" id="L174"><a class="ln" href="#L174">174</a><span><span class="keyword">theorem</span> value_res (reg : D.Regular) {U V : Y.Opens} (i : V ⟶ U)</span></span>
+<span class="line" id="L175"><a class="ln" href="#L175">175</a><span>    {a : Γ(Y,U)} {b : Γ(Y,V)} (ha : f.app U a = 0) (hb : f.app V b = 0)</span></span>
+<span class="line" id="L176"><a class="ln" href="#L176">176</a><span>    (e : b = Y.presheaf.map i.op a) :</span></span>
+<span class="line" id="L177"><a class="ln" href="#L177">177</a><span>    D.value reg b hb = T.presheaf.map (homOfLE (f.preimage_mono i.le)).op (D.value reg a ha) := <span class="keyword">by</span></span></span>
+<span class="line" id="L178"><a class="ln" href="#L178">178</a><span>  refine section_ext _ _ fun h =&gt; ?_</span></span>
+<span class="line" id="L179"><a class="ln" href="#L179">179</a><span>  <span class="keyword">rw</span> [D.germ_value reg b hb h,T.presheaf.germ_res_apply]</span></span>
+<span class="line" id="L180"><a class="ln" href="#L180">180</a><span>  <span class="keyword">exact</span> (congrArg D.δ ((congrArg (Y.presheaf.germ V (f (genericPoint T)) h) e).trans</span></span>
+<span class="line" id="L181"><a class="ln" href="#L181">181</a><span>    (Y.presheaf.germ_res_apply i (f (genericPoint T)) h a))).trans</span></span>
+<span class="line" id="L182"><a class="ln" href="#L182">182</a><span>    (D.germ_value reg a ha (i.le h)).symm</span></span>
+<span class="line" id="L183"><a class="ln" href="#L183">183</a><span></span></span>
+<span class="line" id="L184"><a class="ln" href="#L184">184</a><span><span class="keyword">end</span> GenericNormal</span></span>
+<span class="line" id="L185"><a class="ln" href="#L185">185</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L186"><a class="ln" href="#L186">186</a><span><span class="keyword">end</span> FanoThreefolds.PanelE.GenusBound.Conic</span></span></code></pre></main></body></html>

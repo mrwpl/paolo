@@ -1,0 +1,110 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FanoThreefolds/NativeGenusSixRecognitionConeFacts.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/FanoThreefolds/NativeGenusSixRecognitionConeFacts.lean">Raw source</a></p><h1>FanoThreefolds/NativeGenusSixRecognitionConeFacts.lean</h1><p class="checkpoint">Accepted checkpoint 5c89fff8ee1ea505284defed1b0c023f977c707d</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> FanoThreefolds.NativeGenusSixRecognitionConeIntegral</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span><span class="keyword">import</span> FanoThreefolds.NativeGenusSixRecognitionMixedRigidity</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span><span class="keyword">import</span> FanoThreefolds.PanelBGrassmannianProjectionFiber</span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span></span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span>/-! Intersect the actual projective cone once with X₀ = 0. The resulting</span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span>sixfold is the original Plücker scheme with its original hyperplane line.</span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span>The hyperplane misses the vertex and therefore cuts the cone properly. -/</span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span></span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory TopologicalSpace</span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span><span class="keyword">open</span> AlgebraicGeometry.ProjectiveSpectrum.Proj (twistingSheaf)</span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span><span class="keyword">open</span> Stacks.AlgebraicGeometry.ProjPolyChart (polyGrading projToSpecCoeff)</span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span>universe u</span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span></span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelE.GenusSixRecognition</span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span><span class="keyword">open</span> GenusNineRecognition.Slice (power same_power stepIdeal step_kernel cut_degree)</span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span><span class="keyword">open</span> PanelG.RegularCut (equationIdeal cutTwist cutBaseInvertible cutTwistInvertible</span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span>  intersectionNumber_restricted_source)</span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span><span class="keyword">open</span> PanelB (pluckerIdeal)</span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span><span class="keyword">open</span> PanelB.LinearSection (embedding_over twistIso)</span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span><span class="keyword">open</span> GenusSix (coneIdeal vertex_mem_cone)</span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span><span class="keyword">open</span> GenusSix.Ordinary (graphRows graphRows_span solvedForm)</span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span></span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span>attribute [local <span class="keyword">instance</span>] Stacks.ProjCoherentCohomologyFinite.isProper_projToSpecCoeff</span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span>  recognitionDivisorInvertible MvPolynomial.gradedAlgebra MvPolynomial.weightedGradedAlgebra</span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span>  cutBaseInvertible cutTwistInvertible</span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span></span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span>set_option backward.isDefEq.respectTransparency false</span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span>set_option backward.isDefEq.respectTransparency.types false</span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span></span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span><span class="keyword">namespace</span> ConeGeometry</span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span></span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span>private <span class="keyword">theorem</span> intersection_base {K : Type u} [Field K] {Y : Scheme.{u}}</span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span>    {f g : Y ⟶ Spec (.of K)} [IsProper f] [IsProper g]</span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span>    (h : f = g) (d : ℕ) (hd : topologicalKrullDim Y ≤ d)</span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span>    (A : Y.Modules) [AlgebraicGeometry.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 A] :</span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>    selfIntersectionNumber K f (𝟙 Y) d hd A = selfIntersectionNumber K g (𝟙 Y) d hd A := <span class="keyword">by</span></span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span>  subst g</span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span>  rfl</span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span></span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span><span class="keyword">variable</span> (k : Type u) [Field k]</span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span></span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span>/<span class="comment">-- Pullback of O(1) from projective ten-space along the linear graph. -/</span></span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span><span class="keyword">noncomputable</span> <span class="keyword">def</span> hyperplaneTwist :</span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span>    cutTwist (grassmannMap k) 1 ≅ cutTwist (pluckerIdeal k).subschemeι 1 :=</span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span>  ((Scheme.Modules.pullbackComp (pluckerIdeal k).subschemeι (hyperplaneEmbedding k)).app _).symm ≪≫</span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span>    (Scheme.Modules.pullback (pluckerIdeal k).subschemeι).mapIso</span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span>      (twistIso (graphRows (solvedForm (vertexForm k))) (graphRows_span _) 1)</span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span></span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span>set_option maxHeartbeats 650000 in</span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span><span class="keyword">theorem</span> grassmann_degree [IsAlgClosed k] [CharZero k] :</span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span>    ∃ d : topologicalKrullDim (pluckerIdeal k).subscheme = 6,</span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span>      power (grassmannMap k) 6 d.le = 5 := <span class="keyword">by</span></span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span>  obtain ⟨d, deg⟩ := PanelB.Pentagon.GlobalSlice.plucker_sixth_over k</span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span>  refine ⟨d, ?_⟩</span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span>  <span class="keyword">let</span> G := (pluckerIdeal k).subscheme</span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span>  <span class="keyword">let</span> j := (pluckerIdeal k).subschemeι</span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span>  <span class="keyword">let</span> i := grassmannMap k</span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span>  <span class="keyword">let</span> q := j ≫ projToSpecCoeff k 9</span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span>  <span class="keyword">let</span> r := i ≫ projToSpecCoeff k 10</span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span>  <span class="keyword">have</span> tri : r = q := (Category.assoc j (hyperplaneEmbedding k) (projToSpecCoeff k 10)).trans</span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span>    (congrArg (j ≫ ·) (embedding_over (graphRows (solvedForm (vertexForm k))) (graphRows_span _)))</span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span>  <span class="keyword">let</span> L := cutTwist i 1</span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span>  letI : Stacks.Ample.IsInvertibleModule G L := cutTwistInvertible i 1</span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span>  <span class="keyword">have</span> h : power i 6 d.le = selfIntersectionNumber k r (𝟙 G) 6 d.le L :=</span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span>    intersectionNumber_restricted_source (projToSpecCoeff k 10) i 6 d.le</span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span>      (fun _ =&gt; twistingSheaf (polyGrading k 10) 1)</span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span>  refine h.trans ((intersection_base tri 6 d.le L).trans ?_)</span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span>  <span class="keyword">exact</span> (intersectionNumber_eq_of_forall_iso k q (𝟙 G) 6 d.le</span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span>    (fun _ =&gt; L) (fun _ =&gt; cutTwist j 1) (fun _ =&gt; ⟨hyperplaneTwist k⟩)).trans deg</span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span></span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span><span class="keyword">theorem</span> proper_hyperplane : ¬ equationIdeal (vertexForm k) ≤ (coneIdeal k).subschemeι.ker := <span class="keyword">by</span></span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span>  <span class="keyword">rw</span> [Scheme.IdealSheafData.ker_subschemeι]</span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span>  <span class="keyword">intro</span> le</span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span>  <span class="keyword">have</span> mem := Scheme.IdealSheafData.support_antitone le (vertex_mem_cone k)</span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span>  <span class="keyword">have</span> nonzero : (vertexForm k).val ∉ (GenusSix.Vertex.point k).asHomogeneousIdeal.toIdeal :=</span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span>    GenusSix.Vertex.point_mem_chart k</span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span>  <span class="keyword">exact</span> nonzero ((GenusSix.Existence.mem_equation_support_iff (vertexForm k) _).mp mem)</span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span></span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span>set_option maxHeartbeats 650000 in</span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span><span class="keyword">theorem</span> cone_degree [IsAlgClosed k] [CharZero k] :</span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span>    power (coneIdeal k).subschemeι 7 (cone_dimension k).le = 5 := <span class="keyword">by</span></span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span>  letI := cone_integral k</span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span>  letI := PanelB.Plucker.plucker_isIntegral k</span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span>  <span class="keyword">let</span> j := (coneIdeal k).subschemeι</span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span>  <span class="keyword">let</span> F := vertexForm k</span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span>  <span class="keyword">let</span> D := stepIdeal j F</span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span>  <span class="keyword">let</span> m := D.subschemeι ≫ j</span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span>  <span class="keyword">let</span> i := grassmannMap k</span></span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a><span>  <span class="keyword">have</span> same : m.ker = i.ker := calc</span></span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a><span>    _ = j.ker ⊔ equationIdeal F := step_kernel j F</span></span>
+<span class="line" id="L91"><a class="ln" href="#L91">91</a><span>    _ = coneIdeal k ⊔ equationIdeal F :=</span></span>
+<span class="line" id="L92"><a class="ln" href="#L92">92</a><span>      congrArg (fun I =&gt; I ⊔ equationIdeal F) (coneIdeal k).ker_subschemeι</span></span>
+<span class="line" id="L93"><a class="ln" href="#L93">93</a><span>    _ = _ := (grassmann_kernel k).symm</span></span>
+<span class="line" id="L94"><a class="ln" href="#L94">94</a><span>  letI : Nonempty D.subscheme :=</span></span>
+<span class="line" id="L95"><a class="ln" href="#L95">95</a><span>    ⟨IsClosedImmersion.lift m i same.le (genericPoint (pluckerIdeal k).subscheme)⟩</span></span>
+<span class="line" id="L96"><a class="ln" href="#L96">96</a><span>  obtain ⟨dg, deg⟩ := grassmann_degree k</span></span>
+<span class="line" id="L97"><a class="ln" href="#L97">97</a><span>  obtain ⟨dd, _, _, step⟩ := cut_degree j F (d := 6) (cone_dimension k) (proper_hyperplane k)</span></span>
+<span class="line" id="L98"><a class="ln" href="#L98">98</a><span>  <span class="keyword">have</span> cut : power m 6 dd.le = 5 :=</span></span>
+<span class="line" id="L99"><a class="ln" href="#L99">99</a><span>    (same_power i m same (d := 6) dg (m := 6) dd).2.trans deg</span></span>
+<span class="line" id="L100"><a class="ln" href="#L100">100</a><span>  change power m 6 dd.le = (↑(1 : ℕ) : ℤ) * power j 7 (cone_dimension k).le at step</span></span>
+<span class="line" id="L101"><a class="ln" href="#L101">101</a><span>  simpa only [Nat.cast_one, one_mul] using step.symm.trans cut</span></span>
+<span class="line" id="L102"><a class="ln" href="#L102">102</a><span></span></span>
+<span class="line" id="L103"><a class="ln" href="#L103">103</a><span><span class="keyword">end</span> ConeGeometry</span></span>
+<span class="line" id="L104"><a class="ln" href="#L104">104</a><span></span></span>
+<span class="line" id="L105"><a class="ln" href="#L105">105</a><span>/<span class="comment">-- All four fixed-cone inputs for the genus-six degree-rigidity argument. -/</span></span></span>
+<span class="line" id="L106"><a class="ln" href="#L106">106</a><span><span class="keyword">theorem</span> cone_facts (k : Type u) [Field k] [IsAlgClosed k] [CharZero k] : ConeFacts k :=</span></span>
+<span class="line" id="L107"><a class="ln" href="#L107">107</a><span>  ⟨ConeGeometry.cone_integral k, ConeGeometry.cone_cm k,</span></span>
+<span class="line" id="L108"><a class="ln" href="#L108">108</a><span>    ConeGeometry.cone_dimension k, ConeGeometry.cone_degree k⟩</span></span>
+<span class="line" id="L109"><a class="ln" href="#L109">109</a><span></span></span>
+<span class="line" id="L110"><a class="ln" href="#L110">110</a><span><span class="keyword">end</span> FanoThreefolds.PanelE.GenusSixRecognition</span></span></code></pre></main></body></html>
