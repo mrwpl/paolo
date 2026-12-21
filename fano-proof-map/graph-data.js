@@ -3,9 +3,9 @@ window.FANO_GRAPH = {
   "meta": {
     "title": "The rank-one Fano proof map",
     "scope": "A curated mathematical roadmap toward the 17 deformation families of smooth complex Fano threefolds with numerical Picard number one.",
-    "snapshot": "2026-12-20T20:07:39.333379+00:00 · accepted source snapshot",
-    "checkpoint": "3043fb473d1647e7264dc87eeac9530fc7c3ff24",
-    "updatedAt": "2026-12-20T20:07:39.333379+00:00",
+    "snapshot": "2026-12-21T06:01:18.229150+00:00 · accepted source snapshot",
+    "checkpoint": "9157e2d4a14e0fe9e8610b04376c221bfa4f11f5",
+    "updatedAt": "2026-12-21T06:01:18.229150+00:00",
     "fieldScope": "Final classification over ℂ. Many verified local algebraic theorems hold over algebraically closed fields of characteristic zero at arbitrary Lean universe u; the regular-pair cancellation and chart theorem hold over any field.",
     "versionPins": {
       "Lean": "v4.35.0",
@@ -14,6 +14,7 @@ window.FANO_GRAPH = {
       "MMP": "1f9ade367087ec711a2ce1382bad279a5a0284c3"
     },
     "limitations": [
+      "Current snapshot: all individual intrinsic recognition branches are accepted, including genus six at 9157e2d. Four assembly milestones and three optional route cards remain open. Later entries retain historical dated endpoint scope.",
       "Historical dated evidence below retains its original endpoint scope. Current acceptance is stated above.",
       "This is a curated mathematical dependency and planning graph, not an exhaustive kernel-extracted graph of every Lean constant.",
       "A solid arrow means selected mathematical support → result. It is not a claim that the current Lean file imports exactly that declaration. Dashed arrows describe alternative proof routes.",
@@ -54,58 +55,58 @@ window.FANO_GRAPH = {
       "Low-genus actual graded-ring presentations are verified at 917b89b. General Fano structure-sheaf vanishing is now verified without Picard-rank or index assumptions; genus bounds, higher-genus recognition and deformation certificates remain separate.",
       "The general Fano vanishing endpoint passed public-root and independently expanded checks at 7e1ccac; no fresh downloaded-source build or separately implemented kernel check is claimed."
     ],
-    "mainCheckpoint": "3043fb473d1647e7264dc87eeac9530fc7c3ff24",
-    "bookPdfPages": 161,
-    "bookPdfSha256": "75f893792869d9675198f9cff1eba74e55e3d5bb02cd5d13d85d0d73e97bc93e",
-    "workstreamUpdatedAt": "2026-12-20T23:11:45.414941+00:00"
+    "mainCheckpoint": "9157e2d4a14e0fe9e8610b04376c221bfa4f11f5",
+    "bookPdfPages": 168,
+    "bookPdfSha256": "7324af5ddc5781b5869e6847e4b7ee0a1b83bb9fe928b93eede589ad61f10f7a",
+    "workstreamUpdatedAt": "2026-12-21T06:05:40.864003+00:00"
   },
   "panels": [
     {
       "id": "A",
       "title": "Whole rank-one classification",
-      "bookPage": "143",
+      "bookPage": "150",
       "description": "Overview: every arrow runs from a supporting result toward the result it helps prove. The final goal is exactly 17 deformation families."
     },
     {
       "id": "B",
       "title": "The five index-two models",
-      "bookPage": "144",
-      "description": "All 27 index-two boxes are verified: the five intrinsic recognition cases, primitive degree bound, integral Picard reduction, supplied-model invariants in degrees one through five, and the recorded existence results. The weighted-sextic and Grassmannian-section coefficient opens are actual nonempty parameter loci. Connectedness and deformation-family certificates remain separate."
+      "bookPage": "151",
+      "description": "All 27 index-two boxes are verified: the five intrinsic recognition cases, primitive degree bound, integral Picard reduction, supplied-model invariants in degrees one through five, and the recorded existence results. The weighted-sextic and Grassmannian-section coefficient opens are actual nonempty parameter loci. Supplied-branch connectedness is separately accepted in Panel F; exhaustive deformation-family certificates still require assembly."
     },
     {
       "id": "C",
       "title": "Degree four: intrinsic recognition",
-      "bookPage": "146",
+      "bookPage": "153",
       "description": "Completed intrinsic degree-four route: remove fixed divisors, use actual regular curves and length-two tests, embed by the complete system, and identify the full two-quadric image ideal."
     },
     {
       "id": "D",
       "title": "Degree four: supplied construction",
-      "bookPage": "147",
-      "description": "Completed supplied-model route: actual Cartier cuts, geometry, adjunction, numerical and Picard invariants; an explicit smooth nonempty model exists. The first quadric may be singular. Deformation-family claims remain open."
+      "bookPage": "154",
+      "description": "Completed supplied-model route: actual Cartier cuts, geometry, adjunction, numerical and Picard invariants; an explicit smooth nonempty model exists. The first quadric may be singular. Supplied-branch comparison is separately accepted; the exhaustive classification certificate remains open."
     },
     {
       "id": "E",
       "title": "The ten index-one genera",
-      "bookPage": "148",
-      "description": "Unconditional anticanonical generation and the embedding-or-degree-two-map alternative are verified. Intrinsic recognition and full section rings in genera two through five are verified, including both genus-three presentations. The sharp intrinsic genus range is 2–10 or 12; eleven and all higher genera are excluded. Supplied-model invariants, nonempty coefficient loci and connectedness in genera 6, 7, 8, 9, 10 and 12 are separately verified, retaining ordinary and special genus-six models. Intrinsic genus-eight recognition is also verified, including the full original-field Grassmannian-section ideal and complete-section comparisons. Genus-nine intrinsic recognition is also verified, with its full original-field Lagrangian-section ideal and complete-section comparisons. Intrinsic genus-ten recognition is verified, including the full original-field adjoint G₂ section ideal and complete-section comparisons. Intrinsic genus-seven recognition is verified, including the full original-field spinor-section ideal and complete-section comparisons. Intrinsic genus-twelve recognition is verified, including the recovered admissible alternating net, full isotropic scheme ideal and complete-section comparisons. Genus-six intrinsic recognition remains open and is in source development. Smooth polarized K3 sections are verified without a Picard-rank-one or Brill–Noether assertion."
+      "bookPage": "155",
+      "description": "All individual index-one recognition branches g=2–10 or 12 are accepted, including both genus-three and ordinary/special genus-six presentations, whole-scheme models and the recorded complete-section comparisons. The sharp genus bound, supplied invariants, parameter existence and supplied-branch connectedness are separately verified. The combined exhaustive index-one theorem and final classification assembly remain open. Smooth polarized K3 sections assert no extra Picard-rank or Brill–Noether property. General Mukai-bundle and projection-route cards are optional further developments."
     },
     {
       "id": "F",
       "title": "Existence, exhaustion and deformation classes",
-      "bookPage": "150",
-      "description": "The actual finite-chain deformation relation, numerical deformation invariance and separation of distinct numerical labels are verified. All seventeen supplied numerical branches occur, and every pair of supplied models in the same branch is connected, including the genus-three and genus-six special presentations. Exhaustive intrinsic model recognition and the final seventeen-family certificate remain open; numerical keys alone are not a classification."
+      "bookPage": "157",
+      "description": "The actual deformation relation, numerical invariance, distinct labels, occurrence of all seventeen supplied branches, supplied-family connectedness and all individual intrinsic recognition branches are accepted. The combined exhaustive model theorem, family certificates and final seventeen-family endpoint remain open; numerical keys alone are not a classification."
     },
     {
       "id": "G",
       "title": "Shared inputs and high-index cases",
       "bookPage": "75",
-      "description": "The twelve-component shared geometric interface, rank-one reduction and high-index model packages are verified under their precise separate hypotheses. The interface includes vanishing, Euler/intersection comparison, numerical degree, regular cuts, adjunction, Picard comparison, linear avoidance and complete-system results. Further geometry needed for high-genus recognition remains separate."
+      "description": "The twelve-component shared geometric interface, rank-one reduction and high-index model packages are verified under their precise separate hypotheses. The interface includes vanishing, Euler/intersection comparison, numerical degree, regular cuts, adjunction, Picard comparison, linear avoidance and complete-system results. The separate accepted high-genus recognition theorems use their own precise geometric inputs."
     },
     {
       "id": "H",
       "title": "The completed cubic proof",
-      "bookPage": "60",
+      "bookPage": "56",
       "description": "Recognition and supplied-model invariants, with the main mathematical proof ingredients. Reduced Bertini pairs are proved after generation, avoiding a circular argument."
     }
   ],
@@ -305,7 +306,7 @@ window.FANO_GRAPH = {
         "E"
       ],
       "family": "index1",
-      "details": "Literature target in the local roadmap. “Planned” means no matching verified local endpoint is recorded; it does not assert that the result is absent from all Lean libraries.",
+      "details": "Every individual genus branch and the sharp genus range are accepted. A single exhaustive index-one dispatcher combining them is still unverified in this project.",
       "leanDeclarations": [],
       "evidence": [
         {
@@ -3483,7 +3484,7 @@ window.FANO_GRAPH = {
         "E"
       ],
       "family": "index1",
-      "details": "Literature target in the local roadmap. “Planned” means no matching verified local endpoint is recorded; it does not assert that the result is absent from all Lean libraries. Smooth polarized anticanonical K3 sections are now available. Additional Picard/Brill–Noether inputs and the construction and extension of the required Mukai bundles remain open.",
+      "details": "Literature target in the local roadmap. “Planned” means no matching verified local endpoint is recorded; it does not assert that the result is absent from all Lean libraries. Smooth polarized anticanonical K3 sections are now available. Additional Picard/Brill–Noether inputs and the construction and extension of the required Mukai bundles remain open. Optional additional route: all individual numerical recognition theorems are now accepted without completing this general route.",
       "leanDeclarations": [],
       "evidence": [
         {
@@ -3523,7 +3524,7 @@ window.FANO_GRAPH = {
         "E"
       ],
       "family": "index1",
-      "details": "Optional complete proof route. The net-of-forms genus-twelve case and special Gushel–Mukai members require their own constructions.",
+      "details": "Optional complete proof route. The net-of-forms genus-twelve case and special Gushel–Mukai members require their own constructions. Optional additional route: all individual numerical recognition theorems are now accepted without completing this general route.",
       "leanDeclarations": [],
       "evidence": [
         {
@@ -3561,7 +3562,7 @@ window.FANO_GRAPH = {
         "E"
       ],
       "family": "index1",
-      "details": "Alternative to the full Mukai-bundle route. One must control every exceptional case and prove reconstruction; both complete routes are not mandatory.",
+      "details": "Alternative to the full Mukai-bundle route. One must control every exceptional case and prove reconstruction; both complete routes are not mandatory. Optional additional route: all individual numerical recognition theorems are now accepted without completing this general route.",
       "leanDeclarations": [],
       "evidence": [
         {
@@ -3623,26 +3624,26 @@ window.FANO_GRAPH = {
       "title": "Genus six: ordinary and special Gushel–Mukai",
       "statement": "The genus-six recognition covers the suitable quadric sections of linear sections of the cone over Gr(2,5), including ordinary and special members.",
       "hypotheses": [
-        "X is a smooth projective integral threefold over an algebraically closed field k of characteristic zero.",
-        "Statements are intended at arbitrary Lean universe u unless this node explicitly restricts to ℂ.",
-        "The conventional numerical Picard number ρ(X) is one.",
-        "Pic(X)=ℤ[H], with H primitive and ample; −K_X = rH.",
-        "r=1; g=6.",
-        "X is Fano: its actual anticanonical invertible sheaf ω_X⁻¹ is ample."
+        "X is smooth projective integral over an algebraically closed characteristic-zero field k, at arbitrary Lean universe.",
+        "The actual anticanonical line is ample, numerical Picard number is one and its exact positive integral divisibility index is one.",
+        "The anticanonical genus is six. No model, auxiliary bundle, K3 Picard rank, Brill–Noether or general-member premise is supplied."
       ],
-      "conclusion": "The genus-six recognition covers the suitable quadric sections of linear sections of the cone over Gr(2,5), including ordinary and special members.",
-      "status": "planned",
-      "origin": "unassigned",
+      "conclusion": "Every intrinsic smooth projective integral Fano threefold over its original algebraically closed characteristic-zero field, at arbitrary Lean universe, of numerical Picard number one, exact integral index one and genus six has an actual complete anticanonical embedding X → P7 → P10. Three independent linear forms and an ambient quadric cut its entire scheme ideal out of the projective cone over Gr(2,5). The intersection avoids the vertex; the recovered seven-plane either avoids the vertex (ordinary) or contains it with the quadric nonzero there (special). Hyperplane pullback and the full linear-section restriction kernel are proved. No supplied model, auxiliary bundle, K3 Picard rank, Brill–Noether or general-member premise is assumed.",
+      "status": "verified",
+      "origin": "accepted original-field Lean theorem",
       "panels": [
         "E"
       ],
       "family": "index1",
-      "details": "Do not replace the all-members target by a theorem valid only for a general ordinary Gushel–Mukai threefold.",
-      "leanDeclarations": [],
+      "details": "Every intrinsic smooth projective integral Fano threefold over its original algebraically closed characteristic-zero field, at arbitrary Lean universe, of numerical Picard number one, exact integral index one and genus six has an actual complete anticanonical embedding X → P7 → P10. Three independent linear forms and an ambient quadric cut its entire scheme ideal out of the projective cone over Gr(2,5). The intersection avoids the vertex; the recovered seven-plane either avoids the vertex (ordinary) or contains it with the quadric nonzero there (special). Hyperplane pullback and the full linear-section restriction kernel are proved. No supplied model, auxiliary bundle, K3 Picard rank, Brill–Noether or general-member premise is assumed.",
+      "leanDeclarations": [
+        "FanoThreefolds.PanelE.GenusSixRecognition.genusSixRecognitionStatement_proved",
+        "FanoThreefolds.PanelE.GenusSixRecognition.genusSixRecognition_public_expanded"
+      ],
       "evidence": [
         {
-          "label": "Project source and documentation records retained locally.",
-          "kind": "source"
+          "kind": "verification",
+          "label": "Accepted at 9157e2d. Genus-six intrinsic recognition passed all 40 ordinary module builds, the public-library root, the named and independently expanded public audit and a separate direct Lean public audit on 21 December 2026. Both public endpoint inventories contain exactly propext, Classical.choice and Quot.sound. Independent adviser review checked 41 accepted source hashes and 82 saved objects and Lake traces; twelve pins and 150 pre-existing worktree entries were preserved. Pinned cached upstream proofs and the same Lean implementation were reused. No fresh downloaded-release build, artifact-cleared task replay, Linux comparator or independently implemented proof-kernel verification is claimed."
         },
         {
           "label": "Bayer–Kuznetsov–Macrì, Mukai models of Fano varieties",
@@ -3650,12 +3651,15 @@ window.FANO_GRAPH = {
           "kind": "literature"
         }
       ],
-      "caveats": [],
-      "dependencies": [],
-      "alternativeDependencies": [
-        "mukai-route",
-        "projection-route"
-      ]
+      "caveats": [
+        "Ordinary and special cases are conclusions of the same intrinsic recognition theorem; these two map cards are two views of that accepted result.",
+        "The whole scheme ideal, vertex avoidance and complete linear-section restriction are proved over the original field.",
+        "The final classification assembly remains separate; card counts do not measure mathematical effort."
+      ],
+      "dependencies": [
+        "g6-recognition"
+      ],
+      "alternativeDependencies": []
     },
     {
       "id": "g2-construction",
@@ -3869,7 +3873,7 @@ window.FANO_GRAPH = {
       ],
       "caveats": [
         "Both quartic and double-quadric presentations are included in this one recognition theorem; this is not a claim of two distinct deformation-family labels.",
-        "This theorem does not settle the remaining genus bounds, higher-genus recognition or the full seventeen-family deformation classification."
+        "The sharp genus bound and all individual recognition branches are separately accepted; final seventeen-family classification assembly remains open."
       ],
       "dependencies": [
         "anticanonical-map",
@@ -4231,7 +4235,7 @@ window.FANO_GRAPH = {
         }
       ],
       "caveats": [
-        "The supplied-model theorem and nonempty ordinary/special coefficient loci are verified in separate boxes. Intrinsic genus-six recognition and connected deformation-family classification remain open.",
+        "Supplied invariants, ordinary/special coefficient loci, supplied-family comparison and intrinsic genus-six recognition are separately verified. Final deformation-family classification assembly remains open.",
         "Recorded checks reused pinned cached dependencies. No fresh downloaded-release rebuild, Linux comparator or independently implemented proof-kernel check is claimed."
       ],
       "dependencies": [
@@ -4247,26 +4251,26 @@ window.FANO_GRAPH = {
       "title": "g=6: recognise every Fano",
       "statement": "Every smooth complex rank-one index-one Fano of genus 6 is isomorphic as a polarized variety to an admissible quadric section of a linear section of the cone over Gr(2,5).",
       "hypotheses": [
-        "X is a smooth projective integral threefold over an algebraically closed field k of characteristic zero.",
-        "Statements are intended at arbitrary Lean universe u unless this node explicitly restricts to ℂ.",
-        "The conventional numerical Picard number ρ(X) is one.",
-        "Pic(X)=ℤ[H], with H primitive and ample; −K_X = rH.",
-        "r=1; g=6.",
-        "X is Fano: its actual anticanonical invertible sheaf ω_X⁻¹ is ample."
+        "X is smooth projective integral over an algebraically closed characteristic-zero field k, at arbitrary Lean universe.",
+        "The actual anticanonical line is ample, numerical Picard number is one and its exact positive integral divisibility index is one.",
+        "The anticanonical genus is six. No model, auxiliary bundle, K3 Picard rank, Brill–Noether or general-member premise is supplied."
       ],
-      "conclusion": "Every smooth complex rank-one index-one Fano of genus 6 is isomorphic as a polarized variety to an admissible quadric section of a linear section of the cone over Gr(2,5).",
-      "status": "planned",
-      "origin": "assigned source workstream; endpoint not accepted",
+      "conclusion": "Every intrinsic smooth projective integral Fano threefold over its original algebraically closed characteristic-zero field, at arbitrary Lean universe, of numerical Picard number one, exact integral index one and genus six has an actual complete anticanonical embedding X → P7 → P10. Three independent linear forms and an ambient quadric cut its entire scheme ideal out of the projective cone over Gr(2,5). The intersection avoids the vertex; the recovered seven-plane either avoids the vertex (ordinary) or contains it with the quadric nonzero there (special). Hyperplane pullback and the full linear-section restriction kernel are proved. No supplied model, auxiliary bundle, K3 Picard rank, Brill–Noether or general-member premise is assumed.",
+      "status": "verified",
+      "origin": "accepted original-field Lean theorem",
       "panels": [
         "E"
       ],
       "family": "index1",
-      "details": "Intrinsic original-field arbitrary-universe recognition is in source development, retaining both ordinary and special Gushel–Mukai members. Its frozen contract is reviewed, but the complete recognition proof and public acceptance remain open. Private drafts are excluded from the published release.",
-      "leanDeclarations": [],
+      "details": "Every intrinsic smooth projective integral Fano threefold over its original algebraically closed characteristic-zero field, at arbitrary Lean universe, of numerical Picard number one, exact integral index one and genus six has an actual complete anticanonical embedding X → P7 → P10. Three independent linear forms and an ambient quadric cut its entire scheme ideal out of the projective cone over Gr(2,5). The intersection avoids the vertex; the recovered seven-plane either avoids the vertex (ordinary) or contains it with the quadric nonzero there (special). Hyperplane pullback and the full linear-section restriction kernel are proved. No supplied model, auxiliary bundle, K3 Picard rank, Brill–Noether or general-member premise is assumed.",
+      "leanDeclarations": [
+        "FanoThreefolds.PanelE.GenusSixRecognition.genusSixRecognitionStatement_proved",
+        "FanoThreefolds.PanelE.GenusSixRecognition.genusSixRecognition_public_expanded"
+      ],
       "evidence": [
         {
-          "label": "Project source and documentation records retained locally.",
-          "kind": "source"
+          "kind": "verification",
+          "label": "Accepted at 9157e2d. Genus-six intrinsic recognition passed all 40 ordinary module builds, the public-library root, the named and independently expanded public audit and a separate direct Lean public audit on 21 December 2026. Both public endpoint inventories contain exactly propext, Classical.choice and Quot.sound. Independent adviser review checked 41 accepted source hashes and 82 saved objects and Lake traces; twelve pins and 150 pre-existing worktree entries were preserved. Pinned cached upstream proofs and the same Lean implementation were reused. No fresh downloaded-release build, artifact-cleared task replay, Linux comparator or independently implemented proof-kernel verification is claimed."
         },
         {
           "label": "Iskovskikh–Prokhorov, Fano Varieties (1999)",
@@ -4280,15 +4284,17 @@ window.FANO_GRAPH = {
         }
       ],
       "caveats": [
-        "Admissibility must include ordinary and special Gushel–Mukai members."
+        "Ordinary and special cases are conclusions of the same intrinsic recognition theorem; these two map cards are two views of that accepted result.",
+        "The whole scheme ideal, vertex avoidance and complete linear-section restriction are proved over the original field.",
+        "The final classification assembly remains separate; card counts do not measure mathematical effort."
       ],
       "dependencies": [
-        "g6-special"
+        "genus-bound",
+        "anticanonical-map",
+        "shared",
+        "g6-construction"
       ],
-      "alternativeDependencies": [
-        "mukai-route",
-        "projection-route"
-      ]
+      "alternativeDependencies": []
     },
     {
       "id": "g6-existence",
@@ -4319,7 +4325,7 @@ window.FANO_GRAPH = {
         }
       ],
       "caveats": [
-        "This proves nonempty parameter opens and the full supplied-model invariant package in both presentations. Recognition of all intrinsic genus-six inputs and connected deformation-family classification remain separate open boxes.",
+        "This proves the coefficient opens and supplied invariant package in both presentations. Intrinsic genus-six recognition and supplied-family comparison are separately accepted; final classification assembly remains open.",
         "Saved checks reuse pinned cached upstream dependencies; no new downloaded-release rebuild or independently implemented proof-kernel audit is claimed."
       ],
       "dependencies": [
@@ -4400,9 +4406,9 @@ window.FANO_GRAPH = {
       ],
       "caveats": [
         "Applies over the original field at arbitrary universe under the stated intrinsic hypotheses.",
-        "Intrinsic genus 6, exhaustive model coverage and final seventeen-family classification remain separate goals.",
+        "All individual recognition branches are accepted. Exhaustive model coverage and final seventeen-family classification still need assembly endpoints.",
         "The entire native Cartan-quadratic ideal and all complete-section comparisons are retained.",
-        "The separately dated 161-page PDF includes the genus-nine proof. The newly accepted genus-seven proof is available in the Lean source release."
+        "The textbook includes detailed genus-six, genus-eight, genus-nine and genus-twelve recognition proofs. A dedicated genus-seven textbook exposition remains to be added; its accepted Lean proof is in the source release."
       ],
       "dependencies": [],
       "alternativeDependencies": [
@@ -4638,7 +4644,7 @@ window.FANO_GRAPH = {
       ],
       "caveats": [
         "Applies to every input satisfying the stated intrinsic hypotheses, over the original field at arbitrary universe.",
-        "The remaining intrinsic genus 6 and full seventeen-family classification are separate goals."
+        "All individual recognition branches are accepted; the full seventeen-family classification still needs assembly endpoints."
       ],
       "dependencies": [
         "genus-bound",
@@ -4762,9 +4768,9 @@ window.FANO_GRAPH = {
       ],
       "caveats": [
         "Applies to every input satisfying the stated intrinsic hypotheses, over the original field at arbitrary universe.",
-        "The remaining intrinsic genus 6, exhaustive model coverage and final seventeen-family classification are separate goals.",
+        "All individual recognition branches are accepted; exhaustive model coverage and final seventeen-family classification still need assembly endpoints.",
         "The native adjoint model uses thirty-five literal restricted Pluecker forms; their linear independence is not assumed.",
-        "The separately dated 161-page textbook currently includes the full genus-nine argument; the newly accepted genus-ten proof is available in the Lean source release."
+        "The textbook includes detailed genus-six, genus-eight, genus-nine and genus-twelve recognition proofs. A dedicated genus-ten textbook exposition remains to be added; its accepted Lean proof is in the source release."
       ],
       "dependencies": [
         "genus-bound",
@@ -4908,7 +4914,7 @@ window.FANO_GRAPH = {
       "caveats": [
         "The scheme identification, geometric admissibility and complete-section comparisons are all conclusions over the original field.",
         "The ordered ambient coordinates give P209; after alternation they recover the usual exterior-power P34. The 196-dimensional kernel includes the 21 independent contractions.",
-        "Genus-six intrinsic recognition, exhaustive model coverage and final classification assembly remain separate obligations.",
+        "Genus-six intrinsic recognition is separately accepted at 9157e2d; exhaustive model coverage and final classification assembly remain open.",
         "The updated textbook explains the reconstruction, smoothness propagation and connectedness argument. Saved Lean evidence was reviewed; no fresh clean build or independent proof kernel is claimed."
       ],
       "dependencies": [],
