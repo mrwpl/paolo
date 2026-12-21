@@ -3,9 +3,9 @@ window.FANO_GRAPH = {
   "meta": {
     "title": "The rank-one Fano proof map",
     "scope": "A curated mathematical roadmap toward the 17 deformation families of smooth complex Fano threefolds with numerical Picard number one.",
-    "snapshot": "2026-12-21T09:26:05.691817+00:00 · accepted source snapshot",
-    "checkpoint": "eed3bd7cf92bfc87781c9111d2f82a541ab74a32",
-    "updatedAt": "2026-12-21T09:26:05.691817+00:00",
+    "snapshot": "2026-12-21T12:11:15.920410+00:00 · accepted source snapshot",
+    "checkpoint": "5c89fff8ee1ea505284defed1b0c023f977c707d",
+    "updatedAt": "2026-12-21T12:11:15.920410+00:00",
     "fieldScope": "Final classification over ℂ. Many verified local algebraic theorems hold over algebraically closed fields of characteristic zero at arbitrary Lean universe u; the regular-pair cancellation and chart theorem hold over any field.",
     "versionPins": {
       "Lean": "v4.35.0",
@@ -14,7 +14,7 @@ window.FANO_GRAPH = {
       "MMP": "1f9ade367087ec711a2ce1382bad279a5a0284c3"
     },
     "limitations": [
-      "Current snapshot: exhaustive index-one recognition is accepted at eed3bd7. Three required assembly milestones and three optional route cards remain open. Other evidence retains its dated scope.",
+      "Current snapshot: exhaustive actual-model coverage across all four indices is accepted at 5c89fff. Two required assembly milestones and three optional route cards remain open. Other evidence retains its dated scope.",
       "Historical dated evidence below retains its original endpoint scope. Current acceptance is stated above.",
       "This is a curated mathematical dependency and planning graph, not an exhaustive kernel-extracted graph of every Lean constant.",
       "A solid arrow means selected mathematical support → result. It is not a claim that the current Lean file imports exactly that declaration. Dashed arrows describe alternative proof routes.",
@@ -55,47 +55,47 @@ window.FANO_GRAPH = {
       "Low-genus actual graded-ring presentations are verified at 917b89b. General Fano structure-sheaf vanishing is now verified without Picard-rank or index assumptions; genus bounds, higher-genus recognition and deformation certificates remain separate.",
       "The general Fano vanishing endpoint passed public-root and independently expanded checks at 7e1ccac; no fresh downloaded-source build or separately implemented kernel check is claimed."
     ],
-    "mainCheckpoint": "eed3bd7cf92bfc87781c9111d2f82a541ab74a32",
-    "bookPdfPages": 169,
-    "bookPdfSha256": "5a0d38102f278681e1a7c16872ac002405983e84defab9ac6a6109f995bbebdf",
-    "workstreamUpdatedAt": "2026-12-21T09:45:57.697351+00:00"
+    "mainCheckpoint": "5c89fff8ee1ea505284defed1b0c023f977c707d",
+    "bookPdfPages": 171,
+    "bookPdfSha256": "ff36c6a573238a08f6e121b3341fb178e90e47031cd12afd632014fdedd9525b",
+    "workstreamUpdatedAt": "2026-12-21T12:26:24.272238+00:00"
   },
   "panels": [
     {
       "id": "A",
       "title": "Whole rank-one classification",
-      "bookPage": "151",
+      "bookPage": "153",
       "description": "Overview: every arrow runs from a supporting result toward the result it helps prove. The final goal is exactly 17 deformation families."
     },
     {
       "id": "B",
       "title": "The five index-two models",
-      "bookPage": "152",
+      "bookPage": "154",
       "description": "All 27 index-two boxes are verified: the five intrinsic recognition cases, primitive degree bound, integral Picard reduction, supplied-model invariants in degrees one through five, and the recorded existence results. The weighted-sextic and Grassmannian-section coefficient opens are actual nonempty parameter loci. Supplied-branch connectedness is separately accepted in Panel F; exhaustive deformation-family certificates still require assembly."
     },
     {
       "id": "C",
       "title": "Degree four: intrinsic recognition",
-      "bookPage": "154",
+      "bookPage": "156",
       "description": "Completed intrinsic degree-four route: remove fixed divisors, use actual regular curves and length-two tests, embed by the complete system, and identify the full two-quadric image ideal."
     },
     {
       "id": "D",
       "title": "Degree four: supplied construction",
-      "bookPage": "155",
+      "bookPage": "157",
       "description": "Completed supplied-model route: actual Cartier cuts, geometry, adjunction, numerical and Picard invariants; an explicit smooth nonempty model exists. The first quadric may be singular. Supplied-branch comparison is separately accepted; the exhaustive classification certificate remains open."
     },
     {
       "id": "E",
       "title": "The ten index-one genera",
-      "bookPage": "156",
-      "description": "The exhaustive original-field index-one recognition theorem is accepted: every intrinsic input has genus 2–10 or 12 and its full corresponding model, including both genus-three and ordinary/special genus-six alternatives. Supplied invariants, parameter existence and supplied-family comparison are separately verified. Final rank-one and deformation-classification assembly remain open. General Mukai-bundle and projection routes are optional additional work."
+      "bookPage": "158",
+      "description": "All ten index-one recognition cases and the exhaustive original-field index-one theorem are accepted, with both genus-three and ordinary/special genus-six alternatives. The combined rank-one exhaustion across indices one through four is now accepted as well. Deformation-family certificates and final classification remain open; general Mukai-bundle and projection routes are optional."
     },
     {
       "id": "F",
       "title": "Existence, exhaustion and deformation classes",
-      "bookPage": "158",
-      "description": "The actual deformation relation, numerical invariance, distinct labels, occurrence of all seventeen supplied branches, supplied-family connectedness and exhaustive index-one recognition are accepted. Exhaustive model coverage across all indices, family certificates and the final seventeen-family theorem remain open."
+      "bookPage": "160",
+      "description": "The actual deformation relation, numerical invariance, distinct labels, supplied existence and connectedness, and exhaustive actual-model coverage of every intrinsic rank-one Fano across all four indices are accepted. Deformation-family certificates and the final seventeen-class theorem remain open."
     },
     {
       "id": "G",
@@ -4773,7 +4773,7 @@ window.FANO_GRAPH = {
       ],
       "caveats": [
         "Applies to every input satisfying the stated intrinsic hypotheses, over the original field at arbitrary universe.",
-        "All individual recognition branches are accepted; exhaustive model coverage and final seventeen-family classification still need assembly endpoints.",
+        "All individual recognition branches and exhaustive model coverage are accepted. Deformation-family certificates and final classification remain separate endpoints.",
         "The native adjoint model uses thirty-five literal restricted Pluecker forms; their linear independence is not assumed.",
         "The textbook includes detailed genus-six, genus-eight, genus-nine and genus-twelve recognition proofs. A dedicated genus-ten textbook exposition remains to be added; its accepted Lean proof is in the source release."
       ],
@@ -4919,7 +4919,7 @@ window.FANO_GRAPH = {
       "caveats": [
         "The scheme identification, geometric admissibility and complete-section comparisons are all conclusions over the original field.",
         "The ordered ambient coordinates give P209; after alternation they recover the usual exterior-power P34. The 196-dimensional kernel includes the 21 independent contractions.",
-        "Genus-six intrinsic recognition is separately accepted at 9157e2d; exhaustive model coverage and final classification assembly remain open.",
+        "Genus-six recognition and exhaustive rank-one model coverage are accepted. Family certificates and final classification assembly remain open.",
         "The updated textbook explains the reconstruction, smoothness propagation and connectedness argument. Saved Lean evidence was reviewed; no fresh clean build or independent proof kernel is claimed."
       ],
       "dependencies": [],
@@ -5175,7 +5175,7 @@ window.FANO_GRAPH = {
         }
       ],
       "caveats": [
-        "This proves connectedness of all supplied model branches. The intrinsic sharp genus bound is separately verified. Intrinsic high-genus recognition and exhaustion of all rank-one Fano threefolds remain open.",
+        "This proves connectedness of all supplied model branches. Intrinsic genus bounds, all recognition branches and exhaustive rank-one model coverage are separately accepted. The certificate connecting arbitrary intrinsic inputs with the actual deformation relation and the final classification remain open.",
         "The normal build and separate direct audit use the same Lean implementation and cached pinned upstream objects. No independently implemented proof kernel or Linux comparator is claimed."
       ],
       "dependencies": [
@@ -5188,23 +5188,27 @@ window.FANO_GRAPH = {
     {
       "id": "exhaustion",
       "title": "Every rank-one Fano reaches a listed model",
-      "statement": "Every smooth complex Fano threefold with ρ=1 satisfies an allowed index/degree/genus branch and is covered by that branch’s universal recognition theorem.",
+      "statement": "Every intrinsic rank-one Fano threefold has its derived exact index and an actual polarized model in one of the seventeen numerical branches.",
       "hypotheses": [
-        "Every smooth complex projective integral Fano threefold with numerical ρ=1."
+        "X is smooth projective integral of dimension three over its original algebraically closed characteristic-zero field, at arbitrary Lean universe.",
+        "Its actual anticanonical line is ample and its actual numerical Picard number is one. No generator, index or model is supplied."
       ],
-      "conclusion": "Every smooth complex Fano threefold with ρ=1 satisfies an allowed index/degree/genus branch and is covered by that branch’s universal recognition theorem.",
-      "status": "planned",
-      "origin": "unassigned",
+      "conclusion": "Every smooth projective integral Fano threefold of numerical Picard number one over its original algebraically closed characteristic-zero field, at arbitrary Lean universe, has an exact positive integral index r between one and four, an actual primitive ample Picard generator H and an anticanonical tensor-power comparison. The same X and H have an actual polarized projective-space or smooth-quadric presentation at indices four or three; one of the five complete index-two model presentations with degree H³ in 1–5; or one of the ten complete index-one genus presentations. Both genus-three alternatives, ordinary and special genus-six models and the varying genus-twelve net are retained. No index, polarization, model, bundle, K3 condition or general-member hypothesis is supplied.",
+      "status": "verified",
+      "origin": "accepted original-field Lean theorem",
       "panels": [
         "F"
       ],
       "family": "deformation",
-      "details": "This is the missing exhaustive classification statement, distinct from listing seventeen model names.",
-      "leanDeclarations": [],
+      "details": "Every smooth projective integral Fano threefold of numerical Picard number one over its original algebraically closed characteristic-zero field, at arbitrary Lean universe, has an exact positive integral index r between one and four, an actual primitive ample Picard generator H and an anticanonical tensor-power comparison. The same X and H have an actual polarized projective-space or smooth-quadric presentation at indices four or three; one of the five complete index-two model presentations with degree H³ in 1–5; or one of the ten complete index-one genus presentations. Both genus-three alternatives, ordinary and special genus-six models and the varying genus-twelve net are retained. No index, polarization, model, bundle, K3 condition or general-member hypothesis is supplied.",
+      "leanDeclarations": [
+        "FanoThreefolds.PanelF.RankOneExhaustion.rankOneExhaustionStatement_proved",
+        "FanoThreefolds.PanelF.RankOneExhaustion.rankOneExhaustion_public_expanded"
+      ],
       "evidence": [
         {
-          "label": "Project source and documentation records retained locally.",
-          "kind": "source"
+          "kind": "verification",
+          "label": "Exhaustive rank-one model coverage is accepted at 5c89fff on 21 December 2026. All 14 recorded checks passed: six staged checks on five modules (the proof was checked twice), five ordinary task builds and three final public-root, expanded public-audit and separate direct Lean checks. Independent review matched six accepted source hashes, twelve saved objects/traces, all fourteen successful receipts and log hashes, twelve pins and 150 protected worktree entries. Both endpoint inventories use only propext, Classical.choice and Quot.sound. Saved evidence and the same Lean implementation with pinned cached upstream proofs are reused; no fresh downloaded-release build or independently implemented proof kernel is claimed."
         },
         {
           "label": "Iskovskikh–Prokhorov, Fano Varieties (1999)",
@@ -5212,7 +5216,10 @@ window.FANO_GRAPH = {
           "kind": "literature"
         }
       ],
-      "caveats": [],
+      "caveats": [
+        "The exact index and primitive ample polarization are outputs, with the actual anticanonical tensor comparison.",
+        "Model exhaustion is proved. Identifying the seventeen numerical labels with seventeen deformation-equivalence classes remains a separate endpoint."
+      ],
       "dependencies": [
         "rank-reduction",
         "high-index",
