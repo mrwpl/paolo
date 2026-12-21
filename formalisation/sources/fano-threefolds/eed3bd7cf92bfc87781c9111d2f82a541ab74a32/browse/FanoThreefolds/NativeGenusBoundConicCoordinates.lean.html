@@ -1,0 +1,106 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FanoThreefolds/NativeGenusBoundConicCoordinates.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/FanoThreefolds/NativeGenusBoundConicCoordinates.lean">Raw source</a></p><h1>FanoThreefolds/NativeGenusBoundConicCoordinates.lean</h1><p class="checkpoint">Accepted checkpoint eed3bd7cf92bfc87781c9111d2f82a541ab74a32</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> FanoThreefolds.NativeGenusBoundConicChart</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span><span class="keyword">import</span> FanoThreefolds.NativeGenusBoundConicParameter</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span></span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span>/-! Parametrize the actual embedded integral curve of degree two with</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span>the specified original-field mark as parameter zero. -/</span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span></span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory TopologicalSpace MvPolynomial</span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span><span class="keyword">open</span> Stacks.ProjectiveChart</span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span><span class="keyword">open</span> Stacks.AlgebraicGeometry.ProjPolyChart (polyGrading projToSpecCoeff)</span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span><span class="keyword">open</span> FanoThreefolds.PanelE.PointProjAtlas</span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span><span class="keyword">open</span> ProjectiveSpectrum.Proj (twistingSheaf)</span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span><span class="keyword">open</span> MMP.Mori (degreeOn)</span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span></span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span>universe u</span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelE.GenusBound.Conic</span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span><span class="keyword">open</span> GenericLine Projection LowGenus</span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span></span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span>attribute [local <span class="keyword">instance</span>] MvPolynomial.gradedAlgebra</span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span>attribute [local <span class="keyword">instance</span>] PanelG.RegularCut.cutBaseInvertible PanelG.RegularCut.cutTwistInvertible</span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span>attribute [local <span class="keyword">instance</span>] Stacks.ProjCoherentCohomologyFinite.isProper_projToSpecCoeff</span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span>set_option backward.isDefEq.respectTransparency false</span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span>set_option backward.isDefEq.respectTransparency.types false</span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span></span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span><span class="keyword">variable</span> {k : Type u} [Field k] {n : ℕ} {Y T : Scheme.{u}} {J : Type}</span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span></span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span><span class="keyword">def</span> Avoids (a : Fin (n+1)) (x : Fin (n+1) → k) (F : J → polyGrading k n 2) : Prop :=</span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span>  ∀ (K : Type u) [Field K] [Algebra k K] (b : Fin (n+1) → K), b a = 0 →</span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span>    (∀ i, aeval b (F i).val = 0) →</span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span>    (∀ i, directional (fun j =&gt; algebraMap k K (x j)) b (F i).val = 0) → b = 0</span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span></span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span>/<span class="comment">-- Degree on the original curve and degree in the composed projective</span></span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span>embedding use the same pullback invertible sheaf and <span class="keyword">structure</span> map. -/</span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span><span class="keyword">theorem</span> embedded_degree (s : Y ⟶ Spec (.of k)) [IsProper s]</span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span>    (H : Y.Modules) [Stacks.Ample.IsInvertibleModule Y H]</span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span>    (j : Y ⟶ AlgebraicGeometry.Proj (polyGrading k n)) [IsClosedImmersion j]</span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>    (comm : j ≫ projToSpecCoeff k n = s) (pol : PanelG.RegularCut.cutTwist j 1 ≅ H)</span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span>    (i : T ⟶ Y) [IsClosedImmersion i] (dim : topologicalKrullDim T = 1)</span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span>    (deg : degreeOn k s i dim.le H = 2) :</span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span>    invertibleCurveDegree k ((i ≫ j) ≫ projToSpecCoeff k n) dim.le</span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>      (PanelG.RegularCut.cutTwist (i ≫ j) 1) = 2 := <span class="keyword">by</span></span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>  <span class="keyword">let</span> L : (AlgebraicGeometry.Proj (polyGrading k n)).Modules := twistingSheaf (polyGrading k n) 1</span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span>  <span class="keyword">let</span> M : T.Modules := PanelG.RegularCut.cutTwist (i ≫ j) 1</span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span>  letI : Stacks.Ample.IsInvertibleModule T M := PanelG.RegularCut.cutTwistInvertible _ _</span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span>  <span class="keyword">let</span> N := (Scheme.Modules.pullback i).obj H</span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span>  letI : Stacks.Ample.IsInvertibleModule T N := isInvertible_pullbackObj i H</span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span>  <span class="keyword">let</span> e : M ≅ N :=</span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span>    ((Scheme.Modules.pullbackComp i j).app L).symm ≪≫ (Scheme.Modules.pullback i).mapIso pol</span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span>  <span class="keyword">have</span> base (p q : T ⟶ Spec (.of k)) [IsProper p] [IsProper q] (eq : p = q) :</span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span>      invertibleCurveDegree k p dim.le M = invertibleCurveDegree k q dim.le M := <span class="keyword">by</span></span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span>    cases eq</span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span>    rfl</span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span>  <span class="keyword">exact</span> (base ((i ≫ j) ≫ projToSpecCoeff k n) (i ≫ s) (<span class="keyword">by</span> <span class="keyword">rw</span> [Category.assoc,comm])).trans</span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span>    ((invertibleCurveDegree_eq_of_iso k (i ≫ s) dim.le e).trans deg)</span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span></span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span>set_option maxHeartbeats 650000 in</span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span><span class="keyword">theorem</span> embedded_coordinates [IsAlgClosed k] [IsIntegral T]</span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span>    (j : T ⟶ AlgebraicGeometry.Proj (polyGrading k n)) [IsClosedImmersion j]</span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span>    (dim : topologicalKrullDim T = 1)</span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span>    (deg : invertibleCurveDegree k (j ≫ projToSpecCoeff k n) dim.le</span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span>      (PanelG.RegularCut.cutTwist j 1) = 2)</span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span>    (a : Fin (n+1)) (x : Fin (n+1) → k) (xa : x a = 1) (p : T) (rep : presents k (j p) x)</span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span>    (F : J → polyGrading k n 2) (each : ∀ i, PanelG.RegularCut.equationIdeal (F i) ≤ j.ker)</span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span>    (avoid : Avoids a x F) :</span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span>    ∃ (i l : Fin (n+1)) (y z : Fin (n+1) → k), minor a i l x y z ≠ 0 ∧</span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span>      ∀ (d : ℕ) (G : polyGrading k n d), aeval (binary x y z) G.val = 0 ↔</span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span>        PanelG.RegularCut.equationIdeal G ≤ j.ker := <span class="keyword">by</span></span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span>  letI : Nonempty (subschemeChart j a) := <span class="keyword">by</span></span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span>    refine ⟨⟨p,?_⟩⟩</span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span>    <span class="keyword">let</span> L : polyGrading k n 1 := ⟨MvPolynomial.X a,isHomogeneous_X k a⟩</span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span>    change L.val ∉ (j p).asHomogeneousIdeal</span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span>    <span class="keyword">intro</span> mem</span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span>    <span class="keyword">have</span> bad : aeval x (MvPolynomial.X a : MvPolynomial (Fin (n+1)) k) = 0 :=</span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span>      (rep 1 L).mpr mem</span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span>    <span class="keyword">rw</span> [aeval_X,xa] at bad</span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span>    <span class="keyword">exact</span> one_ne_zero bad</span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span>  letI := chartAlgebra j a</span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span>  <span class="keyword">let</span> δ (i) := coordRatio j a i - algebraMap k (chart j a) (x i)</span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span>  obtain ⟨ρ,acts⟩ := mark_evaluation j a x xa p rep</span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span>  <span class="keyword">have</span> mark (l) : ρ (δ l) = 0 := <span class="keyword">by</span> <span class="keyword">simp</span> only [δ,map_sub,acts,ρ.commutes,</span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span>    Algebra.algebraMap_self_apply,sub_self]</span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span>  <span class="keyword">have</span> pivot : δ a = 0 := <span class="keyword">by</span> <span class="keyword">simp</span> only [δ,normalized_self,xa,map_one,sub_self]</span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span>  <span class="keyword">have</span> varies : ∃ i, δ i ≠ 0 := varying_coordinate j a dim x</span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span>  <span class="keyword">have</span> atx (i) : aeval x (F i).val = 0 :=</span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span>    (rep 2 (F i)).mpr (mem_imagePrime_of_equation j 2 (F i) (each i) p)</span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span>  <span class="keyword">have</span> normalizedPoint :</span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span>      (fun l =&gt; algebraMap k (chart j a) (x l) + δ l) = coordRatio j a := <span class="keyword">by</span></span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span>    funext l</span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span>    dsimp only [δ]</span></span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a><span>    <span class="keyword">rw</span> [add_comm,sub_add_cancel]</span></span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a><span>  <span class="keyword">have</span> along (i) : aeval (fun l =&gt; algebraMap k (chart j a) (x l) + δ l) (F i).val = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L91"><a class="ln" href="#L91">91</a><span>    <span class="keyword">rw</span> [normalizedPoint,evaluate_ratios]</span></span>
+<span class="line" id="L92"><a class="ln" href="#L92">92</a><span>    <span class="keyword">exact</span> (QuadricNet.equationIdeal_le_iff_chart j a (F i)).mp (each i)</span></span>
+<span class="line" id="L93"><a class="ln" href="#L93">93</a><span>  <span class="keyword">have</span> no : ∀ b : Fin (n+1) → k, b a = 0 → (∀ i, aeval b (F i).val = 0) →</span></span>
+<span class="line" id="L94"><a class="ln" href="#L94">94</a><span>      (∀ i, directional x b (F i).val = 0) → b = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L95"><a class="ln" href="#L95">95</a><span>    simpa only [Algebra.algebraMap_self_apply] using avoid k</span></span>
+<span class="line" id="L96"><a class="ln" href="#L96">96</a><span>  obtain ⟨i,l,u,v,piv,ind,coord⟩ := affine_plane a x δ pivot varies ρ mark</span></span>
+<span class="line" id="L97"><a class="ln" href="#L97">97</a><span>    (chart_rank j a dim deg x xa p rep) F atx along no</span></span>
+<span class="line" id="L98"><a class="ln" href="#L98">98</a><span>  obtain ⟨t,polar⟩ := some_polar a x δ pivot varies F atx along avoid</span></span>
+<span class="line" id="L99"><a class="ln" href="#L99">99</a><span>  obtain ⟨r,s,b,c,w,h,good⟩ :=</span></span>
+<span class="line" id="L100"><a class="ln" href="#L100">100</a><span>    frame a i l x u v δ ρ mark piv ind coord (F t) (atx t) (along t) polar</span></span>
+<span class="line" id="L101"><a class="ln" href="#L101">101</a><span>  obtain ⟨y,z,nz,eqs⟩ := parametrization good xa</span></span>
+<span class="line" id="L102"><a class="ln" href="#L102">102</a><span>  refine ⟨r,s,y,z,nz,fun d G =&gt; ?_⟩</span></span>
+<span class="line" id="L103"><a class="ln" href="#L103">103</a><span>  <span class="keyword">rw</span> [eqs d G,normalizedPoint,evaluate_ratios]</span></span>
+<span class="line" id="L104"><a class="ln" href="#L104">104</a><span>  <span class="keyword">exact</span> (QuadricNet.equationIdeal_le_iff_chart j a G).symm</span></span>
+<span class="line" id="L105"><a class="ln" href="#L105">105</a><span></span></span>
+<span class="line" id="L106"><a class="ln" href="#L106">106</a><span><span class="keyword">end</span> FanoThreefolds.PanelE.GenusBound.Conic</span></span></code></pre></main></body></html>

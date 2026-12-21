@@ -1,0 +1,270 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FanoThreefolds/NativeGenusTenRecognitionPlaneProducts.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/FanoThreefolds/NativeGenusTenRecognitionPlaneProducts.lean">Raw source</a></p><h1>FanoThreefolds/NativeGenusTenRecognitionPlaneProducts.lean</h1><p class="checkpoint">Accepted checkpoint eed3bd7cf92bfc87781c9111d2f82a541ab74a32</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> FanoThreefolds.NativeGenusTenRecognitionSpace</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span></span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span>/-! Products of a space of vector-valued polynomials <span class="keyword">by</span> all three plane</span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span>variables. We use two evaluations and restriction to the line they span. -/</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span></span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span><span class="keyword">open</span> Module MvPolynomial</span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span>universe u</span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelE.GenusTenRecognition.Plane</span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span><span class="keyword">open</span> GenusBound.Products</span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span></span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span><span class="keyword">variable</span> {k : Type u} [Field k] {ι : Type}</span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span></span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span>private <span class="keyword">theorem</span> nonzero_kernel {E F : Type*} [AddCommGroup E] [Module k E]</span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span>    [AddCommGroup F] [Module k F] [Module.Finite k E] [Module.Finite k F]</span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span>    (f : E →ₗ[k] F) (h : finrank k F &lt; finrank k E) :</span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span>    ∃ x : E, x ≠ 0 ∧ f x = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span>  <span class="keyword">have</span> low : 0 &lt; finrank k (LinearMap.ker f) := <span class="keyword">by</span></span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span>    <span class="keyword">have</span> a := f.finrank_range_add_finrank_ker</span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span>    <span class="keyword">have</span> b := (LinearMap.range f).finrank_le</span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span>    omega</span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span>  letI := Module.nontrivial_of_finrank_pos low</span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span>  obtain ⟨x,hx⟩ := exists_ne (0 : LinearMap.ker f)</span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span>  <span class="keyword">exact</span> ⟨x.val,fun e =&gt; hx (Subtype.ext e),x.property⟩</span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span></span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span>private <span class="keyword">theorem</span> through (p q : Fin 3 → k) :</span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span>    ∃ b ∈ PlaneForms k 1, b ≠ 0 ∧ aeval p b = 0 ∧ aeval q b = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span>  <span class="keyword">let</span> U := PlaneForms k 1</span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span>  letI : Module.Finite k U := Module.Finite.of_fg (homogeneousSubmodule_fg (Fin 3) k 1)</span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span>  <span class="keyword">let</span> f := ((aeval p).toLinearMap.prod (aeval q).toLinearMap).comp U.subtype</span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span>  <span class="keyword">have</span> dim : finrank k U = 3 := <span class="keyword">by</span></span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span>    <span class="keyword">rw</span> [show U = homogeneousSubmodule (Fin 3) k 1 from rfl,finrank_homogeneousSubmodule,</span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span>      Fintype.card_fin]</span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span>    decide</span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span>  obtain ⟨a,na,ha⟩ := nonzero_kernel f (<span class="keyword">by</span> <span class="keyword">rw</span> [dim,finrank_prod,finrank_self]; decide)</span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span>  <span class="keyword">exact</span> ⟨a.val,a.property,fun e =&gt; na (Subtype.ext e),congrArg Prod.fst ha,congrArg Prod.snd ha⟩</span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span></span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span>private <span class="keyword">noncomputable</span> <span class="keyword">def</span> onLine (p q : Fin 3 → k) : PlaneRing k →ₐ[k] PlaneRing k :=</span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span>  aeval (fun i =&gt; C (p i) + MvPolynomial.X (0 : Fin 3) * C (q i))</span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span></span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>private <span class="keyword">theorem</span> onLine_value (p q : Fin 3 → k) (b : PlaneRing k) :</span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>    aeval (0 : Fin 3 → k) (onLine p q b) = aeval p b := <span class="keyword">by</span></span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span>  <span class="keyword">have</span> eq : (aeval (0 : Fin 3 → k)).comp (onLine p q) = aeval p := <span class="keyword">by</span></span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span>    ext i</span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span>    <span class="keyword">simp</span> [onLine,aeval_X]</span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span>  <span class="keyword">exact</span> DFunLike.congr_fun eq b</span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span></span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span>private <span class="keyword">theorem</span> onLine_linear (p q : Fin 3 → k) {b : PlaneRing k} (hb : b ∈ PlaneForms k 1) :</span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span>    onLine p q b = C (aeval p b) + MvPolynomial.X 0 * C (aeval q b) := <span class="keyword">by</span></span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span>  <span class="keyword">rw</span> [PlaneForms, homogeneousSubmodule_one_eq_span_X] at hb</span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span>  refine Submodule.span_induction (p := fun z _ =&gt;</span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span>    onLine p q z = C (aeval p z) + MvPolynomial.X 0 * C (aeval q z)) ?_ ?_ ?_ ?_ hb</span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span>  · rintro _ ⟨i,rfl⟩</span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span>    <span class="keyword">simp</span> only [onLine,aeval_X]</span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span>  · <span class="keyword">simp</span></span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span>  · <span class="keyword">intro</span> x y _ _ hx hy</span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span>    <span class="keyword">simp</span> only [map_add,hx,hy]</span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span>    ring</span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span>  · <span class="keyword">intro</span> a x _ hx</span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span>    <span class="keyword">rw</span> [map_smul,map_smul (aeval p),map_smul (aeval q),hx,MvPolynomial.smul_eq_C_mul]</span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span>    <span class="keyword">simp</span> only [smul_eq_mul,map_mul]</span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span>    ring</span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span></span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span>private <span class="keyword">noncomputable</span> <span class="keyword">def</span> sample (p : Fin 3 → k) (i : ι) :</span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span>    (ι → PlaneRing k) →ₗ[k] k := (aeval p).toLinearMap.comp (LinearMap.proj i)</span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span></span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span>private <span class="keyword">theorem</span> good_value [Infinite k] (u : ι → PlaneRing k) (hu : u ≠ 0)</span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span>    (a : PlaneRing k) (na : a ≠ 0) :</span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span>    ∃ (p : Fin 3 → k) (i : ι), aeval p a ≠ 0 ∧ sample p i u ≠ 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span>  obtain ⟨i,hi⟩ : ∃ i, u i ≠ 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span>    by_contra! bad</span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span>    <span class="keyword">exact</span> hu (funext bad)</span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span>  by_contra! bad</span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span>  <span class="keyword">apply</span> mul_ne_zero na hi</span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span>  <span class="keyword">apply</span> MvPolynomial.funext</span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span>  <span class="keyword">intro</span> p</span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span>  change aeval p (a * u i) = aeval p 0</span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span>  <span class="keyword">rw</span> [map_mul,map_zero]</span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span>  by_cases h : aeval p a = 0</span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span>  · <span class="keyword">rw</span> [h,zero_mul]</span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span>  · <span class="keyword">exact</span> mul_eq_zero_of_right _ (bad p i h)</span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span></span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span>private <span class="keyword">noncomputable</span> <span class="keyword">def</span> leftProduct (a : PlaneRing k) (U : Submodule k (ι → PlaneRing k)) :</span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span>    U →ₗ[k] (ι → PlaneRing k) <span class="keyword">where</span></span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span>  toFun v := a • v.val</span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span>  map_add&#x27; v w := smul_add a v.val w.val</span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span>  map_smul&#x27; c v := smul_comm a c v.val</span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span></span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span>private <span class="keyword">theorem</span> leftProduct_inj {a : PlaneRing k} (na : a ≠ 0)</span></span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a><span>    (U : Submodule k (ι → PlaneRing k)) : Function.Injective (leftProduct a U) := <span class="keyword">by</span></span></span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a><span>  <span class="keyword">intro</span> v w h</span></span>
+<span class="line" id="L91"><a class="ln" href="#L91">91</a><span>  <span class="keyword">exact</span> Subtype.ext (funext fun i =&gt; mul_left_cancel₀ na (congrFun h i))</span></span>
+<span class="line" id="L92"><a class="ln" href="#L92">92</a><span></span></span>
+<span class="line" id="L93"><a class="ln" href="#L93">93</a><span>private <span class="keyword">theorem</span> sample_smul (p : Fin 3 → k) (i : ι) (b : PlaneRing k) (v : ι → PlaneRing k) :</span></span>
+<span class="line" id="L94"><a class="ln" href="#L94">94</a><span>    sample p i (b • v) = aeval p b * sample p i v := map_mul (aeval p) b (v i)</span></span>
+<span class="line" id="L95"><a class="ln" href="#L95">95</a><span></span></span>
+<span class="line" id="L96"><a class="ln" href="#L96">96</a><span>private <span class="keyword">theorem</span> line_cancel {a b : PlaneRing k} {p q : Fin 3 → k}</span></span>
+<span class="line" id="L97"><a class="ln" href="#L97">97</a><span>    (ha : a ∈ PlaneForms k 1) (hb : b ∈ PlaneForms k 1)</span></span>
+<span class="line" id="L98"><a class="ln" href="#L98">98</a><span>    (ap : aeval p a = 0) (aq : aeval q a ≠ 0)</span></span>
+<span class="line" id="L99"><a class="ln" href="#L99">99</a><span>    (bp : aeval p b = 0) (bq : aeval q b = 0)</span></span>
+<span class="line" id="L100"><a class="ln" href="#L100">100</a><span>    (u v : PlaneRing k) (eq : a * u = b * v) : aeval p u = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L101"><a class="ln" href="#L101">101</a><span>  <span class="keyword">have</span> naz : onLine p q a ≠ 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L102"><a class="ln" href="#L102">102</a><span>    <span class="keyword">rw</span> [onLine_linear p q ha,ap,map_zero,zero_add]</span></span>
+<span class="line" id="L103"><a class="ln" href="#L103">103</a><span>    <span class="keyword">exact</span> mul_ne_zero (X_ne_zero _) (C_ne_zero.mpr aq)</span></span>
+<span class="line" id="L104"><a class="ln" href="#L104">104</a><span>  <span class="keyword">have</span> bz : onLine p q b = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L105"><a class="ln" href="#L105">105</a><span>    <span class="keyword">rw</span> [onLine_linear p q hb,bp,bq,map_zero,mul_zero,add_zero]</span></span>
+<span class="line" id="L106"><a class="ln" href="#L106">106</a><span>  <span class="keyword">have</span> h := congrArg (onLine p q) eq</span></span>
+<span class="line" id="L107"><a class="ln" href="#L107">107</a><span>  <span class="keyword">rw</span> [map_mul,map_mul,bz,zero_mul] at h</span></span>
+<span class="line" id="L108"><a class="ln" href="#L108">108</a><span>  <span class="keyword">rw</span> [← onLine_value p q u,(mul_eq_zero.mp h).resolve_left naz,map_zero]</span></span>
+<span class="line" id="L109"><a class="ln" href="#L109">109</a><span></span></span>
+<span class="line" id="L110"><a class="ln" href="#L110">110</a><span>private <span class="keyword">theorem</span> all_products (S D : Submodule k (ι → PlaneRing k))</span></span>
+<span class="line" id="L111"><a class="ln" href="#L111">111</a><span>    (inc : ∀ i : Fin 3, ∀ x ∈ S, (MvPolynomial.X i : PlaneRing k) • x ∈ D)</span></span>
+<span class="line" id="L112"><a class="ln" href="#L112">112</a><span>    {b : PlaneRing k} (hb : b ∈ PlaneForms k 1) {x} (hx : x ∈ S) : b • x ∈ D := <span class="keyword">by</span></span></span>
+<span class="line" id="L113"><a class="ln" href="#L113">113</a><span>  <span class="keyword">rw</span> [PlaneForms, homogeneousSubmodule_one_eq_span_X] at hb</span></span>
+<span class="line" id="L114"><a class="ln" href="#L114">114</a><span>  refine Submodule.span_induction (p := fun z _ =&gt; z • x ∈ D) ?_ ?_ ?_ ?_ hb</span></span>
+<span class="line" id="L115"><a class="ln" href="#L115">115</a><span>  · rintro _ ⟨i,rfl⟩</span></span>
+<span class="line" id="L116"><a class="ln" href="#L116">116</a><span>    <span class="keyword">exact</span> inc i x hx</span></span>
+<span class="line" id="L117"><a class="ln" href="#L117">117</a><span>  · <span class="keyword">rw</span> [zero_smul]</span></span>
+<span class="line" id="L118"><a class="ln" href="#L118">118</a><span>    <span class="keyword">exact</span> D.zero_mem</span></span>
+<span class="line" id="L119"><a class="ln" href="#L119">119</a><span>  · <span class="keyword">intro</span> y z _ _ hy hz</span></span>
+<span class="line" id="L120"><a class="ln" href="#L120">120</a><span>    <span class="keyword">rw</span> [add_smul]</span></span>
+<span class="line" id="L121"><a class="ln" href="#L121">121</a><span>    <span class="keyword">exact</span> D.add_mem hy hz</span></span>
+<span class="line" id="L122"><a class="ln" href="#L122">122</a><span>  · <span class="keyword">intro</span> c y _ hy</span></span>
+<span class="line" id="L123"><a class="ln" href="#L123">123</a><span>    <span class="keyword">rw</span> [smul_assoc]</span></span>
+<span class="line" id="L124"><a class="ln" href="#L124">124</a><span>    <span class="keyword">exact</span> D.smul_mem c hy</span></span>
+<span class="line" id="L125"><a class="ln" href="#L125">125</a><span></span></span>
+<span class="line" id="L126"><a class="ln" href="#L126">126</a><span>set_option maxHeartbeats 520000 in</span></span>
+<span class="line" id="L127"><a class="ln" href="#L127">127</a><span>/<span class="comment">-- Three independent new dimensions arise beyond multiplication by a</span></span></span>
+<span class="line" id="L128"><a class="ln" href="#L128">128</a><span>single linear form through two suitably chosen points. -/</span></span>
+<span class="line" id="L129"><a class="ln" href="#L129">129</a><span><span class="keyword">theorem</span> products_rank [Infinite k] (S D : Submodule k (ι → PlaneRing k))</span></span>
+<span class="line" id="L130"><a class="ln" href="#L130">130</a><span>    [Module.Finite k S] [Module.Finite k D] (two : 2 ≤ finrank k S)</span></span>
+<span class="line" id="L131"><a class="ln" href="#L131">131</a><span>    (inc : ∀ i : Fin 3, ∀ x ∈ S, (MvPolynomial.X i : PlaneRing k) • x ∈ D) :</span></span>
+<span class="line" id="L132"><a class="ln" href="#L132">132</a><span>    finrank k S + 3 ≤ finrank k D := <span class="keyword">by</span></span></span>
+<span class="line" id="L133"><a class="ln" href="#L133">133</a><span>  letI := Module.nontrivial_of_finrank_pos (show 0 &lt; finrank k S <span class="keyword">by</span> omega)</span></span>
+<span class="line" id="L134"><a class="ln" href="#L134">134</a><span>  obtain ⟨v,nv⟩ := exists_ne (0 : S)</span></span>
+<span class="line" id="L135"><a class="ln" href="#L135">135</a><span>  <span class="keyword">let</span> c : PlaneRing k := MvPolynomial.X 0</span></span>
+<span class="line" id="L136"><a class="ln" href="#L136">136</a><span>  obtain ⟨p,i,cp,vp⟩ := good_value v.val (fun e =&gt; nv (Subtype.ext e)) c (X_ne_zero _)</span></span>
+<span class="line" id="L137"><a class="ln" href="#L137">137</a><span>  obtain ⟨a,ha,na,ap,_⟩ := through p p</span></span>
+<span class="line" id="L138"><a class="ln" href="#L138">138</a><span>  obtain ⟨w,nw,wp⟩ := nonzero_kernel ((sample p i).comp S.subtype)</span></span>
+<span class="line" id="L139"><a class="ln" href="#L139">139</a><span>    (<span class="keyword">by</span> <span class="keyword">rw</span> [finrank_self]; omega)</span></span>
+<span class="line" id="L140"><a class="ln" href="#L140">140</a><span>  change sample p i w.val = 0 at wp</span></span>
+<span class="line" id="L141"><a class="ln" href="#L141">141</a><span>  obtain ⟨q,j,aq,wq⟩ := good_value w.val (fun e =&gt; nw (Subtype.ext e)) a na</span></span>
+<span class="line" id="L142"><a class="ln" href="#L142">142</a><span>  obtain ⟨b,hb,nb,bp,bq⟩ := through p q</span></span>
+<span class="line" id="L143"><a class="ln" href="#L143">143</a><span>  <span class="keyword">let</span> F := D ⊓ LinearMap.ker (sample p i)</span></span>
+<span class="line" id="L144"><a class="ln" href="#L144">144</a><span>  <span class="keyword">let</span> G := F ⊓ LinearMap.ker (sample q j)</span></span>
+<span class="line" id="L145"><a class="ln" href="#L145">145</a><span>  letI : Module.Finite k F := Module.Finite.of_injective</span></span>
+<span class="line" id="L146"><a class="ln" href="#L146">146</a><span>    (Submodule.inclusion (show F ≤ D from inf_le_left)) (Submodule.inclusion_injective _)</span></span>
+<span class="line" id="L147"><a class="ln" href="#L147">147</a><span>  letI : Module.Finite k G := Module.Finite.of_injective</span></span>
+<span class="line" id="L148"><a class="ln" href="#L148">148</a><span>    (Submodule.inclusion (show G ≤ F from inf_le_left)) (Submodule.inclusion_injective _)</span></span>
+<span class="line" id="L149"><a class="ln" href="#L149">149</a><span>  <span class="keyword">have</span> fd : F &lt; D := <span class="keyword">by</span></span></span>
+<span class="line" id="L150"><a class="ln" href="#L150">150</a><span>    <span class="keyword">apply</span> lt_of_le_not_ge inf_le_left</span></span>
+<span class="line" id="L151"><a class="ln" href="#L151">151</a><span>    <span class="keyword">intro</span> h</span></span>
+<span class="line" id="L152"><a class="ln" href="#L152">152</a><span>    <span class="keyword">have</span> e := (h (inc 0 v.val v.property)).2</span></span>
+<span class="line" id="L153"><a class="ln" href="#L153">153</a><span>    <span class="keyword">exact</span> mul_ne_zero cp vp ((sample_smul p i c v.val).symm.trans (LinearMap.mem_ker.mp e))</span></span>
+<span class="line" id="L154"><a class="ln" href="#L154">154</a><span>  <span class="keyword">have</span> into {z} (hz : z ∈ S) : a • z ∈ F := <span class="keyword">by</span></span></span>
+<span class="line" id="L155"><a class="ln" href="#L155">155</a><span>    refine ⟨all_products S D inc ha hz,LinearMap.mem_ker.mpr ?_⟩</span></span>
+<span class="line" id="L156"><a class="ln" href="#L156">156</a><span>    <span class="keyword">rw</span> [sample_smul,ap,zero_mul]</span></span>
+<span class="line" id="L157"><a class="ln" href="#L157">157</a><span>  <span class="keyword">have</span> gf : G &lt; F := <span class="keyword">by</span></span></span>
+<span class="line" id="L158"><a class="ln" href="#L158">158</a><span>    <span class="keyword">apply</span> lt_of_le_not_ge inf_le_left</span></span>
+<span class="line" id="L159"><a class="ln" href="#L159">159</a><span>    <span class="keyword">intro</span> h</span></span>
+<span class="line" id="L160"><a class="ln" href="#L160">160</a><span>    <span class="keyword">have</span> e := (h (into w.property)).2</span></span>
+<span class="line" id="L161"><a class="ln" href="#L161">161</a><span>    <span class="keyword">exact</span> mul_ne_zero aq wq ((sample_smul q j a w.val).symm.trans (LinearMap.mem_ker.mp e))</span></span>
+<span class="line" id="L162"><a class="ln" href="#L162">162</a><span>  <span class="keyword">have</span> bg : LinearMap.range (leftProduct b S) &lt; G := <span class="keyword">by</span></span></span>
+<span class="line" id="L163"><a class="ln" href="#L163">163</a><span>    refine lt_of_le_not_ge ?_ ?_</span></span>
+<span class="line" id="L164"><a class="ln" href="#L164">164</a><span>    · rintro _ ⟨x,rfl⟩</span></span>
+<span class="line" id="L165"><a class="ln" href="#L165">165</a><span>      change b • x.val ∈ G</span></span>
+<span class="line" id="L166"><a class="ln" href="#L166">166</a><span>      refine ⟨⟨all_products S D inc hb x.property,LinearMap.mem_ker.mpr ?_⟩,</span></span>
+<span class="line" id="L167"><a class="ln" href="#L167">167</a><span>        LinearMap.mem_ker.mpr ?_⟩</span></span>
+<span class="line" id="L168"><a class="ln" href="#L168">168</a><span>      · <span class="keyword">rw</span> [sample_smul,bp,zero_mul]</span></span>
+<span class="line" id="L169"><a class="ln" href="#L169">169</a><span>      <span class="keyword">rw</span> [sample_smul,bq,zero_mul]</span></span>
+<span class="line" id="L170"><a class="ln" href="#L170">170</a><span>    <span class="keyword">intro</span> le</span></span>
+<span class="line" id="L171"><a class="ln" href="#L171">171</a><span>    <span class="keyword">let</span> d := sample q j v.val / sample q j w.val</span></span>
+<span class="line" id="L172"><a class="ln" href="#L172">172</a><span>    <span class="keyword">let</span> z := v.val - d • w.val</span></span>
+<span class="line" id="L173"><a class="ln" href="#L173">173</a><span>    <span class="keyword">have</span> zm : z ∈ S := S.sub_mem v.property (S.smul_mem d w.property)</span></span>
+<span class="line" id="L174"><a class="ln" href="#L174">174</a><span>    <span class="keyword">have</span> zq : sample q j z = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L175"><a class="ln" href="#L175">175</a><span>      dsimp only [z,d]</span></span>
+<span class="line" id="L176"><a class="ln" href="#L176">176</a><span>      <span class="keyword">rw</span> [map_sub,map_smul,smul_eq_mul,div_mul_cancel₀ _ wq,sub_self]</span></span>
+<span class="line" id="L177"><a class="ln" href="#L177">177</a><span>    <span class="keyword">have</span> zp : sample p i z ≠ 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L178"><a class="ln" href="#L178">178</a><span>      simpa only [z,map_sub,map_smul,wp,smul_zero, sub_zero] using vp</span></span>
+<span class="line" id="L179"><a class="ln" href="#L179">179</a><span>    <span class="keyword">have</span> ag : a • z ∈ G := ⟨into zm,LinearMap.mem_ker.mpr (<span class="keyword">by</span> <span class="keyword">rw</span> [sample_smul,zq,mul_zero])⟩</span></span>
+<span class="line" id="L180"><a class="ln" href="#L180">180</a><span>    obtain ⟨y,hy⟩ := le ag</span></span>
+<span class="line" id="L181"><a class="ln" href="#L181">181</a><span>    <span class="keyword">exact</span> zp (line_cancel ha hb ap aq bp bq (z i) (y.val i) (congrFun hy.symm i))</span></span>
+<span class="line" id="L182"><a class="ln" href="#L182">182</a><span>  <span class="keyword">have</span> h₁ := Submodule.finrank_lt_finrank_of_lt fd</span></span>
+<span class="line" id="L183"><a class="ln" href="#L183">183</a><span>  <span class="keyword">have</span> h₂ := Submodule.finrank_lt_finrank_of_lt gf</span></span>
+<span class="line" id="L184"><a class="ln" href="#L184">184</a><span>  <span class="keyword">have</span> h₃ := Submodule.finrank_lt_finrank_of_lt bg</span></span>
+<span class="line" id="L185"><a class="ln" href="#L185">185</a><span>  <span class="keyword">rw</span> [LinearMap.finrank_range_of_inj (leftProduct_inj nb S)] at h₃</span></span>
+<span class="line" id="L186"><a class="ln" href="#L186">186</a><span>  omega</span></span>
+<span class="line" id="L187"><a class="ln" href="#L187">187</a><span></span></span>
+<span class="line" id="L188"><a class="ln" href="#L188">188</a><span></span></span>
+<span class="line" id="L189"><a class="ln" href="#L189">189</a><span>private <span class="keyword">theorem</span> extend_products (d : Fin 3 → ι → PlaneRing k)</span></span>
+<span class="line" id="L190"><a class="ln" href="#L190">190</a><span>    (D : Submodule k (ι → PlaneRing k))</span></span>
+<span class="line" id="L191"><a class="ln" href="#L191">191</a><span>    (h : ∀ i j : Fin 3, (MvPolynomial.X i : PlaneRing k) • d j ∈ D) (i : Fin 3) :</span></span>
+<span class="line" id="L192"><a class="ln" href="#L192">192</a><span>    ∀ x ∈ Submodule.span k (Set.range d), (MvPolynomial.X i : PlaneRing k) • x ∈ D := <span class="keyword">by</span></span></span>
+<span class="line" id="L193"><a class="ln" href="#L193">193</a><span>  <span class="keyword">intro</span> x hx</span></span>
+<span class="line" id="L194"><a class="ln" href="#L194">194</a><span>  refine Submodule.span_induction</span></span>
+<span class="line" id="L195"><a class="ln" href="#L195">195</a><span>    (p := fun z _ =&gt; (MvPolynomial.X i : PlaneRing k) • z ∈ D) ?_ ?_ ?_ ?_ hx</span></span>
+<span class="line" id="L196"><a class="ln" href="#L196">196</a><span>  · rintro _ ⟨j,rfl⟩</span></span>
+<span class="line" id="L197"><a class="ln" href="#L197">197</a><span>    <span class="keyword">exact</span> h i j</span></span>
+<span class="line" id="L198"><a class="ln" href="#L198">198</a><span>  · <span class="keyword">rw</span> [smul_zero]</span></span>
+<span class="line" id="L199"><a class="ln" href="#L199">199</a><span>    <span class="keyword">exact</span> D.zero_mem</span></span>
+<span class="line" id="L200"><a class="ln" href="#L200">200</a><span>  · <span class="keyword">intro</span> a b _ _ ha hb</span></span>
+<span class="line" id="L201"><a class="ln" href="#L201">201</a><span>    <span class="keyword">rw</span> [smul_add]</span></span>
+<span class="line" id="L202"><a class="ln" href="#L202">202</a><span>    <span class="keyword">exact</span> D.add_mem ha hb</span></span>
+<span class="line" id="L203"><a class="ln" href="#L203">203</a><span>  · <span class="keyword">intro</span> c y _ hy</span></span>
+<span class="line" id="L204"><a class="ln" href="#L204">204</a><span>    <span class="keyword">rw</span> [smul_comm (MvPolynomial.X i : PlaneRing k) c]</span></span>
+<span class="line" id="L205"><a class="ln" href="#L205">205</a><span>    <span class="keyword">exact</span> D.smul_mem c hy</span></span>
+<span class="line" id="L206"><a class="ln" href="#L206">206</a><span></span></span>
+<span class="line" id="L207"><a class="ln" href="#L207">207</a><span>private <span class="keyword">theorem</span> recover_diagonal (d : Fin 3 → ι → PlaneRing k)</span></span>
+<span class="line" id="L208"><a class="ln" href="#L208">208</a><span>    (D : Submodule k (ι → PlaneRing k)) (z : ι → PlaneRing k)</span></span>
+<span class="line" id="L209"><a class="ln" href="#L209">209</a><span>    (h : ∀ i j : Fin 3, (MvPolynomial.X i : PlaneRing k) • d j -</span></span>
+<span class="line" id="L210"><a class="ln" href="#L210">210</a><span>          (if j = i then z else 0) ∈ D) (dep : ¬ LinearIndependent k d) : z ∈ D := <span class="keyword">by</span></span></span>
+<span class="line" id="L211"><a class="ln" href="#L211">211</a><span>  <span class="keyword">rw</span> [Fintype.linearIndependent_iff] at dep</span></span>
+<span class="line" id="L212"><a class="ln" href="#L212">212</a><span>  push Not at dep</span></span>
+<span class="line" id="L213"><a class="ln" href="#L213">213</a><span>  obtain ⟨a,rel,i,nz⟩ := dep</span></span>
+<span class="line" id="L214"><a class="ln" href="#L214">214</a><span>  <span class="keyword">have</span> sum := D.sum_mem (t := Finset.univ) (f := fun j =&gt;</span></span>
+<span class="line" id="L215"><a class="ln" href="#L215">215</a><span>      a j • ((MvPolynomial.X i : PlaneRing k) • d j - (if j = i then z else 0)))</span></span>
+<span class="line" id="L216"><a class="ln" href="#L216">216</a><span>    (fun j _ =&gt; D.smul_mem (a j) (h i j))</span></span>
+<span class="line" id="L217"><a class="ln" href="#L217">217</a><span>  <span class="keyword">have</span> comm (j : Fin 3) : a j • ((MvPolynomial.X i : PlaneRing k) • d j) =</span></span>
+<span class="line" id="L218"><a class="ln" href="#L218">218</a><span>      (MvPolynomial.X i : PlaneRing k) • a j • d j := smul_comm _ _ _</span></span>
+<span class="line" id="L219"><a class="ln" href="#L219">219</a><span>  <span class="keyword">simp</span> only [smul_sub,comm,Finset.sum_sub_distrib,← Finset.smul_sum,rel,smul_zero,</span></span>
+<span class="line" id="L220"><a class="ln" href="#L220">220</a><span>    smul_ite_zero,Finset.sum_ite_eq&#x27;,Finset.mem_univ,if_true,zero_sub] at sum</span></span>
+<span class="line" id="L221"><a class="ln" href="#L221">221</a><span>  <span class="keyword">exact</span> (D.smul_mem_iff nz).mp ((D.neg_mem_iff).mp sum)</span></span>
+<span class="line" id="L222"><a class="ln" href="#L222">222</a><span></span></span>
+<span class="line" id="L223"><a class="ln" href="#L223">223</a><span>set_option maxHeartbeats 360000 in</span></span>
+<span class="line" id="L224"><a class="ln" href="#L224">224</a><span>/<span class="comment">-- If the trace-free products of the three coordinates with three vectors</span></span></span>
+<span class="line" id="L225"><a class="ln" href="#L225">225</a><span><span class="keyword">have</span> dimension at most four, those vectors <span class="keyword">have</span> a common direction. -/</span></span>
+<span class="line" id="L226"><a class="ln" href="#L226">226</a><span><span class="keyword">theorem</span> trace_direction [Infinite k] (d : Fin 3 → ι → PlaneRing k)</span></span>
+<span class="line" id="L227"><a class="ln" href="#L227">227</a><span>    (D : Submodule k (ι → PlaneRing k)) [Module.Finite k D] (z : ι → PlaneRing k)</span></span>
+<span class="line" id="L228"><a class="ln" href="#L228">228</a><span>    (dim : finrank k D ≤ 4)</span></span>
+<span class="line" id="L229"><a class="ln" href="#L229">229</a><span>    (h : ∀ i j : Fin 3, (MvPolynomial.X i : PlaneRing k) • d j -</span></span>
+<span class="line" id="L230"><a class="ln" href="#L230">230</a><span>          (if j = i then z else 0) ∈ D) :</span></span>
+<span class="line" id="L231"><a class="ln" href="#L231">231</a><span>    ∃ (j : Fin 3) (v : Fin 3 → k), v j = 1 ∧ ∀ i, d i = v i • d j := <span class="keyword">by</span></span></span>
+<span class="line" id="L232"><a class="ln" href="#L232">232</a><span>  classical</span></span>
+<span class="line" id="L233"><a class="ln" href="#L233">233</a><span>  <span class="keyword">let</span> S := Submodule.span k (Set.range d)</span></span>
+<span class="line" id="L234"><a class="ln" href="#L234">234</a><span>  letI : Module.Finite k S := Module.Finite.span_of_finite k (Set.finite_range d)</span></span>
+<span class="line" id="L235"><a class="ln" href="#L235">235</a><span>  <span class="keyword">have</span> inc (E : Submodule k (ι → PlaneRing k)) (le : D ≤ E) (mem : z ∈ E) :</span></span>
+<span class="line" id="L236"><a class="ln" href="#L236">236</a><span>      ∀ i : Fin 3, ∀ x ∈ S, (MvPolynomial.X i : PlaneRing k) • x ∈ E := <span class="keyword">by</span></span></span>
+<span class="line" id="L237"><a class="ln" href="#L237">237</a><span>    <span class="keyword">apply</span> extend_products</span></span>
+<span class="line" id="L238"><a class="ln" href="#L238">238</a><span>    <span class="keyword">intro</span> i j</span></span>
+<span class="line" id="L239"><a class="ln" href="#L239">239</a><span>    <span class="keyword">have</span> hh : (if j = i then z else 0) ∈ E := <span class="keyword">by</span> split &lt;;&gt; first | <span class="keyword">exact</span> mem | <span class="keyword">exact</span> E.zero_mem</span></span>
+<span class="line" id="L240"><a class="ln" href="#L240">240</a><span>    <span class="keyword">exact</span> (E.sub_mem_iff_left hh).mp (le (h i j))</span></span>
+<span class="line" id="L241"><a class="ln" href="#L241">241</a><span>  <span class="keyword">have</span> dep : ¬ LinearIndependent k d := <span class="keyword">by</span></span></span>
+<span class="line" id="L242"><a class="ln" href="#L242">242</a><span>    <span class="keyword">intro</span> ind</span></span>
+<span class="line" id="L243"><a class="ln" href="#L243">243</a><span>    <span class="keyword">have</span> rank : finrank k S = 3 := (finrank_span_eq_card ind).trans (Fintype.card_fin _)</span></span>
+<span class="line" id="L244"><a class="ln" href="#L244">244</a><span>    <span class="keyword">let</span> T := Submodule.span k {z}</span></span>
+<span class="line" id="L245"><a class="ln" href="#L245">245</a><span>    <span class="keyword">have</span> high : finrank k T ≤ 1 := (finrank_span_le_card ({z} : Set (ι → PlaneRing k))).trans (<span class="keyword">by</span> <span class="keyword">simp</span>)</span></span>
+<span class="line" id="L246"><a class="ln" href="#L246">246</a><span>    <span class="keyword">have</span> ez : z ∈ D ⊔ T := Submodule.mem_sup_right (Submodule.subset_span (Set.mem_singleton z))</span></span>
+<span class="line" id="L247"><a class="ln" href="#L247">247</a><span>    <span class="keyword">have</span> up := Submodule.finrank_add_le_finrank_add_finrank D T</span></span>
+<span class="line" id="L248"><a class="ln" href="#L248">248</a><span>    <span class="keyword">have</span> low := products_rank S (D ⊔ T) (<span class="keyword">by</span> omega) (inc _ le_sup_left ez)</span></span>
+<span class="line" id="L249"><a class="ln" href="#L249">249</a><span>    omega</span></span>
+<span class="line" id="L250"><a class="ln" href="#L250">250</a><span>  <span class="keyword">have</span> bound : finrank k S ≤ 1 := <span class="keyword">by</span></span></span>
+<span class="line" id="L251"><a class="ln" href="#L251">251</a><span>    by_contra! bad</span></span>
+<span class="line" id="L252"><a class="ln" href="#L252">252</a><span>    <span class="keyword">have</span> low := products_rank S D bad (inc _ le_rfl (recover_diagonal d D z h dep))</span></span>
+<span class="line" id="L253"><a class="ln" href="#L253">253</a><span>    omega</span></span>
+<span class="line" id="L254"><a class="ln" href="#L254">254</a><span>  by_cases zero : ∀ i, d i = 0</span></span>
+<span class="line" id="L255"><a class="ln" href="#L255">255</a><span>  · <span class="keyword">exact</span> ⟨0,fun _ =&gt; 1,rfl,fun i =&gt; <span class="keyword">by</span> <span class="keyword">simp</span> only [one_smul,zero]⟩</span></span>
+<span class="line" id="L256"><a class="ln" href="#L256">256</a><span>  push Not at zero</span></span>
+<span class="line" id="L257"><a class="ln" href="#L257">257</a><span>  obtain ⟨j,hj⟩ := zero</span></span>
+<span class="line" id="L258"><a class="ln" href="#L258">258</a><span>  <span class="keyword">have</span> eq : Submodule.span k {d j} = S := Submodule.eq_of_le_of_finrank_le</span></span>
+<span class="line" id="L259"><a class="ln" href="#L259">259</a><span>    ((Submodule.span_singleton_le_iff_mem (d j) S).mpr (Submodule.subset_span ⟨j,rfl⟩))</span></span>
+<span class="line" id="L260"><a class="ln" href="#L260">260</a><span>    (bound.trans (finrank_span_singleton hj).ge)</span></span>
+<span class="line" id="L261"><a class="ln" href="#L261">261</a><span>  <span class="keyword">have</span> each (i) : ∃ a : k, a • d j = d i := <span class="keyword">by</span></span></span>
+<span class="line" id="L262"><a class="ln" href="#L262">262</a><span>    <span class="keyword">apply</span> Submodule.mem_span_singleton.mp</span></span>
+<span class="line" id="L263"><a class="ln" href="#L263">263</a><span>    <span class="keyword">rw</span> [eq]</span></span>
+<span class="line" id="L264"><a class="ln" href="#L264">264</a><span>    <span class="keyword">exact</span> Submodule.subset_span ⟨i,rfl⟩</span></span>
+<span class="line" id="L265"><a class="ln" href="#L265">265</a><span>  choose v hv using each</span></span>
+<span class="line" id="L266"><a class="ln" href="#L266">266</a><span>  refine ⟨j,v,?_,fun i =&gt; (hv i).symm⟩</span></span>
+<span class="line" id="L267"><a class="ln" href="#L267">267</a><span>  <span class="keyword">have</span> zz : (v j - 1) • d j = 0 := <span class="keyword">by</span> <span class="keyword">rw</span> [sub_smul,hv j,one_smul,sub_self]</span></span>
+<span class="line" id="L268"><a class="ln" href="#L268">268</a><span>  <span class="keyword">exact</span> sub_eq_zero.mp ((smul_eq_zero.mp zz).resolve_right hj)</span></span>
+<span class="line" id="L269"><a class="ln" href="#L269">269</a><span></span></span>
+<span class="line" id="L270"><a class="ln" href="#L270">270</a><span><span class="keyword">end</span> FanoThreefolds.PanelE.GenusTenRecognition.Plane</span></span></code></pre></main></body></html>
