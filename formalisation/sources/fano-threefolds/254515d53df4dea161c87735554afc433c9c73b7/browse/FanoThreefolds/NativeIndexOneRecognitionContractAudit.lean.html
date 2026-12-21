@@ -1,0 +1,499 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FanoThreefolds/NativeIndexOneRecognitionContractAudit.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/FanoThreefolds/NativeIndexOneRecognitionContractAudit.lean">Raw source</a></p><h1>FanoThreefolds/NativeIndexOneRecognitionContractAudit.lean</h1><p class="checkpoint">Accepted checkpoint 254515d53df4dea161c87735554afc433c9c73b7</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> FanoThreefolds.NativeIndexOneRecognitionTarget</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span><span class="keyword">import</span> FanoThreefolds.PanelGRegularCutTarget</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span></span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span><span class="keyword">open</span> Stacks.AlgebraicGeometry.ProjPolyChart (polyGrading projToSpecCoeff)</span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span><span class="keyword">open</span> AlgebraicGeometry.ProjectiveSpectrum.Proj (twistingSheaf degreeSection)</span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span></span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span>universe u</span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelE.IndexOneRecognition</span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span></span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span>/- The right sides below use the independently audited geometry of the</span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span>individual genera, without their numerical premises. All ten are evaluated</span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span>at the same <span class="keyword">structure</span> morphism in the final disjunction. -/</span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span><span class="keyword">namespace</span> Geometry</span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span></span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span>section</span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span>attribute [local <span class="keyword">instance</span>] sexticLineInvertible doubleSolidTwistInvertible MvPolynomial.gradedAlgebra</span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span></span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span><span class="keyword">noncomputable</span> <span class="keyword">abbrev</span> sexticEquationIdeal {K : Type u} [Field K] (q : polyGrading K 3 6) :=</span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span>  zeroScheme (AlgebraicGeometry.Proj (polyGrading K 3)) (twistingSheaf (polyGrading K 3) 6)</span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span>    (degreeSection (polyGrading K 3) 6 q)</span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span></span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span><span class="keyword">def</span> ExpandedSexticAlgebra {K : Type u} [Field K] {Y : Scheme.{u}}</span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span>    (f : Y ⟶ AlgebraicGeometry.Proj (polyGrading K 3)) (q : polyGrading K 3 6) : Prop :=</span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span>  <span class="keyword">let</span> P := AlgebraicGeometry.Proj (polyGrading K 3)</span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span>  <span class="keyword">let</span> N : P.Modules := twistingSheaf (polyGrading K 3) (-3)</span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span>  ∃ i : N ⟶ (Scheme.Modules.pushforward f).obj (_root_.SheafOfModules.unit Y.ringCatSheaf),</span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span>    (∀ U : P.Opens, Function.Bijective (fun a : Γ(P, U) × Γ(N, U) =&gt;</span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span>      f.app U a.1 + doubleCoverSectionFunction f i U a.2)) ∧</span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span>    ∀ (U : P.Opens) (x y : Γ(N, U)), doubleCoverSectionFunction f i U x *</span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span>      doubleCoverSectionFunction f i U y = f.app U (sexticOddProduct q U x y)</span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span></span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span>set_option maxRecDepth 8000 in</span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span>set_option maxHeartbeats 2400000 in</span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span><span class="keyword">def</span> genusTwo {K : Type u} [Field K] {Y : Scheme.{u}} (g : Y ⟶ Spec (.of K)) : Prop :=</span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>  <span class="keyword">let</span> L : Y.Modules := Stacks.SheafOfModules.dualSheaf Y.presheaf Y.ringCatSheaf.2</span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span>    (Scheme.Hom.relativeDifferentialForms g 3)</span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span>  Module.finrank K (globalSectionsOverField K g L) = 4 ∧</span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span>  (∀ (y : Y) (v : TopCat.Presheaf.stalk (C := Ab.{u}) L.presheaf y),</span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>    ∃ (S : Finset (Γ(L, ⊤))) (a : Γ(L, ⊤) → Y.presheaf.stalk y),</span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>      v = ∑ t ∈ S, a t • (L.presheaf.Γgerm y).hom t) ∧</span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span>  ∃ f : Y ⟶ AlgebraicGeometry.Proj (polyGrading K 3),</span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span>    (f ≫ projToSpecCoeff K 3 = g ∧</span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span>      Nonempty ((Scheme.Modules.pullback f).obj (twistingSheaf (polyGrading K 3) 1) ≅ L) ∧</span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span>      Function.Bijective (pullbackSectionTop f (twistingSheaf (polyGrading K 3) 1)) ∧</span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span>      IsFinite f ∧ Flat f ∧ Stacks.Morphisms.IsFiniteLocallyFreeOfRank f 2) ∧</span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span>    ∃ q : polyGrading K 3 6, (q : MvPolynomial (Fin 4) K) ≠ 0 ∧</span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span>      Smooth ((sexticEquationIdeal q).subschemeι ≫ projToSpecCoeff K 3) ∧</span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span>      MMP.Mori.zeroSchemeIdeal (doubleSolidTwist K (-3)) 2 (sexticPairing q) = sexticEquationIdeal q ∧</span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span>      ExpandedSexticAlgebra f q ∧</span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span>      ∃ e : Y ≅ MMP.Mori.cyclicCover (doubleSolidTwist K (-3)) 2 (sexticPairing q),</span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span>        e.hom ≫ MMP.Mori.cyclicCoverToBase (doubleSolidTwist K (-3)) 2 (sexticPairing q) = f</span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span></span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span></span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span>section</span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span>attribute [local <span class="keyword">instance</span>] MvPolynomial.gradedAlgebra PanelG.RegularCut.cutBaseInvertible</span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span>attribute [local <span class="keyword">instance</span>] doubleQuadricTwistInvertible doubleQuadricCyclicInvertible</span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span></span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span><span class="keyword">variable</span> {K : Type u} [Field K] {Z : Scheme.{u}}</span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span></span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span><span class="keyword">def</span> ExpandedSystem (f : Z ⟶ Spec (.of K)) {N : ℕ}</span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span>    (i : Z ⟶ AlgebraicGeometry.Proj (MvPolynomial.homogeneousSubmodule (Fin (N+1)) K)) : Prop :=</span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span>  i ≫ projToSpecCoeff K N = f ∧</span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span>    Nonempty ((Scheme.Modules.pullback i).obj (twistingSheaf (polyGrading K N) 1) ≅</span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span>      Stacks.SheafOfModules.dualSheaf Z.presheaf Z.ringCatSheaf.2</span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span>        (Scheme.Hom.relativeDifferentialForms f 3)) ∧</span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span>    Function.Bijective (pullbackSectionTop i (twistingSheaf (polyGrading K N) 1))</span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span></span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span>/<span class="comment">-- The degree is taken on the true function fields. The branch ideal, algebra,</span></span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span>cover, and projection are attached to the same quartic on the scheme image. -/</span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span><span class="keyword">def</span> ExpandedDoubleCover (j : Z ⟶ AlgebraicGeometry.Proj (MvPolynomial.homogeneousSubmodule (Fin 5) K)) :</span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span>    Prop :=</span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span>  <span class="keyword">let</span> B := j.ker.subscheme</span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span>  <span class="keyword">let</span> i := j.ker.subschemeι</span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span>  ∃ q : MvPolynomial.homogeneousSubmodule (Fin 5) K 2, (q : MvPolynomial (Fin 5) K) ≠ 0 ∧</span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span>    j.ker = PanelG.Audit.ExpandedQuadricThreefoldIdeal K q ∧ Smooth (i ≫ projToSpecCoeff K 4) ∧</span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span>    ∃ (_ : IsIntegral Z) (_ : IsIntegral B) (p : Z ⟶ B) (_ : IsFinite p) (_ : IsDominant p),</span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span>      p ≫ i = j ∧ Function.Surjective p ∧</span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span>      (letI := (dominantFunctionFieldMap p).toAlgebra</span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span>       Module.finrank B.functionField Z.functionField) = 2 ∧ Flat p ∧</span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span>      ∃ b : Γ((Scheme.Modules.pullback i).obj (twistingSheaf (polyGrading K 4) 4), ⊤),</span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span>        b ≠ 0 ∧ Smooth ((zeroScheme B (restrictedTwist i 4) b).subschemeι ≫ i ≫ projToSpecCoeff K 4) ∧</span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span>        Nonempty (Stacks.AffineAlgebraEquivalence.pushforwardAlgebra p ≅</span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span>          MMP.Mori.cyclicCoverAlgebra (restrictedTwist i (-2)) 2</span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span>            ((doubleQuadricSquareDualIso i).hom ≫ dualEvalHom (restrictedTwist i 4) b)) ∧</span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span>        ∃ e : Z ≅ MMP.Mori.cyclicCover (restrictedTwist i (-2)) 2</span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span>            ((doubleQuadricSquareDualIso i).hom ≫ dualEvalHom (restrictedTwist i 4) b),</span></span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a><span>          e.hom ≫ MMP.Mori.cyclicCoverToBase (restrictedTwist i (-2)) 2</span></span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a><span>            ((doubleQuadricSquareDualIso i).hom ≫ dualEvalHom (restrictedTwist i 4) b) = p</span></span>
+<span class="line" id="L91"><a class="ln" href="#L91">91</a><span></span></span>
+<span class="line" id="L92"><a class="ln" href="#L92">92</a><span><span class="keyword">def</span> genusThree (f : Z ⟶ Spec (.of K)) : Prop :=</span></span>
+<span class="line" id="L93"><a class="ln" href="#L93">93</a><span>  ∃ j : Z ⟶ AlgebraicGeometry.Proj (MvPolynomial.homogeneousSubmodule (Fin 5) K),</span></span>
+<span class="line" id="L94"><a class="ln" href="#L94">94</a><span>    IsFinite j ∧ ExpandedSystem f j ∧</span></span>
+<span class="line" id="L95"><a class="ln" href="#L95">95</a><span>    ((IsClosedImmersion j ∧ ∃ F : MvPolynomial.homogeneousSubmodule (Fin 5) K 4,</span></span>
+<span class="line" id="L96"><a class="ln" href="#L96">96</a><span>      (F : MvPolynomial (Fin 5) K) ≠ 0 ∧</span></span>
+<span class="line" id="L97"><a class="ln" href="#L97">97</a><span>      j.ker = zeroScheme (AlgebraicGeometry.Proj (polyGrading K 4)) (twistingSheaf (polyGrading K 4) 4) (degreeSection (polyGrading K 4) 4 F)) ∨</span></span>
+<span class="line" id="L98"><a class="ln" href="#L98">98</a><span>      ExpandedDoubleCover j)</span></span>
+<span class="line" id="L99"><a class="ln" href="#L99">99</a><span></span></span>
+<span class="line" id="L100"><a class="ln" href="#L100">100</a><span><span class="keyword">def</span> genusFour (f : Z ⟶ Spec (.of K)) : Prop :=</span></span>
+<span class="line" id="L101"><a class="ln" href="#L101">101</a><span>  ∃ j : Z ⟶ AlgebraicGeometry.Proj (MvPolynomial.homogeneousSubmodule (Fin 6) K),</span></span>
+<span class="line" id="L102"><a class="ln" href="#L102">102</a><span>    IsClosedImmersion j ∧ ExpandedSystem f j ∧</span></span>
+<span class="line" id="L103"><a class="ln" href="#L103">103</a><span>    ∃ (q : MvPolynomial.homogeneousSubmodule (Fin 6) K 2)</span></span>
+<span class="line" id="L104"><a class="ln" href="#L104">104</a><span>      (c : MvPolynomial.homogeneousSubmodule (Fin 6) K 3),</span></span>
+<span class="line" id="L105"><a class="ln" href="#L105">105</a><span>      RingTheory.Sequence.IsRegular (MvPolynomial (Fin 6) K) [q.val,c.val] ∧</span></span>
+<span class="line" id="L106"><a class="ln" href="#L106">106</a><span>      j.ker = zeroScheme (AlgebraicGeometry.Proj (polyGrading K 5)) (twistingSheaf (polyGrading K 5) 2) (degreeSection (polyGrading K 5) 2 q) ⊔</span></span>
+<span class="line" id="L107"><a class="ln" href="#L107">107</a><span>        zeroScheme (AlgebraicGeometry.Proj (polyGrading K 5)) (twistingSheaf (polyGrading K 5) 3) (degreeSection (polyGrading K 5) 3 c)</span></span>
+<span class="line" id="L108"><a class="ln" href="#L108">108</a><span></span></span>
+<span class="line" id="L109"><a class="ln" href="#L109">109</a><span><span class="keyword">def</span> genusFive (f : Z ⟶ Spec (.of K)) : Prop :=</span></span>
+<span class="line" id="L110"><a class="ln" href="#L110">110</a><span>  ∃ j : Z ⟶ AlgebraicGeometry.Proj (MvPolynomial.homogeneousSubmodule (Fin 7) K),</span></span>
+<span class="line" id="L111"><a class="ln" href="#L111">111</a><span>    IsClosedImmersion j ∧ ExpandedSystem f j ∧</span></span>
+<span class="line" id="L112"><a class="ln" href="#L112">112</a><span>    ∃ q r t : MvPolynomial.homogeneousSubmodule (Fin 7) K 2,</span></span>
+<span class="line" id="L113"><a class="ln" href="#L113">113</a><span>      RingTheory.Sequence.IsRegular (MvPolynomial (Fin 7) K) [q.val,r.val,t.val] ∧</span></span>
+<span class="line" id="L114"><a class="ln" href="#L114">114</a><span>      j.ker = zeroScheme (AlgebraicGeometry.Proj (polyGrading K 6)) (twistingSheaf (polyGrading K 6) 2) (degreeSection (polyGrading K 6) 2 q) ⊔</span></span>
+<span class="line" id="L115"><a class="ln" href="#L115">115</a><span>        zeroScheme (AlgebraicGeometry.Proj (polyGrading K 6)) (twistingSheaf (polyGrading K 6) 2) (degreeSection (polyGrading K 6) 2 r) ⊔</span></span>
+<span class="line" id="L116"><a class="ln" href="#L116">116</a><span>        zeroScheme (AlgebraicGeometry.Proj (polyGrading K 6)) (twistingSheaf (polyGrading K 6) 2) (degreeSection (polyGrading K 6) 2 t)</span></span>
+<span class="line" id="L117"><a class="ln" href="#L117">117</a><span></span></span>
+<span class="line" id="L118"><a class="ln" href="#L118">118</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L119"><a class="ln" href="#L119">119</a><span></span></span>
+<span class="line" id="L120"><a class="ln" href="#L120">120</a><span>section</span></span>
+<span class="line" id="L121"><a class="ln" href="#L121">121</a><span>attribute [local <span class="keyword">instance</span>] MvPolynomial.gradedAlgebra PanelG.RegularCut.cutBaseInvertible</span></span>
+<span class="line" id="L122"><a class="ln" href="#L122">122</a><span>  FanoThreefolds.recognitionDivisorInvertible</span></span>
+<span class="line" id="L123"><a class="ln" href="#L123">123</a><span></span></span>
+<span class="line" id="L124"><a class="ln" href="#L124">124</a><span>set_option maxRecDepth 5000 in</span></span>
+<span class="line" id="L125"><a class="ln" href="#L125">125</a><span>set_option maxHeartbeats 2400000 in</span></span>
+<span class="line" id="L126"><a class="ln" href="#L126">126</a><span><span class="keyword">def</span> genusSix {K : Type u} [Field K] {Y : Scheme.{u}} (p : Y ⟶ Spec (.of K)) : Prop :=</span></span>
+<span class="line" id="L127"><a class="ln" href="#L127">127</a><span>    <span class="keyword">let</span> M := Stacks.SheafOfModules.dualSheaf Y.presheaf Y.ringCatSheaf.2</span></span>
+<span class="line" id="L128"><a class="ln" href="#L128">128</a><span>      (Scheme.Hom.relativeDifferentialForms p 3)</span></span>
+<span class="line" id="L129"><a class="ln" href="#L129">129</a><span>    <span class="keyword">let</span> pf (i j l n r t : Fin 10) : polyGrading K 9 2 :=</span></span>
+<span class="line" id="L130"><a class="ln" href="#L130">130</a><span>      ⟨MvPolynomial.X i * MvPolynomial.X j - MvPolynomial.X l * MvPolynomial.X n +</span></span>
+<span class="line" id="L131"><a class="ln" href="#L131">131</a><span>          MvPolynomial.X r * MvPolynomial.X t,</span></span>
+<span class="line" id="L132"><a class="ln" href="#L132">132</a><span>        (((MvPolynomial.isHomogeneous_X K i).mul (MvPolynomial.isHomogeneous_X K j)).sub</span></span>
+<span class="line" id="L133"><a class="ln" href="#L133">133</a><span>          ((MvPolynomial.isHomogeneous_X K l).mul (MvPolynomial.isHomogeneous_X K n))).add</span></span>
+<span class="line" id="L134"><a class="ln" href="#L134">134</a><span>          ((MvPolynomial.isHomogeneous_X K r).mul (MvPolynomial.isHomogeneous_X K t))⟩</span></span>
+<span class="line" id="L135"><a class="ln" href="#L135">135</a><span>    <span class="keyword">let</span> relations : Fin 5 → polyGrading K 9 2 :=</span></span>
+<span class="line" id="L136"><a class="ln" href="#L136">136</a><span>      ![pf 0 7 1 5 2 4, pf 0 8 1 6 3 4, pf 0 9 2 6 3 5,</span></span>
+<span class="line" id="L137"><a class="ln" href="#L137">137</a><span>        pf 1 9 2 8 3 7, pf 4 9 5 8 6 7]</span></span>
+<span class="line" id="L138"><a class="ln" href="#L138">138</a><span>    <span class="keyword">let</span> shifted (i : Fin 5) : polyGrading K 10 2 :=</span></span>
+<span class="line" id="L139"><a class="ln" href="#L139">139</a><span>      ⟨MvPolynomial.rename (Fin.succ : Fin 10 → Fin 11) (relations i).val,</span></span>
+<span class="line" id="L140"><a class="ln" href="#L140">140</a><span>        MvPolynomial.IsHomogeneous.rename_isHomogeneous (relations i).property⟩</span></span>
+<span class="line" id="L141"><a class="ln" href="#L141">141</a><span>    <span class="keyword">let</span> cone : (AlgebraicGeometry.Proj (polyGrading K 10)).IdealSheafData :=</span></span>
+<span class="line" id="L142"><a class="ln" href="#L142">142</a><span>      ⨆ i : Fin 5, zeroScheme (AlgebraicGeometry.Proj (polyGrading K 10))</span></span>
+<span class="line" id="L143"><a class="ln" href="#L143">143</a><span>        (twistingSheaf (polyGrading K 10) 2) (degreeSection (polyGrading K 10) 2 (shifted i))</span></span>
+<span class="line" id="L144"><a class="ln" href="#L144">144</a><span>    <span class="keyword">let</span> U : (AlgebraicGeometry.Proj (polyGrading K 10)).affineOpens :=</span></span>
+<span class="line" id="L145"><a class="ln" href="#L145">145</a><span>      ⟨Proj.basicOpen (polyGrading K 10) (MvPolynomial.X (0 : Fin 11)),</span></span>
+<span class="line" id="L146"><a class="ln" href="#L146">146</a><span>        Stacks.ProjectiveChart.isAffineOpen_basicOpen_X (R := K) (0 : Fin 11)⟩</span></span>
+<span class="line" id="L147"><a class="ln" href="#L147">147</a><span>    <span class="keyword">let</span> origin : PrimeSpectrum (MvPolynomial (Fin 10) K) :=</span></span>
+<span class="line" id="L148"><a class="ln" href="#L148">148</a><span>      ⟨RingHom.ker (MvPolynomial.constantCoeff : MvPolynomial (Fin 10) K →+* K),</span></span>
+<span class="line" id="L149"><a class="ln" href="#L149">149</a><span>        RingHom.ker_isPrime _⟩</span></span>
+<span class="line" id="L150"><a class="ln" href="#L150">150</a><span>    <span class="keyword">let</span> chartMap : Spec (.of (MvPolynomial (Fin 10) K)) ⟶ AlgebraicGeometry.Proj (polyGrading K 10) :=</span></span>
+<span class="line" id="L151"><a class="ln" href="#L151">151</a><span>      Spec.map (Stacks.ProjectiveChart.sectionsChartEquiv K (0 : Fin 11)).toCommRingCatIso.inv ≫</span></span>
+<span class="line" id="L152"><a class="ln" href="#L152">152</a><span>        U.2.fromSpec</span></span>
+<span class="line" id="L153"><a class="ln" href="#L153">153</a><span>    <span class="keyword">let</span> vertex : AlgebraicGeometry.Proj (polyGrading K 10) := chartMap origin</span></span>
+<span class="line" id="L154"><a class="ln" href="#L154">154</a><span>    ∃ (f : Y ⟶ AlgebraicGeometry.Proj (polyGrading K 7))</span></span>
+<span class="line" id="L155"><a class="ln" href="#L155">155</a><span>      (e : AlgebraicGeometry.Proj (polyGrading K 7) ⟶ AlgebraicGeometry.Proj (polyGrading K 10))</span></span>
+<span class="line" id="L156"><a class="ln" href="#L156">156</a><span>      (g : Y ⟶ AlgebraicGeometry.Proj (polyGrading K 10))</span></span>
+<span class="line" id="L157"><a class="ln" href="#L157">157</a><span>      (B : Fin 3 → polyGrading K 10 1) (Q : polyGrading K 10 2),</span></span>
+<span class="line" id="L158"><a class="ln" href="#L158">158</a><span>      <span class="keyword">let</span> plane : (AlgebraicGeometry.Proj (polyGrading K 10)).IdealSheafData :=</span></span>
+<span class="line" id="L159"><a class="ln" href="#L159">159</a><span>        ⨆ t : Fin 3, zeroScheme (AlgebraicGeometry.Proj (polyGrading K 10))</span></span>
+<span class="line" id="L160"><a class="ln" href="#L160">160</a><span>          (twistingSheaf (polyGrading K 10) 1) (degreeSection (polyGrading K 10) 1 (B t))</span></span>
+<span class="line" id="L161"><a class="ln" href="#L161">161</a><span>      <span class="keyword">let</span> degreeTwo : plane.subscheme.Modules :=</span></span>
+<span class="line" id="L162"><a class="ln" href="#L162">162</a><span>        (Scheme.Modules.pullback plane.subschemeι).obj (twistingSheaf (polyGrading K 10) 2)</span></span>
+<span class="line" id="L163"><a class="ln" href="#L163">163</a><span>      letI : Stacks.Ample.IsInvertibleModule plane.subscheme degreeTwo :=</span></span>
+<span class="line" id="L164"><a class="ln" href="#L164">164</a><span>        PanelG.RegularCut.cutTwistInvertible plane.subschemeι 2</span></span>
+<span class="line" id="L165"><a class="ln" href="#L165">165</a><span>      <span class="keyword">let</span> q : Γ(degreeTwo, ⊤) := pullbackGlobalSections plane.subschemeι</span></span>
+<span class="line" id="L166"><a class="ln" href="#L166">166</a><span>        (twistingSheaf (polyGrading K 10) 2) (degreeSection (polyGrading K 10) 2 Q)</span></span>
+<span class="line" id="L167"><a class="ln" href="#L167">167</a><span>      <span class="keyword">let</span> quad : plane.subscheme.IdealSheafData := zeroScheme plane.subscheme degreeTwo q</span></span>
+<span class="line" id="L168"><a class="ln" href="#L168">168</a><span>      <span class="keyword">let</span> I : (AlgebraicGeometry.Proj (polyGrading K 10)).IdealSheafData :=</span></span>
+<span class="line" id="L169"><a class="ln" href="#L169">169</a><span>        cone ⊔ (quad.subschemeι ≫ plane.subschemeι).ker</span></span>
+<span class="line" id="L170"><a class="ln" href="#L170">170</a><span>      IsClosedImmersion f ∧</span></span>
+<span class="line" id="L171"><a class="ln" href="#L171">171</a><span>      (f ≫ projToSpecCoeff K 7 = p ∧</span></span>
+<span class="line" id="L172"><a class="ln" href="#L172">172</a><span>       Nonempty ((Scheme.Modules.pullback f).obj (twistingSheaf (polyGrading K 7) 1) ≅ M) ∧</span></span>
+<span class="line" id="L173"><a class="ln" href="#L173">173</a><span>       Function.Bijective (pullbackSectionTop f (twistingSheaf (polyGrading K 7) 1))) ∧</span></span>
+<span class="line" id="L174"><a class="ln" href="#L174">174</a><span>      LinearIndependent K B ∧</span></span>
+<span class="line" id="L175"><a class="ln" href="#L175">175</a><span>      (IsClosedImmersion e ∧ e ≫ projToSpecCoeff K 10 = projToSpecCoeff K 7 ∧</span></span>
+<span class="line" id="L176"><a class="ln" href="#L176">176</a><span>       e.ker = plane ∧ Nonempty ((Scheme.Modules.pullback e).obj</span></span>
+<span class="line" id="L177"><a class="ln" href="#L177">177</a><span>         (twistingSheaf (polyGrading K 10) 1) ≅ twistingSheaf (polyGrading K 7) 1)) ∧</span></span>
+<span class="line" id="L178"><a class="ln" href="#L178">178</a><span>      f ≫ e = g ∧ IsClosedImmersion g ∧ g ≫ projToSpecCoeff K 10 = p ∧</span></span>
+<span class="line" id="L179"><a class="ln" href="#L179">179</a><span>      g.ker = I ∧</span></span>
+<span class="line" id="L180"><a class="ln" href="#L180">180</a><span>      g.ker = cone ⊔ (e.ker ⊔ zeroScheme (AlgebraicGeometry.Proj (polyGrading K 10))</span></span>
+<span class="line" id="L181"><a class="ln" href="#L181">181</a><span>        (twistingSheaf (polyGrading K 10) 2) (degreeSection (polyGrading K 10) 2 Q)) ∧</span></span>
+<span class="line" id="L182"><a class="ln" href="#L182">182</a><span>      vertex ∉ Set.range g ∧</span></span>
+<span class="line" id="L183"><a class="ln" href="#L183">183</a><span>      (((∃ t : Fin 3, (B t).val.coeff (Finsupp.single 0 1) ≠ 0) ∧ vertex ∉ plane.support) ∨</span></span>
+<span class="line" id="L184"><a class="ln" href="#L184">184</a><span>       ((∀ t : Fin 3, (B t).val.coeff (Finsupp.single 0 1) = 0) ∧ vertex ∈ plane.support ∧</span></span>
+<span class="line" id="L185"><a class="ln" href="#L185">185</a><span>         Q.val.coeff (Finsupp.single 0 2) ≠ 0)) ∧</span></span>
+<span class="line" id="L186"><a class="ln" href="#L186">186</a><span>      (∃ z : Y ≅ I.subscheme, z.hom ≫ I.subschemeι = g ∧</span></span>
+<span class="line" id="L187"><a class="ln" href="#L187">187</a><span>        z.hom ≫ (I.subschemeι ≫ projToSpecCoeff K 10) = p ∧</span></span>
+<span class="line" id="L188"><a class="ln" href="#L188">188</a><span>        Nonempty ((Scheme.Modules.pullback z.hom).obj ((Scheme.Modules.pullback</span></span>
+<span class="line" id="L189"><a class="ln" href="#L189">189</a><span>          I.subschemeι).obj (twistingSheaf (polyGrading K 10) 1)) ≅</span></span>
+<span class="line" id="L190"><a class="ln" href="#L190">190</a><span>            (Scheme.Modules.pullback g).obj (twistingSheaf (polyGrading K 10) 1))) ∧</span></span>
+<span class="line" id="L191"><a class="ln" href="#L191">191</a><span>      Nonempty ((Scheme.Modules.pullback g).obj (twistingSheaf (polyGrading K 10) 1) ≅ M) ∧</span></span>
+<span class="line" id="L192"><a class="ln" href="#L192">192</a><span>      Function.Surjective (pullbackSectionTop g (twistingSheaf (polyGrading K 10) 1)) ∧</span></span>
+<span class="line" id="L193"><a class="ln" href="#L193">193</a><span>      ∀ T : polyGrading K 10 1,</span></span>
+<span class="line" id="L194"><a class="ln" href="#L194">194</a><span>        pullbackSectionTop g (twistingSheaf (polyGrading K 10) 1)</span></span>
+<span class="line" id="L195"><a class="ln" href="#L195">195</a><span>          (degreeSection (polyGrading K 10) 1 T) = 0 ↔ T ∈ Submodule.span K (Set.range B)</span></span>
+<span class="line" id="L196"><a class="ln" href="#L196">196</a><span></span></span>
+<span class="line" id="L197"><a class="ln" href="#L197">197</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L198"><a class="ln" href="#L198">198</a><span></span></span>
+<span class="line" id="L199"><a class="ln" href="#L199">199</a><span>section</span></span>
+<span class="line" id="L200"><a class="ln" href="#L200">200</a><span>attribute [local <span class="keyword">instance</span>] MvPolynomial.gradedAlgebra PanelG.RegularCut.cutBaseInvertible</span></span>
+<span class="line" id="L201"><a class="ln" href="#L201">201</a><span></span></span>
+<span class="line" id="L202"><a class="ln" href="#L202">202</a><span>set_option maxRecDepth 5000 in</span></span>
+<span class="line" id="L203"><a class="ln" href="#L203">203</a><span>set_option maxHeartbeats 2400000 in</span></span>
+<span class="line" id="L204"><a class="ln" href="#L204">204</a><span><span class="keyword">def</span> genusSeven {K : Type u} [Field K] {Y : Scheme.{u}} (p : Y ⟶ Spec (.of K)) : Prop :=</span></span>
+<span class="line" id="L205"><a class="ln" href="#L205">205</a><span>    <span class="keyword">let</span> M := Stacks.SheafOfModules.dualSheaf Y.presheaf Y.ringCatSheaf.2</span></span>
+<span class="line" id="L206"><a class="ln" href="#L206">206</a><span>      (Scheme.Hom.relativeDifferentialForms p 3)</span></span>
+<span class="line" id="L207"><a class="ln" href="#L207">207</a><span>    <span class="keyword">let</span> q (i j : Fin 16) : polyGrading K 15 2 :=</span></span>
+<span class="line" id="L208"><a class="ln" href="#L208">208</a><span>      ⟨MvPolynomial.X i * MvPolynomial.X j,</span></span>
+<span class="line" id="L209"><a class="ln" href="#L209">209</a><span>        (MvPolynomial.isHomogeneous_X K i).mul (MvPolynomial.isHomogeneous_X K j)⟩</span></span>
+<span class="line" id="L210"><a class="ln" href="#L210">210</a><span>    <span class="keyword">let</span> equations : Fin 10 → polyGrading K 15 2 :=</span></span>
+<span class="line" id="L211"><a class="ln" href="#L211">211</a><span>      ![q 0 11 - (q 5 10 - q 6 9 + q 7 8),</span></span>
+<span class="line" id="L212"><a class="ln" href="#L212">212</a><span>        q 0 12 + (q 2 10 - q 3 9 + q 4 8),</span></span>
+<span class="line" id="L213"><a class="ln" href="#L213">213</a><span>        q 0 13 - (q 1 10 - q 3 7 + q 4 6),</span></span>
+<span class="line" id="L214"><a class="ln" href="#L214">214</a><span>        q 0 14 + (q 1 9 - q 2 7 + q 4 5),</span></span>
+<span class="line" id="L215"><a class="ln" href="#L215">215</a><span>        q 0 15 - (q 1 8 - q 2 6 + q 3 5),</span></span>
+<span class="line" id="L216"><a class="ln" href="#L216">216</a><span>        q 1 12 + q 2 13 + q 3 14 + q 4 15,</span></span>
+<span class="line" id="L217"><a class="ln" href="#L217">217</a><span>        -(q 1 11) + q 5 13 + q 6 14 + q 7 15,</span></span>
+<span class="line" id="L218"><a class="ln" href="#L218">218</a><span>        -(q 2 11) - q 5 12 + q 8 14 + q 9 15,</span></span>
+<span class="line" id="L219"><a class="ln" href="#L219">219</a><span>        -(q 3 11) - q 6 12 - q 8 13 + q 10 15,</span></span>
+<span class="line" id="L220"><a class="ln" href="#L220">220</a><span>        -(q 4 11) - q 7 12 - q 9 13 - q 10 14]</span></span>
+<span class="line" id="L221"><a class="ln" href="#L221">221</a><span>    <span class="keyword">let</span> S : (AlgebraicGeometry.Proj (polyGrading K 15)).IdealSheafData :=</span></span>
+<span class="line" id="L222"><a class="ln" href="#L222">222</a><span>      ⨆ i : Fin 10, zeroScheme (AlgebraicGeometry.Proj (polyGrading K 15))</span></span>
+<span class="line" id="L223"><a class="ln" href="#L223">223</a><span>        (twistingSheaf (polyGrading K 15) 2) (degreeSection (polyGrading K 15) 2 (equations i))</span></span>
+<span class="line" id="L224"><a class="ln" href="#L224">224</a><span>    ∃ (f : Y ⟶ AlgebraicGeometry.Proj (polyGrading K 8))</span></span>
+<span class="line" id="L225"><a class="ln" href="#L225">225</a><span>      (e : AlgebraicGeometry.Proj (polyGrading K 8) ⟶ AlgebraicGeometry.Proj (polyGrading K 15))</span></span>
+<span class="line" id="L226"><a class="ln" href="#L226">226</a><span>      (g : Y ⟶ AlgebraicGeometry.Proj (polyGrading K 15))</span></span>
+<span class="line" id="L227"><a class="ln" href="#L227">227</a><span>      (B : Fin 7 → polyGrading K 15 1),</span></span>
+<span class="line" id="L228"><a class="ln" href="#L228">228</a><span>      IsClosedImmersion f ∧</span></span>
+<span class="line" id="L229"><a class="ln" href="#L229">229</a><span>      (f ≫ projToSpecCoeff K 8 = p ∧</span></span>
+<span class="line" id="L230"><a class="ln" href="#L230">230</a><span>       Nonempty ((Scheme.Modules.pullback f).obj (twistingSheaf (polyGrading K 8) 1) ≅ M) ∧</span></span>
+<span class="line" id="L231"><a class="ln" href="#L231">231</a><span>       Function.Bijective (pullbackSectionTop f (twistingSheaf (polyGrading K 8) 1))) ∧</span></span>
+<span class="line" id="L232"><a class="ln" href="#L232">232</a><span>      LinearIndependent K B ∧</span></span>
+<span class="line" id="L233"><a class="ln" href="#L233">233</a><span>      (IsClosedImmersion e ∧ e ≫ projToSpecCoeff K 15 = projToSpecCoeff K 8 ∧</span></span>
+<span class="line" id="L234"><a class="ln" href="#L234">234</a><span>       e.ker = (⨆ t : Fin 7, zeroScheme (AlgebraicGeometry.Proj (polyGrading K 15))</span></span>
+<span class="line" id="L235"><a class="ln" href="#L235">235</a><span>         (twistingSheaf (polyGrading K 15) 1) (degreeSection (polyGrading K 15) 1 (B t))) ∧</span></span>
+<span class="line" id="L236"><a class="ln" href="#L236">236</a><span>       Nonempty ((Scheme.Modules.pullback e).obj (twistingSheaf (polyGrading K 15) 1) ≅</span></span>
+<span class="line" id="L237"><a class="ln" href="#L237">237</a><span>         twistingSheaf (polyGrading K 8) 1)) ∧ f ≫ e = g ∧</span></span>
+<span class="line" id="L238"><a class="ln" href="#L238">238</a><span>      IsClosedImmersion g ∧ g ≫ projToSpecCoeff K 15 = p ∧</span></span>
+<span class="line" id="L239"><a class="ln" href="#L239">239</a><span>      g.ker = S ⊔ (⨆ t : Fin 7, zeroScheme (AlgebraicGeometry.Proj (polyGrading K 15))</span></span>
+<span class="line" id="L240"><a class="ln" href="#L240">240</a><span>        (twistingSheaf (polyGrading K 15) 1) (degreeSection (polyGrading K 15) 1 (B t))) ∧</span></span>
+<span class="line" id="L241"><a class="ln" href="#L241">241</a><span>      g.ker = S ⊔ e.ker ∧</span></span>
+<span class="line" id="L242"><a class="ln" href="#L242">242</a><span>      Nonempty ((Scheme.Modules.pullback g).obj (twistingSheaf (polyGrading K 15) 1) ≅ M) ∧</span></span>
+<span class="line" id="L243"><a class="ln" href="#L243">243</a><span>      Function.Surjective (pullbackSectionTop g (twistingSheaf (polyGrading K 15) 1)) ∧</span></span>
+<span class="line" id="L244"><a class="ln" href="#L244">244</a><span>      ∀ F : polyGrading K 15 1,</span></span>
+<span class="line" id="L245"><a class="ln" href="#L245">245</a><span>        pullbackSectionTop g (twistingSheaf (polyGrading K 15) 1)</span></span>
+<span class="line" id="L246"><a class="ln" href="#L246">246</a><span>          (degreeSection (polyGrading K 15) 1 F) = 0 ↔ F ∈ Submodule.span K (Set.range B)</span></span>
+<span class="line" id="L247"><a class="ln" href="#L247">247</a><span></span></span>
+<span class="line" id="L248"><a class="ln" href="#L248">248</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L249"><a class="ln" href="#L249">249</a><span></span></span>
+<span class="line" id="L250"><a class="ln" href="#L250">250</a><span>section</span></span>
+<span class="line" id="L251"><a class="ln" href="#L251">251</a><span><span class="keyword">open</span> API20261208.GenusEight</span></span>
+<span class="line" id="L252"><a class="ln" href="#L252">252</a><span>attribute [local <span class="keyword">instance</span>] MvPolynomial.gradedAlgebra PanelG.RegularCut.cutBaseInvertible</span></span>
+<span class="line" id="L253"><a class="ln" href="#L253">253</a><span></span></span>
+<span class="line" id="L254"><a class="ln" href="#L254">254</a><span>set_option maxRecDepth 5000 in</span></span>
+<span class="line" id="L255"><a class="ln" href="#L255">255</a><span>set_option maxHeartbeats 2400000 in</span></span>
+<span class="line" id="L256"><a class="ln" href="#L256">256</a><span><span class="keyword">def</span> genusEight {K : Type u} [Field K] {Y : Scheme.{u}} (p : Y ⟶ Spec (.of K)) : Prop :=</span></span>
+<span class="line" id="L257"><a class="ln" href="#L257">257</a><span>    <span class="keyword">let</span> M := Stacks.SheafOfModules.dualSheaf Y.presheaf Y.ringCatSheaf.2</span></span>
+<span class="line" id="L258"><a class="ln" href="#L258">258</a><span>      (Scheme.Hom.relativeDifferentialForms p 3)</span></span>
+<span class="line" id="L259"><a class="ln" href="#L259">259</a><span>    <span class="keyword">let</span> Q : Fin 15 → polyGrading K 14 2 :=</span></span>
+<span class="line" id="L260"><a class="ln" href="#L260">260</a><span>      ![threeTermQuadric K 0 9 1 6 2 5, threeTermQuadric K 0 10 1 7 3 5,</span></span>
+<span class="line" id="L261"><a class="ln" href="#L261">261</a><span>        threeTermQuadric K 0 11 1 8 4 5, threeTermQuadric K 0 12 2 7 3 6,</span></span>
+<span class="line" id="L262"><a class="ln" href="#L262">262</a><span>        threeTermQuadric K 0 13 2 8 4 6, threeTermQuadric K 0 14 3 8 4 7,</span></span>
+<span class="line" id="L263"><a class="ln" href="#L263">263</a><span>        threeTermQuadric K 1 12 2 10 3 9, threeTermQuadric K 1 13 2 11 4 9,</span></span>
+<span class="line" id="L264"><a class="ln" href="#L264">264</a><span>        threeTermQuadric K 1 14 3 11 4 10, threeTermQuadric K 2 14 3 13 4 12,</span></span>
+<span class="line" id="L265"><a class="ln" href="#L265">265</a><span>        threeTermQuadric K 5 12 6 10 7 9, threeTermQuadric K 5 13 6 11 8 9,</span></span>
+<span class="line" id="L266"><a class="ln" href="#L266">266</a><span>        threeTermQuadric K 5 14 7 11 8 10, threeTermQuadric K 6 14 7 13 8 12,</span></span>
+<span class="line" id="L267"><a class="ln" href="#L267">267</a><span>        threeTermQuadric K 9 14 10 13 11 12]</span></span>
+<span class="line" id="L268"><a class="ln" href="#L268">268</a><span>    ∃ (f : Y ⟶ AlgebraicGeometry.Proj (polyGrading K 9))</span></span>
+<span class="line" id="L269"><a class="ln" href="#L269">269</a><span>      (e : AlgebraicGeometry.Proj (polyGrading K 9) ⟶ AlgebraicGeometry.Proj (polyGrading K 14))</span></span>
+<span class="line" id="L270"><a class="ln" href="#L270">270</a><span>      (g : Y ⟶ AlgebraicGeometry.Proj (polyGrading K 14))</span></span>
+<span class="line" id="L271"><a class="ln" href="#L271">271</a><span>      (B : Fin 5 → polyGrading K 14 1),</span></span>
+<span class="line" id="L272"><a class="ln" href="#L272">272</a><span>      IsClosedImmersion f ∧</span></span>
+<span class="line" id="L273"><a class="ln" href="#L273">273</a><span>      (f ≫ projToSpecCoeff K 9 = p ∧</span></span>
+<span class="line" id="L274"><a class="ln" href="#L274">274</a><span>       Nonempty ((Scheme.Modules.pullback f).obj (twistingSheaf (polyGrading K 9) 1) ≅ M) ∧</span></span>
+<span class="line" id="L275"><a class="ln" href="#L275">275</a><span>       Function.Bijective (pullbackSectionTop f (twistingSheaf (polyGrading K 9) 1))) ∧</span></span>
+<span class="line" id="L276"><a class="ln" href="#L276">276</a><span>      LinearIndependent K B ∧</span></span>
+<span class="line" id="L277"><a class="ln" href="#L277">277</a><span>      (IsClosedImmersion e ∧ e ≫ projToSpecCoeff K 14 = projToSpecCoeff K 9 ∧</span></span>
+<span class="line" id="L278"><a class="ln" href="#L278">278</a><span>       e.ker = (⨆ t, zeroScheme (AlgebraicGeometry.Proj (polyGrading K 14)) (twistingSheaf (polyGrading K 14) 1)</span></span>
+<span class="line" id="L279"><a class="ln" href="#L279">279</a><span>         (degreeSection (polyGrading K 14) 1 (B t))) ∧</span></span>
+<span class="line" id="L280"><a class="ln" href="#L280">280</a><span>       Nonempty ((Scheme.Modules.pullback e).obj (twistingSheaf (polyGrading K 14) 1) ≅</span></span>
+<span class="line" id="L281"><a class="ln" href="#L281">281</a><span>         twistingSheaf (polyGrading K 9) 1)) ∧ f ≫ e = g ∧</span></span>
+<span class="line" id="L282"><a class="ln" href="#L282">282</a><span>      IsClosedImmersion g ∧ g ≫ projToSpecCoeff K 14 = p ∧</span></span>
+<span class="line" id="L283"><a class="ln" href="#L283">283</a><span>      g.ker = (⨆ t, zeroScheme (AlgebraicGeometry.Proj (polyGrading K 14)) (twistingSheaf (polyGrading K 14) 2)</span></span>
+<span class="line" id="L284"><a class="ln" href="#L284">284</a><span>          (degreeSection (polyGrading K 14) 2 (Q t))) ⊔</span></span>
+<span class="line" id="L285"><a class="ln" href="#L285">285</a><span>        (⨆ t, zeroScheme (AlgebraicGeometry.Proj (polyGrading K 14)) (twistingSheaf (polyGrading K 14) 1)</span></span>
+<span class="line" id="L286"><a class="ln" href="#L286">286</a><span>          (degreeSection (polyGrading K 14) 1 (B t))) ∧</span></span>
+<span class="line" id="L287"><a class="ln" href="#L287">287</a><span>      g.ker = (Frame.immersion K).ker ⊔ e.ker ∧</span></span>
+<span class="line" id="L288"><a class="ln" href="#L288">288</a><span>      Nonempty ((Scheme.Modules.pullback g).obj (twistingSheaf (polyGrading K 14) 1) ≅ M) ∧</span></span>
+<span class="line" id="L289"><a class="ln" href="#L289">289</a><span>      Function.Surjective (pullbackSectionTop g (twistingSheaf (polyGrading K 14) 1)) ∧</span></span>
+<span class="line" id="L290"><a class="ln" href="#L290">290</a><span>      ∀ F : polyGrading K 14 1,</span></span>
+<span class="line" id="L291"><a class="ln" href="#L291">291</a><span>        pullbackSectionTop g (twistingSheaf (polyGrading K 14) 1)</span></span>
+<span class="line" id="L292"><a class="ln" href="#L292">292</a><span>          (degreeSection (polyGrading K 14) 1 F) = 0 ↔ F ∈ Submodule.span K (Set.range B)</span></span>
+<span class="line" id="L293"><a class="ln" href="#L293">293</a><span></span></span>
+<span class="line" id="L294"><a class="ln" href="#L294">294</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L295"><a class="ln" href="#L295">295</a><span></span></span>
+<span class="line" id="L296"><a class="ln" href="#L296">296</a><span>section</span></span>
+<span class="line" id="L297"><a class="ln" href="#L297">297</a><span><span class="keyword">open</span> Stacks.AlgebraicGeometry.ProjBaseChange (polynomialComparison)</span></span>
+<span class="line" id="L298"><a class="ln" href="#L298">298</a><span>attribute [local <span class="keyword">instance</span>] MvPolynomial.gradedAlgebra PanelG.RegularCut.cutBaseInvertible</span></span>
+<span class="line" id="L299"><a class="ln" href="#L299">299</a><span>attribute [local implicit_reducible] AlgebraicGeometry.projectiveSpaceAtUniverse</span></span>
+<span class="line" id="L300"><a class="ln" href="#L300">300</a><span></span></span>
+<span class="line" id="L301"><a class="ln" href="#L301">301</a><span>set_option maxRecDepth 5000 in</span></span>
+<span class="line" id="L302"><a class="ln" href="#L302">302</a><span>set_option maxHeartbeats 2400000 in</span></span>
+<span class="line" id="L303"><a class="ln" href="#L303">303</a><span><span class="keyword">def</span> genusNine {K : Type u} [Field K] {Y : Scheme.{u}} (p : Y ⟶ Spec (.of K)) : Prop :=</span></span>
+<span class="line" id="L304"><a class="ln" href="#L304">304</a><span>    <span class="keyword">let</span> M := Stacks.SheafOfModules.dualSheaf Y.presheaf Y.ringCatSheaf.2</span></span>
+<span class="line" id="L305"><a class="ln" href="#L305">305</a><span>      (Scheme.Hom.relativeDifferentialForms p 3)</span></span>
+<span class="line" id="L306"><a class="ln" href="#L306">306</a><span>    ∃ (f : Y ⟶ AlgebraicGeometry.Proj (polyGrading K 10))</span></span>
+<span class="line" id="L307"><a class="ln" href="#L307">307</a><span>      (e : AlgebraicGeometry.Proj (polyGrading K 10) ⟶ AlgebraicGeometry.Proj (polyGrading K 13))</span></span>
+<span class="line" id="L308"><a class="ln" href="#L308">308</a><span>      (g : Y ⟶ AlgebraicGeometry.Proj (polyGrading K 13))</span></span>
+<span class="line" id="L309"><a class="ln" href="#L309">309</a><span>      (B : Fin 3 → polyGrading K 13 1),</span></span>
+<span class="line" id="L310"><a class="ln" href="#L310">310</a><span>      IsClosedImmersion f ∧</span></span>
+<span class="line" id="L311"><a class="ln" href="#L311">311</a><span>      (f ≫ projToSpecCoeff K 10 = p ∧</span></span>
+<span class="line" id="L312"><a class="ln" href="#L312">312</a><span>       Nonempty ((Scheme.Modules.pullback f).obj (twistingSheaf (polyGrading K 10) 1) ≅ M) ∧</span></span>
+<span class="line" id="L313"><a class="ln" href="#L313">313</a><span>       Function.Bijective (pullbackSectionTop f (twistingSheaf (polyGrading K 10) 1))) ∧</span></span>
+<span class="line" id="L314"><a class="ln" href="#L314">314</a><span>      LinearIndependent K B ∧</span></span>
+<span class="line" id="L315"><a class="ln" href="#L315">315</a><span>      (IsClosedImmersion e ∧ e ≫ projToSpecCoeff K 13 = projToSpecCoeff K 10 ∧</span></span>
+<span class="line" id="L316"><a class="ln" href="#L316">316</a><span>       e.ker = (⨆ t : Fin 3, zeroScheme (AlgebraicGeometry.Proj (polyGrading K 13))</span></span>
+<span class="line" id="L317"><a class="ln" href="#L317">317</a><span>         (twistingSheaf (polyGrading K 13) 1) (degreeSection (polyGrading K 13) 1 (B t))) ∧</span></span>
+<span class="line" id="L318"><a class="ln" href="#L318">318</a><span>       Nonempty ((Scheme.Modules.pullback e).obj (twistingSheaf (polyGrading K 13) 1) ≅</span></span>
+<span class="line" id="L319"><a class="ln" href="#L319">319</a><span>         twistingSheaf (polyGrading K 10) 1)) ∧ f ≫ e = g ∧</span></span>
+<span class="line" id="L320"><a class="ln" href="#L320">320</a><span>      IsClosedImmersion g ∧ g ≫ projToSpecCoeff K 13 = p ∧</span></span>
+<span class="line" id="L321"><a class="ln" href="#L321">321</a><span>      g.ker = (Grassmannian.pluckerMap.{u} 3 6).ker.comap (GenusNine.toOrderedPlucker K) ⊔</span></span>
+<span class="line" id="L322"><a class="ln" href="#L322">322</a><span>        (⨆ t : Fin 3, zeroScheme (AlgebraicGeometry.Proj (polyGrading K 13))</span></span>
+<span class="line" id="L323"><a class="ln" href="#L323">323</a><span>          (twistingSheaf (polyGrading K 13) 1) (degreeSection (polyGrading K 13) 1 (B t))) ∧</span></span>
+<span class="line" id="L324"><a class="ln" href="#L324">324</a><span>      g.ker = (Grassmannian.pluckerMap.{u} 3 6).ker.comap</span></span>
+<span class="line" id="L325"><a class="ln" href="#L325">325</a><span>        ((polynomialComparison K 13).iso.inv ≫</span></span>
+<span class="line" id="L326"><a class="ln" href="#L326">326</a><span>          projectiveSpaceOver.toIntegralAtUniverse 13 (Spec (.of K)) ≫</span></span>
+<span class="line" id="L327"><a class="ln" href="#L327">327</a><span>          GenusNine.primitiveEmbedding (ULift.{u} ℤ)) ⊔ e.ker ∧</span></span>
+<span class="line" id="L328"><a class="ln" href="#L328">328</a><span>      Nonempty ((Scheme.Modules.pullback g).obj (twistingSheaf (polyGrading K 13) 1) ≅ M) ∧</span></span>
+<span class="line" id="L329"><a class="ln" href="#L329">329</a><span>      Function.Surjective (pullbackSectionTop g (twistingSheaf (polyGrading K 13) 1)) ∧</span></span>
+<span class="line" id="L330"><a class="ln" href="#L330">330</a><span>      ∀ F : polyGrading K 13 1,</span></span>
+<span class="line" id="L331"><a class="ln" href="#L331">331</a><span>        pullbackSectionTop g (twistingSheaf (polyGrading K 13) 1)</span></span>
+<span class="line" id="L332"><a class="ln" href="#L332">332</a><span>          (degreeSection (polyGrading K 13) 1 F) = 0 ↔ F ∈ Submodule.span K (Set.range B)</span></span>
+<span class="line" id="L333"><a class="ln" href="#L333">333</a><span></span></span>
+<span class="line" id="L334"><a class="ln" href="#L334">334</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L335"><a class="ln" href="#L335">335</a><span></span></span>
+<span class="line" id="L336"><a class="ln" href="#L336">336</a><span>section</span></span>
+<span class="line" id="L337"><a class="ln" href="#L337">337</a><span>attribute [local <span class="keyword">instance</span>] MvPolynomial.gradedAlgebra PanelG.RegularCut.cutBaseInvertible</span></span>
+<span class="line" id="L338"><a class="ln" href="#L338">338</a><span></span></span>
+<span class="line" id="L339"><a class="ln" href="#L339">339</a><span>set_option maxRecDepth 5000 in</span></span>
+<span class="line" id="L340"><a class="ln" href="#L340">340</a><span>set_option maxHeartbeats 2400000 in</span></span>
+<span class="line" id="L341"><a class="ln" href="#L341">341</a><span><span class="keyword">def</span> genusTen {K : Type u} [Field K] {Y : Scheme.{u}} (p : Y ⟶ Spec (.of K)) : Prop :=</span></span>
+<span class="line" id="L342"><a class="ln" href="#L342">342</a><span>    <span class="keyword">let</span> M := Stacks.SheafOfModules.dualSheaf Y.presheaf Y.ringCatSheaf.2</span></span>
+<span class="line" id="L343"><a class="ln" href="#L343">343</a><span>      (Scheme.Hom.relativeDifferentialForms p 3)</span></span>
+<span class="line" id="L344"><a class="ln" href="#L344">344</a><span>    <span class="keyword">let</span> z : Fin 14 → polyGrading K 13 1 :=</span></span>
+<span class="line" id="L345"><a class="ln" href="#L345">345</a><span>      fun t =&gt; ⟨MvPolynomial.X t, MvPolynomial.isHomogeneous_X K t⟩</span></span>
+<span class="line" id="L346"><a class="ln" href="#L346">346</a><span>    <span class="keyword">let</span> matrix : Fin 7 → Fin 7 → polyGrading K 13 1 :=</span></span>
+<span class="line" id="L347"><a class="ln" href="#L347">347</a><span>      ![![0, -z 9, z 10, -z 11, z 6, -z 7, z 8],</span></span>
+<span class="line" id="L348"><a class="ln" href="#L348">348</a><span>        ![z 9, 0, z 8, z 7, z 12, z 0, z 1],</span></span>
+<span class="line" id="L349"><a class="ln" href="#L349">349</a><span>        ![-z 10, -z 8, 0, z 6, z 2, z 13, z 3],</span></span>
+<span class="line" id="L350"><a class="ln" href="#L350">350</a><span>        ![z 11, -z 7, -z 6, 0, z 4, z 5, -(z 12 + z 13)],</span></span>
+<span class="line" id="L351"><a class="ln" href="#L351">351</a><span>        ![-z 6, -z 12, -z 2, -z 4, 0, z 11, z 10],</span></span>
+<span class="line" id="L352"><a class="ln" href="#L352">352</a><span>        ![z 7, -z 0, -z 13, -z 5, -z 11, 0, z 9],</span></span>
+<span class="line" id="L353"><a class="ln" href="#L353">353</a><span>        ![-z 8, -z 1, -z 3, z 12 + z 13, -z 10, -z 9, 0]]</span></span>
+<span class="line" id="L354"><a class="ln" href="#L354">354</a><span>    <span class="keyword">let</span> product (u v : polyGrading K 13 1) : polyGrading K 13 2 :=</span></span>
+<span class="line" id="L355"><a class="ln" href="#L355">355</a><span>      ⟨u.val * v.val, u.property.mul v.property⟩</span></span>
+<span class="line" id="L356"><a class="ln" href="#L356">356</a><span>    <span class="keyword">let</span> pf (a b c d : Fin 7) :=</span></span>
+<span class="line" id="L357"><a class="ln" href="#L357">357</a><span>      product (matrix a b) (matrix c d) - product (matrix a c) (matrix b d) + product (matrix a d) (matrix b c)</span></span>
+<span class="line" id="L358"><a class="ln" href="#L358">358</a><span>    <span class="keyword">let</span> equations : Fin 35 → polyGrading K 13 2 :=</span></span>
+<span class="line" id="L359"><a class="ln" href="#L359">359</a><span>      ![pf 0 1 2 3, pf 0 1 2 4, pf 0 1 2 5, pf 0 1 2 6, pf 0 1 3 4,</span></span>
+<span class="line" id="L360"><a class="ln" href="#L360">360</a><span>        pf 0 1 3 5, pf 0 1 3 6, pf 0 1 4 5, pf 0 1 4 6, pf 0 1 5 6,</span></span>
+<span class="line" id="L361"><a class="ln" href="#L361">361</a><span>        pf 0 2 3 4, pf 0 2 3 5, pf 0 2 3 6, pf 0 2 4 5, pf 0 2 4 6,</span></span>
+<span class="line" id="L362"><a class="ln" href="#L362">362</a><span>        pf 0 2 5 6, pf 0 3 4 5, pf 0 3 4 6, pf 0 3 5 6, pf 0 4 5 6,</span></span>
+<span class="line" id="L363"><a class="ln" href="#L363">363</a><span>        pf 1 2 3 4, pf 1 2 3 5, pf 1 2 3 6, pf 1 2 4 5, pf 1 2 4 6,</span></span>
+<span class="line" id="L364"><a class="ln" href="#L364">364</a><span>        pf 1 2 5 6, pf 1 3 4 5, pf 1 3 4 6, pf 1 3 5 6, pf 1 4 5 6,</span></span>
+<span class="line" id="L365"><a class="ln" href="#L365">365</a><span>        pf 2 3 4 5, pf 2 3 4 6, pf 2 3 5 6, pf 2 4 5 6, pf 3 4 5 6]</span></span>
+<span class="line" id="L366"><a class="ln" href="#L366">366</a><span>    <span class="keyword">let</span> adj : (AlgebraicGeometry.Proj (polyGrading K 13)).IdealSheafData :=</span></span>
+<span class="line" id="L367"><a class="ln" href="#L367">367</a><span>      ⨆ t : Fin 35, zeroScheme (AlgebraicGeometry.Proj (polyGrading K 13))</span></span>
+<span class="line" id="L368"><a class="ln" href="#L368">368</a><span>        (twistingSheaf (polyGrading K 13) 2) (degreeSection (polyGrading K 13) 2 (equations t))</span></span>
+<span class="line" id="L369"><a class="ln" href="#L369">369</a><span>    ∃ (f : Y ⟶ AlgebraicGeometry.Proj (polyGrading K 11))</span></span>
+<span class="line" id="L370"><a class="ln" href="#L370">370</a><span>      (e : AlgebraicGeometry.Proj (polyGrading K 11) ⟶ AlgebraicGeometry.Proj (polyGrading K 13))</span></span>
+<span class="line" id="L371"><a class="ln" href="#L371">371</a><span>      (g : Y ⟶ AlgebraicGeometry.Proj (polyGrading K 13))</span></span>
+<span class="line" id="L372"><a class="ln" href="#L372">372</a><span>      (B : Fin 2 → polyGrading K 13 1),</span></span>
+<span class="line" id="L373"><a class="ln" href="#L373">373</a><span>      IsClosedImmersion f ∧</span></span>
+<span class="line" id="L374"><a class="ln" href="#L374">374</a><span>      (f ≫ projToSpecCoeff K 11 = p ∧</span></span>
+<span class="line" id="L375"><a class="ln" href="#L375">375</a><span>       Nonempty ((Scheme.Modules.pullback f).obj (twistingSheaf (polyGrading K 11) 1) ≅ M) ∧</span></span>
+<span class="line" id="L376"><a class="ln" href="#L376">376</a><span>       Function.Bijective (pullbackSectionTop f (twistingSheaf (polyGrading K 11) 1))) ∧</span></span>
+<span class="line" id="L377"><a class="ln" href="#L377">377</a><span>      LinearIndependent K B ∧</span></span>
+<span class="line" id="L378"><a class="ln" href="#L378">378</a><span>      (IsClosedImmersion e ∧ e ≫ projToSpecCoeff K 13 = projToSpecCoeff K 11 ∧</span></span>
+<span class="line" id="L379"><a class="ln" href="#L379">379</a><span>       e.ker = (⨆ t : Fin 2, zeroScheme (AlgebraicGeometry.Proj (polyGrading K 13))</span></span>
+<span class="line" id="L380"><a class="ln" href="#L380">380</a><span>         (twistingSheaf (polyGrading K 13) 1) (degreeSection (polyGrading K 13) 1 (B t))) ∧</span></span>
+<span class="line" id="L381"><a class="ln" href="#L381">381</a><span>       Nonempty ((Scheme.Modules.pullback e).obj (twistingSheaf (polyGrading K 13) 1) ≅</span></span>
+<span class="line" id="L382"><a class="ln" href="#L382">382</a><span>         twistingSheaf (polyGrading K 11) 1)) ∧ f ≫ e = g ∧</span></span>
+<span class="line" id="L383"><a class="ln" href="#L383">383</a><span>      IsClosedImmersion g ∧ g ≫ projToSpecCoeff K 13 = p ∧</span></span>
+<span class="line" id="L384"><a class="ln" href="#L384">384</a><span>      g.ker = adj ⊔</span></span>
+<span class="line" id="L385"><a class="ln" href="#L385">385</a><span>        (⨆ t : Fin 2, zeroScheme (AlgebraicGeometry.Proj (polyGrading K 13))</span></span>
+<span class="line" id="L386"><a class="ln" href="#L386">386</a><span>          (twistingSheaf (polyGrading K 13) 1) (degreeSection (polyGrading K 13) 1 (B t))) ∧</span></span>
+<span class="line" id="L387"><a class="ln" href="#L387">387</a><span>      g.ker = adj ⊔ e.ker ∧</span></span>
+<span class="line" id="L388"><a class="ln" href="#L388">388</a><span>      Nonempty ((Scheme.Modules.pullback g).obj (twistingSheaf (polyGrading K 13) 1) ≅ M) ∧</span></span>
+<span class="line" id="L389"><a class="ln" href="#L389">389</a><span>      Function.Surjective (pullbackSectionTop g (twistingSheaf (polyGrading K 13) 1)) ∧</span></span>
+<span class="line" id="L390"><a class="ln" href="#L390">390</a><span>      ∀ F : polyGrading K 13 1,</span></span>
+<span class="line" id="L391"><a class="ln" href="#L391">391</a><span>        pullbackSectionTop g (twistingSheaf (polyGrading K 13) 1)</span></span>
+<span class="line" id="L392"><a class="ln" href="#L392">392</a><span>          (degreeSection (polyGrading K 13) 1 F) = 0 ↔ F ∈ Submodule.span K (Set.range B)</span></span>
+<span class="line" id="L393"><a class="ln" href="#L393">393</a><span></span></span>
+<span class="line" id="L394"><a class="ln" href="#L394">394</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L395"><a class="ln" href="#L395">395</a><span></span></span>
+<span class="line" id="L396"><a class="ln" href="#L396">396</a><span>section</span></span>
+<span class="line" id="L397"><a class="ln" href="#L397">397</a><span>attribute [local <span class="keyword">instance</span>] MvPolynomial.gradedAlgebra PanelG.RegularCut.cutBaseInvertible</span></span>
+<span class="line" id="L398"><a class="ln" href="#L398">398</a><span></span></span>
+<span class="line" id="L399"><a class="ln" href="#L399">399</a><span>set_option maxRecDepth 5000 in</span></span>
+<span class="line" id="L400"><a class="ln" href="#L400">400</a><span>set_option maxHeartbeats 2400000 in</span></span>
+<span class="line" id="L401"><a class="ln" href="#L401">401</a><span><span class="keyword">def</span> genusTwelve {K : Type u} [Field K] {Y : Scheme.{u}} (p : Y ⟶ Spec (.of K)) : Prop :=</span></span>
+<span class="line" id="L402"><a class="ln" href="#L402">402</a><span>    <span class="keyword">let</span> M := Stacks.SheafOfModules.dualSheaf Y.presheaf Y.ringCatSheaf.2</span></span>
+<span class="line" id="L403"><a class="ln" href="#L403">403</a><span>      (Scheme.Hom.relativeDifferentialForms p 3)</span></span>
+<span class="line" id="L404"><a class="ln" href="#L404">404</a><span>    <span class="keyword">let</span> n := Grassmannian.pluckerDim 4 7</span></span>
+<span class="line" id="L405"><a class="ln" href="#L405">405</a><span>    <span class="keyword">let</span> π := (Stacks.AlgebraicGeometry.ProjBaseChange.polynomialComparison K n).iso.inv ≫</span></span>
+<span class="line" id="L406"><a class="ln" href="#L406">406</a><span>      projectiveSpaceOver.toIntegralAtUniverse n (Spec (.of K))</span></span>
+<span class="line" id="L407"><a class="ln" href="#L407">407</a><span>    <span class="keyword">let</span> G : (AlgebraicGeometry.Proj (polyGrading K n)).IdealSheafData :=</span></span>
+<span class="line" id="L408"><a class="ln" href="#L408">408</a><span>      (Grassmannian.pluckerMap.{u} 4 7).ker.comap π</span></span>
+<span class="line" id="L409"><a class="ln" href="#L409">409</a><span>    <span class="keyword">let</span> P (q : Fin 3 ↪ Fin 7) : polyGrading K n 1 :=</span></span>
+<span class="line" id="L410"><a class="ln" href="#L410">410</a><span>      ⟨MvPolynomial.X (Grassmannian.pluckerIndexEquiv 4 7 q), MvPolynomial.isHomogeneous_X K _⟩</span></span>
+<span class="line" id="L411"><a class="ln" href="#L411">411</a><span>    ∃ (forms : Fin 3 → Matrix (Fin 7) (Fin 7) K)</span></span>
+<span class="line" id="L412"><a class="ln" href="#L412">412</a><span>      (f : Y ⟶ AlgebraicGeometry.Proj (polyGrading K 13))</span></span>
+<span class="line" id="L413"><a class="ln" href="#L413">413</a><span>      (e : AlgebraicGeometry.Proj (polyGrading K 13) ⟶ AlgebraicGeometry.Proj (polyGrading K n))</span></span>
+<span class="line" id="L414"><a class="ln" href="#L414">414</a><span>      (g : Y ⟶ AlgebraicGeometry.Proj (polyGrading K n))</span></span>
+<span class="line" id="L415"><a class="ln" href="#L415">415</a><span>      (L : Fin 196 → polyGrading K n 1),</span></span>
+<span class="line" id="L416"><a class="ln" href="#L416">416</a><span>      <span class="keyword">let</span> C (r : Fin 3) (c : Fin 7) : polyGrading K n 1 :=</span></span>
+<span class="line" id="L417"><a class="ln" href="#L417">417</a><span>        ∑ q : Fin 3 ↪ Fin 7, if q 0 &lt; q 1 ∧ q 2 = c then forms r (q 0) (q 1) • P q else 0</span></span>
+<span class="line" id="L418"><a class="ln" href="#L418">418</a><span>      <span class="keyword">let</span> I : (AlgebraicGeometry.Proj (polyGrading K n)).IdealSheafData :=</span></span>
+<span class="line" id="L419"><a class="ln" href="#L419">419</a><span>        G ⊔ ⨆ r : Fin 3, ⨆ c : Fin 7,</span></span>
+<span class="line" id="L420"><a class="ln" href="#L420">420</a><span>          zeroScheme (AlgebraicGeometry.Proj (polyGrading K n)) (twistingSheaf (polyGrading K n) 1)</span></span>
+<span class="line" id="L421"><a class="ln" href="#L421">421</a><span>            (degreeSection (polyGrading K n) 1 (C r c))</span></span>
+<span class="line" id="L422"><a class="ln" href="#L422">422</a><span>      <span class="keyword">let</span> R : Submodule K (polyGrading K n 1) :=</span></span>
+<span class="line" id="L423"><a class="ln" href="#L423">423</a><span>        Submodule.span K</span></span>
+<span class="line" id="L424"><a class="ln" href="#L424">424</a><span>          (Set.range (fun q : Fin 3 ↪ Fin 7 =&gt; P q + P ((Equiv.swap (0 : Fin 3) 1).toEmbedding.trans q)) ∪</span></span>
+<span class="line" id="L425"><a class="ln" href="#L425">425</a><span>           Set.range (fun q : Fin 3 ↪ Fin 7 =&gt; P q + P ((Equiv.swap (1 : Fin 3) 2).toEmbedding.trans q)) ∪</span></span>
+<span class="line" id="L426"><a class="ln" href="#L426">426</a><span>           Set.range (fun b : Fin 3 × Fin 7 =&gt; C b.1 b.2))</span></span>
+<span class="line" id="L427"><a class="ln" href="#L427">427</a><span>      LinearIndependent K forms ∧</span></span>
+<span class="line" id="L428"><a class="ln" href="#L428">428</a><span>      ((∀ r x, forms r x x = 0) ∧ (∀ r x y, forms r x y = -forms r y x) ∧</span></span>
+<span class="line" id="L429"><a class="ln" href="#L429">429</a><span>       ∀ (E : Type u) [Field E] [IsAlgClosed E] [Algebra K E] (t : Fin 3 → E),</span></span>
+<span class="line" id="L430"><a class="ln" href="#L430">430</a><span>         t ≠ 0 → Matrix.rank (∑ r : Fin 3, t r • (forms r).map (algebraMap K E)) = 6) ∧</span></span>
+<span class="line" id="L431"><a class="ln" href="#L431">431</a><span>      IsClosedImmersion f ∧</span></span>
+<span class="line" id="L432"><a class="ln" href="#L432">432</a><span>      (f ≫ projToSpecCoeff K 13 = p ∧</span></span>
+<span class="line" id="L433"><a class="ln" href="#L433">433</a><span>       Nonempty ((Scheme.Modules.pullback f).obj (twistingSheaf (polyGrading K 13) 1) ≅ M) ∧</span></span>
+<span class="line" id="L434"><a class="ln" href="#L434">434</a><span>       Function.Bijective (pullbackSectionTop f (twistingSheaf (polyGrading K 13) 1))) ∧</span></span>
+<span class="line" id="L435"><a class="ln" href="#L435">435</a><span>      LinearIndependent K L ∧ Submodule.span K (Set.range L) = R ∧</span></span>
+<span class="line" id="L436"><a class="ln" href="#L436">436</a><span>      (IsClosedImmersion e ∧ e ≫ projToSpecCoeff K n = projToSpecCoeff K 13 ∧</span></span>
+<span class="line" id="L437"><a class="ln" href="#L437">437</a><span>       e.ker = (⨆ i : Fin 196, zeroScheme (AlgebraicGeometry.Proj (polyGrading K n))</span></span>
+<span class="line" id="L438"><a class="ln" href="#L438">438</a><span>         (twistingSheaf (polyGrading K n) 1) (degreeSection (polyGrading K n) 1 (L i))) ∧</span></span>
+<span class="line" id="L439"><a class="ln" href="#L439">439</a><span>       Nonempty ((Scheme.Modules.pullback e).obj (twistingSheaf (polyGrading K n) 1) ≅</span></span>
+<span class="line" id="L440"><a class="ln" href="#L440">440</a><span>         twistingSheaf (polyGrading K 13) 1)) ∧ f ≫ e = g ∧</span></span>
+<span class="line" id="L441"><a class="ln" href="#L441">441</a><span>      IsClosedImmersion g ∧ g ≫ projToSpecCoeff K n = p ∧</span></span>
+<span class="line" id="L442"><a class="ln" href="#L442">442</a><span>      g.ker = I ∧ g.ker = G ⊔ e.ker ∧</span></span>
+<span class="line" id="L443"><a class="ln" href="#L443">443</a><span>      (∃ z : Y ≅ I.subscheme, z.hom ≫ I.subschemeι = g ∧</span></span>
+<span class="line" id="L444"><a class="ln" href="#L444">444</a><span>        z.hom ≫ (I.subschemeι ≫ projToSpecCoeff K n) = p ∧</span></span>
+<span class="line" id="L445"><a class="ln" href="#L445">445</a><span>        Nonempty ((Scheme.Modules.pullback z.hom).obj ((Scheme.Modules.pullback</span></span>
+<span class="line" id="L446"><a class="ln" href="#L446">446</a><span>          I.subschemeι).obj (twistingSheaf (polyGrading K n) 1)) ≅</span></span>
+<span class="line" id="L447"><a class="ln" href="#L447">447</a><span>            (Scheme.Modules.pullback g).obj (twistingSheaf (polyGrading K n) 1))) ∧</span></span>
+<span class="line" id="L448"><a class="ln" href="#L448">448</a><span>      Nonempty ((Scheme.Modules.pullback g).obj (twistingSheaf (polyGrading K n) 1) ≅ M) ∧</span></span>
+<span class="line" id="L449"><a class="ln" href="#L449">449</a><span>      Function.Surjective (pullbackSectionTop g (twistingSheaf (polyGrading K n) 1)) ∧</span></span>
+<span class="line" id="L450"><a class="ln" href="#L450">450</a><span>      ∀ F : polyGrading K n 1,</span></span>
+<span class="line" id="L451"><a class="ln" href="#L451">451</a><span>        pullbackSectionTop g (twistingSheaf (polyGrading K n) 1)</span></span>
+<span class="line" id="L452"><a class="ln" href="#L452">452</a><span>          (degreeSection (polyGrading K n) 1 F) = 0 ↔ F ∈ R</span></span>
+<span class="line" id="L453"><a class="ln" href="#L453">453</a><span></span></span>
+<span class="line" id="L454"><a class="ln" href="#L454">454</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L455"><a class="ln" href="#L455">455</a><span></span></span>
+<span class="line" id="L456"><a class="ln" href="#L456">456</a><span><span class="keyword">end</span> Geometry</span></span>
+<span class="line" id="L457"><a class="ln" href="#L457">457</a><span></span></span>
+<span class="line" id="L458"><a class="ln" href="#L458">458</a><span>/<span class="comment">-- An independent statement in terms of the top forms, the rank of the</span></span></span>
+<span class="line" id="L459"><a class="ln" href="#L459">459</a><span>real numerical cycle quotient, the actual intersection product and the</span></span>
+<span class="line" id="L460"><a class="ln" href="#L460">460</a><span>equations and maps on the supplied scheme. -/</span></span>
+<span class="line" id="L461"><a class="ln" href="#L461">461</a><span><span class="keyword">def</span> ExpandedIndexOneRecognitionStatement : Prop :=</span></span>
+<span class="line" id="L462"><a class="ln" href="#L462">462</a><span>  ∀ (K : Type u) [Field K] [IsAlgClosed K] [CharZero K] (Y : Scheme.{u})</span></span>
+<span class="line" id="L463"><a class="ln" href="#L463">463</a><span>    (p : Y ⟶ Spec (.of K)) [IsProjectiveVariety K p] [Smooth p]</span></span>
+<span class="line" id="L464"><a class="ln" href="#L464">464</a><span>    (h : topologicalKrullDim Y = 3),</span></span>
+<span class="line" id="L465"><a class="ln" href="#L465">465</a><span>    <span class="keyword">let</span> M := Stacks.SheafOfModules.dualSheaf Y.presheaf Y.ringCatSheaf.2</span></span>
+<span class="line" id="L466"><a class="ln" href="#L466">466</a><span>      (Scheme.Hom.relativeDifferentialForms p 3)</span></span>
+<span class="line" id="L467"><a class="ln" href="#L467">467</a><span>    letI line : Stacks.Ample.IsInvertibleModule Y M := PanelG.threefoldAnticanonicalInvertible p h</span></span>
+<span class="line" id="L468"><a class="ln" href="#L468">468</a><span>    <span class="keyword">let</span> i := (Stacks.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ M).2 line</span></span>
+<span class="line" id="L469"><a class="ln" href="#L469">469</a><span>    Scheme.Modules.IsAmple Y M →</span></span>
+<span class="line" id="L470"><a class="ln" href="#L470">470</a><span>    (Module.rank ℝ (MMP.Mori.OneCycle ℝ p ⧸ MMP.Mori.OneCycle.numericallyTrivial p)).toENat = 1 →</span></span>
+<span class="line" id="L471"><a class="ln" href="#L471">471</a><span>    IsGreatest {n : ℤ | 0 &lt; n ∧ ∃ D : Y.picardGroup, Y.picardClass M i = n • D} 1 →</span></span>
+<span class="line" id="L472"><a class="ln" href="#L472">472</a><span>    <span class="keyword">let</span> d : ℤ := (Module.finrank K (globalSectionsOverField K p M) : ℤ) - 2</span></span>
+<span class="line" id="L473"><a class="ln" href="#L473">473</a><span>    Function.Bijective (zmultiplesHom Y.picardGroup (Y.picardClass M i)) ∧</span></span>
+<span class="line" id="L474"><a class="ln" href="#L474">474</a><span>    FiniteDimensional K (globalSectionsOverField K p M) ∧</span></span>
+<span class="line" id="L475"><a class="ln" href="#L475">475</a><span>    intersectionNumber K p (𝟙 Y) 3 h.le (fun _ : Fin 3 =&gt; M) = 2 * d - 2 ∧</span></span>
+<span class="line" id="L476"><a class="ln" href="#L476">476</a><span>    (Module.finrank K (globalSectionsOverField K p M) : ℤ) = d + 2 ∧</span></span>
+<span class="line" id="L477"><a class="ln" href="#L477">477</a><span>    2 ≤ d ∧ d ≤ 12 ∧ d ≠ 11 ∧</span></span>
+<span class="line" id="L478"><a class="ln" href="#L478">478</a><span>    (d = 2 ∨ d = 3 ∨ d = 4 ∨ d = 5 ∨ d = 6 ∨ d = 7 ∨ d = 8 ∨ d = 9 ∨ d = 10 ∨ d = 12) ∧</span></span>
+<span class="line" id="L479"><a class="ln" href="#L479">479</a><span>    ((d = 2 ∧ Geometry.genusTwo p) ∨</span></span>
+<span class="line" id="L480"><a class="ln" href="#L480">480</a><span>     (d = 3 ∧ Geometry.genusThree p) ∨</span></span>
+<span class="line" id="L481"><a class="ln" href="#L481">481</a><span>     (d = 4 ∧ Geometry.genusFour p) ∨</span></span>
+<span class="line" id="L482"><a class="ln" href="#L482">482</a><span>     (d = 5 ∧ Geometry.genusFive p) ∨</span></span>
+<span class="line" id="L483"><a class="ln" href="#L483">483</a><span>     (d = 6 ∧ Geometry.genusSix p) ∨</span></span>
+<span class="line" id="L484"><a class="ln" href="#L484">484</a><span>     (d = 7 ∧ Geometry.genusSeven p) ∨</span></span>
+<span class="line" id="L485"><a class="ln" href="#L485">485</a><span>     (d = 8 ∧ Geometry.genusEight p) ∨</span></span>
+<span class="line" id="L486"><a class="ln" href="#L486">486</a><span>     (d = 9 ∧ Geometry.genusNine p) ∨</span></span>
+<span class="line" id="L487"><a class="ln" href="#L487">487</a><span>     (d = 10 ∧ Geometry.genusTen p) ∨</span></span>
+<span class="line" id="L488"><a class="ln" href="#L488">488</a><span>     (d = 12 ∧ Geometry.genusTwelve p))</span></span>
+<span class="line" id="L489"><a class="ln" href="#L489">489</a><span></span></span>
+<span class="line" id="L490"><a class="ln" href="#L490">490</a><span>set_option maxRecDepth 12000 in</span></span>
+<span class="line" id="L491"><a class="ln" href="#L491">491</a><span>set_option maxHeartbeats 12000000 in</span></span>
+<span class="line" id="L492"><a class="ln" href="#L492">492</a><span><span class="keyword">theorem</span> indexOneRecognition_contract_eq :</span></span>
+<span class="line" id="L493"><a class="ln" href="#L493">493</a><span>    IndexOneRecognitionStatement.{u} = ExpandedIndexOneRecognitionStatement.{u} := rfl</span></span>
+<span class="line" id="L494"><a class="ln" href="#L494">494</a><span></span></span>
+<span class="line" id="L495"><a class="ln" href="#L495">495</a><span>#check IndexOneRecognitionStatement.{u}</span></span>
+<span class="line" id="L496"><a class="ln" href="#L496">496</a><span>#check ExpandedIndexOneRecognitionStatement.{u}</span></span>
+<span class="line" id="L497"><a class="ln" href="#L497">497</a><span>#print axioms indexOneRecognition_contract_eq</span></span>
+<span class="line" id="L498"><a class="ln" href="#L498">498</a><span></span></span>
+<span class="line" id="L499"><a class="ln" href="#L499">499</a><span><span class="keyword">end</span> FanoThreefolds.PanelE.IndexOneRecognition</span></span></code></pre></main></body></html>
