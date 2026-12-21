@@ -1,0 +1,113 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FanoThreefolds/NativeGenusBoundTransition.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/FanoThreefolds/NativeGenusBoundTransition.lean">Raw source</a></p><h1>FanoThreefolds/NativeGenusBoundTransition.lean</h1><p class="checkpoint">Accepted checkpoint 04ad7cdcb44f9915b142aae6405794033a0393fc</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> FanoThreefolds.NativeGenusBoundDualFrame</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span><span class="keyword">import</span> FanoThreefolds.NativeGenusBoundLineCharts</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span><span class="keyword">import</span> FanoThreefolds.NativeGenusBoundJacobian</span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span><span class="keyword">import</span> FanoThreefolds.NativeGenusNineConstructionTwistFrames</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span><span class="keyword">import</span> FanoThreefolds.DoubleSolidConstructionRatios</span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span></span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span><span class="keyword">open</span> CategoryTheory AlgebraicGeometry Opposite</span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span><span class="keyword">open</span> Stacks.ProjectiveChart</span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span><span class="keyword">open</span> Stacks.AlgebraicGeometry.ProjPolyChart (polyGrading projToSpecCoeff)</span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span><span class="keyword">open</span> FanoThreefolds.PanelE.PointProjAtlas</span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span><span class="keyword">open</span> FanoThreefolds.PanelE.GenusNine.Adjacent (pulledTwist twistBasis twist_transition ratioUnit ratioUnit_val)</span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span><span class="keyword">open</span> FanoThreefolds.PanelE.API20261208.GenusEight.Frame (frameScale frameValue)</span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span></span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span>universe u</span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelE.GenusBound.GenericLine</span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span>attribute [local <span class="keyword">instance</span>] MvPolynomial.gradedAlgebra</span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span><span class="keyword">noncomputable</span> section</span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span></span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span><span class="keyword">variable</span> {k : Type u} [Field k] {n : ℕ} {Y : Scheme.{u}}</span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span>    (j : Y ⟶ AlgebraicGeometry.Proj (polyGrading k n)) (a b : Fin (n+1))</span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span></span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span>private <span class="keyword">theorem</span> frame_restrict {M N : Y.Modules} (e : M ≅ N)</span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span>    {U W : Y.Opens} (h : W ≤ U) (m : Γ(M,U)) :</span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span>    e.hom.app W (M.presheaf.map (homOfLE h).op m) =</span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span>      N.presheaf.map (homOfLE h).op (e.hom.app U m) :=</span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span>  PresheafOfModules.naturality_apply e.hom.val (homOfLE h).op m</span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span></span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span>/<span class="comment">-- The actual frame from the second coordinate equals the first frame</span></span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span>times the ratio of the two coordinates on the overlap. -/</span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span><span class="keyword">theorem</span> frames_from_twist (N : Y.Modules) (e : pulledTwist j 1 ≅ N) :</span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span>    <span class="keyword">let</span> U := subschemeChart j a</span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span>    <span class="keyword">let</span> V := subschemeChart j b</span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span>    <span class="keyword">let</span> W := intersectChart j a b</span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span>    ∃ (f : Γ(N,U)) (g : Γ(N,V)) (h : Γ(N,W)),</span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span>      (Function.Bijective fun c : Γ(Y,U) =&gt; c • f) ∧</span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>      (Function.Bijective fun c : Γ(Y,V) =&gt; c • g) ∧</span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span>      (Function.Bijective fun c : Γ(Y,W) =&gt; c • h) ∧</span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span>      N.presheaf.map (homOfLE (inf_le_left : W ≤ U)).op f = h ∧</span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span>      N.presheaf.map (homOfLE (inf_le_right : W ≤ V)).op g =</span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>        leftRes j a b (coordRatio j a b) • h := <span class="keyword">by</span></span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>  <span class="keyword">intro</span> U V W</span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span>  <span class="keyword">let</span> T := pulledTwist j 1</span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span>  <span class="keyword">let</span> l : W ≤ U := inf_le_left</span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span>  <span class="keyword">let</span> r : W ≤ V := inf_le_right</span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span>  <span class="keyword">let</span> f := frameValue T U (twistBasis j 1 a)</span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span>  <span class="keyword">let</span> g := frameValue T V (twistBasis j 1 b)</span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span>  <span class="keyword">let</span> h := T.presheaf.map (homOfLE l).op f</span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span>  <span class="keyword">let</span> q := T.presheaf.map (homOfLE r).op g</span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span>  <span class="keyword">have</span> eq : h = ((ratioUnit j a b)^ (1 : ℤ)).val • q := twist_transition j a b 1</span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span>  <span class="keyword">rw</span> [zpow_one,ratioUnit_val] at eq</span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span>  <span class="keyword">have</span> inverse : leftRes j a b (coordRatio j a b) * rightRes j a b (coordRatio j b a) = 1 :=</span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span>    (mul_comm _ _).trans ((ratio_transition j a b a).trans</span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span>      ((congrArg (leftRes j a b) (normalized_self j a)).trans (map_one _)))</span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span>  <span class="keyword">have</span> other : q = leftRes j a b (coordRatio j a b) • h := <span class="keyword">by</span></span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span>    <span class="keyword">rw</span> [eq,← mul_smul,inverse,one_smul]</span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span>  refine ⟨e.hom.app U f,e.hom.app V g,e.hom.app W h,</span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span>    doubleSolid_frame_iso e U f (frameScale T U (twistBasis j 1 a)),</span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span>    doubleSolid_frame_iso e V g (frameScale T V (twistBasis j 1 b)),</span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span>    doubleSolid_frame_iso e W h ((twistBasis j 1 a).property W l),</span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span>    (frame_restrict e l f).symm,?_⟩</span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span>  <span class="keyword">exact</span> (frame_restrict e r g).symm.trans</span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span>    ((congrArg (e.hom.app W) other).trans (e.hom.app_smul _ h))</span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span></span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span>private <span class="keyword">theorem</span> frame_multiple {R M L : Type u} [CommRing R] [AddCommGroup M] [Module R M]</span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span>    [AddCommGroup L] [Module R L] (e : M ≃ₗ[R] Module.Dual R L)</span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span>    {m z : M} {c : R} (eq : m = c • z) (w : L) :</span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span>    c * e z w = e m w := <span class="keyword">by</span></span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span>  <span class="keyword">rw</span> [eq,map_smul,LinearMap.smul_apply,smul_eq_mul]</span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span></span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span>set_option maxRecDepth 4096 in</span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span>set_option maxHeartbeats 550000 in</span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span>/<span class="comment">-- The canonical three-form coordinates on the two genuine affine</span></span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span>charts <span class="keyword">have</span> the transition needed for the reciprocal Jacobian test. -/</span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span><span class="keyword">theorem</span> volume_coordinates [IsClosedImmersion j]</span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span>    (s : Y ⟶ Spec (.of k)) [IsProjectiveVariety k s] [Smooth s]</span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span>    (dim : topologicalKrullDim Y = 3) (e : pulledTwist j 1 ≅ sheafDual (canonicalBundle s)) :</span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span>    <span class="keyword">let</span> U := subschemeChart j a</span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span>    <span class="keyword">let</span> V := subschemeChart j b</span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span>    <span class="keyword">let</span> W := intersectChart j a b</span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span>    letI : Algebra k Γ(Y,U) := (openCoeffHom s U).hom.toAlgebra</span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span>    letI : Algebra k Γ(Y,V) := (openCoeffHom s V).hom.toAlgebra</span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span>    letI : Algebra k Γ(Y,W) := (openCoeffHom s W).hom.toAlgebra</span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span>    ∃ (F : Module.Dual Γ(Y,U) (threeForms k Γ(Y,U)))</span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span>      (G : Module.Dual Γ(Y,V) (threeForms k Γ(Y,V)))</span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span>      (H : Module.Dual Γ(Y,W) (threeForms k Γ(Y,W))),</span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span>      Function.Bijective F ∧ Function.Bijective G ∧ Function.Bijective H ∧</span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span>      (∀ x : Fin 3 → Γ(Y,U),</span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span>        H (differentials k (leftRes j a b ∘ x)) = leftRes j a b (F (differentials k x))) ∧</span></span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a><span>      (∀ y : Fin 3 → Γ(Y,V), leftRes j a b (coordRatio j a b) *</span></span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a><span>        H (differentials k (rightRes j a b ∘ y)) = rightRes j a b (G (differentials k y))) := <span class="keyword">by</span></span></span>
+<span class="line" id="L91"><a class="ln" href="#L91">91</a><span>  <span class="keyword">intro</span> U V W</span></span>
+<span class="line" id="L92"><a class="ln" href="#L92">92</a><span>  letI : Algebra k Γ(Y,U) := (openCoeffHom s U).hom.toAlgebra</span></span>
+<span class="line" id="L93"><a class="ln" href="#L93">93</a><span>  letI : Algebra k Γ(Y,V) := (openCoeffHom s V).hom.toAlgebra</span></span>
+<span class="line" id="L94"><a class="ln" href="#L94">94</a><span>  letI : Algebra k Γ(Y,W) := (openCoeffHom s W).hom.toAlgebra</span></span>
+<span class="line" id="L95"><a class="ln" href="#L95">95</a><span>  <span class="keyword">have</span> hu : IsAffineOpen U := isAffineOpen_subschemeChart j a</span></span>
+<span class="line" id="L96"><a class="ln" href="#L96">96</a><span>  <span class="keyword">have</span> hv : IsAffineOpen V := isAffineOpen_subschemeChart j b</span></span>
+<span class="line" id="L97"><a class="ln" href="#L97">97</a><span>  <span class="keyword">have</span> hw : IsAffineOpen W := projective_overlap_affine j a b</span></span>
+<span class="line" id="L98"><a class="ln" href="#L98">98</a><span>  <span class="keyword">let</span> N := sheafDual (canonicalBundle s)</span></span>
+<span class="line" id="L99"><a class="ln" href="#L99">99</a><span>  obtain ⟨f,g,h,hf,hg,hh,l,r⟩ := frames_from_twist j a b N e</span></span>
+<span class="line" id="L100"><a class="ln" href="#L100">100</a><span>  refine ⟨actualDualCoordinates s U hu f,actualDualCoordinates s V hv g,</span></span>
+<span class="line" id="L101"><a class="ln" href="#L101">101</a><span>    actualDualCoordinates s W hw h, volume_frame s dim U hu f hf,</span></span>
+<span class="line" id="L102"><a class="ln" href="#L102">102</a><span>    volume_frame s dim V hv g hg,volume_frame s dim W hw h hh,?_,?_⟩</span></span>
+<span class="line" id="L103"><a class="ln" href="#L103">103</a><span>  · <span class="keyword">intro</span> x</span></span>
+<span class="line" id="L104"><a class="ln" href="#L104">104</a><span>    <span class="keyword">exact</span> (congrArg (fun m : Γ(N,W) =&gt;</span></span>
+<span class="line" id="L105"><a class="ln" href="#L105">105</a><span>      actualDualCoordinates s W hw m (differentials k (leftRes j a b ∘ x))) l.symm).trans</span></span>
+<span class="line" id="L106"><a class="ln" href="#L106">106</a><span>        (actualDualCoordinates_restrict_d s hu hw inf_le_left f x)</span></span>
+<span class="line" id="L107"><a class="ln" href="#L107">107</a><span>  · <span class="keyword">intro</span> y</span></span>
+<span class="line" id="L108"><a class="ln" href="#L108">108</a><span>    <span class="keyword">exact</span> (frame_multiple (actualDualCoordinates s W hw) r</span></span>
+<span class="line" id="L109"><a class="ln" href="#L109">109</a><span>      (differentials k (rightRes j a b ∘ y))).trans</span></span>
+<span class="line" id="L110"><a class="ln" href="#L110">110</a><span>        (actualDualCoordinates_restrict_d s hv hw inf_le_right g y)</span></span>
+<span class="line" id="L111"><a class="ln" href="#L111">111</a><span></span></span>
+<span class="line" id="L112"><a class="ln" href="#L112">112</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L113"><a class="ln" href="#L113">113</a><span><span class="keyword">end</span> FanoThreefolds.PanelE.GenusBound.GenericLine</span></span></code></pre></main></body></html>

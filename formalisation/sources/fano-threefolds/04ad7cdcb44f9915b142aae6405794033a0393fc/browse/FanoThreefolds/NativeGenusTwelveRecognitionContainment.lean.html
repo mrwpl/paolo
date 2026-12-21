@@ -1,0 +1,167 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FanoThreefolds/NativeGenusTwelveRecognitionContainment.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/FanoThreefolds/NativeGenusTwelveRecognitionContainment.lean">Raw source</a></p><h1>FanoThreefolds/NativeGenusTwelveRecognitionContainment.lean</h1><p class="checkpoint">Accepted checkpoint 04ad7cdcb44f9915b142aae6405794033a0393fc</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> FanoThreefolds.NativeGenusTwelveRecognitionPluckerChart</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span><span class="keyword">import</span> FanoThreefolds.NativeGenusTwelveRecognitionLinearProjection</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span><span class="keyword">import</span> FanoThreefolds.NativeGenusTwelveRecognitionGeometricMark</span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span></span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span>/-! Scheme-theoretic containment and the full ideal of the ambient linear</span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span>section. Every homogeneous numerator is tested on the distinguished graph</span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span>chart. Only the source of the resulting closed immersion needs to be integral. -/</span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span></span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory TopologicalSpace MvPolynomial</span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span><span class="keyword">open</span> Stacks.ProjectiveChart</span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span><span class="keyword">open</span> Stacks.AlgebraicGeometry.ProjPolyChart (polyGrading projToSpecCoeff)</span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span>universe u</span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span><span class="keyword">namespace</span> FanoThreefolds.PanelE.GenusTwelveRecognition.Ordered</span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span><span class="keyword">open</span> GenusTwelve (Column orderedDimension position pivotOpen universalFrame grassmannianIdeal</span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span>  sectionIdeal contraction)</span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span><span class="keyword">open</span> PanelG.RegularCut (equationIdeal)</span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span><span class="keyword">open</span> PanelB.LinearSection (One embedding restrictForm equation_comap)</span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span><span class="keyword">open</span> GenusBound.GenericLine GenusBound.Projection LowGenus</span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span>attribute [local <span class="keyword">instance</span>] MvPolynomial.gradedAlgebra MvPolynomial.weightedGradedAlgebra</span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span>attribute [local <span class="keyword">instance</span>] PanelG.RegularCut.cutBaseInvertible PanelG.RegularCut.cutTwistInvertible</span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span>set_option backward.isDefEq.respectTransparency false</span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span>set_option backward.isDefEq.respectTransparency.types false</span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span></span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span><span class="keyword">variable</span> {k : Type u} [Field k] {Y : Scheme.{u}}</span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span></span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span>private <span class="keyword">theorem</span> detect {P : Scheme.{u}} [IsIntegral Y] (j : Y ⟶ P) (I : P.IdealSheafData)</span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span>    (U : P.affineOpens) (inside : j (genericPoint Y) ∈ U.1)</span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span>    (incl : I.ideal U ≤ j.ker.ideal U) : I ≤ j.ker := <span class="keyword">by</span></span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span>  <span class="keyword">have</span> hη : j (genericPoint Y) ∈ I.support := <span class="keyword">by</span></span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span>    <span class="keyword">apply</span> (Scheme.IdealSheafData.mem_support_iff_of_mem (I := I) (U := U) inside).mpr</span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span>    <span class="keyword">have</span> kerhit := (Scheme.IdealSheafData.mem_support_iff_of_mem (I := j.ker) (U := U) inside).mp</span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span>      (j.range_subset_ker_support ⟨genericPoint Y,rfl⟩)</span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span>    <span class="keyword">exact</span> P.zeroLocus_mono incl kerhit</span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span>  <span class="keyword">have</span> support : Set.range j ⊆ (I.support : Set P) := <span class="keyword">by</span></span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span>    rintro _ ⟨y,rfl⟩</span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>    <span class="keyword">exact</span> ((genericPoint_specializes y).map j.continuous).mem_closed I.support.isClosed hη</span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span>  refine (Scheme.IdealSheafData.le_support_iff_le_vanishingIdeal.mp</span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span>    (Closeds.closure_le.mpr support)).trans ?_</span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span>  simpa only [Scheme.IdealSheafData.vanishingIdeal_top,Scheme.nilradical_eq_bot,</span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>    Scheme.IdealSheafData.map_bot,Closeds.coe_top,Set.image_univ] using</span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>    (Scheme.IdealSheafData.map_vanishingIdeal j (⊤ : Closeds Y)).symm.le</span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span></span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span><span class="keyword">theorem</span> grassmannian_of_pivot [IsIntegral Y] (j : Y ⟶ GenusTwelve.Plane k)</span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span>    [IsClosedImmersion j]</span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span>    (inside : j (genericPoint Y) ∈ (pivotOpen k initial).1)</span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span>    (transfer : ∀ d : ℕ, ∀ F : polyGrading k orderedDimension d,</span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span>      aeval (values (universalFrame k initial)) F.val = 0 → equationIdeal F ≤ j.ker) :</span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span>    grassmannianIdeal k ≤ j.ker := <span class="keyword">by</span></span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span>  <span class="keyword">rw</span> [← GenusTwelve.ambientIdeal_eq]</span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span>  refine detect j _ (pivotOpen k initial) inside ?_</span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span>  <span class="keyword">have</span> eq : (GenusTwelve.embedding k).ker = GenusTwelve.ambientIdeal k :=</span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span>    Scheme.IdealSheafData.ker_subschemeι _</span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span>  <span class="keyword">rw</span> [← eq,← GenusTwelve.kernel_on_pivot (GenusTwelve.embedding k) initial,</span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span>    ← GenusTwelve.kernel_on_pivot j initial]</span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span>  <span class="keyword">apply</span> Ideal.map_mono</span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span>  <span class="keyword">intro</span> P hp</span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span>  obtain ⟨G,eqG⟩ := dehom_surjective k (position initial) P</span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span>  obtain ⟨d,F,eqF⟩ := homogenize_at (position initial) G</span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span>  <span class="keyword">have</span> h : dehomCoeff k (position initial) F.val = P := eqF.trans eqG</span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span>  <span class="keyword">have</span> cell : aeval (values (universalFrame k initial)) F.val = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span>    <span class="keyword">rw</span> [cell_zero_iff,h]</span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span>    <span class="keyword">exact</span> hp</span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span>  letI : Nonempty (subschemeChart j (position initial)) := ⟨⟨_,inside⟩⟩</span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span>  <span class="keyword">rw</span> [← h]</span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span>  <span class="keyword">exact</span> (QuadricNet.equationIdeal_le_iff_chart j (position initial) F).mp (transfer d F cell)</span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span></span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span><span class="keyword">theorem</span> swap_below (F : Ambient k) (s : F ∈ swaps k) :</span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span>    equationIdeal F ≤ grassmannianIdeal k := <span class="keyword">by</span></span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span>  <span class="keyword">rw</span> [← GenusTwelve.ambientIdeal_eq]</span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span>  <span class="keyword">have</span> cover : (⨆ q : Column, (pivotOpen k q).1) = ⊤ :=</span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span>    ((Grassmannian.pluckerIndexEquiv 4 7).surjective.iSup_comp</span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span>      (fun t =&gt; Proj.basicOpen (polyGrading k orderedDimension) (MvPolynomial.X t))).trans</span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span>      (iSup_basicOpen_X_eq_top k orderedDimension)</span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span>  <span class="keyword">apply</span> Scheme.IdealSheafData.le_of_iSup_eq_top (pivotOpen k) cover</span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span>  <span class="keyword">intro</span> q</span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span>  <span class="keyword">have</span> localEq : (equationIdeal F).ideal (pivotOpen k q) =</span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span>      Ideal.span {sectionsChartEquiv k (position q) (dehomCoeff k (position q) F.val)} :=</span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span>    GenusTwelve.row_ideal_pivot F q</span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span>  <span class="keyword">have</span> eq : (GenusTwelve.embedding k).ker = GenusTwelve.ambientIdeal k :=</span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span>    Scheme.IdealSheafData.ker_subschemeι _</span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span>  <span class="keyword">rw</span> [localEq,← eq,Scheme.Hom.ker_apply]</span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span>  refine Ideal.span_le.mpr (Set.singleton_subset_iff.mpr ?_)</span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span>  <span class="keyword">exact</span> (cell_zero_iff q F.val).mp (LinearMap.mem_ker.mp (evaluate_swaps _ s))</span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span></span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span>private <span class="keyword">theorem</span> span_below (T : Set (Ambient k)) (I : (GenusTwelve.Plane k).IdealSheafData)</span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span>    (van : ∀ F ∈ T, equationIdeal F ≤ I) (F : Ambient k) (h : F ∈ Submodule.span k T) :</span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span>    equationIdeal F ≤ I := <span class="keyword">by</span></span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span>  <span class="keyword">have</span> e (G : Ambient k) : equationIdeal G ≤ I ↔ G ∈ LinearMap.ker (restrictForms I.subschemeι 1) := <span class="keyword">by</span></span></span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a><span>    <span class="keyword">rw</span> [LinearMap.mem_ker,← equationIdeal_le_iff,I.ker_subschemeι]</span></span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a><span>  <span class="keyword">exact</span> (e F).mpr ((Submodule.span_le.mpr (fun G hG =&gt; (e G).mp (van G hG))) h)</span></span>
+<span class="line" id="L91"><a class="ln" href="#L91">91</a><span></span></span>
+<span class="line" id="L92"><a class="ln" href="#L92">92</a><span>/<span class="comment">-- All and only the rows of the recovered linear subspace are needed,</span></span></span>
+<span class="line" id="L93"><a class="ln" href="#L93">93</a><span>since alternation already holds in the ambient Grassmannian. -/</span></span>
+<span class="line" id="L94"><a class="ln" href="#L94">94</a><span><span class="keyword">theorem</span> section_join (B : GenusTwelve.Net k)</span></span>
+<span class="line" id="L95"><a class="ln" href="#L95">95</a><span>    (e : AlgebraicGeometry.Proj (polyGrading k 13) ⟶ GenusTwelve.Plane k)</span></span>
+<span class="line" id="L96"><a class="ln" href="#L96">96</a><span>    (L : Fin 196 → Ambient k) (span : Submodule.span k (Set.range L) = linearRelations B)</span></span>
+<span class="line" id="L97"><a class="ln" href="#L97">97</a><span>    (plane : LinearThirteenPlane e L) :</span></span>
+<span class="line" id="L98"><a class="ln" href="#L98">98</a><span>    sectionIdeal B = grassmannianIdeal k ⊔ e.ker := <span class="keyword">by</span></span></span>
+<span class="line" id="L99"><a class="ln" href="#L99">99</a><span>  <span class="keyword">have</span> linear (F : Ambient k) (h : F ∈ linearRelations B) : equationIdeal F ≤ e.ker := <span class="keyword">by</span></span></span>
+<span class="line" id="L100"><a class="ln" href="#L100">100</a><span>    <span class="keyword">rw</span> [← span] at h</span></span>
+<span class="line" id="L101"><a class="ln" href="#L101">101</a><span>    refine span_below (Set.range L) e.ker ?_ F h</span></span>
+<span class="line" id="L102"><a class="ln" href="#L102">102</a><span>    rintro _ ⟨i,rfl⟩</span></span>
+<span class="line" id="L103"><a class="ln" href="#L103">103</a><span>    <span class="keyword">rw</span> [plane.2.2.1]</span></span>
+<span class="line" id="L104"><a class="ln" href="#L104">104</a><span>    <span class="keyword">exact</span> le_iSup (fun i =&gt; equationIdeal (L i)) i</span></span>
+<span class="line" id="L105"><a class="ln" href="#L105">105</a><span>  <span class="keyword">have</span> contracted (t : Fin 3) (c : Fin 7) :</span></span>
+<span class="line" id="L106"><a class="ln" href="#L106">106</a><span>      equationIdeal (contraction (B t) c) ≤ sectionIdeal B :=</span></span>
+<span class="line" id="L107"><a class="ln" href="#L107">107</a><span>    le_sup_of_le_right (le_iSup_of_le t (le_iSup_of_le c le_rfl))</span></span>
+<span class="line" id="L108"><a class="ln" href="#L108">108</a><span>  unfold sectionIdeal</span></span>
+<span class="line" id="L109"><a class="ln" href="#L109">109</a><span>  refine le_antisymm (sup_le le_sup_left (iSup_le fun t =&gt; iSup_le fun c =&gt;</span></span>
+<span class="line" id="L110"><a class="ln" href="#L110">110</a><span>    le_sup_of_le_right (linear (contraction (B t) c) ?_))) (sup_le le_sup_left ?_)</span></span>
+<span class="line" id="L111"><a class="ln" href="#L111">111</a><span>  · <span class="keyword">rw</span> [relations_eq]</span></span>
+<span class="line" id="L112"><a class="ln" href="#L112">112</a><span>    <span class="keyword">have</span> mem : equation B (t,c) ∈ Submodule.span k (Set.range (equation B)) :=</span></span>
+<span class="line" id="L113"><a class="ln" href="#L113">113</a><span>      Submodule.subset_span (Set.mem_range_self (f := equation B) (t,c))</span></span>
+<span class="line" id="L114"><a class="ln" href="#L114">114</a><span>    <span class="keyword">exact</span> (le_sup_right : Submodule.span k (Set.range (equation B)) ≤</span></span>
+<span class="line" id="L115"><a class="ln" href="#L115">115</a><span>      swaps k ⊔ Submodule.span k (Set.range (equation B))) mem</span></span>
+<span class="line" id="L116"><a class="ln" href="#L116">116</a><span>  · <span class="keyword">rw</span> [plane.2.2.1]</span></span>
+<span class="line" id="L117"><a class="ln" href="#L117">117</a><span>    refine iSup_le fun i =&gt; ?_</span></span>
+<span class="line" id="L118"><a class="ln" href="#L118">118</a><span>    <span class="keyword">have</span> h : L i ∈ linearRelations B := span.le (Submodule.subset_span (Set.mem_range_self i))</span></span>
+<span class="line" id="L119"><a class="ln" href="#L119">119</a><span>    unfold linearRelations at h</span></span>
+<span class="line" id="L120"><a class="ln" href="#L120">120</a><span>    refine span_below _ (sectionIdeal B) ?_ _ h</span></span>
+<span class="line" id="L121"><a class="ln" href="#L121">121</a><span>    rintro F (swap|⟨⟨t,c⟩,rfl⟩)</span></span>
+<span class="line" id="L122"><a class="ln" href="#L122">122</a><span>    · <span class="keyword">exact</span> (swap_below F (Submodule.subset_span swap)).trans le_sup_left</span></span>
+<span class="line" id="L123"><a class="ln" href="#L123">123</a><span>    · <span class="keyword">exact</span> contracted t c</span></span>
+<span class="line" id="L124"><a class="ln" href="#L124">124</a><span></span></span>
+<span class="line" id="L125"><a class="ln" href="#L125">125</a><span>section Graph</span></span>
+<span class="line" id="L126"><a class="ln" href="#L126">126</a><span></span></span>
+<span class="line" id="L127"><a class="ln" href="#L127">127</a><span><span class="keyword">variable</span> [IsIntegral Y] (i : Y ⟶ AlgebraicGeometry.Proj (polyGrading k 13))</span></span>
+<span class="line" id="L128"><a class="ln" href="#L128">128</a><span>    [IsClosedImmersion i] (a : Fin 14) [Nonempty (subschemeChart i a)]</span></span>
+<span class="line" id="L129"><a class="ln" href="#L129">129</a><span>    (b : Coordinates k) (hb : Submodule.span k (Set.range b) = ⊤)</span></span>
+<span class="line" id="L130"><a class="ln" href="#L130">130</a><span></span></span>
+<span class="line" id="L131"><a class="ln" href="#L131">131</a><span>private <span class="keyword">theorem</span> ordered_equation {d : ℕ} (F : polyGrading k orderedDimension d) :</span></span>
+<span class="line" id="L132"><a class="ln" href="#L132">132</a><span>    letI := chartAlgebra i a</span></span>
+<span class="line" id="L133"><a class="ln" href="#L133">133</a><span>    equationIdeal F ≤ (i ≫ embedding b hb).ker ↔</span></span>
+<span class="line" id="L134"><a class="ln" href="#L134">134</a><span>      aeval (fun t =&gt; normalized i a (b t).val) F.val = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L135"><a class="ln" href="#L135">135</a><span>  letI := chartAlgebra i a</span></span>
+<span class="line" id="L136"><a class="ln" href="#L136">136</a><span>  <span class="keyword">let</span> φ : MvPolynomial (Fin 14) k →ₐ[k] chart i a := aeval (PointProjAtlas.coordRatio i a)</span></span>
+<span class="line" id="L137"><a class="ln" href="#L137">137</a><span>  <span class="keyword">have</span> read : (fun t =&gt; φ (b t).val) = fun t =&gt; normalized i a (b t).val :=</span></span>
+<span class="line" id="L138"><a class="ln" href="#L138">138</a><span>    funext fun _ =&gt; evaluate_ratios i a _</span></span>
+<span class="line" id="L139"><a class="ln" href="#L139">139</a><span>  <span class="keyword">rw</span> [Scheme.Hom.ker_comp,Scheme.IdealSheafData.le_map_iff_comap_le]</span></span>
+<span class="line" id="L140"><a class="ln" href="#L140">140</a><span>  change (PanelB.LinearSection.equationIdeal orderedDimension d F).comap (embedding b hb) ≤ i.ker ↔ _</span></span>
+<span class="line" id="L141"><a class="ln" href="#L141">141</a><span>  <span class="keyword">rw</span> [equation_comap]</span></span>
+<span class="line" id="L142"><a class="ln" href="#L142">142</a><span>  refine (QuadricNet.equationIdeal_le_iff_chart i a (restrictForm b F)).trans ?_</span></span>
+<span class="line" id="L143"><a class="ln" href="#L143">143</a><span>  change normalized i a (restrictForm b F).val = 0 ↔ _</span></span>
+<span class="line" id="L144"><a class="ln" href="#L144">144</a><span>  <span class="keyword">rw</span> [← evaluate_ratios i a]</span></span>
+<span class="line" id="L145"><a class="ln" href="#L145">145</a><span>  change φ (aeval (fun t =&gt; (b t).val) F.val) = 0 ↔ _</span></span>
+<span class="line" id="L146"><a class="ln" href="#L146">146</a><span>  <span class="keyword">rw</span> [comp_aeval_apply,read]</span></span>
+<span class="line" id="L147"><a class="ln" href="#L147">147</a><span></span></span>
+<span class="line" id="L148"><a class="ln" href="#L148">148</a><span><span class="keyword">theorem</span> graph_inside (w : chart i a) (nw : w ≠ 0) (x : Fin 3 → Fin 4 → chart i a)</span></span>
+<span class="line" id="L149"><a class="ln" href="#L149">149</a><span>    (read : ∀ q : Column, w^2 * normalized i a (b (position q)).val =</span></span>
+<span class="line" id="L150"><a class="ln" href="#L150">150</a><span>      Grassmannian.plucker (Net.graph w x) q) :</span></span>
+<span class="line" id="L151"><a class="ln" href="#L151">151</a><span>    grassmannianIdeal k ≤ (i ≫ embedding b hb).ker := <span class="keyword">by</span></span></span>
+<span class="line" id="L152"><a class="ln" href="#L152">152</a><span>  letI := chartAlgebra i a</span></span>
+<span class="line" id="L153"><a class="ln" href="#L153">153</a><span>  <span class="keyword">let</span> j := i ≫ embedding b hb</span></span>
+<span class="line" id="L154"><a class="ln" href="#L154">154</a><span>  refine grassmannian_of_pivot j ?_ (fun _ F h =&gt; (ordered_equation i a b hb F).mpr</span></span>
+<span class="line" id="L155"><a class="ln" href="#L155">155</a><span>    (ordered_zero w nw x _ read F h))</span></span>
+<span class="line" id="L156"><a class="ln" href="#L156">156</a><span>  change (orderedVariable k initial).val ∉ (j (genericPoint Y)).asHomogeneousIdeal</span></span>
+<span class="line" id="L157"><a class="ln" href="#L157">157</a><span>  <span class="keyword">intro</span> mem</span></span>
+<span class="line" id="L158"><a class="ln" href="#L158">158</a><span>  <span class="keyword">have</span> e := (ordered_equation i a b hb (orderedVariable k initial)).mp</span></span>
+<span class="line" id="L159"><a class="ln" href="#L159">159</a><span>    (equation_of_generic j 1 _ mem)</span></span>
+<span class="line" id="L160"><a class="ln" href="#L160">160</a><span>  change aeval (R := k) (fun t =&gt; normalized i a (b t).val) (MvPolynomial.X (position initial)) = 0 at e</span></span>
+<span class="line" id="L161"><a class="ln" href="#L161">161</a><span>  <span class="keyword">rw</span> [aeval_X] at e</span></span>
+<span class="line" id="L162"><a class="ln" href="#L162">162</a><span>  <span class="keyword">have</span> h := read initial</span></span>
+<span class="line" id="L163"><a class="ln" href="#L163">163</a><span>  <span class="keyword">rw</span> [e,mul_zero,pivot_value] at h</span></span>
+<span class="line" id="L164"><a class="ln" href="#L164">164</a><span>  <span class="keyword">exact</span> pow_ne_zero 3 nw h.symm</span></span>
+<span class="line" id="L165"><a class="ln" href="#L165">165</a><span></span></span>
+<span class="line" id="L166"><a class="ln" href="#L166">166</a><span><span class="keyword">end</span> Graph</span></span>
+<span class="line" id="L167"><a class="ln" href="#L167">167</a><span><span class="keyword">end</span> FanoThreefolds.PanelE.GenusTwelveRecognition.Ordered</span></span></code></pre></main></body></html>
