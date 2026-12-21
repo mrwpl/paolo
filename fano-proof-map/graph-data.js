@@ -3,9 +3,9 @@ window.FANO_GRAPH = {
   "meta": {
     "title": "The rank-one Fano proof map",
     "scope": "A curated mathematical roadmap toward the 17 deformation families of smooth complex Fano threefolds with numerical Picard number one.",
-    "snapshot": "2026-12-21T14:27:52.839669+00:00 · accepted source snapshot",
-    "checkpoint": "04ad7cdcb44f9915b142aae6405794033a0393fc",
-    "updatedAt": "2026-12-21T14:27:52.839669+00:00",
+    "snapshot": "2026-12-21T16:49:24.615808+00:00 · accepted source snapshot",
+    "checkpoint": "254515d53df4dea161c87735554afc433c9c73b7",
+    "updatedAt": "2026-12-21T16:49:24.615808+00:00",
     "fieldScope": "Final classification over ℂ. Many verified local algebraic theorems hold over algebraically closed fields of characteristic zero at arbitrary Lean universe u; the regular-pair cancellation and chart theorem hold over any field.",
     "versionPins": {
       "Lean": "v4.35.0",
@@ -14,88 +14,54 @@ window.FANO_GRAPH = {
       "MMP": "1f9ade367087ec711a2ce1382bad279a5a0284c3"
     },
     "limitations": [
-      "Current snapshot: intrinsic deformation-family certificates are accepted at 04ad7cd. The final public quotient/cardinality theorem is the sole remaining required endpoint; three general route cards are optional. Other evidence retains its dated scope.",
-      "Historical dated evidence below retains its original endpoint scope. Current acceptance is stated above.",
-      "This is a curated mathematical dependency and planning graph, not an exhaustive kernel-extracted graph of every Lean constant.",
-      "A solid arrow means selected mathematical support → result. It is not a claim that the current Lean file imports exactly that declaration. Dashed arrows describe alternative proof routes.",
-      "Verified status applies only to the stated hypotheses and recorded local evidence. It does not mean every imported definition has received a separate semantic audit.",
-      "A planned or partial node means the matching endpoint is not yet verified in this project; it does not mean nobody elsewhere has formalised it.",
-      "The imported code is attributed to its pinned library or repository; individual authorship is not guessed.",
-      "Public build and separate direct replay use the same Lean implementation. The separate Linux SHEAF comparator remains unrun.",
-      "The all-dimensional Negativity Lemma and completed del Pezzo classification are valuable earlier projects but are not asserted as essential dependencies of every rank-one model theorem.",
-      "The graph does not measure completion by counting boxes. Nodes have very different proof costs.",
-      "This is a snapshot, not live monitoring. “In progress” labels an open assigned workstream; no claim is made that a compiler or agent is currently running.",
-      "Exactly seventeen counts deformation families, not individual varieties up to isomorphism. The higher-Picard-number branches of the 105-family classification are outside this graph.",
-      "The degree-four example theorem proves a nonempty smooth regular intersection over each allowed field; it does not establish a connected parameter family or one deformation class.",
-      "The degree-two campaign is accepted at 8d05105: intrinsic quartic recognition, full supplied-cover invariants and the invariant-bearing Fermat example are verified. The closing public normal build and separate direct replay agree on 26 transitive axiom reports using only the standard three axioms. These model and example theorems do not prove a connected parameter family or deformation classification.",
-      "Degree-five recognition and supplied-model invariants are publicly verified at source checkpoint 33ef73a and closing checkpoint 9b7d9c7. The full homogeneous image ideal, polarized native Grassmannian comparison, canonical bundle, both cubes, integral Picard group, numerical rank one and exact index two are covered. The actual nonempty coefficient-space open is now proved and integrated in the later V₅-family checkpoint; connectedness and deformation-family identification remain separate.",
-      "The degree-one integral-member theorem is publicly verified at be523c2. The later integral genus-one regular-pair theorem is now integrated and publicly verified in the main library at 7625fbd. Neither supporting theorem alone supplies a weighted-sextic model; full intrinsic recognition is recorded separately.",
-      "Three supporting-result boxes now display the degree-five complete embedding, degree-one integral members and degree-one regular pair. The classification targets retain their earlier statements; the larger box count records a more detailed decomposition, not a completion percentage or increase in scope.",
-      "The earlier dc34039 audit covered 32 supporting declarations for five-point algebras and regular-parameter lifting. Their application to the actual global slice and full degree-five resolution is now part of the verified recognition and construction proofs.",
-      "The a24050a checkpoint elaborated eight proposed endpoints. Later proofs now establish intrinsic weighted-sextic recognition, the complete cubic family, the integral-generator reduction, the primitive degree bound and five-model exhaustion. The supplied weighted-sextic invariants, explicit example and parameter open are now verified at the recorded project checkpoint; deformation-family identification remains separate.",
-      "The isolated regular-pair verification had fresh Target, Proof and Audit builds and a separate direct Lean replay, five matching standard-only axiom reports, 152 preserved files and eleven pins. Its subsequent canonical main-library integration is accepted at 7625fbd under the combined production audit.",
-      "The complete nonempty smooth cubic-family theorem was first verified in an isolated checkout at 17:33 UTC, with eight matching standard-only axiom reports, 158 preserved files and eleven pins. It is now integrated and publicly verified in the main library at 7625fbd. This proves the recorded parameter-family statement, not connectedness or deformation classification.",
-      "The actual degree-one section-ring restriction theorem was first verified at 14:44 UTC, followed by full intrinsic weighted-sextic recognition at 23:22 UTC on 28 November. Both are now integrated and publicly verified in the main library at 7625fbd. Recognition retains the original field, arbitrary universe, Picard-generator premise and actual polarization.",
-      "Full degree-one intrinsic recognition passed protected fresh Target, Proof and Audit builds and a separate direct Lean replay, with ten matching standard-only axiom reports, twelve matching proof-source hashes, 165 preserved baseline files and eleven dependency pins. The separate supplied weighted-sextic invariant package and explicit-example/parameter-locus obligations are now verified at the recorded project checkpoint. These results do not assert connectedness or deformation-family identification.",
-      "At main-library checkpoint 7625fbd, the regular pair, actual section-ring restrictions, complete cubic family and full degree-one recognition are integrated as canonical sources. The public import build and the combined normal/separate-direct production audit passed; 25 exact type ascriptions and 26 matching standard-only axiom reports are recorded, with all 39 integrated source hashes and eleven dependency pins preserved. The separate Linux comparator remains unrun.",
-      "The 29 November index-two completion has a successful public library build, 21 independent arbitrary-universe type ascriptions and separate direct Lean replay; all 37 audited theorem axiom lists match and use only the standard three. The public import closure has 199 matching local source hashes. Eleven original dependency pins and the frozen del Pezzo supplement at fc6f8e1 are preserved. This proves model exhaustion, not connectedness or deformation-family classification.",
-      "The V₅ parameter-open theorem is integrated under its existing original-field, arbitrary-universe statement. The public library build, named and independently expanded types, normal axiom audit and separate direct Lean replay passed. Four transitive axiom reports match and use only propext, Classical.choice and Quot.sound. All 201 source hashes in the new public import/audit closure match Git. The eleven original pins and frozen del Pezzo supplement are preserved. This gives a nonempty parameter open, not connectedness or a deformation classification.",
-      "At the recorded project checkpoint, the public FanoThreefolds import exports the supplied weighted-sextic invariant package, explicit Fermat example and actual nonempty coefficient-space open over the original algebraically closed characteristic-zero field at arbitrary universe. The public build, named and independently expanded type checks, normal axiom audit and separate direct Lean replay passed. Transitive axiom reports match and use only propext, Classical.choice and Quot.sound. All 213 local source hashes in the public import/audit closure match the accepted checkpoint. The eleven original dependency pins and frozen del Pezzo supplement are preserved. At that checkpoint the graph had 129 nodes: 67 verified, 3 partial and 59 open; all 27 Panel B nodes are verified. This completes the recorded index-two model boxes, not connectedness or deformation-family classification.",
-      "At the recorded project checkpoint, the public FanoThreefolds import exports three Panel G packages: the rank-one primitive and conventional exact-index bound, polarized recognition and actual supplied invariants/existence for polynomial projective three-space, and polarized recognition and actual supplied invariants/existence for smooth quadratic hypersurfaces in polynomial projective four-space. All statements retain the original algebraically closed characteristic-zero field and arbitrary Lean universe u. The public build and combined named/expanded audit with separate direct Lean replay record 22 type ascriptions and three matching standard-only axiom reports. Of the 23 accepted source files, 22 are integrated byte-for-byte; the quadric recognition file has only a local tensor-category helper declaration renamed to avoid an import-name collision. Its type, body, local scope, theorem bodies, Targets and Audits are unchanged, and the original isolated campaign is preserved. The individual packages were accepted on 30 November; the conventional-input aggregates were accepted on 2 December. The index-one branch and deformation-family identification remain separate; no additional deformation-family certificate follows from the three packages.",
-      "The public map links accepted source declarations and a versioned source release. Detailed audit records, internal locations and working records remain private.",
-      "On 2 December 2026 the conventional-input rank-one reduction and combined exact-index-three/four polarized model theorem passed the public build and a separate Lean replay, with 11 arbitrary-universe type ascriptions and five matching standard-only axiom lists. The primitive ample generator is an output. These two assembly results do not supply the ten index-one models or deformation-family certificates.",
-      "The earlier 2 December Panel E handback proves genus numerics, supplied quartic invariants and an explicit example, integral first members, regular cuts and a base-subscheme dimension bound. The finite degree-one-or-two map theorem assumes global generation. General generation, the degree-one immersion, double quadrics, the genus-three coefficient open and genus bounds remain open. The public build and direct replay agree on 43 standard-only axiom inventories, with 16 type ascriptions and 244 local closure hashes. This is historical evidence; the unconditional anticanonical theorem and intervening model results are recorded in the current snapshot.",
-      "The earlier 2 December three-card handback verifies both supplied genus-three invariant packages and the nonempty smooth quartic coefficient open, plus unconditional genus-two original-stalk generation and its finite flat rank-two complete map to polynomial P³. General generation, the general degree-one embedding, sextic-branch genus-two recognition, genus bounds and deformation classification remain open. Across three public audits, 247 distinct declarations including 153 theorems have matching standard-only normal/direct axiom lists; all 266 local public/audit closure hashes match the accepted checkpoint. This is historical evidence; the unconditional anticanonical theorem and intervening model results are recorded in the current snapshot.",
-      "The 3 December genus-two delivery verifies nonzero sextic multiplication, smooth branch and original-field polarized recognition; all supplied smooth sextic-double-solid invariants; and a nonempty affine 84-coefficient open with Fermat point and actual branch-fibre comparisons. Public build, six named/expanded type checks and separate direct audit have 98 matching standard-only axiom lists. General generation, other intrinsic model branches and deformation equivalence remain open. This is historical evidence; the unconditional anticanonical theorem and intervening model results are recorded in the current snapshot.",
-      "The unconditional anticanonical theorem is verified at df9946e. Five new paired suites check 185 distinct declarations and 22 expanded examples; retained dated inventories cover 775 declarations. Uniform fourfold H1 vanishing is not claimed; genus bounds, remaining intrinsic recognition and deformation classification remain open.",
-      "Intrinsic genus-three quartic-or-double-quadric recognition is verified at 837564d. Remaining intrinsic recognition claims concern higher genera; the full deformation classification remains open.",
-      "Intrinsic genus-four complete quadric-cubic recognition is verified at aa67afb, allowing singular containing quadrics. Higher-genus recognition, genus bounds and the full deformation classification remain open.",
-      "Intrinsic genus-five complete three-quadric recognition is verified at e3c5ec3. All three recognition goals in genera three, four and five have passed their public and independent direct checks. Genus bounds, higher-genus recognition and the full deformation classification remain open.",
-      "Smooth polarized K3 sections are verified at 9418efe. Extra K3 Picard and Brill–Noether conditions and the Mukai-bundle route remain open.",
-      "Low-genus actual graded-ring presentations are verified at 917b89b. General Fano structure-sheaf vanishing is now verified without Picard-rank or index assumptions; genus bounds, higher-genus recognition and deformation certificates remain separate.",
-      "The general Fano vanishing endpoint passed public-root and independently expanded checks at 7e1ccac; no fresh downloaded-source build or separately implemented kernel check is claimed."
+      "Current snapshot: the actual geometric deformation quotient of all intrinsic rank-one Fano threefolds and its exact seventeen-element cardinality are accepted at 254515d. All required rank-one milestones are verified; three general route cards remain optional. Higher Picard numbers and the 105-family programme are outside this map.",
+      "The equivalence uses finite chains of actual smooth proper Fano families and original-field isomorphisms, with the stated rational-fibre and connected-base conditions. The seventeen classes are not individual isomorphism classes.",
+      "Current acceptance checks match the approved statements, saved sources, compiled artifacts, log hashes and twelve environment pins. Both public theorem inventories use only propext, Classical.choice and Quot.sound. Publication adds no new Lean build, artifact-cleared replay, fresh downloaded-release build, Linux comparator or independently implemented proof-kernel check.",
+      "The anticanonical degree-two alternative has function-field degree two onto the actual scheme-theoretic image; general finite flatness over a singular image is not asserted. Genus-three double quadrics have a separate finite-flat theorem.",
+      "Smooth polarized K3 sections assert no extra Picard-rank or Brill–Noether property. General Mukai-bundle and projection routes are optional further developments. The uniform fourfold minimal-centre H1 lemma remains unverified and unused.",
+      "Dated evidence on individual cards retains the scope and verification strength of its own checkpoint; the current theorem status and acceptance are stated on the card and in this snapshot."
     ],
-    "mainCheckpoint": "04ad7cdcb44f9915b142aae6405794033a0393fc",
-    "bookPdfPages": 172,
-    "bookPdfSha256": "f6187df7512ca5ee5432b832bc6438e941c94dbbf04fde71e1baa369054b8300",
-    "workstreamUpdatedAt": "2026-12-21T14:47:01.380680+00:00"
+    "mainCheckpoint": "254515d53df4dea161c87735554afc433c9c73b7",
+    "bookPdfPages": 174,
+    "bookPdfSha256": "d70a93598fbc820cbe450c346f01a1667267b35c470a06435a6c9cbd2ba18849",
+    "workstreamUpdatedAt": "2026-12-21T18:34:01.675373+00:00"
   },
   "panels": [
     {
       "id": "A",
       "title": "Whole rank-one classification",
-      "bookPage": "154",
-      "description": "Overview: every arrow runs from a supporting result toward the result it helps prove. The final goal is exactly 17 deformation families."
+      "bookPage": "156",
+      "description": "The full rank-one classification is accepted: the actual geometric deformation quotient is explicitly equivalent to the seventeen numerical keys and has exactly seventeen elements. All required input milestones are verified. Higher Picard numbers are outside this graph."
     },
     {
       "id": "B",
       "title": "The five index-two models",
-      "bookPage": "155",
+      "bookPage": "157",
       "description": "All 27 index-two boxes are verified: the five intrinsic recognition cases, primitive degree bound, integral Picard reduction, supplied-model invariants in degrees one through five, and the recorded existence results. The weighted-sextic and Grassmannian-section coefficient opens are actual nonempty parameter loci. Supplied-branch connectedness is separately accepted in Panel F; exhaustive deformation-family certificates still require assembly."
     },
     {
       "id": "C",
       "title": "Degree four: intrinsic recognition",
-      "bookPage": "157",
+      "bookPage": "159",
       "description": "Completed intrinsic degree-four route: remove fixed divisors, use actual regular curves and length-two tests, embed by the complete system, and identify the full two-quadric image ideal."
     },
     {
       "id": "D",
       "title": "Degree four: supplied construction",
-      "bookPage": "158",
-      "description": "Completed supplied-model route: actual Cartier cuts, geometry, adjunction, numerical and Picard invariants; an explicit smooth nonempty model exists. The first quadric may be singular. Supplied-branch comparison is separately accepted; the exhaustive classification certificate remains open."
+      "bookPage": "160",
+      "description": "Completed supplied-model route: actual Cartier cuts, geometry, adjunction, numerical and Picard invariants; an explicit smooth nonempty model exists. The first quadric may be singular. Supplied-branch comparison is separately accepted; the final rank-one quotient and exact seventeen-class theorem are separately accepted."
     },
     {
       "id": "E",
       "title": "The ten index-one genera",
-      "bookPage": "159",
-      "description": "All ten index-one recognition cases and the exhaustive original-field index-one theorem are accepted, with both genus-three and ordinary/special genus-six alternatives. The combined rank-one exhaustion across indices one through four is now accepted as well. Deformation-family certificates and final classification remain open; general Mukai-bundle and projection routes are optional."
+      "bookPage": "161",
+      "description": "All ten index-one recognition cases and the exhaustive original-field index-one theorem are accepted, with both genus-three and ordinary/special genus-six alternatives. The combined rank-one exhaustion across indices one through four is now accepted as well. Intrinsic family certificates and the final seventeen-class classification are accepted; general Mukai-bundle and projection routes are optional."
     },
     {
       "id": "F",
       "title": "Existence, exhaustion and deformation classes",
-      "bookPage": "161",
-      "description": "The actual deformation relation, numerical invariance, distinct labels, supplied existence/connectedness, exhaustive intrinsic model coverage and intrinsic family certificates are accepted. Every key is inhabited and exactly one geometric deformation class, and every intrinsic input has a unique actual key. The final explicit quotient/cardinality theorem remains the sole required assembly endpoint."
+      "bookPage": "163",
+      "description": "The actual finite-chain deformation relation, numerical invariance, supplied existence and connectedness, intrinsic model exhaustion and family certificates culminate in the accepted quotient equivalence and exact seventeen-class cardinality. No required rank-one endpoint remains; the general route cards are optional."
     },
     {
       "id": "G",
@@ -375,7 +341,7 @@ window.FANO_GRAPH = {
       ],
       "caveats": [
         "The actual geometric finite-chain relation is retained, including original-field isomorphisms and rational fibres of smooth proper Fano families over connected separated finite-type bases.",
-        "The final explicit quotient-to-key equivalence and seventeen-class cardinality endpoint remains a separate public assembly theorem."
+        "The explicit quotient equivalence and exact seventeen-class theorem are now accepted; the original field and actual geometric relation are retained."
       ],
       "dependencies": [
         "all-existence",
@@ -387,25 +353,29 @@ window.FANO_GRAPH = {
     },
     {
       "id": "classification",
-      "title": "Exactly 17 rank-one Fano families",
-      "statement": "Smooth complex Fano threefolds of Picard number one have exactly 17 deformation families: 1+1+5+10.",
+      "title": "Exactly 17 rank-one Fano deformation classes",
+      "statement": "Over every algebraically closed characteristic-zero field, the actual geometric deformation quotient of all intrinsic numerical-rank-one Fano threefolds has exactly 17 elements; in particular this holds over the complex numbers.",
       "hypotheses": [
-        "Ground field ℂ; smooth projective integral Fano threefolds, numerical ρ=1."
+        "The original field is algebraically closed of characteristic zero, at arbitrary Lean universe.",
+        "Objects are all smooth projective integral Fano threefolds with actual numerical Picard number one, retaining their structure maps."
       ],
-      "conclusion": "Smooth complex Fano threefolds of Picard number one have exactly 17 deformation families: 1+1+5+10.",
-      "status": "planned",
-      "origin": "unassigned",
+      "conclusion": "The classification of smooth projective integral Fano threefolds of numerical Picard number one is proved over every original algebraically closed characteristic-zero field, at arbitrary Lean universe, including the complex case. The quotient by the established geometric finite-chain deformation relation is explicitly equivalent to the seventeen actual numerical index/degree keys, with compatibility for every representative and every integer pair, and an original-field representative for every inverse class. The quotient is finite and has cardinality exactly 17 = 1 + 1 + 5 + 10. The relation is generated by isomorphisms over the original field and pairs of rational fibres in actual smooth proper Fano families over connected separated finite-type bases; equality of labels is a proved classification criterion, not a substituted definition. The library includes all supplied-model invariants, nonempty parameter loci, connected branch comparisons, intrinsic model exhaustion, anticanonical generation, the full low-genus section rings and smooth polarized K3 sections. Both genus-three alternatives, ordinary and special genus-six presentations and varying admissible genus-twelve nets are retained. No supplied model, index, polarization, auxiliary bundle, K3 or general-member premise is imposed on the classification input.",
+      "status": "verified",
+      "origin": "accepted original-field Lean theorem",
       "panels": [
         "A",
         "F"
       ],
       "family": "deformation",
-      "details": "Ultimate goal. This counts deformation families, not individual isomorphism classes. The 105-family classification also requires all higher Picard numbers and is outside this graph.",
-      "leanDeclarations": [],
+      "details": "The classification of smooth projective integral Fano threefolds of numerical Picard number one is proved over every original algebraically closed characteristic-zero field, at arbitrary Lean universe, including the complex case. The quotient by the established geometric finite-chain deformation relation is explicitly equivalent to the seventeen actual numerical index/degree keys, with compatibility for every representative and every integer pair, and an original-field representative for every inverse class. The quotient is finite and has cardinality exactly 17 = 1 + 1 + 5 + 10. The relation is generated by isomorphisms over the original field and pairs of rational fibres in actual smooth proper Fano families over connected separated finite-type bases; equality of labels is a proved classification criterion, not a substituted definition. The library includes all supplied-model invariants, nonempty parameter loci, connected branch comparisons, intrinsic model exhaustion, anticanonical generation, the full low-genus section rings and smooth polarized K3 sections. Both genus-three alternatives, ordinary and special genus-six presentations and varying admissible genus-twelve nets are retained. No supplied model, index, polarization, auxiliary bundle, K3 or general-member premise is imposed on the classification input.",
+      "leanDeclarations": [
+        "FanoThreefolds.PanelF.RankOneClassification.rankOneClassificationStatement_proved",
+        "FanoThreefolds.PanelF.RankOneClassification.rankOneClassification_public_expanded"
+      ],
       "evidence": [
         {
-          "label": "Project source and documentation records retained locally.",
-          "kind": "source"
+          "kind": "verification",
+          "label": "Rank-one classification is accepted at 254515d on 21 December 2026. All 15 recorded checks passed: six staged checks, six ordinary task builds, the canonical public root, the independently expanded public audit and a separate direct Lean replay. Independent review matched seven accepted sources, fourteen saved objects/traces, all receipts and logs, twelve pins and 150 protected worktree files. Both public endpoint inventories use only propext, Classical.choice and Quot.sound. Existing pinned cached upstream proofs and the same Lean implementation are reused; this is not a fresh downloaded-release build or a check by an independently implemented proof kernel."
         },
         {
           "label": "Iskovskikh–Prokhorov, Fano Varieties (1999)",
@@ -413,7 +383,11 @@ window.FANO_GRAPH = {
           "kind": "literature"
         }
       ],
-      "caveats": [],
+      "caveats": [
+        "Classes use the established finite chain of actual geometric family links and original-field isomorphisms; they are not individual isomorphism classes.",
+        "The explicit equivalence reads the actual numerical label on every representative and supplies an original-field representative of each inverse class.",
+        "Higher Picard numbers and the 105-family classification are outside this result. General Mukai-bundle/projection routes remain optional."
+      ],
       "dependencies": [
         "rank-reduction",
         "high-index",
@@ -1775,7 +1749,7 @@ window.FANO_GRAPH = {
         "B"
       ],
       "family": "index2",
-      "details": "Both geometric directions and an explicit smooth nonempty example are verified at 3d19f62, together with the parameterized all-integer Hilbert formula. The intrinsic direction assumes no primitive-generator or Picard-number hypothesis. The family-level classification obligations remain open.",
+      "details": "Both geometric directions and an explicit smooth nonempty example are verified at 3d19f62, together with the parameterized all-integer Hilbert formula. The intrinsic direction assumes no primitive-generator or Picard-number hypothesis. The actual family comparisons and the rank-one seventeen-class theorem are now separately accepted.",
       "leanDeclarations": [
         "FanoThreefolds.intrinsicTwoQuadricsRecognitionStatement_proved",
         "FanoThreefolds.smoothTwoQuadricsStatement_proved",
@@ -3304,7 +3278,7 @@ window.FANO_GRAPH = {
         }
       ],
       "caveats": [
-        "The allowed genus list and its exclusions remain open."
+        "The sharp allowed genus list and the exclusion of genus eleven are proved in the separate genus-bound theorem."
       ],
       "dependencies": [
         "rank-reduction"
@@ -3515,7 +3489,10 @@ window.FANO_GRAPH = {
       "dependencies": [
         "k3-sections"
       ],
-      "alternativeDependencies": []
+      "alternativeDependencies": [],
+      "milestoneKinds": [
+        "optional"
+      ]
     },
     {
       "id": "mukai-route",
@@ -3553,7 +3530,10 @@ window.FANO_GRAPH = {
       "dependencies": [
         "mukai-bundles"
       ],
-      "alternativeDependencies": []
+      "alternativeDependencies": [],
+      "milestoneKinds": [
+        "optional"
+      ]
     },
     {
       "id": "projection-route",
@@ -3591,7 +3571,10 @@ window.FANO_GRAPH = {
       "dependencies": [
         "genus-numerics"
       ],
-      "alternativeDependencies": []
+      "alternativeDependencies": [],
+      "milestoneKinds": [
+        "optional"
+      ]
     },
     {
       "id": "g3-special",
@@ -3709,7 +3692,7 @@ window.FANO_GRAPH = {
       ],
       "caveats": [
         "Original algebraically closed characteristic-zero field and arbitrary Lean universe are retained.",
-        "Connectedness and deformation-family identification remain separate open targets."
+        "Supplied-branch connectedness and the intrinsic geometric seventeen-class classification are now separately accepted."
       ],
       "dependencies": [],
       "alternativeDependencies": []
@@ -3757,7 +3740,7 @@ window.FANO_GRAPH = {
       ],
       "caveats": [
         "Original algebraically closed characteristic-zero field and arbitrary Lean universe are retained.",
-        "Connectedness and deformation-family identification remain separate open targets."
+        "Supplied-branch connectedness and the intrinsic geometric seventeen-class classification are now separately accepted."
       ],
       "dependencies": [
         "anticanonical-map"
@@ -3802,7 +3785,7 @@ window.FANO_GRAPH = {
       ],
       "caveats": [
         "Original algebraically closed characteristic-zero field and arbitrary Lean universe are retained.",
-        "Connectedness and deformation-family identification remain separate open targets.",
+        "Supplied-branch connectedness and the intrinsic geometric seventeen-class classification are now separately accepted.",
         "A universal branch scheme and cyclic covers for specialized equations are supplied; no additional universal double-cover family over the entire coefficient base is claimed."
       ],
       "dependencies": [
@@ -3848,7 +3831,7 @@ window.FANO_GRAPH = {
         }
       ],
       "caveats": [
-        "This supplies invariants for both given model presentations; intrinsic recognition of every genus-three Fano remains open.",
+        "This supplies invariants for both given model presentations. Intrinsic quartic-or-double-quadric recognition and the final rank-one classification are separately accepted.",
         "No deformation-family identification follows from the supplied-model theorem."
       ],
       "dependencies": [],
@@ -3885,7 +3868,7 @@ window.FANO_GRAPH = {
       ],
       "caveats": [
         "Both quartic and double-quadric presentations are included in this one recognition theorem; this is not a claim of two distinct deformation-family labels.",
-        "The sharp genus bound and all individual recognition branches are separately accepted; final seventeen-family classification assembly remains open."
+        "The sharp genus bound, all intrinsic recognition branches and the final seventeen-class theorem are separately accepted."
       ],
       "dependencies": [
         "anticanonical-map",
@@ -4019,7 +4002,7 @@ window.FANO_GRAPH = {
       ],
       "caveats": [
         "The containing quadric is allowed to be singular. The regular sequence defines the full ideal, and its intersection is smooth because it is the original smooth threefold.",
-        "Higher-genus recognition and the full deformation classification remain open."
+        "The genus bound, higher-genus recognition and final rank-one deformation classification are separately accepted."
       ],
       "dependencies": [
         "anticanonical-map",
@@ -4095,7 +4078,7 @@ window.FANO_GRAPH = {
         "E"
       ],
       "family": "index1",
-      "details": "Every supplied smooth regular intersection of three quadrics in polynomial P6 is an integral projective threefold. Its actual canonical line is O(-1), so the anticanonical sheaf is the ample restricted hyperplane H. It has H³=A³=8, h⁰(H)=7 and all sections are restrictions of ambient linear forms. The integral Picard group is freely generated by H; numerical Picard number and exact integral index are one, and the conventional genus is five. Only the final intersection is assumed smooth. Universal recognition of an arbitrary intrinsic genus-five Fano remains a separate open card.",
+      "details": "Every supplied smooth regular intersection of three quadrics in polynomial P6 is an integral projective threefold. Its actual canonical line is O(-1), so the anticanonical sheaf is the ample restricted hyperplane H. It has H³=A³=8, h⁰(H)=7 and all sections are restrictions of ambient linear forms. The integral Picard group is freely generated by H; numerical Picard number and exact integral index are one, and the conventional genus is five. Only the final intersection is assumed smooth. Universal recognition of every intrinsic genus-five Fano and the final rank-one classification are separately accepted.",
       "leanDeclarations": [
         "FanoThreefolds.PanelE.GenusFive.modelStatement_proved",
         "FanoThreefolds.PanelE.GenusFive.ModelStatement",
@@ -4160,7 +4143,7 @@ window.FANO_GRAPH = {
       ],
       "caveats": [
         "Individual quadrics and intermediate intersections are allowed to be singular. The resulting regular intersection is smooth because it is identified with the original smooth threefold.",
-        "Genus bounds, higher-genus recognition and the full deformation classification remain open."
+        "The genus bound, higher-genus recognition and final rank-one deformation classification are separately accepted."
       ],
       "dependencies": [
         "anticanonical-map",
@@ -4247,7 +4230,7 @@ window.FANO_GRAPH = {
         }
       ],
       "caveats": [
-        "Supplied invariants, ordinary/special coefficient loci, supplied-family comparison and intrinsic genus-six recognition are separately verified. Final deformation-family classification assembly remains open.",
+        "Supplied invariants, ordinary/special coefficient loci, supplied-family comparison and intrinsic genus-six recognition are separately verified. The final rank-one classification is now separately accepted.",
         "Recorded checks reused pinned cached dependencies. No fresh downloaded-release rebuild, Linux comparator or independently implemented proof-kernel check is claimed."
       ],
       "dependencies": [
@@ -4337,7 +4320,7 @@ window.FANO_GRAPH = {
         }
       ],
       "caveats": [
-        "This proves the coefficient opens and supplied invariant package in both presentations. Intrinsic genus-six recognition and supplied-family comparison are separately accepted; final classification assembly remains open.",
+        "This proves the coefficient opens and supplied invariant package in both presentations. Intrinsic genus-six recognition and supplied-family comparison are separately accepted; The final rank-one classification is now separately accepted.",
         "Saved checks reuse pinned cached upstream dependencies; no new downloaded-release rebuild or independently implemented proof-kernel audit is claimed."
       ],
       "dependencies": [
@@ -4374,7 +4357,7 @@ window.FANO_GRAPH = {
         }
       ],
       "caveats": [
-        "This is the supplied smooth-model theorem. Nonempty parameter existence is verified separately at g7-existence. Intrinsic recognition and connected deformation-family classification remain open. Historical checks reuse pinned cached dependencies; no fresh downloaded-source rebuild is claimed."
+        "This is the supplied smooth-model theorem. Nonempty parameter existence is verified separately at g7-existence. Intrinsic recognition and the actual geometric seventeen-class theorem are now separately accepted. Historical checks reuse pinned cached dependencies; no fresh downloaded-source rebuild is claimed."
       ],
       "dependencies": [],
       "alternativeDependencies": []
@@ -4457,7 +4440,7 @@ window.FANO_GRAPH = {
         }
       ],
       "caveats": [
-        "This proves parameter existence and the invariant-bearing geometric fibres. Intrinsic recognition and connected deformation-family classification remain separate open obligations. Historical checks reuse cached pinned dependencies; no fresh downloaded-release build is claimed."
+        "This proves parameter existence and the invariant-bearing geometric fibres. Intrinsic recognition and the actual geometric seventeen-class theorem are now separately accepted. Historical checks reuse cached pinned dependencies; no fresh downloaded-release build is claimed."
       ],
       "dependencies": [
         "g7-construction"
@@ -4611,7 +4594,7 @@ window.FANO_GRAPH = {
         }
       ],
       "caveats": [
-        "This is the supplied smooth-model theorem. The nonempty smooth coefficient open and original-field witness are verified separately at g9-existence. Intrinsic recognition and the remaining connected deformation-family classification remain open."
+        "This is the supplied smooth-model theorem. The nonempty smooth coefficient open and original-field witness are verified separately at g9-existence. Intrinsic recognition and the actual geometric seventeen-class theorem are now separately accepted."
       ],
       "dependencies": [],
       "alternativeDependencies": []
@@ -4730,7 +4713,7 @@ window.FANO_GRAPH = {
         }
       ],
       "caveats": [
-        "The full supplied-model invariant theorem and the nonempty smooth coefficient-open existence theorem are verified in separate boxes. Intrinsic recognition and connected deformation-family classification remain open.",
+        "The full supplied-model invariant theorem and the nonempty smooth coefficient-open existence theorem are verified in separate boxes. Intrinsic recognition and the actual geometric seventeen-class theorem are now separately accepted.",
         "Every final check must have guard exit zero; the earlier interrupted inner Lake success is excluded from acceptance. Historical cached checks do not constitute an artifact-cleared or downloaded-release rebuild."
       ],
       "dependencies": [
@@ -4780,7 +4763,7 @@ window.FANO_GRAPH = {
       ],
       "caveats": [
         "Applies to every input satisfying the stated intrinsic hypotheses, over the original field at arbitrary universe.",
-        "All individual recognition branches and exhaustive model coverage are accepted. Intrinsic deformation-family certificates are accepted; the final public quotient/cardinality theorem remains separate.",
+        "The explicit quotient equivalence and exact seventeen-class theorem are now accepted; the original field and actual geometric relation are retained.",
         "The native adjoint model uses thirty-five literal restricted Pluecker forms; their linear independence is not assumed.",
         "The textbook includes detailed genus-six, genus-eight, genus-nine and genus-twelve recognition proofs. A dedicated genus-ten textbook exposition remains to be added; its accepted Lean proof is in the source release."
       ],
@@ -4926,7 +4909,7 @@ window.FANO_GRAPH = {
       "caveats": [
         "The scheme identification, geometric admissibility and complete-section comparisons are all conclusions over the original field.",
         "The ordered ambient coordinates give P209; after alternation they recover the usual exterior-power P34. The 196-dimensional kernel includes the 21 independent contractions.",
-        "Genus-six recognition and exhaustive rank-one model coverage are accepted. Intrinsic family certificates are accepted; the final public quotient/cardinality theorem remains open.",
+        "The explicit quotient equivalence and exact seventeen-class theorem are now accepted; the original field and actual geometric relation are retained.",
         "The updated textbook explains the reconstruction, smoothness propagation and connectedness argument. Saved Lean evidence was reviewed; no fresh clean build or independent proof kernel is claimed."
       ],
       "dependencies": [],
@@ -5009,7 +4992,7 @@ window.FANO_GRAPH = {
       ],
       "caveats": [
         "The relation is defined on ambient schemes over k and used on Fano members. Its family condition quantifies over k-rational fibres of the original-field base.",
-        "Numerical deformation invariance is now separately verified. Connectedness of the whole quartic locus, one deformation class per label and the final seventeen-family count remain open."
+        "Numerical deformation invariance is now separately verified. Supplied-branch connectedness, intrinsic family certificates and the final geometric quotient with cardinality seventeen are now separately accepted."
       ],
       "dependencies": [
         "g3-special"
@@ -5182,7 +5165,7 @@ window.FANO_GRAPH = {
         }
       ],
       "caveats": [
-        "This proves connectedness of all supplied model branches. Intrinsic genus bounds, all recognition branches and exhaustive rank-one model coverage are separately accepted. The intrinsic certificate connecting all inputs with the actual deformation relation is accepted; the final public quotient/cardinality theorem remains open.",
+        "The explicit quotient equivalence and exact seventeen-class theorem are now accepted; the original field and actual geometric relation are retained.",
         "The normal build and separate direct audit use the same Lean implementation and cached pinned upstream objects. No independently implemented proof kernel or Linux comparator is claimed."
       ],
       "dependencies": [
