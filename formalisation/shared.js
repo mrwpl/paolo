@@ -11,7 +11,7 @@
   const url = (path) => new URL(path,root).href;
   const date = (s) => new Intl.DateTimeFormat("en-GB",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"}).format(new Date(s.slice(0,10)+"T12:00:00Z"));
   let project, metadata, observer, scheduled = false;
-  const graph = window.DEL_PEZZO_GRAPH || window.FANO_GRAPH || window.NEGATIVITY_GRAPH;
+  const graph = window.DEL_PEZZO_GRAPH || window.FANO_GRAPH || window.NEGATIVITY_GRAPH || window.DIRECTED_JETS_GRAPH;
   const nodes = new Map((graph?.nodes || []).map((node) => [node.id,node]));
   const kindLabels = {definitions:"Checked definition",conditional:"Conditional result",optional:"Optional extension"};
 
