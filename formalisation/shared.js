@@ -73,6 +73,9 @@
       section.querySelectorAll("code").forEach((code)=>{
         if(code.dataset.sourceChecked)return;
         code.dataset.sourceChecked="true";
+        // Some atlases already render an immutable source anchor. Do not nest
+        // another link inside it when shared metadata enhances the detail.
+        if(code.closest("a[href]"))return;
         const name=code.textContent.trim(),entry=lookup(name);
         if(entry) {
           const a=anchor(entry.url,"","formalisation-declaration-link");
