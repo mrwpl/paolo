@@ -1,0 +1,67 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RationalCurves/ConstantMapDegree.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/RationalCurves/ConstantMapDegree.lean">Raw source</a></p><h1>RationalCurves/ConstantMapDegree.lean</h1><p class="checkpoint">Accepted checkpoint 4d861253d4504a08943dce923e70b298542e4c9f</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> RationalCurves.PositiveDegreeAmple</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span><span class="keyword">import</span> RationalCurves.CoordinatePullback</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span></span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span>/-! A nonzero pulled-back degree detects the generic point of the base.</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span>The coheight argument adapts AlgebraicGeometry/Chow/IntersectionNumber/</span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span>DegreeZeroIffConstant.lean from MiyaokaMori,</span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span>19bb10861c147ef393d002cdb03489130b653880 (frenzymath, Apache-2.0). -/</span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span></span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span><span class="keyword">open</span> CategoryTheory AlgebraicGeometry AlgebraicGeometry.Scheme.Modules</span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span><span class="keyword">open</span> AlgebraicGeometry.Intersection</span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span><span class="keyword">open</span> scoped CategoryTheory.MonoidalCategory AlgebraicGeometry</span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span>universe u</span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span><span class="keyword">namespace</span> RationalCurves.CurveDegree</span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span><span class="keyword">noncomputable</span> section</span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span>set_option backward.isDefEq.respectTransparency false</span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span>set_option maxHeartbeats 1350000</span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span>set_option maxRecDepth 3600</span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span></span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span><span class="keyword">open</span> TopologicalSpace</span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span></span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span><span class="keyword">theorem</span> closed_off_generic {C : Scheme.{u}} [IsIntegral C] (hc : topologicalKrullDim C = 1)</span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span>    {x : C} (hx : x ≠ genericPoint C) : IsClosed ({x} : Set C) := <span class="keyword">by</span></span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span>  <span class="keyword">apply</span> isClosed_singleton_of_coheight_eq_one hc.le x</span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span>  <span class="keyword">let</span> _ : PartialOrder C := specializationOrder C</span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span>  <span class="keyword">have</span> hdim : Order.krullDim C = 1 := <span class="keyword">by</span></span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span>    <span class="keyword">rw</span> [← Order.krullDim_eq_of_orderIso (irreducibleSetEquivPoints (α := C))]</span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span>    <span class="keyword">exact</span> hc</span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span>  <span class="keyword">have</span> hlt : x &lt; genericPoint C := lt_of_le_of_ne</span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span>    (Scheme.le_iff_specializes.mpr (genericPoint_specializes x)) hx</span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span>  <span class="keyword">exact</span> le_antisymm (WithBot.coe_le_coe.mp ((Order.coheight_le_krullDim x).trans hdim.le))</span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span>    (le_trans le_add_self (Order.coheight_add_one_le hlt))</span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span></span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span><span class="keyword">variable</span> {K : Type u} [Field K] (R : AlgebraicGeometry.Proj.SchemeOver K)</span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span>    [IsIntegral R.scheme] [IsNoetherian R.scheme] [IsProper R.toBase]</span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span>    (hd : topologicalKrullDim R.scheme ≤ 1) {C : Scheme.{u}}</span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>    (g : R.scheme ⟶ C) (L : C.Modules) [L.IsLineBundle]</span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span></span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span><span class="keyword">theorem</span> constant_zero (c : C) (hc : ∀ x, g x = c) : along R hd g L = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span>  obtain ⟨U,hu,s,hs⟩ := exists_frame L c</span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>  <span class="keyword">have</span> ht : ⊤ ≤ g ⁻¹ᵁ U := <span class="keyword">by</span></span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>    <span class="keyword">intro</span> x _</span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span>    change g x ∈ U</span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span>    rwa [hc]</span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span>  <span class="keyword">have</span> hv := Cone.frame_on L ht hs</span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span>  <span class="keyword">exact</span> (congr R hd _ _ hv.topTrivialization.symm).trans (unit_zero R hd)</span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span></span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span><span class="keyword">theorem</span> generic_of_degree [IsIntegral C] (hc : topologicalKrullDim C = 1)</span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span>    (h : along R hd g L ≠ 0) : g (genericPoint R.scheme) = genericPoint C := <span class="keyword">by</span></span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span>  by_contra ne</span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span>  <span class="keyword">have</span> ht := closed_off_generic hc ne</span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span>  <span class="keyword">apply</span> h</span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span>  <span class="keyword">apply</span> constant_zero R hd g L (g (genericPoint R.scheme))</span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span>  <span class="keyword">intro</span> x</span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span>  <span class="keyword">have</span> hy : g x ∈ closure ({g (genericPoint R.scheme)} : Set C) :=</span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span>    specializes_iff_mem_closure.mp ((genericPoint_specializes x).map g.continuous)</span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span>  <span class="keyword">rw</span> [ht.closure_eq] at hy</span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span>  <span class="keyword">exact</span> hy</span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span></span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span><span class="keyword">theorem</span> dominant_of_degree [IsIntegral C] (hc : topologicalKrullDim C = 1)</span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span>    (h : along R hd g L ≠ 0) : IsDominant g := <span class="keyword">by</span></span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span>  <span class="keyword">rw</span> [isDominant_iff,denseRange_iff_closure_range]</span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span>  <span class="keyword">exact</span> Set.eq_univ_of_univ_subset ((genericPoint_closure C).symm.le.trans</span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span>    (closure_mono (Set.singleton_subset_iff.mpr</span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span>      ⟨_,generic_of_degree R hd g L hc h⟩)))</span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span></span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span><span class="keyword">end</span> RationalCurves.CurveDegree</span></span></code></pre></main></body></html>

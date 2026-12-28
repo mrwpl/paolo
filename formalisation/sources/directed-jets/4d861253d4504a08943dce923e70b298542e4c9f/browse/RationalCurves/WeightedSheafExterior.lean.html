@@ -1,0 +1,85 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RationalCurves/WeightedSheafExterior.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/RationalCurves/WeightedSheafExterior.lean">Raw source</a></p><h1>RationalCurves/WeightedSheafExterior.lean</h1><p class="checkpoint">Accepted checkpoint 4d861253d4504a08943dce923e70b298542e4c9f</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> RationalCurves.WeightedTensorSheaf</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span><span class="keyword">import</span> RationalCurves.ExteriorSheafFrames</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span></span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span>/-! Rank and determinant transition for the sheaf of weighted tensors. -/</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span></span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span><span class="keyword">open</span> CategoryTheory AlgebraicGeometry Module Opposite</span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span><span class="keyword">open</span> AlgebraicGeometry.Scheme.Modules</span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span><span class="keyword">open</span> scoped Classical</span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span>universe u</span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span><span class="keyword">namespace</span> RationalCurves.Weights</span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span><span class="keyword">noncomputable</span> section</span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span>set_option maxRecDepth 3000</span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span>set_option maxHeartbeats 650000</span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span>set_option backward.isDefEq.respectTransparency false</span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span></span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span><span class="keyword">theorem</span> det_transported {R M T P : Type*} [CommRing R]</span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span>    [AddCommGroup M] [Module R M] [AddCommGroup T] [Module R T] [AddCommGroup P] [Module R P]</span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span>    {n : ℕ} (d : Basis (Fin n) R P) (e : T ≃ₗ[R] M) (p q : T ≃ₗ[R] P) :</span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span>    ((d.map (q.symm.trans e)).toMatrix (d.map (p.symm.trans e))).det =</span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span>      LinearMap.det (p.symm.trans q).toLinearMap := <span class="keyword">by</span></span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span>  <span class="keyword">rw</span> [← LinearMap.det_toMatrix d]</span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span>  congr 1</span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span>  ext i j</span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span>  <span class="keyword">rw</span> [Basis.toMatrix_apply, LinearMap.toMatrix_apply]</span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span>  change d.repr (q (e.symm (e (p.symm (d j))))) i = d.repr (q (p.symm (d j))) i</span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span>  <span class="keyword">rw</span> [LinearEquiv.symm_apply_apply]</span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span></span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span><span class="keyword">variable</span> {X : Scheme.{u}} {M : X.Modules} {U V A B : X.Opens} {k r : ℕ} [NeZero k]</span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span>  (W : Weights k) (m : ℕ)</span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span></span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span><span class="keyword">def</span> tensorSection (a : RankOn M A r) :</span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span>    W.localSum M m A ≃ₗ[Γ(X,A)] Γ(W.weightedSheaf M r m,A) :=</span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span>  (W.evaluate m a).symm.trans</span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span>    ((W.polynomialCoordinates m (Classical.choice a)).unitEquiv (le_refl A))</span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span></span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span><span class="keyword">theorem</span> tensorSection_res (a : RankOn M A r) (h : B ≤ A) (v : W.localSum M m A) :</span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span>    (W.weightedSheaf M r m).res h (W.tensorSection m a v) =</span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span>      W.tensorSection m (a.mono h) (W.sumRes m a h v) := <span class="keyword">by</span></span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span>  refine (sheafUnit_res (W.tensorPresheaf M r m) h ((W.evaluate m a).symm v)).trans ?_</span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>  refine congrArg (sheafUnit (W.tensorPresheaf M r m) B) ?_</span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>  change W.extensionRes M r m h (fun _ =&gt; v) = fun _ =&gt; W.sumRes m a h v</span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span>  funext ⟨b⟩</span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span>  <span class="keyword">exact</span> W.extension_apply M r m h (fun _ =&gt; v) a b</span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span></span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span><span class="keyword">def</span> weightedFrame [NeZero r] (b : BundleFrame M U (Fin r)) :</span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span>    BundleFrame (W.weightedSheaf M r m) U (Fin (W.count r m)) <span class="keyword">where</span></span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span>  basis A a := (W.monomialFrame m Γ(X,A) r).map</span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span>    ((W.tensorEquiv m (b.basis A a)).symm.trans (W.tensorSection m ⟨b.restrict a⟩))</span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span>  compat a h i := <span class="keyword">by</span></span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span>    rename_i A B</span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span>    <span class="keyword">let</span> e : RankOn M A r := ⟨b.restrict a⟩</span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span>    <span class="keyword">let</span> d := W.monomialFrame m Γ(X,A) r i</span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span>    <span class="keyword">let</span> v := (W.tensorEquiv m (b.basis A a)).symm d</span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span>    refine (W.tensorSection_res m e h v).trans ?_</span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span>    refine congrArg (W.tensorSection m (e.mono h)) ?_</span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span>    <span class="keyword">apply</span> (W.tensorEquiv m (b.basis B (h.trans a))).injective</span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span>    refine Eq.trans (show W.tensorEquiv m (b.basis B (h.trans a)) (W.sumRes m e h v) =</span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span>        W.restrictPolynomial (restriction (X := X) h) m r (W.tensorEquiv m (b.basis A a) v) from</span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span>      Subtype.ext (W.sumRes_map m e h b a v)) ?_</span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span>    refine Eq.trans (congrArg (W.restrictPolynomial (restriction (X := X) h) m r)</span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span>      ((W.tensorEquiv m (b.basis A a)).apply_symm_apply d)) ?_</span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span>    <span class="keyword">exact</span> (W.restrictMonomialFrame (restriction (X := X) h) m i).trans</span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span>      ((W.tensorEquiv m (b.basis B (h.trans a))).apply_symm_apply _).symm</span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span></span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span><span class="keyword">theorem</span> weightedRank [NeZero r] (hr : BundleRank M r) :</span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span>    BundleRank (W.weightedSheaf M r m) (W.count r m) := <span class="keyword">by</span></span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span>  <span class="keyword">intro</span> x</span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span>  obtain ⟨U,hx,⟨b⟩⟩ := hr x</span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span>  <span class="keyword">exact</span> ⟨U,hx,⟨W.weightedFrame m b⟩⟩</span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span></span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span><span class="keyword">theorem</span> weighted_det_change [NeZero r]</span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span>    (b : BundleFrame M U (Fin r)) (c : BundleFrame M V (Fin r))</span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span>    (a : A ≤ U) (d : A ≤ V)</span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span>    (s : Γ(moduleExteriorPower X (W.weightedSheaf M r m) (W.count r m),A)) :</span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span>    (W.weightedFrame m c).detChart.coord A d s =</span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span>      ((b.basis A a).toMatrix (c.basis A d)).det ^ W.exponent r m *</span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span>        (W.weightedFrame m b).detChart.coord A a s := <span class="keyword">by</span></span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span>  refine ((W.weightedFrame m b).det_change (W.weightedFrame m c) a d s).trans ?_</span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span>  refine congrArg (fun z =&gt; z * (W.weightedFrame m b).detChart.coord A a s) ?_</span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span>  <span class="keyword">exact</span> (det_transported (W.monomialFrame m Γ(X,A) r) (W.tensorSection m ⟨b.restrict a⟩)</span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span>    (W.tensorEquiv m (b.basis A a)) (W.tensorEquiv m (c.basis A d))).trans</span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span>      (W.tensor_det (b.basis A a) (c.basis A d) m)</span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span></span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span><span class="keyword">end</span> RationalCurves.Weights</span></span></code></pre></main></body></html>

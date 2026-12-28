@@ -1,0 +1,125 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RationalCurves/WeightedMonomialBounds.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/RationalCurves/WeightedMonomialBounds.lean">Raw source</a></p><h1>RationalCurves/WeightedMonomialBounds.lean</h1><p class="checkpoint">Accepted checkpoint 4d861253d4504a08943dce923e70b298542e4c9f</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> RationalCurves.WeightedMonomialSwaps</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span><span class="keyword">import</span> Mathlib.Algebra.BigOperators.Field</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span><span class="keyword">import</span> Mathlib.Tactic.FieldSimp</span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span><span class="keyword">import</span> Mathlib.Tactic.Linarith</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span><span class="keyword">import</span> Mathlib.Tactic.Positivity</span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span><span class="keyword">import</span> Mathlib.Tactic.Ring</span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span></span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span>/-!</span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span># The bounded remainders in the weighted-monomial <span class="keyword">lemma</span></span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span></span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span>Version 13, lines 129–138. We keep the remainder sum in the averaged</span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span>weight identity and then bound it independently of the weight m.</span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span>-/</span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span></span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span><span class="keyword">namespace</span> RationalCurves.Weights</span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span><span class="keyword">noncomputable</span> section</span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span></span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span><span class="keyword">variable</span> {k r m : ℕ} [NeZero k] (W : Weights k)</span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span></span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span><span class="keyword">def</span> meanExp (m : ℕ) (x : Index k r) : ℝ :=</span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span>  W.average fun M : W.Mon r m =&gt; M.exp x</span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span></span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span><span class="keyword">def</span> meanRem (m : ℕ) (x : Index k r) : ℝ :=</span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span>  W.average fun M : W.Mon r m =&gt; W.remainder M x</span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span></span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span><span class="keyword">variable</span> [NeZero r]</span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span></span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span><span class="keyword">def</span> alpha (r m : ℕ) [NeZero r] : ℝ :=</span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span>  W.average fun M : W.Mon r m =&gt; W.quotient M (0, 0)</span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span></span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span><span class="keyword">theorem</span> real_count_pos (r m : ℕ) [NeZero r] : (0 : ℝ) &lt; W.count r m :=</span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span>  <span class="keyword">by</span> exact_mod_cast W.count_pos r m</span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span></span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span><span class="keyword">theorem</span> average_const (r m : ℕ) [NeZero r] (a : ℝ) :</span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span>    W.average (fun _ : W.Mon r m =&gt; a) = a := <span class="keyword">by</span></span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>  <span class="keyword">have</span> hn := W.real_count_pos r m</span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span>  unfold average</span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span>  <span class="keyword">rw</span> [div_eq_iff hn.ne&#x27;]</span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span>  <span class="keyword">simp</span> [count, mul_comm]</span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span></span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span><span class="keyword">theorem</span> average_le {f : W.Mon r m → ℝ} {a : ℝ} (h : ∀ M, f M ≤ a) :</span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span>    W.average f ≤ a := <span class="keyword">by</span></span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span>  refine le_trans ?_ (W.average_const r m a).le</span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span>  <span class="keyword">exact</span> div_le_div_of_nonneg_right (Finset.sum_le_sum fun M _ =&gt; h M)</span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span>    (W.real_count_pos r m).le</span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span></span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span><span class="keyword">theorem</span> meanRem_bounds (m : ℕ) (x : Index k r) :</span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span>    0 ≤ W.meanRem m x ∧ W.meanRem m x ≤ W.step x.1 := <span class="keyword">by</span></span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span>  constructor</span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span>  · unfold meanRem average</span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span>    positivity</span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span>  · <span class="keyword">exact</span> W.average_le fun M =&gt; <span class="keyword">by</span> exact_mod_cast (W.rem_lt M x).le</span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span></span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span><span class="keyword">theorem</span> weighted_meanExp (m : ℕ) (x : Index k r) :</span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span>    (W.w x.1 : ℝ) * W.meanExp m x =</span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span>      W.period * W.alpha r m + W.w x.1 * W.meanRem m x := <span class="keyword">by</span></span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span>  unfold meanExp alpha meanRem</span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span>  <span class="keyword">rw</span> [← W.quotient_average m x (0, 0)]</span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span>  unfold average</span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span>  <span class="keyword">simp</span> only [← mul_div_assoc, ← add_div, Finset.mul_sum, ← Finset.sum_add_distrib]</span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span>  congr 1</span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span>  refine Finset.sum_congr rfl fun M _ =&gt; ?_</span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span>  exact_mod_cast (show W.w x.1 * M.exp x =</span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span>      W.period * W.quotient M x + W.w x.1 * W.remainder M x <span class="keyword">by</span></span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span>    <span class="keyword">rw</span> [← W.weight_step x.1, mul_assoc, ← mul_add, W.split_exp])</span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span></span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span><span class="keyword">theorem</span> mean_weight (r m : ℕ) [NeZero r] :</span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span>    (m : ℝ) = ∑ x : Index k r, (W.w x.1 : ℝ) * W.meanExp m x := <span class="keyword">by</span></span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span>  refine (W.average_const r m (m : ℝ)).symm.trans ?_</span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span>  unfold meanExp average</span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span>  <span class="keyword">simp</span> only [← mul_div_assoc, Finset.mul_sum, ← Finset.sum_div]</span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span>  <span class="keyword">rw</span> [Finset.sum_comm (s := Finset.univ) (t := Finset.univ)]</span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span>  congr 1</span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span>  refine Finset.sum_congr rfl fun M _ =&gt; ?_</span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span>  exact_mod_cast M.total.symm</span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span></span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span>/<span class="comment">-- The exact equality behind the first O(1) on line 131. -/</span></span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span><span class="keyword">theorem</span> average_identity (r m : ℕ) [NeZero r] :</span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span>    (m : ℝ) = (r * (k : ℝ)) * (W.period * W.alpha r m) +</span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span>      ∑ x : Index k r, (W.w x.1 : ℝ) * W.meanRem m x := <span class="keyword">by</span></span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span>  refine (W.mean_weight r m).trans ?_</span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span>  <span class="keyword">simp</span> only [W.weighted_meanExp, Finset.sum_add_distrib, Finset.sum_const,</span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span>    Finset.card_univ, Index, Fintype.card_prod, Fintype.card_fin, nsmul_eq_mul, Nat.cast_mul]</span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span>  ring</span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span></span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span><span class="keyword">theorem</span> rem_contribution (m : ℕ) (x : Index k r) :</span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span>    0 ≤ (W.w x.1 : ℝ) * W.meanRem m x ∧</span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span>    (W.w x.1 : ℝ) * W.meanRem m x ≤ W.period := <span class="keyword">by</span></span></span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a><span>  obtain ⟨h, h&#x27;⟩ := W.meanRem_bounds m x</span></span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a><span>  refine ⟨mul_nonneg (<span class="keyword">by</span> positivity) h, ?_⟩</span></span>
+<span class="line" id="L91"><a class="ln" href="#L91">91</a><span>  <span class="keyword">exact</span> (mul_le_mul_of_nonneg_left h&#x27; (Nat.cast_nonneg (W.w x.1))).trans_eq</span></span>
+<span class="line" id="L92"><a class="ln" href="#L92">92</a><span>    (<span class="keyword">by</span> exact_mod_cast W.weight_step x.1)</span></span>
+<span class="line" id="L93"><a class="ln" href="#L93">93</a><span></span></span>
+<span class="line" id="L94"><a class="ln" href="#L94">94</a><span><span class="keyword">theorem</span> remainder_sum_bounds (r m : ℕ) [NeZero r] :</span></span>
+<span class="line" id="L95"><a class="ln" href="#L95">95</a><span>    0 ≤ ∑ x : Index k r, (W.w x.1 : ℝ) * W.meanRem m x ∧</span></span>
+<span class="line" id="L96"><a class="ln" href="#L96">96</a><span>    ∑ x : Index k r, (W.w x.1 : ℝ) * W.meanRem m x ≤ r * (k : ℝ) * W.period := <span class="keyword">by</span></span></span>
+<span class="line" id="L97"><a class="ln" href="#L97">97</a><span>  refine ⟨Finset.sum_nonneg fun x _ =&gt; (W.rem_contribution m x).1, ?_⟩</span></span>
+<span class="line" id="L98"><a class="ln" href="#L98">98</a><span>  calc</span></span>
+<span class="line" id="L99"><a class="ln" href="#L99">99</a><span>    _ ≤ ∑ _ : Index k r, (W.period : ℝ) :=</span></span>
+<span class="line" id="L100"><a class="ln" href="#L100">100</a><span>      Finset.sum_le_sum fun x _ =&gt; (W.rem_contribution m x).2</span></span>
+<span class="line" id="L101"><a class="ln" href="#L101">101</a><span>    _ = _ := <span class="keyword">by</span> <span class="keyword">simp</span> [Index, mul_comm]</span></span>
+<span class="line" id="L102"><a class="ln" href="#L102">102</a><span></span></span>
+<span class="line" id="L103"><a class="ln" href="#L103">103</a><span>/<span class="comment">-- Every weighted coordinate differs from the common main term m/(rk)</span></span></span>
+<span class="line" id="L104"><a class="ln" href="#L104">104</a><span><span class="keyword">by</span> at most L, because both its own error and the mean error lie in [0,L]. -/</span></span>
+<span class="line" id="L105"><a class="ln" href="#L105">105</a><span><span class="keyword">theorem</span> meanExp_bound (m : ℕ) (x : Index k r) :</span></span>
+<span class="line" id="L106"><a class="ln" href="#L106">106</a><span>    |W.meanExp m x - (m : ℝ) / (r * (k : ℝ) * W.w x.1)| ≤</span></span>
+<span class="line" id="L107"><a class="ln" href="#L107">107</a><span>      (W.period : ℝ) / W.w x.1 := <span class="keyword">by</span></span></span>
+<span class="line" id="L108"><a class="ln" href="#L108">108</a><span>  <span class="keyword">have</span> h := W.average_identity r m</span></span>
+<span class="line" id="L109"><a class="ln" href="#L109">109</a><span>  <span class="keyword">have</span> hw : 0 &lt; (W.w x.1 : ℝ) := <span class="keyword">by</span> exact_mod_cast W.pos _</span></span>
+<span class="line" id="L110"><a class="ln" href="#L110">110</a><span>  <span class="keyword">have</span> hrk : 0 &lt; r * (k : ℝ) := <span class="keyword">by</span> exact_mod_cast Nat.mul_pos (NeZero.pos r) (NeZero.pos k)</span></span>
+<span class="line" id="L111"><a class="ln" href="#L111">111</a><span>  obtain ⟨h₀,h₁⟩ := W.remainder_sum_bounds r m</span></span>
+<span class="line" id="L112"><a class="ln" href="#L112">112</a><span>  <span class="keyword">have</span> hlo : W.period * W.alpha r m ≤ (m : ℝ) / (r * (k : ℝ)) := <span class="keyword">by</span></span></span>
+<span class="line" id="L113"><a class="ln" href="#L113">113</a><span>    <span class="keyword">apply</span> (le_div_iff₀ hrk).mpr</span></span>
+<span class="line" id="L114"><a class="ln" href="#L114">114</a><span>    linarith only [h, h₀]</span></span>
+<span class="line" id="L115"><a class="ln" href="#L115">115</a><span>  <span class="keyword">have</span> hhi : (m : ℝ) / (r * (k : ℝ)) ≤ W.period * W.alpha r m + W.period := <span class="keyword">by</span></span></span>
+<span class="line" id="L116"><a class="ln" href="#L116">116</a><span>    <span class="keyword">apply</span> (div_le_iff₀ hrk).mpr</span></span>
+<span class="line" id="L117"><a class="ln" href="#L117">117</a><span>    linarith only [h, h₁]</span></span>
+<span class="line" id="L118"><a class="ln" href="#L118">118</a><span>  obtain ⟨hx,hy⟩ := W.rem_contribution m x</span></span>
+<span class="line" id="L119"><a class="ln" href="#L119">119</a><span>  <span class="keyword">rw</span> [div_mul_eq_div_div, le_div_iff₀ hw, ← abs_of_pos hw, ← abs_mul]</span></span>
+<span class="line" id="L120"><a class="ln" href="#L120">120</a><span>  <span class="keyword">rw</span> [abs_of_pos hw, sub_mul, div_mul_cancel₀ _ hw.ne&#x27;]</span></span>
+<span class="line" id="L121"><a class="ln" href="#L121">121</a><span>  <span class="keyword">exact</span> abs_le.mpr ⟨<span class="keyword">by</span> linarith only [W.weighted_meanExp m x, hx, hhi],</span></span>
+<span class="line" id="L122"><a class="ln" href="#L122">122</a><span>    <span class="keyword">by</span> linarith only [W.weighted_meanExp m x, hy, hlo]⟩</span></span>
+<span class="line" id="L123"><a class="ln" href="#L123">123</a><span></span></span>
+<span class="line" id="L124"><a class="ln" href="#L124">124</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L125"><a class="ln" href="#L125">125</a><span><span class="keyword">end</span> RationalCurves.Weights</span></span></code></pre></main></body></html>

@@ -1,0 +1,39 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RationalCurves/LiftRetraction.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/RationalCurves/LiftRetraction.lean">Raw source</a></p><h1>RationalCurves/LiftRetraction.lean</h1><p class="checkpoint">Accepted checkpoint 4d861253d4504a08943dce923e70b298542e4c9f</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> Mathlib.Algebra.Module.Projective</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span><span class="keyword">import</span> Mathlib.LinearAlgebra.Isomorphisms</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span></span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span>/-! The inverse image of a direct summand under a split epimorphism.</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span>The retraction keeps the vertical direction, correcting only the part</span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span>of the projected vector transverse to the given summand. -/</span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span></span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span>universe u</span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span><span class="keyword">namespace</span> RationalCurves.Tangent</span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span><span class="keyword">noncomputable</span> section</span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span><span class="keyword">variable</span> {R A B V E : Type u} [CommRing R] [AddCommGroup A] [Module R A]</span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span>  [AddCommGroup B] [Module R B] [AddCommGroup V] [Module R V]</span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span>  [AddCommGroup E] [Module R E]</span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span></span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span><span class="keyword">theorem</span> retract_lift (p : A →ₗ[R] B) (i : V →ₗ[R] B) (j : E →ₗ[R] A)</span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span>    (ρ : B →ₗ[R] V) (hρ : ∀ v, ρ (i v) = v) (hj : Function.Injective j)</span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span>    (e : ∀ x, (∃ y, j y = x) ↔ ∃ v, i v = p x)</span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span>    (s : B →ₗ[R] A) (hs : p ∘ₗ s = LinearMap.id) :</span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span>    ∃ r : A →ₗ[R] E, ∀ v, r (j v) = v := <span class="keyword">by</span></span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span>  <span class="keyword">let</span> t := (LinearMap.id : A →ₗ[R] A) - s.comp (p - i.comp (ρ.comp p))</span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span>  <span class="keyword">have</span> mem (x : A) : t x ∈ LinearMap.range j := <span class="keyword">by</span></span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span>    <span class="keyword">apply</span> (e (t x)).mpr</span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span>    refine ⟨ρ (p x),?_⟩</span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span>    <span class="keyword">have</span> h (b : B) : p (s b) = b := DFunLike.congr_fun hs b</span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span>    change i _ = p (x - s (p x - i (ρ (p x))))</span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span>    <span class="keyword">rw</span> [map_sub,h,sub_sub_cancel]</span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span>  <span class="keyword">let</span> q := LinearEquiv.ofInjective j hj</span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span>  refine ⟨q.symm.toLinearMap.comp (t.codRestrict _ mem),?_⟩</span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span>  <span class="keyword">intro</span> v</span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span>  <span class="keyword">apply</span> q.injective</span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span>  change q (q.symm _) = _</span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span>  <span class="keyword">rw</span> [q.apply_symm_apply]</span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span>  <span class="keyword">apply</span> Subtype.ext</span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span>  change j v - s (p (j v) - i (ρ (p (j v)))) = j v</span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span>  obtain ⟨w,hw⟩ := (e (j v)).mp ⟨v,rfl⟩</span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>  <span class="keyword">rw</span> [← hw,hρ,sub_self,map_zero,sub_zero]</span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span></span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span><span class="keyword">end</span> RationalCurves.Tangent</span></span></code></pre></main></body></html>

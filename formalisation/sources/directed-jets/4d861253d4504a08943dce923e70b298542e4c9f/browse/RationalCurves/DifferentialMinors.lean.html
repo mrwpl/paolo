@@ -1,0 +1,52 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RationalCurves/DifferentialMinors.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/RationalCurves/DifferentialMinors.lean">Raw source</a></p><h1>RationalCurves/DifferentialMinors.lean</h1><p class="checkpoint">Accepted checkpoint 4d861253d4504a08943dce923e70b298542e4c9f</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> Mathlib.LinearAlgebra.Dimension.Free</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span><span class="keyword">import</span> Mathlib.LinearAlgebra.Determinant</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span><span class="keyword">import</span> Mathlib.LinearAlgebra.Dimension.DivisionRing</span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span></span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span>/-! Version 13, relative coordinate choice. Pick an ordinary differential</span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span>basis on the fibre, then a subset restricting to a basis on the lifted</span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span>directions. Both choices use elements of the original spanning family. -/</span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span></span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span><span class="keyword">open</span> Module</span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span>universe u v w</span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span><span class="keyword">namespace</span> RationalCurves.EtaleChart</span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span><span class="keyword">noncomputable</span> section</span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span>set_option backward.isDefEq.respectTransparency false</span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span>set_option maxHeartbeats 500000</span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span></span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span><span class="keyword">variable</span> {K : Type u} [Field K] {n r : ℕ} {J : Type v}</span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span></span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span><span class="keyword">theorem</span> pick (v : J → Fin n → K) (h : Submodule.span K (Set.range v) = ⊤) :</span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span>    ∃ t : Fin n ↪ J, ∃ b : Basis (Fin n) K (Fin n → K), ∀ i, b i = v (t i) := <span class="keyword">by</span></span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span>  classical</span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span>  obtain ⟨I, a, ha, hs, hi⟩ := exists_linearIndependent&#x27; K v</span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span>  <span class="keyword">let</span> b := Basis.mk hi (hs.trans h).ge</span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span>  letI : Finite I := Module.Finite.finite_basis b</span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span>  letI := Fintype.ofFinite I</span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span>  <span class="keyword">let</span> e : I ≃ Fin n := Fintype.equivOfCardEq</span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span>    ((finrank_eq_card_basis b).symm.trans (finrank_eq_card_basis (Pi.basisFun K (Fin n))))</span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span>  <span class="keyword">exact</span> ⟨⟨a ∘ e.symm,ha.comp e.symm.injective⟩, b.reindex e, fun i =&gt; <span class="keyword">by</span></span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span>    <span class="keyword">rw</span> [Basis.reindex_apply]; <span class="keyword">exact</span> Basis.mk_apply _ _ _⟩</span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span></span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span><span class="keyword">theorem</span> select (v : J → Fin n → K) (h : Submodule.span K (Set.range v) = ⊤)</span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span>    (f : (Fin n → K) →ₗ[K] (Fin r → K)) (hf : Function.Surjective f) :</span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span>    ∃ t : Fin n ↪ J, ∃ a : Fin r ↪ Fin n,</span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span>      (Matrix.of (fun i =&gt; v (t i))).det ≠ 0 ∧</span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span>      (Matrix.of (fun i =&gt; f (v (t (a i))))).det ≠ 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span>  obtain ⟨t,b,hb⟩ := pick v h</span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>  <span class="keyword">have</span> hs : Submodule.span K (Set.range (f ∘ b)) = ⊤ := <span class="keyword">by</span></span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span>    <span class="keyword">rw</span> [Set.range_comp, ← Submodule.map_span, b.span_eq, Submodule.map_top,</span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span>      LinearMap.range_eq_top.mpr hf]</span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span>  obtain ⟨a,c,hc⟩ := pick (f ∘ b) hs</span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>  refine ⟨t,a,?_,?_⟩</span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>  · <span class="keyword">have</span> hu := (Pi.basisFun K (Fin n)).isUnit_det b</span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span>    <span class="keyword">rw</span> [Pi.basisFun_det_apply] at hu</span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span>    simpa only [← hb,Function.comp_apply] using hu.ne_zero</span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span>  · <span class="keyword">have</span> hu := (Pi.basisFun K (Fin r)).isUnit_det c</span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span>    <span class="keyword">rw</span> [Pi.basisFun_det_apply] at hu</span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span>    <span class="keyword">have</span> e : (fun i =&gt; f (v (t (a i)))) = ⇑c := funext fun i =&gt; <span class="keyword">by</span></span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span>      <span class="keyword">rw</span> [hc,Function.comp_apply,hb]</span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span>    <span class="keyword">rw</span> [e]</span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span>    <span class="keyword">exact</span> hu.ne_zero</span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span></span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span><span class="keyword">end</span> RationalCurves.EtaleChart</span></span></code></pre></main></body></html>

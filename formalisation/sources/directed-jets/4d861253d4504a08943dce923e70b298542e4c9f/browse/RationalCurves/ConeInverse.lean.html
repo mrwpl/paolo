@@ -1,0 +1,707 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RationalCurves/ConeInverse.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/RationalCurves/ConeInverse.lean">Raw source</a></p><h1>RationalCurves/ConeInverse.lean</h1><p class="checkpoint">Accepted checkpoint 4d861253d4504a08943dce923e70b298542e4c9f</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> MiyaokaMori.Prelude</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span><span class="keyword">import</span> MiyaokaMori.Paper.S2WeightedJets.Cone.PuncturedConeIsPuncturedLineBundleBackwardCoord</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span><span class="keyword">import</span> MiyaokaMori.Paper.S2WeightedJets.Cone.PuncturedConeIsPuncturedLineBundleBackwardTransportTwo</span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span><span class="keyword">import</span> MiyaokaMori.Paper.S3PositiveLine.Realization.ProjectivizationMinors</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span><span class="keyword">import</span> MiyaokaMori.Paper.S3PositiveLine.Realization.ProjectivizationMorphismCongrIso</span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span><span class="keyword">import</span> MiyaokaMori.AlgebraicGeometry.Modules.Pullback.SectionPullbackNotZeroAt</span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span><span class="keyword">import</span> MiyaokaMori.AlgebraicGeometry.Morphisms.StructureMorphismIsOver</span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span><span class="keyword">import</span> MiyaokaMori.AlgebraicGeometry.Modules.TotalSpace.TotalSpaceHomEquivCoordinates</span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span></span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span>/-!</span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span>Adapted from frenzymath/MiyaokaMori-CharZero, revision</span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span>19bb10861c147ef393d002cdb03489130b653880, under Apache-2.0</span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span>(see LICENSES/MiyaokaMori-CharZero-Apache-2.0.txt). Original sources:</span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span>* Paper/S2WeightedJets/Cone/PuncturedConeIsPuncturedLineBundleBackward.lean</span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span>* the tuple lemmas in Paper/S3PositiveLine/Realization/MorphismNearZeroSectionCompat.lean</span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span></span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span>Changes for directed jets v13: isolate the inverse map over an arbitrary</span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span>base in RationalCurves.ConeInverse. The two elementary projectivization</span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span>lemmas are local here. This avoids importing the other paper&#x27;s setup,</span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span>jets and projectivized-jet intersection theory through those lemmas.</span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span>The formulas for the inverse and the pullback of coordinates are retained.</span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span>-/</span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span></span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span>/-! # The backward morphism from the punctured line bundle to the punctured cone</span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span></span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span>There is a morphism `β : Tot(L)^× → Z^×` over `C ×_k X` whose pulled-back coordinates `β^*z_i` equal</span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span>the pairing of the tautological section with `pr₂^*(e^*x_i)` (`IsTotalSpaceToConeHom`)</span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span>(eq. (2.1) of the paper: &quot;a nonzero tensor over `(c, x)` is sent to the</span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span>corresponding nonzero vector in `A_c^{⊕(N+1)}`&quot;).</span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span></span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span>## Skeleton</span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span></span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span>Notation (<span class="keyword">namespace</span> `puncturedTotalSpaceToCone`): `T× := Tot(L)^×` (`L := conePuncturedLineBundle e A` on</span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span>`C ×_k X`), `π := totalSpacePunctured.toBase L : T× → C ×_k X`, `t&#x27; := base e A = π ≫ pr₁`,</span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span>`x&#x27; := toX e A = π ≫ pr₂`, `w := tautologicalSection L ∈ Γ(T×, π^*L)`, `q_i := coordinate C e i = pr₂^*(e^*x_i)`,</span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>`z_i := coordZ e A i = ⟨w, π^*q_i⟩ ∈ Γ(T×, π^*pr₁^*A)` and `z&#x27;_i := coord e A i ∈ Γ(T×, t&#x27;^*A)` its transport</span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span>along `pullbackComp`. `V := A^{⊕(N+1)}`, `p : Tot(V) → C`, `I := coneIdeal e E A = ⨆_j I(F_j(τ))` the ideal sheaf</span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span>of the cone `Z ⊆ Tot(V)`, `W := Z^× = puncturedCone …`.</span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span></span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>Construction of `β = hom e E A hdeg`:</span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>1. `toTot : Over.mk t&#x27; ⟶ Tot(V)` is the `C`-morphism with coordinates `z&#x27;` (`totalSpaceHomEquiv.symm (Σ ι_i z&#x27;_i)`;</span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span>   `toTot_coord`).</span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span>2. `F_j(z&#x27;) = 0` (`eval_coord_eq_zero`) ⇒ `I ≤ ker toTot.left` (`toTot_left_ker`, via the T-point form of</span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span>   Stacks 02OR `sectionPullbackAlong_homogeneousEquationSection_eq_zero_iff`, proved here) ⇒</span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span>   `toCone : T× → Z` (`IsClosedImmersion.lift`).</span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span>3. `z&#x27;` nowhere all zero (`coord_nowhereZero`) ⇒ `toCone` avoids the vertex section (`range_toCone_subset`,</span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span>   proved here from `sectionPullbackAlong_zeroSection_tautological`) ⇒ `hom : T× → W` (`IsOpenImmersion.lift`).</span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span>4. `hom ≫ g = π` (`hom_comp_puncturedConeToProduct`): first component `hom_comp_base`, second component</span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span>   `hom_comp_toX` (`e.emb` is a monomorphism; `β ≫ φ_W = φ_{β^*z_W}` <span class="keyword">by</span> `projectivizationMorphism_pullback`, and the</span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span>   transport `Θ` of `hom_pullback_coord` turns this into `φ_{z&#x27;} = x&#x27; ≫ e.emb` <span class="keyword">by</span> `projectivizationMorphism_congr_iso`</span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span>   and `projectivizationMorphism_coord_eq`).</span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span>5. The coordinate identity of `IsTotalSpaceToConeHom` is `hom_isTotalSpaceToConeHom`: its</span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span>   first component is `hom_comp_puncturedConeToProduct`, the coordinate identity is `hom_pullback_coordZ`</span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span>   assembled <span class="keyword">by</span> the two-spelling transport <span class="keyword">lemma</span> `Modules.coordinate_transport_two` (`…BackwardTransportTwo`; see</span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span>   its module docstring for why the naive assembly is too slow).</span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span>-/</span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span></span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span>set_option autoImplicit false</span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span>set_option maxHeartbeats 400000</span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span>set_option linter.style.haveILetI false</span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span></span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span>universe u</span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span></span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span><span class="keyword">open</span> CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace</span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span><span class="keyword">open</span> scoped AlgebraicGeometry</span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span></span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span><span class="keyword">namespace</span> RationalCurves.ConeInverse</span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span><span class="keyword">noncomputable</span> section</span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span></span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span>/<span class="comment">-- Two projectivizations of equal tuples agree (the non-vanishing proofs are irrelevant). -/</span></span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span><span class="keyword">theorem</span> projectivizationMorphism_congr_tuple {k : Type u} [Field k]</span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span>    {V : AlgebraicGeometry.Scheme.{u}}</span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span>    [V.Over (AlgebraicGeometry.Spec (CommRingCat.of k))]</span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span>    (M : V.Modules) [M.IsLineBundle] {N : ℕ}</span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span>    {P Q : Fin (N + 1) → (M.val.obj (Opposite.op ⊤) : Type u)} (h : P = Q)</span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span>    (hP : ∀ v : V, ∃ ℓ, ¬ IsZeroAt (P ℓ) v) (hQ : ∀ v : V, ∃ ℓ, ¬ IsZeroAt (Q ℓ) v) :</span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span>    projectivizationMorphism (k := k) M P hP = projectivizationMorphism (k := k) M Q hQ := <span class="keyword">by</span></span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span>  subst h; rfl</span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span></span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span>/<span class="comment">-- Pulling back a nowhere-vanishing tuple along any morphism gives a nowhere-vanishing tuple. -/</span></span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span><span class="keyword">theorem</span> exists_not_isZeroAt_sectionPullbackAlong {V W : AlgebraicGeometry.Scheme.{u}} (g : V ⟶ W)</span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span>    (M : W.Modules) [M.IsLineBundle] {N : ℕ}</span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span>    (P : Fin (N + 1) → (M.val.obj (Opposite.op ⊤) : Type u))</span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span>    (hP : ∀ w : W, ∃ ℓ, ¬ IsZeroAt (P ℓ) w) (v : V) :</span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span>    ∃ ℓ, ¬ IsZeroAt (sectionPullbackAlong g (P ℓ)) v := <span class="keyword">by</span></span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span>  obtain ⟨ℓ, h⟩ := hP (g.base v)</span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span>  <span class="keyword">exact</span> ⟨ℓ, not_isZeroAt_sectionPullbackAlong g M (P ℓ) v h⟩</span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span></span></span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a><span></span></span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a><span>/-! ## T-point form of Stacks 02OR for the cone equations -/</span></span>
+<span class="line" id="L91"><a class="ln" href="#L91">91</a><span></span></span>
+<span class="line" id="L92"><a class="ln" href="#L92">92</a><span>/<span class="comment">-- **T-point form of Stacks 02OR for the cone equations.** For a `C`-morphism `j : S → Tot(A^{⊕(N+1)})`</span></span></span>
+<span class="line" id="L93"><a class="ln" href="#L93">93</a><span>over `b : S → C` (`j ≫ p = b`), the pullback `j^*(F(τ))` of the homogeneous equation section</span></span>
+<span class="line" id="L94"><a class="ln" href="#L94">94</a><span>`F(τ) = homogeneousEquationSection A N F hF` vanishes iff `F` evaluated</span></span>
+<span class="line" id="L95"><a class="ln" href="#L95">95</a><span>on the coordinates of the section of `b^*V` corresponding to `j` (`totalSpaceHomEquiv`) is zero. Here `S`</span></span>
+<span class="line" id="L96"><a class="ln" href="#L96">96</a><span>carries the `k`-<span class="keyword">structure</span> `b ≫ (C ↘ Spec k)`.</span></span>
+<span class="line" id="L97"><a class="ln" href="#L97">97</a><span></span></span>
+<span class="line" id="L98"><a class="ln" href="#L98">98</a><span>Source: Definition 2.1 of the paper (`Z` is cut out <span class="keyword">by</span> the `F_j(z)`), Stacks 02OR. Generalizes</span></span>
+<span class="line" id="L99"><a class="ln" href="#L99">99</a><span>`homogeneousEquationSection_le_ker_totalSpaceSection_iff` (the case `S = C`, `b = 𝟙`) and both directions of the</span></span>
+<span class="line" id="L100"><a class="ln" href="#L100">100</a><span>argument of `puncturedConeToProduct.eval_coord_eq_zero_aux`.</span></span>
+<span class="line" id="L101"><a class="ln" href="#L101">101</a><span></span></span>
+<span class="line" id="L102"><a class="ln" href="#L102">102</a><span>Proof: `subst`; `evalHomogeneousAtSections_pullback` along `j` gives</span></span>
+<span class="line" id="L103"><a class="ln" href="#L103">103</a><span>`θ_d(j^*F(τ)) = F(j^*τ_0, …, j^*τ_N)` (`θ_d = pullbackTensorPowIso`); the coordinates of `j` are the images of</span></span>
+<span class="line" id="L104"><a class="ln" href="#L104">104</a><span>`j^*τ_i` under `Θ = pullbackComp j p` (`totalSpaceHomEquiv_naturality_map`); `evalHomogeneousAtSections_iso Θ`</span></span>
+<span class="line" id="L105"><a class="ln" href="#L105">105</a><span>gives `Θ^{⊗d}(F(j^*τ)) = F(Θ ∘ j^*τ)`; isomorphisms preserve and reflect `= 0`</span></span>
+<span class="line" id="L106"><a class="ln" href="#L106">106</a><span>(`Modules.iso_hom_app_top_eq_zero_iff`). -/</span></span>
+<span class="line" id="L107"><a class="ln" href="#L107">107</a><span><span class="keyword">theorem</span> pullback_equation_iff</span></span>
+<span class="line" id="L108"><a class="ln" href="#L108">108</a><span>    {k : Type u} [Field k] {C : AlgebraicGeometry.Scheme.{u}}</span></span>
+<span class="line" id="L109"><a class="ln" href="#L109">109</a><span>    [C.Over (AlgebraicGeometry.Spec (CommRingCat.of k))] (A : C.Modules) [A.IsLineBundle]</span></span>
+<span class="line" id="L110"><a class="ln" href="#L110">110</a><span>    (N : ℕ) {d : ℕ} (F : MvPolynomial (Fin (N + 1)) k) (hF : F.IsHomogeneous d)</span></span>
+<span class="line" id="L111"><a class="ln" href="#L111">111</a><span>    {S : AlgebraicGeometry.Scheme.{u}} (b : S ⟶ C)</span></span>
+<span class="line" id="L112"><a class="ln" href="#L112">112</a><span>    (j : S ⟶ (AlgebraicGeometry.Scheme.totalSpace (AlgebraicGeometry.Scheme.Modules.pow A (N + 1))).left)</span></span>
+<span class="line" id="L113"><a class="ln" href="#L113">113</a><span>    (hb : j ≫ (AlgebraicGeometry.Scheme.totalSpace (AlgebraicGeometry.Scheme.Modules.pow A (N + 1))).hom = b) :</span></span>
+<span class="line" id="L114"><a class="ln" href="#L114">114</a><span>    letI : S.Over (AlgebraicGeometry.Spec (CommRingCat.of k)) :=</span></span>
+<span class="line" id="L115"><a class="ln" href="#L115">115</a><span>      ⟨b ≫ (C ↘ AlgebraicGeometry.Spec (CommRingCat.of k))⟩</span></span>
+<span class="line" id="L116"><a class="ln" href="#L116">116</a><span>    sectionPullbackAlong j (homogeneousEquationSection A N F hF) = 0 ↔</span></span>
+<span class="line" id="L117"><a class="ln" href="#L117">117</a><span>      evalHomogeneousAtSections ((AlgebraicGeometry.Scheme.Modules.pullback b).obj A) F hF</span></span>
+<span class="line" id="L118"><a class="ln" href="#L118">118</a><span>        (fun i =&gt; (((AlgebraicGeometry.Scheme.Modules.pullback b).map</span></span>
+<span class="line" id="L119"><a class="ln" href="#L119">119</a><span>          (CategoryTheory.Limits.biproduct.π (fun _ : Fin (N + 1) =&gt; A) i)).val.app (Opposite.op ⊤)).hom</span></span>
+<span class="line" id="L120"><a class="ln" href="#L120">120</a><span>          (AlgebraicGeometry.Scheme.totalSpaceHomEquiv (AlgebraicGeometry.Scheme.Modules.pow A (N + 1))</span></span>
+<span class="line" id="L121"><a class="ln" href="#L121">121</a><span>            (CategoryTheory.Over.mk b) (CategoryTheory.Over.homMk j hb))) = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L122"><a class="ln" href="#L122">122</a><span>  subst hb</span></span>
+<span class="line" id="L123"><a class="ln" href="#L123">123</a><span>  <span class="keyword">let</span> V := AlgebraicGeometry.Scheme.Modules.pow A (N + 1)</span></span>
+<span class="line" id="L124"><a class="ln" href="#L124">124</a><span>  <span class="keyword">let</span> T := AlgebraicGeometry.Scheme.totalSpace V</span></span>
+<span class="line" id="L125"><a class="ln" href="#L125">125</a><span>  <span class="keyword">let</span> p := T.hom</span></span>
+<span class="line" id="L126"><a class="ln" href="#L126">126</a><span>  letI instS : S.Over (AlgebraicGeometry.Spec (CommRingCat.of k)) :=</span></span>
+<span class="line" id="L127"><a class="ln" href="#L127">127</a><span>    ⟨(j ≫ p) ≫ (C ↘ AlgebraicGeometry.Spec (CommRingCat.of k))⟩</span></span>
+<span class="line" id="L128"><a class="ln" href="#L128">128</a><span>  letI instT : T.left.Over (AlgebraicGeometry.Spec (CommRingCat.of k)) :=</span></span>
+<span class="line" id="L129"><a class="ln" href="#L129">129</a><span>    ⟨p ≫ (C ↘ AlgebraicGeometry.Spec (CommRingCat.of k))⟩</span></span>
+<span class="line" id="L130"><a class="ln" href="#L130">130</a><span>  haveI hj : j.IsOver (AlgebraicGeometry.Spec (CommRingCat.of k)) := ⟨<span class="keyword">by</span></span></span>
+<span class="line" id="L131"><a class="ln" href="#L131">131</a><span>    change j ≫ (p ≫ (C ↘ AlgebraicGeometry.Spec (CommRingCat.of k))) =</span></span>
+<span class="line" id="L132"><a class="ln" href="#L132">132</a><span>      (j ≫ p) ≫ (C ↘ AlgebraicGeometry.Spec (CommRingCat.of k))</span></span>
+<span class="line" id="L133"><a class="ln" href="#L133">133</a><span>    <span class="keyword">rw</span> [Category.assoc]⟩</span></span>
+<span class="line" id="L134"><a class="ln" href="#L134">134</a><span>  <span class="keyword">let</span> τ : Fin (N + 1) → (((AlgebraicGeometry.Scheme.Modules.pullback p).obj A).val.obj (Opposite.op ⊤) : Type u) :=</span></span>
+<span class="line" id="L135"><a class="ln" href="#L135">135</a><span>    fun i =&gt; (((AlgebraicGeometry.Scheme.Modules.pullback p).map</span></span>
+<span class="line" id="L136"><a class="ln" href="#L136">136</a><span>      (CategoryTheory.Limits.biproduct.π (fun _ : Fin (N + 1) =&gt; A) i)).val.app (Opposite.op ⊤)).hom</span></span>
+<span class="line" id="L137"><a class="ln" href="#L137">137</a><span>      (AlgebraicGeometry.Scheme.totalSpaceHomEquiv V T (CategoryTheory.CategoryStruct.id T))</span></span>
+<span class="line" id="L138"><a class="ln" href="#L138">138</a><span>  <span class="keyword">have</span> hFτ : homogeneousEquationSection A N F hF =</span></span>
+<span class="line" id="L139"><a class="ln" href="#L139">139</a><span>      evalHomogeneousAtSections ((AlgebraicGeometry.Scheme.Modules.pullback p).obj A) F hF τ := rfl</span></span>
+<span class="line" id="L140"><a class="ln" href="#L140">140</a><span>  <span class="keyword">have</span> hpull := evalHomogeneousAtSections_pullback (k := k) j</span></span>
+<span class="line" id="L141"><a class="ln" href="#L141">141</a><span>    ((AlgebraicGeometry.Scheme.Modules.pullback p).obj A) F hF τ</span></span>
+<span class="line" id="L142"><a class="ln" href="#L142">142</a><span>  <span class="keyword">let</span> Θ : (AlgebraicGeometry.Scheme.Modules.pullback j).obj ((AlgebraicGeometry.Scheme.Modules.pullback p).obj A) ≅</span></span>
+<span class="line" id="L143"><a class="ln" href="#L143">143</a><span>      (AlgebraicGeometry.Scheme.Modules.pullback (j ≫ p)).obj A :=</span></span>
+<span class="line" id="L144"><a class="ln" href="#L144">144</a><span>    (AlgebraicGeometry.Scheme.Modules.pullbackComp j p).app A</span></span>
+<span class="line" id="L145"><a class="ln" href="#L145">145</a><span>  <span class="keyword">have</span> hcoord : (fun i =&gt; (((AlgebraicGeometry.Scheme.Modules.pullback (j ≫ p)).map</span></span>
+<span class="line" id="L146"><a class="ln" href="#L146">146</a><span>        (CategoryTheory.Limits.biproduct.π (fun _ : Fin (N + 1) =&gt; A) i)).val.app (Opposite.op ⊤)).hom</span></span>
+<span class="line" id="L147"><a class="ln" href="#L147">147</a><span>        (AlgebraicGeometry.Scheme.totalSpaceHomEquiv V (CategoryTheory.Over.mk (j ≫ p))</span></span>
+<span class="line" id="L148"><a class="ln" href="#L148">148</a><span>          (CategoryTheory.Over.homMk j rfl))) =</span></span>
+<span class="line" id="L149"><a class="ln" href="#L149">149</a><span>      fun i =&gt; ((Θ.hom.val.app (Opposite.op ⊤)).hom (sectionPullbackAlong j (τ i))) := <span class="keyword">by</span></span></span>
+<span class="line" id="L150"><a class="ln" href="#L150">150</a><span>    funext i</span></span>
+<span class="line" id="L151"><a class="ln" href="#L151">151</a><span>    <span class="keyword">have</span> hn := AlgebraicGeometry.Scheme.totalSpaceHomEquiv_naturality_map V</span></span>
+<span class="line" id="L152"><a class="ln" href="#L152">152</a><span>      (CategoryTheory.Limits.biproduct.π (fun _ : Fin (N + 1) =&gt; A) i) T j (𝟙 T)</span></span>
+<span class="line" id="L153"><a class="ln" href="#L153">153</a><span>    <span class="keyword">rw</span> [Category.comp_id] at hn</span></span>
+<span class="line" id="L154"><a class="ln" href="#L154">154</a><span>    <span class="keyword">exact</span> hn</span></span>
+<span class="line" id="L155"><a class="ln" href="#L155">155</a><span>  <span class="keyword">have</span> key1 : sectionPullbackAlong j (homogeneousEquationSection A N F hF) = 0 ↔</span></span>
+<span class="line" id="L156"><a class="ln" href="#L156">156</a><span>      evalHomogeneousAtSections</span></span>
+<span class="line" id="L157"><a class="ln" href="#L157">157</a><span>        ((AlgebraicGeometry.Scheme.Modules.pullback j).obj ((AlgebraicGeometry.Scheme.Modules.pullback p).obj A))</span></span>
+<span class="line" id="L158"><a class="ln" href="#L158">158</a><span>        F hF (fun i =&gt; sectionPullbackAlong j (τ i)) = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L159"><a class="ln" href="#L159">159</a><span>    <span class="keyword">rw</span> [← hpull, hFτ]</span></span>
+<span class="line" id="L160"><a class="ln" href="#L160">160</a><span>    <span class="keyword">exact</span> (AlgebraicGeometry.Scheme.Modules.iso_hom_app_top_eq_zero_iff _ _).symm</span></span>
+<span class="line" id="L161"><a class="ln" href="#L161">161</a><span>  <span class="keyword">have</span> key2 : evalHomogeneousAtSections ((AlgebraicGeometry.Scheme.Modules.pullback (j ≫ p)).obj A) F hF</span></span>
+<span class="line" id="L162"><a class="ln" href="#L162">162</a><span>        (fun i =&gt; ((Θ.hom.val.app (Opposite.op ⊤)).hom (sectionPullbackAlong j (τ i)))) = 0 ↔</span></span>
+<span class="line" id="L163"><a class="ln" href="#L163">163</a><span>      evalHomogeneousAtSections</span></span>
+<span class="line" id="L164"><a class="ln" href="#L164">164</a><span>        ((AlgebraicGeometry.Scheme.Modules.pullback j).obj ((AlgebraicGeometry.Scheme.Modules.pullback p).obj A))</span></span>
+<span class="line" id="L165"><a class="ln" href="#L165">165</a><span>        F hF (fun i =&gt; sectionPullbackAlong j (τ i)) = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L166"><a class="ln" href="#L166">166</a><span>    <span class="keyword">rw</span> [← evalHomogeneousAtSections_iso Θ F hF]</span></span>
+<span class="line" id="L167"><a class="ln" href="#L167">167</a><span>    <span class="keyword">exact</span> AlgebraicGeometry.Scheme.Modules.iso_hom_app_top_eq_zero_iff _ _</span></span>
+<span class="line" id="L168"><a class="ln" href="#L168">168</a><span>  <span class="keyword">rw</span> [hcoord]</span></span>
+<span class="line" id="L169"><a class="ln" href="#L169">169</a><span>  <span class="keyword">exact</span> key1.trans key2.symm</span></span>
+<span class="line" id="L170"><a class="ln" href="#L170">170</a><span></span></span>
+<span class="line" id="L171"><a class="ln" href="#L171">171</a><span>/-! ## Variable-level spelling lemmas (all schemes/modules are variables, so each is a cheap `rfl`; they are applied</span></span>
+<span class="line" id="L172"><a class="ln" href="#L172">172</a><span>at the concrete level only through `<span class="keyword">rw</span>`/`<span class="keyword">exact</span>` with syntactic matching — never through a defeq check under a</span></span>
+<span class="line" id="L173"><a class="ln" href="#L173">173</a><span>`DFunLike.coe` head, which unfolds `Modules.pullback` down to linear maps and costs &gt; 45 s). -/</span></span>
+<span class="line" id="L174"><a class="ln" href="#L174">174</a><span></span></span>
+<span class="line" id="L175"><a class="ln" href="#L175">175</a><span><span class="keyword">namespace</span> Transport</span></span>
+<span class="line" id="L176"><a class="ln" href="#L176">176</a><span></span></span>
+<span class="line" id="L177"><a class="ln" href="#L177">177</a><span>/<span class="comment">-- `Modules.Hom.app φ ⊤` applied to a global section is `(φ.val.app (op ⊤)).hom` applied to it (definitional). -/</span></span></span>
+<span class="line" id="L178"><a class="ln" href="#L178">178</a><span><span class="keyword">theorem</span> Hom.app_top_apply {X : AlgebraicGeometry.Scheme.{u}} {M N : X.Modules} (φ : M ⟶ N)</span></span>
+<span class="line" id="L179"><a class="ln" href="#L179">179</a><span>    (x : (M.val.obj (Opposite.op ⊤) : Type u)) :</span></span>
+<span class="line" id="L180"><a class="ln" href="#L180">180</a><span>    (AlgebraicGeometry.Scheme.Modules.Hom.app φ ⊤) x = (φ.val.app (Opposite.op ⊤)).hom x := rfl</span></span>
+<span class="line" id="L181"><a class="ln" href="#L181">181</a><span></span></span>
+<span class="line" id="L182"><a class="ln" href="#L182">182</a><span>/<span class="comment">-- `((α.app M).hom.val.app ⊤).hom = ((α.hom.app M).val.app ⊤).hom` for a natural isomorphism `α` (definitional). -/</span></span></span>
+<span class="line" id="L183"><a class="ln" href="#L183">183</a><span><span class="keyword">theorem</span> natIso_app_hom_val_app_apply {X Y : AlgebraicGeometry.Scheme.{u}} {F G : X.Modules ⥤ Y.Modules}</span></span>
+<span class="line" id="L184"><a class="ln" href="#L184">184</a><span>    (α : F ≅ G) (M : X.Modules) (x : ((F.obj M).val.obj (Opposite.op ⊤) : Type u)) :</span></span>
+<span class="line" id="L185"><a class="ln" href="#L185">185</a><span>    (((α.app M).hom.val.app (Opposite.op ⊤)).hom x) = ((α.hom.app M).val.app (Opposite.op ⊤)).hom x := rfl</span></span>
+<span class="line" id="L186"><a class="ln" href="#L186">186</a><span></span></span>
+<span class="line" id="L187"><a class="ln" href="#L187">187</a><span>/<span class="comment">-- `IsZeroAt` is invariant under the component at `M` of a natural isomorphism, in the spelling</span></span></span>
+<span class="line" id="L188"><a class="ln" href="#L188">188</a><span>`((α.hom.app M).val.app ⊤).hom` (`isZeroAt_iso_iff&#x27;` for `α.app M`). -/</span></span>
+<span class="line" id="L189"><a class="ln" href="#L189">189</a><span><span class="keyword">theorem</span> isZeroAt_natIso_app_iff {X Y : AlgebraicGeometry.Scheme.{u}} {F G : X.Modules ⥤ Y.Modules}</span></span>
+<span class="line" id="L190"><a class="ln" href="#L190">190</a><span>    (α : F ≅ G) (M : X.Modules) (s : ((F.obj M).val.obj (Opposite.op ⊤) : Type u)) (y : Y) :</span></span>
+<span class="line" id="L191"><a class="ln" href="#L191">191</a><span>    IsZeroAt (((α.hom.app M).val.app (Opposite.op ⊤)).hom s) y ↔ IsZeroAt s y :=</span></span>
+<span class="line" id="L192"><a class="ln" href="#L192">192</a><span>  AlgebraicGeometry.Scheme.Modules.isZeroAt_iso_iff&#x27; (α.app M) s y</span></span>
+<span class="line" id="L193"><a class="ln" href="#L193">193</a><span></span></span>
+<span class="line" id="L194"><a class="ln" href="#L194">194</a><span><span class="keyword">end</span> Transport</span></span>
+<span class="line" id="L195"><a class="ln" href="#L195">195</a><span></span></span>
+<span class="line" id="L196"><a class="ln" href="#L196">196</a><span><span class="keyword">namespace</span> Inverse</span></span>
+<span class="line" id="L197"><a class="ln" href="#L197">197</a><span><span class="keyword">open</span> puncturedTotalSpaceToCone</span></span>
+<span class="line" id="L198"><a class="ln" href="#L198">198</a><span></span></span>
+<span class="line" id="L199"><a class="ln" href="#L199">199</a><span><span class="keyword">variable</span> {k : Type u} [Field k] {C X : AlgebraicGeometry.Scheme.{u}}</span></span>
+<span class="line" id="L200"><a class="ln" href="#L200">200</a><span>    [C.Over (AlgebraicGeometry.Spec (CommRingCat.of k))]</span></span>
+<span class="line" id="L201"><a class="ln" href="#L201">201</a><span>    [X.Over (AlgebraicGeometry.Spec (CommRingCat.of k))] {N δ : ℕ}</span></span>
+<span class="line" id="L202"><a class="ln" href="#L202">202</a><span>    (e : ProjectiveEmbedding k X N) (E : EmbeddingEquations k e δ) (A : C.Modules) [A.IsLineBundle]</span></span>
+<span class="line" id="L203"><a class="ln" href="#L203">203</a><span>    (hdeg : ∀ j, 0 &lt; E.deg j)</span></span>
+<span class="line" id="L204"><a class="ln" href="#L204">204</a><span></span></span>
+<span class="line" id="L205"><a class="ln" href="#L205">205</a><span>/-! ## Notation: `base`, `toX`, `overK`, `coordZ`, `coord` and the two coordinate leaves `coord_nowhereZero`,</span></span>
+<span class="line" id="L206"><a class="ln" href="#L206">206</a><span>`eval_coord_eq_zero` live in `…BackwardCoord`. -/</span></span>
+<span class="line" id="L207"><a class="ln" href="#L207">207</a><span></span></span>
+<span class="line" id="L208"><a class="ln" href="#L208">208</a><span>/<span class="comment">-- The ideal sheaf `I = ⨆_j I(F_j(τ))` of the cone `Z ⊆ Tot(A^{⊕(N+1)})` — the same term as inside</span></span></span>
+<span class="line" id="L209"><a class="ln" href="#L209">209</a><span>`twistedAffineCone` and `puncturedCone` (definitionally equal; named here so that <span class="keyword">instance</span> search finds</span></span>
+<span class="line" id="L210"><a class="ln" href="#L210">210</a><span>`IsClosedImmersion I.subschemeι`). -/</span></span>
+<span class="line" id="L211"><a class="ln" href="#L211">211</a><span><span class="keyword">def</span> coneIdeal : (AlgebraicGeometry.Scheme.totalSpace</span></span>
+<span class="line" id="L212"><a class="ln" href="#L212">212</a><span>    (AlgebraicGeometry.Scheme.Modules.pow A (N + 1))).left.IdealSheafData :=</span></span>
+<span class="line" id="L213"><a class="ln" href="#L213">213</a><span>  ⨆ j, AlgebraicGeometry.Scheme.idealSheafOfSection _</span></span>
+<span class="line" id="L214"><a class="ln" href="#L214">214</a><span>    (homogeneousEquationSection A N (E.F j) (E.homogeneous j))</span></span>
+<span class="line" id="L215"><a class="ln" href="#L215">215</a><span></span></span>
+<span class="line" id="L216"><a class="ln" href="#L216">216</a><span>/-! ## The morphism `Tot(L)^× → Tot(V) → Z → Z^×` -/</span></span>
+<span class="line" id="L217"><a class="ln" href="#L217">217</a><span></span></span>
+<span class="line" id="L218"><a class="ln" href="#L218">218</a><span>/<span class="comment">-- The `C`-morphism `Tot(L)^× → Tot(A^{⊕(N+1)})` with coordinates `z&#x27;`. -/</span></span></span>
+<span class="line" id="L219"><a class="ln" href="#L219">219</a><span><span class="keyword">def</span> toTot : CategoryTheory.Over.mk (base e A) ⟶</span></span>
+<span class="line" id="L220"><a class="ln" href="#L220">220</a><span>    AlgebraicGeometry.Scheme.totalSpace (AlgebraicGeometry.Scheme.Modules.pow A (N + 1)) :=</span></span>
+<span class="line" id="L221"><a class="ln" href="#L221">221</a><span>  (AlgebraicGeometry.Scheme.totalSpaceHomEquiv (AlgebraicGeometry.Scheme.Modules.pow A (N + 1))</span></span>
+<span class="line" id="L222"><a class="ln" href="#L222">222</a><span>    (CategoryTheory.Over.mk (base e A))).symm</span></span>
+<span class="line" id="L223"><a class="ln" href="#L223">223</a><span>    (∑ i : Fin (N + 1), (((AlgebraicGeometry.Scheme.Modules.pullback (base e A)).map</span></span>
+<span class="line" id="L224"><a class="ln" href="#L224">224</a><span>      (CategoryTheory.Limits.biproduct.ι (fun _ : Fin (N + 1) =&gt; A) i)).val.app (Opposite.op ⊤)).hom</span></span>
+<span class="line" id="L225"><a class="ln" href="#L225">225</a><span>      (coord e A i))</span></span>
+<span class="line" id="L226"><a class="ln" href="#L226">226</a><span></span></span>
+<span class="line" id="L227"><a class="ln" href="#L227">227</a><span>/<span class="comment">-- The `i`-th coordinate of `toTot` is `z&#x27;_i`. -/</span></span></span>
+<span class="line" id="L228"><a class="ln" href="#L228">228</a><span><span class="keyword">theorem</span> toTot_coord (i : Fin (N + 1)) :</span></span>
+<span class="line" id="L229"><a class="ln" href="#L229">229</a><span>    (((AlgebraicGeometry.Scheme.Modules.pullback (base e A)).map</span></span>
+<span class="line" id="L230"><a class="ln" href="#L230">230</a><span>      (CategoryTheory.Limits.biproduct.π (fun _ : Fin (N + 1) =&gt; A) i)).val.app (Opposite.op ⊤)).hom</span></span>
+<span class="line" id="L231"><a class="ln" href="#L231">231</a><span>      (AlgebraicGeometry.Scheme.totalSpaceHomEquiv (AlgebraicGeometry.Scheme.Modules.pow A (N + 1))</span></span>
+<span class="line" id="L232"><a class="ln" href="#L232">232</a><span>        (CategoryTheory.Over.mk (base e A)) (toTot e A)) = coord e A i := <span class="keyword">by</span></span></span>
+<span class="line" id="L233"><a class="ln" href="#L233">233</a><span>  <span class="keyword">have</span> h0 : AlgebraicGeometry.Scheme.totalSpaceHomEquiv (AlgebraicGeometry.Scheme.Modules.pow A (N + 1))</span></span>
+<span class="line" id="L234"><a class="ln" href="#L234">234</a><span>      (CategoryTheory.Over.mk (base e A)) (toTot e A) =</span></span>
+<span class="line" id="L235"><a class="ln" href="#L235">235</a><span>      ∑ j : Fin (N + 1), (((AlgebraicGeometry.Scheme.Modules.pullback (base e A)).map</span></span>
+<span class="line" id="L236"><a class="ln" href="#L236">236</a><span>        (CategoryTheory.Limits.biproduct.ι (fun _ : Fin (N + 1) =&gt; A) j)).val.app (Opposite.op ⊤)).hom</span></span>
+<span class="line" id="L237"><a class="ln" href="#L237">237</a><span>        (coord e A j) :=</span></span>
+<span class="line" id="L238"><a class="ln" href="#L238">238</a><span>    Equiv.apply_symm_apply _ _</span></span>
+<span class="line" id="L239"><a class="ln" href="#L239">239</a><span>  <span class="keyword">rw</span> [h0, map_sum, Finset.sum_eq_single i]</span></span>
+<span class="line" id="L240"><a class="ln" href="#L240">240</a><span>  · <span class="keyword">have</span> h : (AlgebraicGeometry.Scheme.Modules.pullback (base e A)).map</span></span>
+<span class="line" id="L241"><a class="ln" href="#L241">241</a><span>          (CategoryTheory.Limits.biproduct.ι (fun _ : Fin (N + 1) =&gt; A) i) ≫</span></span>
+<span class="line" id="L242"><a class="ln" href="#L242">242</a><span>        (AlgebraicGeometry.Scheme.Modules.pullback (base e A)).map</span></span>
+<span class="line" id="L243"><a class="ln" href="#L243">243</a><span>          (CategoryTheory.Limits.biproduct.π (fun _ : Fin (N + 1) =&gt; A) i) = 𝟙 _ := <span class="keyword">by</span></span></span>
+<span class="line" id="L244"><a class="ln" href="#L244">244</a><span>      <span class="keyword">rw</span> [← CategoryTheory.Functor.map_comp, CategoryTheory.Limits.biproduct.ι_π_self,</span></span>
+<span class="line" id="L245"><a class="ln" href="#L245">245</a><span>        CategoryTheory.Functor.map_id]</span></span>
+<span class="line" id="L246"><a class="ln" href="#L246">246</a><span>    <span class="keyword">exact</span> congrArg (fun φ : (AlgebraicGeometry.Scheme.Modules.pullback (base e A)).obj A ⟶</span></span>
+<span class="line" id="L247"><a class="ln" href="#L247">247</a><span>      (AlgebraicGeometry.Scheme.Modules.pullback (base e A)).obj A =&gt;</span></span>
+<span class="line" id="L248"><a class="ln" href="#L248">248</a><span>      (φ.val.app (Opposite.op ⊤)).hom (coord e A i)) h</span></span>
+<span class="line" id="L249"><a class="ln" href="#L249">249</a><span>  · <span class="keyword">intro</span> j _ hj</span></span>
+<span class="line" id="L250"><a class="ln" href="#L250">250</a><span>    <span class="keyword">have</span> h : (AlgebraicGeometry.Scheme.Modules.pullback (base e A)).map</span></span>
+<span class="line" id="L251"><a class="ln" href="#L251">251</a><span>          (CategoryTheory.Limits.biproduct.ι (fun _ : Fin (N + 1) =&gt; A) j) ≫</span></span>
+<span class="line" id="L252"><a class="ln" href="#L252">252</a><span>        (AlgebraicGeometry.Scheme.Modules.pullback (base e A)).map</span></span>
+<span class="line" id="L253"><a class="ln" href="#L253">253</a><span>          (CategoryTheory.Limits.biproduct.π (fun _ : Fin (N + 1) =&gt; A) i) = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L254"><a class="ln" href="#L254">254</a><span>      <span class="keyword">rw</span> [← CategoryTheory.Functor.map_comp, CategoryTheory.Limits.biproduct.ι_π_ne _ hj,</span></span>
+<span class="line" id="L255"><a class="ln" href="#L255">255</a><span>        CategoryTheory.Functor.map_zero]</span></span>
+<span class="line" id="L256"><a class="ln" href="#L256">256</a><span>    <span class="keyword">exact</span> (congrArg (fun φ : (AlgebraicGeometry.Scheme.Modules.pullback (base e A)).obj A ⟶</span></span>
+<span class="line" id="L257"><a class="ln" href="#L257">257</a><span>      (AlgebraicGeometry.Scheme.Modules.pullback (base e A)).obj A =&gt;</span></span>
+<span class="line" id="L258"><a class="ln" href="#L258">258</a><span>      (φ.val.app (Opposite.op ⊤)).hom (coord e A j)) h).trans rfl</span></span>
+<span class="line" id="L259"><a class="ln" href="#L259">259</a><span>  · <span class="keyword">intro</span> h</span></span>
+<span class="line" id="L260"><a class="ln" href="#L260">260</a><span>    <span class="keyword">exact</span> absurd (Finset.mem_univ i) h</span></span>
+<span class="line" id="L261"><a class="ln" href="#L261">261</a><span></span></span>
+<span class="line" id="L262"><a class="ln" href="#L262">262</a><span>/<span class="comment">-- The ideal sheaf of the cone `Z` is contained in the kernel of `toTot.left`: `toTot` lands in `Z`</span></span></span>
+<span class="line" id="L263"><a class="ln" href="#L263">263</a><span>(Stacks 02OR in its T-point form, from `eval_coord_eq_zero`). -/</span></span>
+<span class="line" id="L264"><a class="ln" href="#L264">264</a><span><span class="keyword">theorem</span> toTot_left_ker : coneIdeal e E A ≤ (toTot e A).left.ker := <span class="keyword">by</span></span></span>
+<span class="line" id="L265"><a class="ln" href="#L265">265</a><span>  unfold coneIdeal</span></span>
+<span class="line" id="L266"><a class="ln" href="#L266">266</a><span>  refine iSup_le fun j =&gt; ?_</span></span>
+<span class="line" id="L267"><a class="ln" href="#L267">267</a><span>  <span class="keyword">rw</span> [AlgebraicGeometry.Scheme.idealSheafOfSection_le_ker_iff,</span></span>
+<span class="line" id="L268"><a class="ln" href="#L268">268</a><span>    pullback_equation_iff A N (E.F j)</span></span>
+<span class="line" id="L269"><a class="ln" href="#L269">269</a><span>      (E.homogeneous j) (base e A) (toTot e A).left (CategoryTheory.Over.w (toTot e A))]</span></span>
+<span class="line" id="L270"><a class="ln" href="#L270">270</a><span>  <span class="keyword">have</span> hm : (CategoryTheory.Over.homMk (toTot e A).left (CategoryTheory.Over.w (toTot e A)) :</span></span>
+<span class="line" id="L271"><a class="ln" href="#L271">271</a><span>      CategoryTheory.Over.mk (base e A) ⟶</span></span>
+<span class="line" id="L272"><a class="ln" href="#L272">272</a><span>        AlgebraicGeometry.Scheme.totalSpace (AlgebraicGeometry.Scheme.Modules.pow A (N + 1))) = toTot e A :=</span></span>
+<span class="line" id="L273"><a class="ln" href="#L273">273</a><span>    CategoryTheory.Over.OverMorphism.ext rfl</span></span>
+<span class="line" id="L274"><a class="ln" href="#L274">274</a><span>  <span class="keyword">rw</span> [hm]</span></span>
+<span class="line" id="L275"><a class="ln" href="#L275">275</a><span>  <span class="keyword">have</span> hc : (fun i =&gt; (((AlgebraicGeometry.Scheme.Modules.pullback (base e A)).map</span></span>
+<span class="line" id="L276"><a class="ln" href="#L276">276</a><span>      (CategoryTheory.Limits.biproduct.π (fun _ : Fin (N + 1) =&gt; A) i)).val.app (Opposite.op ⊤)).hom</span></span>
+<span class="line" id="L277"><a class="ln" href="#L277">277</a><span>      (AlgebraicGeometry.Scheme.totalSpaceHomEquiv (AlgebraicGeometry.Scheme.Modules.pow A (N + 1))</span></span>
+<span class="line" id="L278"><a class="ln" href="#L278">278</a><span>        (CategoryTheory.Over.mk (base e A)) (toTot e A))) = coord e A := funext (toTot_coord e A)</span></span>
+<span class="line" id="L279"><a class="ln" href="#L279">279</a><span>  <span class="keyword">rw</span> [hc]</span></span>
+<span class="line" id="L280"><a class="ln" href="#L280">280</a><span>  <span class="keyword">exact</span> eval_coord_eq_zero e E A j</span></span>
+<span class="line" id="L281"><a class="ln" href="#L281">281</a><span></span></span>
+<span class="line" id="L282"><a class="ln" href="#L282">282</a><span>/<span class="comment">-- `Tot(L)^× → Z`, the lift of `toTot.left` through the closed immersion `Z ↪ Tot(V)`. -/</span></span></span>
+<span class="line" id="L283"><a class="ln" href="#L283">283</a><span><span class="keyword">def</span> toCone : (AlgebraicGeometry.Scheme.totalSpacePunctured (conePuncturedLineBundle e A)).toScheme ⟶</span></span>
+<span class="line" id="L284"><a class="ln" href="#L284">284</a><span>    (twistedAffineCone A N E.deg E.F E.homogeneous).left :=</span></span>
+<span class="line" id="L285"><a class="ln" href="#L285">285</a><span>  (AlgebraicGeometry.IsClosedImmersion.lift (coneIdeal e E A).subschemeι (toTot e A).left (<span class="keyword">by</span></span></span>
+<span class="line" id="L286"><a class="ln" href="#L286">286</a><span>      <span class="keyword">rw</span> [AlgebraicGeometry.Scheme.IdealSheafData.ker_subschemeι]</span></span>
+<span class="line" id="L287"><a class="ln" href="#L287">287</a><span>      <span class="keyword">exact</span> toTot_left_ker e E A) :</span></span>
+<span class="line" id="L288"><a class="ln" href="#L288">288</a><span>    _ ⟶ (coneIdeal e E A).subscheme)</span></span>
+<span class="line" id="L289"><a class="ln" href="#L289">289</a><span></span></span>
+<span class="line" id="L290"><a class="ln" href="#L290">290</a><span><span class="keyword">theorem</span> toCone_comp_subschemeι :</span></span>
+<span class="line" id="L291"><a class="ln" href="#L291">291</a><span>    toCone e E A ≫ (coneIdeal e E A).subschemeι = (toTot e A).left :=</span></span>
+<span class="line" id="L292"><a class="ln" href="#L292">292</a><span>  AlgebraicGeometry.IsClosedImmersion.lift_fac (coneIdeal e E A).subschemeι (toTot e A).left _</span></span>
+<span class="line" id="L293"><a class="ln" href="#L293">293</a><span></span></span>
+<span class="line" id="L294"><a class="ln" href="#L294">294</a><span>/<span class="comment">-- `toCone ≫ (Z → C) = t&#x27;`. -/</span></span></span>
+<span class="line" id="L295"><a class="ln" href="#L295">295</a><span><span class="keyword">theorem</span> toCone_comp_hom :</span></span>
+<span class="line" id="L296"><a class="ln" href="#L296">296</a><span>    toCone e E A ≫ (twistedAffineCone A N E.deg E.F E.homogeneous).hom = base e A := <span class="keyword">by</span></span></span>
+<span class="line" id="L297"><a class="ln" href="#L297">297</a><span>  <span class="keyword">have</span> h : toCone e E A ≫ (twistedAffineCone A N E.deg E.F E.homogeneous).hom =</span></span>
+<span class="line" id="L298"><a class="ln" href="#L298">298</a><span>      (toCone e E A ≫ (coneIdeal e E A).subschemeι) ≫</span></span>
+<span class="line" id="L299"><a class="ln" href="#L299">299</a><span>        (AlgebraicGeometry.Scheme.totalSpace (AlgebraicGeometry.Scheme.Modules.pow A (N + 1))).hom :=</span></span>
+<span class="line" id="L300"><a class="ln" href="#L300">300</a><span>    (Category.assoc _ _ _).symm</span></span>
+<span class="line" id="L301"><a class="ln" href="#L301">301</a><span>  <span class="keyword">rw</span> [h, toCone_comp_subschemeι]</span></span>
+<span class="line" id="L302"><a class="ln" href="#L302">302</a><span>  <span class="keyword">exact</span> CategoryTheory.Over.w (toTot e A)</span></span>
+<span class="line" id="L303"><a class="ln" href="#L303">303</a><span></span></span>
+<span class="line" id="L304"><a class="ln" href="#L304">304</a><span>/<span class="comment">-- **Pointwise vanishing on the zero section (variable level).** If a morphism `j : S → Tot(A^{⊕(N+1)})` over</span></span></span>
+<span class="line" id="L305"><a class="ln" href="#L305">305</a><span>`b : S → X` sends `y` into the image of the zero section, then every coordinate of the section of `b^*V`</span></span>
+<span class="line" id="L306"><a class="ln" href="#L306">306</a><span>corresponding to `j` (`totalSpaceHomEquiv`) is zero at `y`. Proof: the tautological coordinates `τ_i` pull back</span></span>
+<span class="line" id="L307"><a class="ln" href="#L307">307</a><span>to `0` along the zero section (`sectionPullbackAlong_zeroSection_tautological`, `sectionPullbackAlong_naturality`),</span></span>
+<span class="line" id="L308"><a class="ln" href="#L308">308</a><span>hence vanish at `zeroSection c = j y` (`isZeroAt_of_sectionPullbackAlong_eq_zero`), hence `j^*τ_i` vanishes at `y`</span></span>
+<span class="line" id="L309"><a class="ln" href="#L309">309</a><span>(`isZeroAt_sectionPullbackAlong_of_isZeroAt`); the coordinate of `j` is `j^*τ_i` up to the transport</span></span>
+<span class="line" id="L310"><a class="ln" href="#L310">310</a><span>isomorphisms (`totalSpaceHomEquiv_coordinate_homMk`), which preserve `IsZeroAt` (`isZeroAt_map`). -/</span></span>
+<span class="line" id="L311"><a class="ln" href="#L311">311</a><span><span class="keyword">theorem</span> isZeroAt_coordinate_of_mem_range_zeroSection {Y : AlgebraicGeometry.Scheme.{u}} (A : Y.Modules)</span></span>
+<span class="line" id="L312"><a class="ln" href="#L312">312</a><span>    [A.IsLineBundle] (N : ℕ) {S : AlgebraicGeometry.Scheme.{u}} (b : S ⟶ Y)</span></span>
+<span class="line" id="L313"><a class="ln" href="#L313">313</a><span>    (j : S ⟶ (AlgebraicGeometry.Scheme.totalSpace (AlgebraicGeometry.Scheme.Modules.pow A (N + 1))).left)</span></span>
+<span class="line" id="L314"><a class="ln" href="#L314">314</a><span>    (hb : j ≫ (AlgebraicGeometry.Scheme.totalSpace (AlgebraicGeometry.Scheme.Modules.pow A (N + 1))).hom = b)</span></span>
+<span class="line" id="L315"><a class="ln" href="#L315">315</a><span>    (y : S) (hy : j.base y ∈ Set.range</span></span>
+<span class="line" id="L316"><a class="ln" href="#L316">316</a><span>      (AlgebraicGeometry.Scheme.zeroSection (AlgebraicGeometry.Scheme.Modules.pow A (N + 1))).base)</span></span>
+<span class="line" id="L317"><a class="ln" href="#L317">317</a><span>    (i : Fin (N + 1)) :</span></span>
+<span class="line" id="L318"><a class="ln" href="#L318">318</a><span>    IsZeroAt ((((AlgebraicGeometry.Scheme.Modules.pullback b).map</span></span>
+<span class="line" id="L319"><a class="ln" href="#L319">319</a><span>      (CategoryTheory.Limits.biproduct.π (fun _ : Fin (N + 1) =&gt; A) i)).val.app (Opposite.op ⊤)).hom</span></span>
+<span class="line" id="L320"><a class="ln" href="#L320">320</a><span>      (AlgebraicGeometry.Scheme.totalSpaceHomEquiv (AlgebraicGeometry.Scheme.Modules.pow A (N + 1))</span></span>
+<span class="line" id="L321"><a class="ln" href="#L321">321</a><span>        (CategoryTheory.Over.mk b) (CategoryTheory.Over.homMk j hb))) y := <span class="keyword">by</span></span></span>
+<span class="line" id="L322"><a class="ln" href="#L322">322</a><span>  subst hb</span></span>
+<span class="line" id="L323"><a class="ln" href="#L323">323</a><span>  obtain ⟨c, hc⟩ := hy</span></span>
+<span class="line" id="L324"><a class="ln" href="#L324">324</a><span>  <span class="keyword">let</span> V := AlgebraicGeometry.Scheme.Modules.pow A (N + 1)</span></span>
+<span class="line" id="L325"><a class="ln" href="#L325">325</a><span>  <span class="keyword">let</span> T := AlgebraicGeometry.Scheme.totalSpace V</span></span>
+<span class="line" id="L326"><a class="ln" href="#L326">326</a><span>  <span class="keyword">let</span> p := T.hom</span></span>
+<span class="line" id="L327"><a class="ln" href="#L327">327</a><span>  <span class="keyword">let</span> σ := AlgebraicGeometry.Scheme.zeroSection V</span></span>
+<span class="line" id="L328"><a class="ln" href="#L328">328</a><span>  <span class="keyword">let</span> πi := (AlgebraicGeometry.Scheme.Modules.pullback p).map</span></span>
+<span class="line" id="L329"><a class="ln" href="#L329">329</a><span>    (CategoryTheory.Limits.biproduct.π (fun _ : Fin (N + 1) =&gt; A) i)</span></span>
+<span class="line" id="L330"><a class="ln" href="#L330">330</a><span>  <span class="keyword">let</span> τ := AlgebraicGeometry.Scheme.totalSpaceHomEquiv V T (CategoryTheory.CategoryStruct.id T)</span></span>
+<span class="line" id="L331"><a class="ln" href="#L331">331</a><span>  <span class="keyword">have</span> hnat := sectionPullbackAlong_naturality σ πi τ</span></span>
+<span class="line" id="L332"><a class="ln" href="#L332">332</a><span>  <span class="keyword">have</span> hz : sectionPullbackAlong σ τ = 0 :=</span></span>
+<span class="line" id="L333"><a class="ln" href="#L333">333</a><span>    AlgebraicGeometry.Scheme.sectionPullbackAlong_zeroSection_tautological V</span></span>
+<span class="line" id="L334"><a class="ln" href="#L334">334</a><span>  <span class="keyword">have</span> hσ : sectionPullbackAlong σ ((πi.val.app (Opposite.op ⊤)).hom τ) = 0 :=</span></span>
+<span class="line" id="L335"><a class="ln" href="#L335">335</a><span>    hnat.trans ((congrArg (fun z =&gt; ((((AlgebraicGeometry.Scheme.Modules.pullback σ).map πi).val.app</span></span>
+<span class="line" id="L336"><a class="ln" href="#L336">336</a><span>      (Opposite.op ⊤)).hom z)) hz).trans (map_zero _))</span></span>
+<span class="line" id="L337"><a class="ln" href="#L337">337</a><span>  <span class="keyword">have</span> h2 : IsZeroAt ((πi.val.app (Opposite.op ⊤)).hom τ) (j.base y) := <span class="keyword">by</span></span></span>
+<span class="line" id="L338"><a class="ln" href="#L338">338</a><span>    <span class="keyword">rw</span> [← hc]</span></span>
+<span class="line" id="L339"><a class="ln" href="#L339">339</a><span>    <span class="keyword">exact</span> isZeroAt_of_sectionPullbackAlong_eq_zero σ _ _ c hσ</span></span>
+<span class="line" id="L340"><a class="ln" href="#L340">340</a><span>  <span class="keyword">have</span> h3 := isZeroAt_sectionPullbackAlong_of_isZeroAt j _ _ y h2</span></span>
+<span class="line" id="L341"><a class="ln" href="#L341">341</a><span>  <span class="keyword">have</span> h4 : (((AlgebraicGeometry.Scheme.Modules.pullback (j ≫ p)).map</span></span>
+<span class="line" id="L342"><a class="ln" href="#L342">342</a><span>      (CategoryTheory.Limits.biproduct.π (fun _ : Fin (N + 1) =&gt; A) i)).val.app (Opposite.op ⊤)).hom</span></span>
+<span class="line" id="L343"><a class="ln" href="#L343">343</a><span>      (AlgebraicGeometry.Scheme.totalSpaceHomEquiv V (CategoryTheory.Over.mk (j ≫ p))</span></span>
+<span class="line" id="L344"><a class="ln" href="#L344">344</a><span>        (CategoryTheory.Over.homMk j rfl)) =</span></span>
+<span class="line" id="L345"><a class="ln" href="#L345">345</a><span>      (((AlgebraicGeometry.Scheme.Modules.pullbackCongr (rfl : j ≫ p = j ≫ p)).hom.app A).val.app</span></span>
+<span class="line" id="L346"><a class="ln" href="#L346">346</a><span>        (Opposite.op ⊤)).hom</span></span>
+<span class="line" id="L347"><a class="ln" href="#L347">347</a><span>        ((((AlgebraicGeometry.Scheme.Modules.pullbackComp j p).hom.app A).val.app (Opposite.op ⊤)).hom</span></span>
+<span class="line" id="L348"><a class="ln" href="#L348">348</a><span>          (sectionPullbackAlong j ((πi.val.app (Opposite.op ⊤)).hom τ))) :=</span></span>
+<span class="line" id="L349"><a class="ln" href="#L349">349</a><span>    AlgebraicGeometry.Scheme.totalSpaceHomEquiv_coordinate_homMk (fun _ : Fin (N + 1) =&gt; A) j (j ≫ p) rfl i</span></span>
+<span class="line" id="L350"><a class="ln" href="#L350">350</a><span>  <span class="keyword">rw</span> [h4]</span></span>
+<span class="line" id="L351"><a class="ln" href="#L351">351</a><span>  <span class="keyword">exact</span> isZeroAt_map _ _ y (isZeroAt_map _ _ y h3)</span></span>
+<span class="line" id="L352"><a class="ln" href="#L352">352</a><span></span></span>
+<span class="line" id="L353"><a class="ln" href="#L353">353</a><span>/<span class="comment">-- `toCone` avoids the vertex section: its image lies in `Z^× = Z ∖ σ(C)`. Pointwise: if `toCone y = σ(c)` then</span></span></span>
+<span class="line" id="L354"><a class="ln" href="#L354">354</a><span>`toTot.left y = zeroSection(c)`, so all coordinates `z&#x27;_i` of `toTot` vanish at `y`</span></span>
+<span class="line" id="L355"><a class="ln" href="#L355">355</a><span>(`isZeroAt_coordinate_of_mem_range_zeroSection`), contradicting `coord_nowhereZero`. -/</span></span>
+<span class="line" id="L356"><a class="ln" href="#L356">356</a><span><span class="keyword">theorem</span> range_toCone_subset :</span></span>
+<span class="line" id="L357"><a class="ln" href="#L357">357</a><span>    Set.range (toCone e E A).base ⊆</span></span>
+<span class="line" id="L358"><a class="ln" href="#L358">358</a><span>      Set.range (puncturedCone A N E.deg hdeg E.F E.homogeneous).ι.base := <span class="keyword">by</span></span></span>
+<span class="line" id="L359"><a class="ln" href="#L359">359</a><span>  <span class="keyword">rw</span> [AlgebraicGeometry.Scheme.Opens.range_ι]</span></span>
+<span class="line" id="L360"><a class="ln" href="#L360">360</a><span>  rintro _ ⟨y, rfl⟩</span></span>
+<span class="line" id="L361"><a class="ln" href="#L361">361</a><span>  <span class="keyword">let</span> V := AlgebraicGeometry.Scheme.Modules.pow A (N + 1)</span></span>
+<span class="line" id="L362"><a class="ln" href="#L362">362</a><span>  <span class="comment">-- the vertex section σ₀ : C → Z (the same term as in the definition of `puncturedCone`)</span></span></span>
+<span class="line" id="L363"><a class="ln" href="#L363">363</a><span>  <span class="keyword">let</span> I : (AlgebraicGeometry.Scheme.totalSpace V).left.IdealSheafData :=</span></span>
+<span class="line" id="L364"><a class="ln" href="#L364">364</a><span>    ⨆ j, AlgebraicGeometry.Scheme.idealSheafOfSection _</span></span>
+<span class="line" id="L365"><a class="ln" href="#L365">365</a><span>      (homogeneousEquationSection A N (E.F j) (E.homogeneous j))</span></span>
+<span class="line" id="L366"><a class="ln" href="#L366">366</a><span>  <span class="keyword">let</span> σ0 : C ⟶ (twistedAffineCone A N E.deg E.F E.homogeneous).left :=</span></span>
+<span class="line" id="L367"><a class="ln" href="#L367">367</a><span>    (AlgebraicGeometry.IsClosedImmersion.lift I.subschemeι (AlgebraicGeometry.Scheme.zeroSection V) (<span class="keyword">by</span></span></span>
+<span class="line" id="L368"><a class="ln" href="#L368">368</a><span>        obtain ⟨τ, hτ&#x27;⟩ := zeroSection_mem_twistedAffineCone A N E.deg hdeg E.F E.homogeneous</span></span>
+<span class="line" id="L369"><a class="ln" href="#L369">369</a><span>        <span class="keyword">rw</span> [← hτ&#x27;]</span></span>
+<span class="line" id="L370"><a class="ln" href="#L370">370</a><span>        <span class="keyword">exact</span> AlgebraicGeometry.Scheme.Hom.le_ker_comp _ _) : C ⟶ I.subscheme)</span></span>
+<span class="line" id="L371"><a class="ln" href="#L371">371</a><span>  <span class="keyword">have</span> hσ0 : σ0 ≫ I.subschemeι = AlgebraicGeometry.Scheme.zeroSection V :=</span></span>
+<span class="line" id="L372"><a class="ln" href="#L372">372</a><span>    AlgebraicGeometry.IsClosedImmersion.lift_fac I.subschemeι (AlgebraicGeometry.Scheme.zeroSection V) _</span></span>
+<span class="line" id="L373"><a class="ln" href="#L373">373</a><span>  show (toCone e E A).base y ∉ Set.range σ0.base</span></span>
+<span class="line" id="L374"><a class="ln" href="#L374">374</a><span>  rintro ⟨c, hc⟩</span></span>
+<span class="line" id="L375"><a class="ln" href="#L375">375</a><span>  <span class="keyword">have</span> h1 : (toTot e A).left.base y ∈ Set.range (AlgebraicGeometry.Scheme.zeroSection V).base := <span class="keyword">by</span></span></span>
+<span class="line" id="L376"><a class="ln" href="#L376">376</a><span>    refine ⟨c, ?_⟩</span></span>
+<span class="line" id="L377"><a class="ln" href="#L377">377</a><span>    <span class="keyword">rw</span> [← hσ0, ← toCone_comp_subschemeι e E A]</span></span>
+<span class="line" id="L378"><a class="ln" href="#L378">378</a><span>    <span class="keyword">exact</span> congrArg I.subschemeι.base hc</span></span>
+<span class="line" id="L379"><a class="ln" href="#L379">379</a><span>  obtain ⟨i, hi⟩ := coord_nowhereZero e A y</span></span>
+<span class="line" id="L380"><a class="ln" href="#L380">380</a><span>  <span class="keyword">apply</span> hi</span></span>
+<span class="line" id="L381"><a class="ln" href="#L381">381</a><span>  <span class="keyword">have</span> h := isZeroAt_coordinate_of_mem_range_zeroSection A N (base e A) (toTot e A).left</span></span>
+<span class="line" id="L382"><a class="ln" href="#L382">382</a><span>    (CategoryTheory.Over.w (toTot e A)) y h1 i</span></span>
+<span class="line" id="L383"><a class="ln" href="#L383">383</a><span>  <span class="keyword">have</span> hm : (CategoryTheory.Over.homMk (toTot e A).left (CategoryTheory.Over.w (toTot e A)) :</span></span>
+<span class="line" id="L384"><a class="ln" href="#L384">384</a><span>      CategoryTheory.Over.mk (base e A) ⟶</span></span>
+<span class="line" id="L385"><a class="ln" href="#L385">385</a><span>        AlgebraicGeometry.Scheme.totalSpace (AlgebraicGeometry.Scheme.Modules.pow A (N + 1))) = toTot e A :=</span></span>
+<span class="line" id="L386"><a class="ln" href="#L386">386</a><span>    CategoryTheory.Over.OverMorphism.ext rfl</span></span>
+<span class="line" id="L387"><a class="ln" href="#L387">387</a><span>  <span class="keyword">rw</span> [hm, toTot_coord e A i] at h</span></span>
+<span class="line" id="L388"><a class="ln" href="#L388">388</a><span>  <span class="keyword">exact</span> h</span></span>
+<span class="line" id="L389"><a class="ln" href="#L389">389</a><span></span></span>
+<span class="line" id="L390"><a class="ln" href="#L390">390</a><span>/<span class="comment">-- `β : Tot(L)^× → Z^×`, the lift of `toCone` through the open immersion `Z^× ↪ Z`. -/</span></span></span>
+<span class="line" id="L391"><a class="ln" href="#L391">391</a><span><span class="keyword">def</span> hom : (AlgebraicGeometry.Scheme.totalSpacePunctured (conePuncturedLineBundle e A)).toScheme ⟶</span></span>
+<span class="line" id="L392"><a class="ln" href="#L392">392</a><span>    (puncturedCone A N E.deg hdeg E.F E.homogeneous).toScheme :=</span></span>
+<span class="line" id="L393"><a class="ln" href="#L393">393</a><span>  AlgebraicGeometry.IsOpenImmersion.lift (puncturedCone A N E.deg hdeg E.F E.homogeneous).ι (toCone e E A)</span></span>
+<span class="line" id="L394"><a class="ln" href="#L394">394</a><span>    (range_toCone_subset e E A hdeg)</span></span>
+<span class="line" id="L395"><a class="ln" href="#L395">395</a><span></span></span>
+<span class="line" id="L396"><a class="ln" href="#L396">396</a><span><span class="keyword">theorem</span> hom_comp_ι :</span></span>
+<span class="line" id="L397"><a class="ln" href="#L397">397</a><span>    hom e E A hdeg ≫ (puncturedCone A N E.deg hdeg E.F E.homogeneous).ι = toCone e E A :=</span></span>
+<span class="line" id="L398"><a class="ln" href="#L398">398</a><span>  AlgebraicGeometry.IsOpenImmersion.lift_fac _ _ _</span></span>
+<span class="line" id="L399"><a class="ln" href="#L399">399</a><span></span></span>
+<span class="line" id="L400"><a class="ln" href="#L400">400</a><span>/<span class="comment">-- First component of `β ≫ g = π`: `β ≫ t = t&#x27;`. -/</span></span></span>
+<span class="line" id="L401"><a class="ln" href="#L401">401</a><span><span class="keyword">theorem</span> hom_comp_base :</span></span>
+<span class="line" id="L402"><a class="ln" href="#L402">402</a><span>    hom e E A hdeg ≫ puncturedConeToProduct.base e E A hdeg = base e A := <span class="keyword">by</span></span></span>
+<span class="line" id="L403"><a class="ln" href="#L403">403</a><span>  <span class="keyword">have</span> h : hom e E A hdeg ≫ puncturedConeToProduct.base e E A hdeg =</span></span>
+<span class="line" id="L404"><a class="ln" href="#L404">404</a><span>      (hom e E A hdeg ≫ (puncturedCone A N E.deg hdeg E.F E.homogeneous).ι) ≫</span></span>
+<span class="line" id="L405"><a class="ln" href="#L405">405</a><span>        (twistedAffineCone A N E.deg E.F E.homogeneous).hom :=</span></span>
+<span class="line" id="L406"><a class="ln" href="#L406">406</a><span>    (Category.assoc _ _ _).symm</span></span>
+<span class="line" id="L407"><a class="ln" href="#L407">407</a><span>  <span class="keyword">rw</span> [h, hom_comp_ι]</span></span>
+<span class="line" id="L408"><a class="ln" href="#L408">408</a><span>  <span class="keyword">exact</span> toCone_comp_hom e E A</span></span>
+<span class="line" id="L409"><a class="ln" href="#L409">409</a><span></span></span>
+<span class="line" id="L410"><a class="ln" href="#L410">410</a><span>/<span class="comment">-- **Transport of coordinates along a morphism of bases (variable level).** Let `m : Over.mk t ⟶ Tot(V)` be a</span></span></span>
+<span class="line" id="L411"><a class="ln" href="#L411">411</a><span>morphism over `t : T → Y`, `β : S → T`, `b : S → Y` with `β ≫ t = b`, and `m&#x27; : Over.mk b ⟶ Tot(V)` with</span></span>
+<span class="line" id="L412"><a class="ln" href="#L412">412</a><span>`β ≫ m.left = m&#x27;.left`. Then `β^*` of the `i`-th coordinate of `m`, transported along `pullbackComp β t` and</span></span>
+<span class="line" id="L413"><a class="ln" href="#L413">413</a><span>`pullbackCongr hb`, is the `i`-th coordinate of `m&#x27;`. Proof: `subst`, `totalSpaceHomEquiv_naturality_coordinate`</span></span>
+<span class="line" id="L414"><a class="ln" href="#L414">414</a><span>(the coordinate of `Over.homMk β _ ≫ m`), and `Over.OverMorphism.ext` (`Over.homMk β _ ≫ m = m&#x27;`). -/</span></span>
+<span class="line" id="L415"><a class="ln" href="#L415">415</a><span><span class="keyword">theorem</span> coordinate_pullback_transport {Y : AlgebraicGeometry.Scheme.{u}} (A : Y.Modules) [A.IsLineBundle] (N : ℕ)</span></span>
+<span class="line" id="L416"><a class="ln" href="#L416">416</a><span>    {S T : AlgebraicGeometry.Scheme.{u}} (t : T ⟶ Y) (β : S ⟶ T) (b : S ⟶ Y) (hb : β ≫ t = b)</span></span>
+<span class="line" id="L417"><a class="ln" href="#L417">417</a><span>    (m : CategoryTheory.Over.mk t ⟶</span></span>
+<span class="line" id="L418"><a class="ln" href="#L418">418</a><span>      AlgebraicGeometry.Scheme.totalSpace (AlgebraicGeometry.Scheme.Modules.pow A (N + 1)))</span></span>
+<span class="line" id="L419"><a class="ln" href="#L419">419</a><span>    (m&#x27; : CategoryTheory.Over.mk b ⟶</span></span>
+<span class="line" id="L420"><a class="ln" href="#L420">420</a><span>      AlgebraicGeometry.Scheme.totalSpace (AlgebraicGeometry.Scheme.Modules.pow A (N + 1)))</span></span>
+<span class="line" id="L421"><a class="ln" href="#L421">421</a><span>    (hm : β ≫ m.left = m&#x27;.left) (i : Fin (N + 1)) :</span></span>
+<span class="line" id="L422"><a class="ln" href="#L422">422</a><span>    (((AlgebraicGeometry.Scheme.Modules.pullbackCongr hb).hom.app A).val.app (Opposite.op ⊤)).hom</span></span>
+<span class="line" id="L423"><a class="ln" href="#L423">423</a><span>      ((((AlgebraicGeometry.Scheme.Modules.pullbackComp β t).hom.app A).val.app (Opposite.op ⊤)).hom</span></span>
+<span class="line" id="L424"><a class="ln" href="#L424">424</a><span>        (sectionPullbackAlong β</span></span>
+<span class="line" id="L425"><a class="ln" href="#L425">425</a><span>          ((((AlgebraicGeometry.Scheme.Modules.pullback t).map</span></span>
+<span class="line" id="L426"><a class="ln" href="#L426">426</a><span>            (CategoryTheory.Limits.biproduct.π (fun _ : Fin (N + 1) =&gt; A) i)).val.app (Opposite.op ⊤)).hom</span></span>
+<span class="line" id="L427"><a class="ln" href="#L427">427</a><span>            (AlgebraicGeometry.Scheme.totalSpaceHomEquiv (AlgebraicGeometry.Scheme.Modules.pow A (N + 1))</span></span>
+<span class="line" id="L428"><a class="ln" href="#L428">428</a><span>              (CategoryTheory.Over.mk t) m)))) =</span></span>
+<span class="line" id="L429"><a class="ln" href="#L429">429</a><span>      (((AlgebraicGeometry.Scheme.Modules.pullback b).map</span></span>
+<span class="line" id="L430"><a class="ln" href="#L430">430</a><span>        (CategoryTheory.Limits.biproduct.π (fun _ : Fin (N + 1) =&gt; A) i)).val.app (Opposite.op ⊤)).hom</span></span>
+<span class="line" id="L431"><a class="ln" href="#L431">431</a><span>        (AlgebraicGeometry.Scheme.totalSpaceHomEquiv (AlgebraicGeometry.Scheme.Modules.pow A (N + 1))</span></span>
+<span class="line" id="L432"><a class="ln" href="#L432">432</a><span>          (CategoryTheory.Over.mk b) m&#x27;) := <span class="keyword">by</span></span></span>
+<span class="line" id="L433"><a class="ln" href="#L433">433</a><span>  subst hb</span></span>
+<span class="line" id="L434"><a class="ln" href="#L434">434</a><span>  <span class="keyword">have</span> hn : (((AlgebraicGeometry.Scheme.Modules.pullback (β ≫ t)).map</span></span>
+<span class="line" id="L435"><a class="ln" href="#L435">435</a><span>        (CategoryTheory.Limits.biproduct.π (fun _ : Fin (N + 1) =&gt; A) i)).val.app (Opposite.op ⊤)).hom</span></span>
+<span class="line" id="L436"><a class="ln" href="#L436">436</a><span>        (AlgebraicGeometry.Scheme.totalSpaceHomEquiv (AlgebraicGeometry.Scheme.Modules.pow A (N + 1))</span></span>
+<span class="line" id="L437"><a class="ln" href="#L437">437</a><span>          (CategoryTheory.Over.mk (β ≫ t))</span></span>
+<span class="line" id="L438"><a class="ln" href="#L438">438</a><span>          ((CategoryTheory.Over.homMk β rfl : CategoryTheory.Over.mk (β ≫ t) ⟶ CategoryTheory.Over.mk t) ≫ m)) =</span></span>
+<span class="line" id="L439"><a class="ln" href="#L439">439</a><span>      (((AlgebraicGeometry.Scheme.Modules.pullbackComp β t).hom.app A).val.app (Opposite.op ⊤)).hom</span></span>
+<span class="line" id="L440"><a class="ln" href="#L440">440</a><span>        (sectionPullbackAlong β</span></span>
+<span class="line" id="L441"><a class="ln" href="#L441">441</a><span>          ((((AlgebraicGeometry.Scheme.Modules.pullback t).map</span></span>
+<span class="line" id="L442"><a class="ln" href="#L442">442</a><span>            (CategoryTheory.Limits.biproduct.π (fun _ : Fin (N + 1) =&gt; A) i)).val.app (Opposite.op ⊤)).hom</span></span>
+<span class="line" id="L443"><a class="ln" href="#L443">443</a><span>            (AlgebraicGeometry.Scheme.totalSpaceHomEquiv (AlgebraicGeometry.Scheme.Modules.pow A (N + 1))</span></span>
+<span class="line" id="L444"><a class="ln" href="#L444">444</a><span>              (CategoryTheory.Over.mk t) m))) :=</span></span>
+<span class="line" id="L445"><a class="ln" href="#L445">445</a><span>    AlgebraicGeometry.Scheme.totalSpaceHomEquiv_naturality_coordinate (fun _ : Fin (N + 1) =&gt; A)</span></span>
+<span class="line" id="L446"><a class="ln" href="#L446">446</a><span>      (CategoryTheory.Over.mk t) β m i</span></span>
+<span class="line" id="L447"><a class="ln" href="#L447">447</a><span>  <span class="keyword">have</span> hmm : (CategoryTheory.Over.homMk β rfl : CategoryTheory.Over.mk (β ≫ t) ⟶ CategoryTheory.Over.mk t) ≫ m</span></span>
+<span class="line" id="L448"><a class="ln" href="#L448">448</a><span>      = m&#x27; :=</span></span>
+<span class="line" id="L449"><a class="ln" href="#L449">449</a><span>    CategoryTheory.Over.OverMorphism.ext hm</span></span>
+<span class="line" id="L450"><a class="ln" href="#L450">450</a><span>  <span class="keyword">rw</span> [hmm] at hn</span></span>
+<span class="line" id="L451"><a class="ln" href="#L451">451</a><span>  <span class="keyword">exact</span> hn.symm</span></span>
+<span class="line" id="L452"><a class="ln" href="#L452">452</a><span></span></span>
+<span class="line" id="L453"><a class="ln" href="#L453">453</a><span>/<span class="comment">-- `β ≫ toTot_W.left = toTot.left` (`toTot_W = puncturedConeToProduct.toTot`, i.e. `W ↪ Z ↪ Tot(V)`). -/</span></span></span>
+<span class="line" id="L454"><a class="ln" href="#L454">454</a><span><span class="keyword">theorem</span> hom_comp_toTot_left :</span></span>
+<span class="line" id="L455"><a class="ln" href="#L455">455</a><span>    hom e E A hdeg ≫ (puncturedConeToProduct.toTot e E A hdeg).left = (toTot e A).left := <span class="keyword">by</span></span></span>
+<span class="line" id="L456"><a class="ln" href="#L456">456</a><span>  <span class="keyword">have</span> h1 : hom e E A hdeg ≫ (puncturedConeToProduct.toTot e E A hdeg).left =</span></span>
+<span class="line" id="L457"><a class="ln" href="#L457">457</a><span>      (hom e E A hdeg ≫ (puncturedCone A N E.deg hdeg E.F E.homogeneous).ι) ≫</span></span>
+<span class="line" id="L458"><a class="ln" href="#L458">458</a><span>        (coneIdeal e E A).subschemeι :=</span></span>
+<span class="line" id="L459"><a class="ln" href="#L459">459</a><span>    (Category.assoc _ _ _).symm</span></span>
+<span class="line" id="L460"><a class="ln" href="#L460">460</a><span>  <span class="keyword">rw</span> [h1, hom_comp_ι]</span></span>
+<span class="line" id="L461"><a class="ln" href="#L461">461</a><span>  <span class="keyword">exact</span> toCone_comp_subschemeι e E A</span></span>
+<span class="line" id="L462"><a class="ln" href="#L462">462</a><span></span></span>
+<span class="line" id="L463"><a class="ln" href="#L463">463</a><span>/<span class="comment">-- `puncturedConeToProduct.coord` unfolded (definitional). -/</span></span></span>
+<span class="line" id="L464"><a class="ln" href="#L464">464</a><span><span class="keyword">theorem</span> puncturedConeToProduct_coord_eq (i : Fin (N + 1)) :</span></span>
+<span class="line" id="L465"><a class="ln" href="#L465">465</a><span>    puncturedConeToProduct.coord e E A hdeg i =</span></span>
+<span class="line" id="L466"><a class="ln" href="#L466">466</a><span>      (((AlgebraicGeometry.Scheme.Modules.pullback (puncturedConeToProduct.base e E A hdeg)).map</span></span>
+<span class="line" id="L467"><a class="ln" href="#L467">467</a><span>        (CategoryTheory.Limits.biproduct.π (fun _ : Fin (N + 1) =&gt; A) i)).val.app (Opposite.op ⊤)).hom</span></span>
+<span class="line" id="L468"><a class="ln" href="#L468">468</a><span>        (AlgebraicGeometry.Scheme.totalSpaceHomEquiv (AlgebraicGeometry.Scheme.Modules.pow A (N + 1))</span></span>
+<span class="line" id="L469"><a class="ln" href="#L469">469</a><span>          (CategoryTheory.Over.mk (puncturedConeToProduct.base e E A hdeg))</span></span>
+<span class="line" id="L470"><a class="ln" href="#L470">470</a><span>          (puncturedConeToProduct.toTot e E A hdeg)) := rfl</span></span>
+<span class="line" id="L471"><a class="ln" href="#L471">471</a><span></span></span>
+<span class="line" id="L472"><a class="ln" href="#L472">472</a><span>/<span class="comment">-- `hom_pullback_coord` with `z_W` written as the coordinate of `toTot_W`: `coordinate_pullback_transport` with</span></span></span>
+<span class="line" id="L473"><a class="ln" href="#L473">473</a><span>`m = toTot_W`, `m&#x27; = toTot` (`hom_comp_toTot_left`), then `toTot_coord`. (Stated separately so that every</span></span>
+<span class="line" id="L474"><a class="ln" href="#L474">474</a><span>`Eq.trans` step is syntactic.) -/</span></span>
+<span class="line" id="L475"><a class="ln" href="#L475">475</a><span><span class="keyword">theorem</span> hom_pullback_coord&#x27; (i : Fin (N + 1)) :</span></span>
+<span class="line" id="L476"><a class="ln" href="#L476">476</a><span>    (((AlgebraicGeometry.Scheme.Modules.pullbackCongr (hom_comp_base e E A hdeg)).hom.app A).val.app</span></span>
+<span class="line" id="L477"><a class="ln" href="#L477">477</a><span>        (Opposite.op ⊤)).hom</span></span>
+<span class="line" id="L478"><a class="ln" href="#L478">478</a><span>      ((((AlgebraicGeometry.Scheme.Modules.pullbackComp (hom e E A hdeg)</span></span>
+<span class="line" id="L479"><a class="ln" href="#L479">479</a><span>          (puncturedConeToProduct.base e E A hdeg)).hom.app A).val.app (Opposite.op ⊤)).hom</span></span>
+<span class="line" id="L480"><a class="ln" href="#L480">480</a><span>        (sectionPullbackAlong (hom e E A hdeg)</span></span>
+<span class="line" id="L481"><a class="ln" href="#L481">481</a><span>          ((((AlgebraicGeometry.Scheme.Modules.pullback (puncturedConeToProduct.base e E A hdeg)).map</span></span>
+<span class="line" id="L482"><a class="ln" href="#L482">482</a><span>            (CategoryTheory.Limits.biproduct.π (fun _ : Fin (N + 1) =&gt; A) i)).val.app (Opposite.op ⊤)).hom</span></span>
+<span class="line" id="L483"><a class="ln" href="#L483">483</a><span>            (AlgebraicGeometry.Scheme.totalSpaceHomEquiv (AlgebraicGeometry.Scheme.Modules.pow A (N + 1))</span></span>
+<span class="line" id="L484"><a class="ln" href="#L484">484</a><span>              (CategoryTheory.Over.mk (puncturedConeToProduct.base e E A hdeg))</span></span>
+<span class="line" id="L485"><a class="ln" href="#L485">485</a><span>              (puncturedConeToProduct.toTot e E A hdeg))))) = coord e A i :=</span></span>
+<span class="line" id="L486"><a class="ln" href="#L486">486</a><span>  (coordinate_pullback_transport A N (puncturedConeToProduct.base e E A hdeg) (hom e E A hdeg) (base e A)</span></span>
+<span class="line" id="L487"><a class="ln" href="#L487">487</a><span>    (hom_comp_base e E A hdeg) (puncturedConeToProduct.toTot e E A hdeg) (toTot e A)</span></span>
+<span class="line" id="L488"><a class="ln" href="#L488">488</a><span>    (hom_comp_toTot_left e E A hdeg) i).trans (toTot_coord e A i)</span></span>
+<span class="line" id="L489"><a class="ln" href="#L489">489</a><span></span></span>
+<span class="line" id="L490"><a class="ln" href="#L490">490</a><span>/<span class="comment">-- `β^*(z_W)_i`, transported along `pullbackComp β t` and `pullbackCongr (β ≫ t = t&#x27;)`, is `z&#x27;_i`</span></span></span>
+<span class="line" id="L491"><a class="ln" href="#L491">491</a><span>(`z_W = puncturedConeToProduct.coord`). -/</span></span>
+<span class="line" id="L492"><a class="ln" href="#L492">492</a><span><span class="keyword">theorem</span> hom_pullback_coord (i : Fin (N + 1)) :</span></span>
+<span class="line" id="L493"><a class="ln" href="#L493">493</a><span>    (((AlgebraicGeometry.Scheme.Modules.pullbackCongr (hom_comp_base e E A hdeg)).hom.app A).val.app</span></span>
+<span class="line" id="L494"><a class="ln" href="#L494">494</a><span>        (Opposite.op ⊤)).hom</span></span>
+<span class="line" id="L495"><a class="ln" href="#L495">495</a><span>      ((((AlgebraicGeometry.Scheme.Modules.pullbackComp (hom e E A hdeg)</span></span>
+<span class="line" id="L496"><a class="ln" href="#L496">496</a><span>          (puncturedConeToProduct.base e E A hdeg)).hom.app A).val.app (Opposite.op ⊤)).hom</span></span>
+<span class="line" id="L497"><a class="ln" href="#L497">497</a><span>        (sectionPullbackAlong (hom e E A hdeg) (puncturedConeToProduct.coord e E A hdeg i))) = coord e A i :=</span></span>
+<span class="line" id="L498"><a class="ln" href="#L498">498</a><span>  (congrArg (fun z =&gt; (((AlgebraicGeometry.Scheme.Modules.pullbackCongr (hom_comp_base e E A hdeg)).hom.app A).val.app</span></span>
+<span class="line" id="L499"><a class="ln" href="#L499">499</a><span>        (Opposite.op ⊤)).hom</span></span>
+<span class="line" id="L500"><a class="ln" href="#L500">500</a><span>      ((((AlgebraicGeometry.Scheme.Modules.pullbackComp (hom e E A hdeg)</span></span>
+<span class="line" id="L501"><a class="ln" href="#L501">501</a><span>          (puncturedConeToProduct.base e E A hdeg)).hom.app A).val.app (Opposite.op ⊤)).hom</span></span>
+<span class="line" id="L502"><a class="ln" href="#L502">502</a><span>        (sectionPullbackAlong (hom e E A hdeg) z))) (puncturedConeToProduct_coord_eq e E A hdeg i)).trans</span></span>
+<span class="line" id="L503"><a class="ln" href="#L503">503</a><span>    (hom_pullback_coord&#x27; e E A hdeg i)</span></span>
+<span class="line" id="L504"><a class="ln" href="#L504">504</a><span></span></span>
+<span class="line" id="L505"><a class="ln" href="#L505">505</a><span>/<span class="comment">-- `β ≫ t = π ≫ pr₁` (`hom_comp_base` with `base e A` unfolded; kept as a separate theorem so that the two</span></span></span>
+<span class="line" id="L506"><a class="ln" href="#L506">506</a><span>spellings of the base meet only here — see the docstring of `hom_isTotalSpaceToConeHom`). -/</span></span>
+<span class="line" id="L507"><a class="ln" href="#L507">507</a><span><span class="keyword">theorem</span> hom_comp_base&#x27; :</span></span>
+<span class="line" id="L508"><a class="ln" href="#L508">508</a><span>    hom e E A hdeg ≫ puncturedConeToProduct.base e E A hdeg = (AlgebraicGeometry.Scheme.totalSpacePunctured.toBase (conePuncturedLineBundle e A)) ≫ (CategoryTheory.Limits.pullback.fst (C ↘ AlgebraicGeometry.Spec (CommRingCat.of k))</span></span>
+<span class="line" id="L509"><a class="ln" href="#L509">509</a><span>      (X ↘ AlgebraicGeometry.Spec (CommRingCat.of k))) :=</span></span>
+<span class="line" id="L510"><a class="ln" href="#L510">510</a><span>  hom_comp_base e E A hdeg</span></span>
+<span class="line" id="L511"><a class="ln" href="#L511">511</a><span></span></span>
+<span class="line" id="L512"><a class="ln" href="#L512">512</a><span>/<span class="comment">-- Transport along the identity `base e A = π ≫ pr₁` (definitional: the proof is `rfl`, so `pullbackCongr rfl`</span></span></span>
+<span class="line" id="L513"><a class="ln" href="#L513">513</a><span>reduces to the identity). -/</span></span>
+<span class="line" id="L514"><a class="ln" href="#L514">514</a><span><span class="keyword">theorem</span> pullbackCongr_base_coord (i : Fin (N + 1)) :</span></span>
+<span class="line" id="L515"><a class="ln" href="#L515">515</a><span>    (((AlgebraicGeometry.Scheme.Modules.pullbackCongr (rfl : base e A = (AlgebraicGeometry.Scheme.totalSpacePunctured.toBase (conePuncturedLineBundle e A)) ≫ (CategoryTheory.Limits.pullback.fst (C ↘ AlgebraicGeometry.Spec (CommRingCat.of k))</span></span>
+<span class="line" id="L516"><a class="ln" href="#L516">516</a><span>      (X ↘ AlgebraicGeometry.Spec (CommRingCat.of k))))).hom.app A).val.app (Opposite.op ⊤)).hom</span></span>
+<span class="line" id="L517"><a class="ln" href="#L517">517</a><span>      (coord e A i) = (((AlgebraicGeometry.Scheme.Modules.pullbackComp (AlgebraicGeometry.Scheme.totalSpacePunctured.toBase (conePuncturedLineBundle e A)) (CategoryTheory.Limits.pullback.fst (C ↘ AlgebraicGeometry.Spec (CommRingCat.of k))</span></span>
+<span class="line" id="L518"><a class="ln" href="#L518">518</a><span>      (X ↘ AlgebraicGeometry.Spec (CommRingCat.of k)))).hom.app A).val.app (Opposite.op ⊤)).hom (coordZ e A i) := rfl</span></span>
+<span class="line" id="L519"><a class="ln" href="#L519">519</a><span></span></span>
+<span class="line" id="L520"><a class="ln" href="#L520">520</a><span>/<span class="comment">-- `hom_pullback_coord` with the base spelled `π ≫ pr₁`: `β^*(z_W)_i`, transported along `pullbackComp β t` and</span></span></span>
+<span class="line" id="L521"><a class="ln" href="#L521">521</a><span>`pullbackCongr (β ≫ t = π ≫ pr₁)`, is `(pullbackComp π pr₁)(z_i)`. This is the form of the hypothesis `hx` of</span></span>
+<span class="line" id="L522"><a class="ln" href="#L522">522</a><span>`Modules.coordinate_transport_of`. Proof: `pullbackCongr_hom_app_val_app_congr` splits the transport into</span></span>
+<span class="line" id="L523"><a class="ln" href="#L523">523</a><span>`pullbackCongr hom_comp_base` (then `hom_pullback_coord`) followed <span class="keyword">by</span> `pullbackCongr rfl` (`pullbackCongr_base_coord`);</span></span>
+<span class="line" id="L524"><a class="ln" href="#L524">524</a><span>every junction is syntactic (a defeq comparison of two `pullbackCongr`s with different proofs costs &gt; 45 s). -/</span></span>
+<span class="line" id="L525"><a class="ln" href="#L525">525</a><span><span class="keyword">theorem</span> hom_pullback_coordZ (i : Fin (N + 1)) :</span></span>
+<span class="line" id="L526"><a class="ln" href="#L526">526</a><span>    (((AlgebraicGeometry.Scheme.Modules.pullbackCongr (hom_comp_base&#x27; e E A hdeg)).hom.app A).val.app (Opposite.op ⊤)).hom</span></span>
+<span class="line" id="L527"><a class="ln" href="#L527">527</a><span>      ((((AlgebraicGeometry.Scheme.Modules.pullbackComp (hom e E A hdeg) (puncturedConeToProduct.base e E A hdeg)).hom.app A).val.app</span></span>
+<span class="line" id="L528"><a class="ln" href="#L528">528</a><span>      (Opposite.op ⊤)).hom (sectionPullbackAlong (hom e E A hdeg) (puncturedConeToProduct.coord e E A hdeg i))) = (((AlgebraicGeometry.Scheme.Modules.pullbackComp (AlgebraicGeometry.Scheme.totalSpacePunctured.toBase (conePuncturedLineBundle e A)) (CategoryTheory.Limits.pullback.fst (C ↘ AlgebraicGeometry.Spec (CommRingCat.of k))</span></span>
+<span class="line" id="L529"><a class="ln" href="#L529">529</a><span>      (X ↘ AlgebraicGeometry.Spec (CommRingCat.of k)))).hom.app A).val.app (Opposite.op ⊤)).hom (coordZ e A i) :=</span></span>
+<span class="line" id="L530"><a class="ln" href="#L530">530</a><span>  (AlgebraicGeometry.Scheme.Modules.pullbackCongr_hom_app_val_app_congr (hom_comp_base e E A hdeg)</span></span>
+<span class="line" id="L531"><a class="ln" href="#L531">531</a><span>    (hom_comp_base&#x27; e E A hdeg) (rfl : base e A = (AlgebraicGeometry.Scheme.totalSpacePunctured.toBase (conePuncturedLineBundle e A)) ≫ (CategoryTheory.Limits.pullback.fst (C ↘ AlgebraicGeometry.Spec (CommRingCat.of k))</span></span>
+<span class="line" id="L532"><a class="ln" href="#L532">532</a><span>      (X ↘ AlgebraicGeometry.Spec (CommRingCat.of k)))) A ((((AlgebraicGeometry.Scheme.Modules.pullbackComp (hom e E A hdeg) (puncturedConeToProduct.base e E A hdeg)).hom.app A).val.app</span></span>
+<span class="line" id="L533"><a class="ln" href="#L533">533</a><span>      (Opposite.op ⊤)).hom (sectionPullbackAlong (hom e E A hdeg) (puncturedConeToProduct.coord e E A hdeg i)))).trans</span></span>
+<span class="line" id="L534"><a class="ln" href="#L534">534</a><span>    ((congrArg (fun z =&gt; (((AlgebraicGeometry.Scheme.Modules.pullbackCongr (rfl : base e A = (AlgebraicGeometry.Scheme.totalSpacePunctured.toBase (conePuncturedLineBundle e A)) ≫ (CategoryTheory.Limits.pullback.fst (C ↘ AlgebraicGeometry.Spec (CommRingCat.of k))</span></span>
+<span class="line" id="L535"><a class="ln" href="#L535">535</a><span>      (X ↘ AlgebraicGeometry.Spec (CommRingCat.of k))))).hom.app A).val.app (Opposite.op ⊤)).hom</span></span>
+<span class="line" id="L536"><a class="ln" href="#L536">536</a><span>      z) (hom_pullback_coord e E A hdeg i)).trans (pullbackCongr_base_coord e A i))</span></span>
+<span class="line" id="L537"><a class="ln" href="#L537">537</a><span></span></span>
+<span class="line" id="L538"><a class="ln" href="#L538">538</a><span>/<span class="comment">-- The pulled-back coordinates `β^*(z_W)_i`, `i = 0, …, N`, as one function. Kept as a named, η-reduced function on</span></span></span>
+<span class="line" id="L539"><a class="ln" href="#L539">539</a><span>purpose: the tuple <span class="keyword">variable</span> of `projectivizationMorphism_congr_iso` / `exists_not_isZeroAt_iso` is instantiated <span class="keyword">by</span></span></span>
+<span class="line" id="L540"><a class="ln" href="#L540">540</a><span>`pullCoord e E A hdeg`, so that the instantiated statements contain `pullCoord e E A hdeg ℓ` and never the β-redex</span></span>
+<span class="line" id="L541"><a class="ln" href="#L541">541</a><span>`(fun ℓ =&gt; β^*(z_W)_ℓ) ℓ`; a redex against its reduct under a `DFunLike.coe` head makes the kernel unfold</span></span>
+<span class="line" id="L542"><a class="ln" href="#L542">542</a><span>`pullbackComp` down to linear maps (measured 19 s of type checking). -/</span></span>
+<span class="line" id="L543"><a class="ln" href="#L543">543</a><span><span class="keyword">def</span> pullCoord : Fin (N + 1) →</span></span>
+<span class="line" id="L544"><a class="ln" href="#L544">544</a><span>    (((AlgebraicGeometry.Scheme.Modules.pullback (hom e E A hdeg)).obj</span></span>
+<span class="line" id="L545"><a class="ln" href="#L545">545</a><span>      ((AlgebraicGeometry.Scheme.Modules.pullback (puncturedConeToProduct.base e E A hdeg)).obj A)).val.obj</span></span>
+<span class="line" id="L546"><a class="ln" href="#L546">546</a><span>      (Opposite.op ⊤) : Type u) :=</span></span>
+<span class="line" id="L547"><a class="ln" href="#L547">547</a><span>  fun i =&gt; sectionPullbackAlong (hom e E A hdeg) (puncturedConeToProduct.coord e E A hdeg i)</span></span>
+<span class="line" id="L548"><a class="ln" href="#L548">548</a><span></span></span>
+<span class="line" id="L549"><a class="ln" href="#L549">549</a><span><span class="keyword">theorem</span> pullCoord_apply (i : Fin (N + 1)) :</span></span>
+<span class="line" id="L550"><a class="ln" href="#L550">550</a><span>    pullCoord e E A hdeg i = sectionPullbackAlong (hom e E A hdeg) (puncturedConeToProduct.coord e E A hdeg i) := rfl</span></span>
+<span class="line" id="L551"><a class="ln" href="#L551">551</a><span></span></span>
+<span class="line" id="L552"><a class="ln" href="#L552">552</a><span>/<span class="comment">-- **Transport of the coordinates of `toTot_W` along `β`, as an isomorphism `Θ : β^*t^*A ≅ t&#x27;^*A`.**</span></span></span>
+<span class="line" id="L553"><a class="ln" href="#L553">553</a><span>`Θ := (pullbackComp β t).app A ≪≫ (pullbackCongr hom_comp_base).app A` sends `β^*(z_W)_i` to `z&#x27;_i`</span></span>
+<span class="line" id="L554"><a class="ln" href="#L554">554</a><span>(`hom_pullback_coord`, restated with `Modules.Hom.app` as `projectivizationMorphism_congr_iso` needs it; every step is</span></span>
+<span class="line" id="L555"><a class="ln" href="#L555">555</a><span>a syntactic rewrite with a <span class="keyword">variable</span>-level spelling <span class="keyword">lemma</span>). -/</span></span>
+<span class="line" id="L556"><a class="ln" href="#L556">556</a><span><span class="keyword">theorem</span> theta_transport_hom_app (i : Fin (N + 1)) :</span></span>
+<span class="line" id="L557"><a class="ln" href="#L557">557</a><span>    (((AlgebraicGeometry.Scheme.Modules.pullbackComp (hom e E A hdeg) (puncturedConeToProduct.base e E A hdeg)).app A ≪≫</span></span>
+<span class="line" id="L558"><a class="ln" href="#L558">558</a><span>        (AlgebraicGeometry.Scheme.Modules.pullbackCongr (hom_comp_base e E A hdeg)).app A).hom.app ⊤)</span></span>
+<span class="line" id="L559"><a class="ln" href="#L559">559</a><span>      (pullCoord e E A hdeg i) = coord e A i := <span class="keyword">by</span></span></span>
+<span class="line" id="L560"><a class="ln" href="#L560">560</a><span>  <span class="keyword">rw</span> [pullCoord_apply, Transport.Hom.app_top_apply,</span></span>
+<span class="line" id="L561"><a class="ln" href="#L561">561</a><span>    AlgebraicGeometry.Scheme.Modules.Iso.trans_hom_val_app_apply&#x27;,</span></span>
+<span class="line" id="L562"><a class="ln" href="#L562">562</a><span>    Transport.natIso_app_hom_val_app_apply,</span></span>
+<span class="line" id="L563"><a class="ln" href="#L563">563</a><span>    Transport.natIso_app_hom_val_app_apply]</span></span>
+<span class="line" id="L564"><a class="ln" href="#L564">564</a><span>  <span class="keyword">exact</span> hom_pullback_coord e E A hdeg i</span></span>
+<span class="line" id="L565"><a class="ln" href="#L565">565</a><span></span></span>
+<span class="line" id="L566"><a class="ln" href="#L566">566</a><span>/<span class="comment">-- The pulled-back coordinates `β^*(z_W)_i` are nowhere all zero on `Tot(L)^×`: they are carried by the isomorphism</span></span></span>
+<span class="line" id="L567"><a class="ln" href="#L567">567</a><span>`Θ` to `z&#x27;_i` (`hom_pullback_coord`), which are nowhere all zero (`coord_nowhereZero`); `IsZeroAt` is invariant</span></span>
+<span class="line" id="L568"><a class="ln" href="#L568">568</a><span>under isomorphisms (`isZeroAt_natIso_app_iff`, twice). -/</span></span>
+<span class="line" id="L569"><a class="ln" href="#L569">569</a><span><span class="keyword">theorem</span> exists_not_isZeroAt_sectionPullbackAlong_hom_coord</span></span>
+<span class="line" id="L570"><a class="ln" href="#L570">570</a><span>    (y : (AlgebraicGeometry.Scheme.totalSpacePunctured (conePuncturedLineBundle e A)).toScheme) :</span></span>
+<span class="line" id="L571"><a class="ln" href="#L571">571</a><span>    ∃ i, ¬ IsZeroAt (sectionPullbackAlong (hom e E A hdeg) (puncturedConeToProduct.coord e E A hdeg i)) y := <span class="keyword">by</span></span></span>
+<span class="line" id="L572"><a class="ln" href="#L572">572</a><span>  obtain ⟨i, hi⟩ := coord_nowhereZero e A y</span></span>
+<span class="line" id="L573"><a class="ln" href="#L573">573</a><span>  refine ⟨i, fun hz =&gt; hi ?_⟩</span></span>
+<span class="line" id="L574"><a class="ln" href="#L574">574</a><span>  <span class="keyword">rw</span> [← hom_pullback_coord e E A hdeg i]</span></span>
+<span class="line" id="L575"><a class="ln" href="#L575">575</a><span>  <span class="keyword">exact</span> (Transport.isZeroAt_natIso_app_iff _ _ _ y).mpr</span></span>
+<span class="line" id="L576"><a class="ln" href="#L576">576</a><span>    ((Transport.isZeroAt_natIso_app_iff _ _ _ y).mpr hz)</span></span>
+<span class="line" id="L577"><a class="ln" href="#L577">577</a><span></span></span>
+<span class="line" id="L578"><a class="ln" href="#L578">578</a><span>/<span class="comment">-- `exists_not_isZeroAt_sectionPullbackAlong_hom_coord` for the function `pullCoord`. -/</span></span></span>
+<span class="line" id="L579"><a class="ln" href="#L579">579</a><span><span class="keyword">theorem</span> exists_not_isZeroAt_pullCoord</span></span>
+<span class="line" id="L580"><a class="ln" href="#L580">580</a><span>    (y : (AlgebraicGeometry.Scheme.totalSpacePunctured (conePuncturedLineBundle e A)).toScheme) :</span></span>
+<span class="line" id="L581"><a class="ln" href="#L581">581</a><span>    ∃ i, ¬ IsZeroAt (pullCoord e E A hdeg i) y := <span class="keyword">by</span></span></span>
+<span class="line" id="L582"><a class="ln" href="#L582">582</a><span>  obtain ⟨i, hi⟩ := exists_not_isZeroAt_sectionPullbackAlong_hom_coord e E A hdeg y</span></span>
+<span class="line" id="L583"><a class="ln" href="#L583">583</a><span>  <span class="keyword">exact</span> ⟨i, <span class="keyword">by</span> <span class="keyword">rw</span> [pullCoord_apply]; <span class="keyword">exact</span> hi⟩</span></span>
+<span class="line" id="L584"><a class="ln" href="#L584">584</a><span></span></span>
+<span class="line" id="L585"><a class="ln" href="#L585">585</a><span>/<span class="comment">-- `β` is a `k`-morphism for the `k`-structures `overK` on `Tot(L)^×` and `puncturedConeToProduct.overK` on `Z^×`</span></span></span>
+<span class="line" id="L586"><a class="ln" href="#L586">586</a><span>(both are <span class="string">&quot;base point, then `C ↘ Spec k`&quot;</span>, and `β ≫ t = t&#x27;` is `hom_comp_base`). -/</span></span>
+<span class="line" id="L587"><a class="ln" href="#L587">587</a><span><span class="keyword">theorem</span> hom_isOver :</span></span>
+<span class="line" id="L588"><a class="ln" href="#L588">588</a><span>    letI := overK e A</span></span>
+<span class="line" id="L589"><a class="ln" href="#L589">589</a><span>    letI := puncturedConeToProduct.overK e E A hdeg</span></span>
+<span class="line" id="L590"><a class="ln" href="#L590">590</a><span>    (hom e E A hdeg).IsOver (AlgebraicGeometry.Spec (CommRingCat.of k)) := <span class="keyword">by</span></span></span>
+<span class="line" id="L591"><a class="ln" href="#L591">591</a><span>  letI := overK e A</span></span>
+<span class="line" id="L592"><a class="ln" href="#L592">592</a><span>  letI := puncturedConeToProduct.overK e E A hdeg</span></span>
+<span class="line" id="L593"><a class="ln" href="#L593">593</a><span>  refine ⟨?_⟩</span></span>
+<span class="line" id="L594"><a class="ln" href="#L594">594</a><span>  change hom e E A hdeg ≫ (puncturedConeToProduct.base e E A hdeg ≫ (C ↘ AlgebraicGeometry.Spec (CommRingCat.of k))) =</span></span>
+<span class="line" id="L595"><a class="ln" href="#L595">595</a><span>    base e A ≫ (C ↘ AlgebraicGeometry.Spec (CommRingCat.of k))</span></span>
+<span class="line" id="L596"><a class="ln" href="#L596">596</a><span>  <span class="keyword">rw</span> [← Category.assoc, hom_comp_base]</span></span>
+<span class="line" id="L597"><a class="ln" href="#L597">597</a><span></span></span>
+<span class="line" id="L598"><a class="ln" href="#L598">598</a><span>/<span class="comment">-- Second component of `β ≫ g = π`: `β ≫ Φ = x&#x27;` (`Φ = puncturedConeToProduct.toX`).</span></span></span>
+<span class="line" id="L599"><a class="ln" href="#L599">599</a><span></span></span>
+<span class="line" id="L600"><a class="ln" href="#L600">600</a><span>Source: eq. (2.1) of the paper; Stacks 01NE (`projectiveSpace_hom_ext_of_sections`).</span></span>
+<span class="line" id="L601"><a class="ln" href="#L601">601</a><span></span></span>
+<span class="line" id="L602"><a class="ln" href="#L602">602</a><span>Proof. `e.emb` is a monomorphism (closed immersion), so it suffices to show</span></span>
+<span class="line" id="L603"><a class="ln" href="#L603">603</a><span>`β ≫ Φ ≫ e.emb = x&#x27; ≫ e.emb` (`cancel_mono`). Write `W := Z^×`, `t := puncturedConeToProduct.base`,</span></span>
+<span class="line" id="L604"><a class="ln" href="#L604">604</a><span>`z_W := puncturedConeToProduct.coord`, `φ_W := projectivizationMorphism (t^*A) z_W`.</span></span>
+<span class="line" id="L605"><a class="ln" href="#L605">605</a><span>1. `Φ ≫ e.emb = φ_W` (`IsClosedImmersion.lift_fac`, definition of `toX`).</span></span>
+<span class="line" id="L606"><a class="ln" href="#L606">606</a><span>2. `β` is a `k`-morphism (`hom_isOver`), so `β ≫ φ_W = projectivizationMorphism (β^*t^*A) (β^*z_W)`</span></span>
+<span class="line" id="L607"><a class="ln" href="#L607">607</a><span>   (`projectivizationMorphism_pullback`; the pulled-back tuple is nowhere all zero <span class="keyword">by</span></span></span>
+<span class="line" id="L608"><a class="ln" href="#L608">608</a><span>   `exists_not_isZeroAt_sectionPullbackAlong_hom_coord`).</span></span>
+<span class="line" id="L609"><a class="ln" href="#L609">609</a><span>3. `Θ : β^*t^*A ≅ t&#x27;^*A` sends `β^*(z_W)_i` to `z&#x27;_i` (`theta_transport_hom_app`), so</span></span>
+<span class="line" id="L610"><a class="ln" href="#L610">610</a><span>   `projectivizationMorphism_congr_iso Θ` and `projectivizationMorphism_congr_tuple` (module</span></span>
+<span class="line" id="L611"><a class="ln" href="#L611">611</a><span>   `S3PositiveLine.MorphismNearZeroSectionCompat`) give</span></span>
+<span class="line" id="L612"><a class="ln" href="#L612">612</a><span>   `projectivizationMorphism (β^*t^*A) (β^*z_W) = projectivizationMorphism (t&#x27;^*A) z&#x27;`.</span></span>
+<span class="line" id="L613"><a class="ln" href="#L613">613</a><span>4. `projectivizationMorphism (t&#x27;^*A) z&#x27; = x&#x27; ≫ e.emb` (`projectivizationMorphism_coord_eq`, module `…BackwardCoord`). -/</span></span>
+<span class="line" id="L614"><a class="ln" href="#L614">614</a><span><span class="keyword">theorem</span> hom_comp_toX :</span></span>
+<span class="line" id="L615"><a class="ln" href="#L615">615</a><span>    hom e E A hdeg ≫ puncturedConeToProduct.toX e E A hdeg = toX e A := <span class="keyword">by</span></span></span>
+<span class="line" id="L616"><a class="ln" href="#L616">616</a><span>  letI := overK e A</span></span>
+<span class="line" id="L617"><a class="ln" href="#L617">617</a><span>  letI := puncturedConeToProduct.overK e E A hdeg</span></span>
+<span class="line" id="L618"><a class="ln" href="#L618">618</a><span>  haveI := hom_isOver e E A hdeg</span></span>
+<span class="line" id="L619"><a class="ln" href="#L619">619</a><span>  <span class="comment">-- the source of `Θ` is spelled `(pullback t ⋙ pullback β).obj A`; give it its line-bundle instance by hand</span></span></span>
+<span class="line" id="L620"><a class="ln" href="#L620">620</a><span>  haveI : ((AlgebraicGeometry.Scheme.Modules.pullback (puncturedConeToProduct.base e E A hdeg) ⋙</span></span>
+<span class="line" id="L621"><a class="ln" href="#L621">621</a><span>      AlgebraicGeometry.Scheme.Modules.pullback (hom e E A hdeg)).obj A).IsLineBundle :=</span></span>
+<span class="line" id="L622"><a class="ln" href="#L622">622</a><span>    AlgebraicGeometry.Scheme.Modules.IsLineBundle.pullback (hom e E A hdeg)</span></span>
+<span class="line" id="L623"><a class="ln" href="#L623">623</a><span>      ((AlgebraicGeometry.Scheme.Modules.pullback (puncturedConeToProduct.base e E A hdeg)).obj A)</span></span>
+<span class="line" id="L624"><a class="ln" href="#L624">624</a><span>  <span class="keyword">have</span> hfac : puncturedConeToProduct.toX e E A hdeg ≫ e.emb =</span></span>
+<span class="line" id="L625"><a class="ln" href="#L625">625</a><span>      projectivizationMorphism (k := k)</span></span>
+<span class="line" id="L626"><a class="ln" href="#L626">626</a><span>        ((AlgebraicGeometry.Scheme.Modules.pullback (puncturedConeToProduct.base e E A hdeg)).obj A)</span></span>
+<span class="line" id="L627"><a class="ln" href="#L627">627</a><span>        (puncturedConeToProduct.coord e E A hdeg) (puncturedConeToProduct.coord_nowhereZero e E A hdeg) :=</span></span>
+<span class="line" id="L628"><a class="ln" href="#L628">628</a><span>    AlgebraicGeometry.IsClosedImmersion.lift_fac _ _ _</span></span>
+<span class="line" id="L629"><a class="ln" href="#L629">629</a><span>  <span class="keyword">have</span> hR : projectivizationMorphism (k := k) ((AlgebraicGeometry.Scheme.Modules.pullback (base e A)).obj A)</span></span>
+<span class="line" id="L630"><a class="ln" href="#L630">630</a><span>      (coord e A) (coord_nowhereZero e A) = toX e A ≫ e.emb := projectivizationMorphism_coord_eq e A</span></span>
+<span class="line" id="L631"><a class="ln" href="#L631">631</a><span>  <span class="keyword">rw</span> [← cancel_mono e.emb, Category.assoc, hfac, ← hR]</span></span>
+<span class="line" id="L632"><a class="ln" href="#L632">632</a><span>  <span class="comment">-- `rw` cannot be used for the next two steps: `(pullback t ⋙ pullback β).obj A` and</span></span></span>
+<span class="line" id="L633"><a class="ln" href="#L633">633</a><span>  <span class="comment">-- `(pullback β).obj ((pullback t).obj A)` are definitionally but not syntactically equal, so the junctions are</span></span></span>
+<span class="line" id="L634"><a class="ln" href="#L634">634</a><span>  <span class="comment">-- made by `Eq.trans` (a defeq check on the *arguments* of `projectivizationMorphism`, at the level of objects).</span></span></span>
+<span class="line" id="L635"><a class="ln" href="#L635">635</a><span>  <span class="keyword">exact</span> (projectivizationMorphism_pullback (hom e E A hdeg) _ (puncturedConeToProduct.coord e E A hdeg)</span></span>
+<span class="line" id="L636"><a class="ln" href="#L636">636</a><span>      (puncturedConeToProduct.coord_nowhereZero e E A hdeg)</span></span>
+<span class="line" id="L637"><a class="ln" href="#L637">637</a><span>      (exists_not_isZeroAt_sectionPullbackAlong_hom_coord e E A hdeg)).trans</span></span>
+<span class="line" id="L638"><a class="ln" href="#L638">638</a><span>    ((projectivizationMorphism_congr_iso _ _ ((AlgebraicGeometry.Scheme.Modules.pullbackComp (hom e E A hdeg) (puncturedConeToProduct.base e E A hdeg)).app A ≪≫</span></span>
+<span class="line" id="L639"><a class="ln" href="#L639">639</a><span>        (AlgebraicGeometry.Scheme.Modules.pullbackCongr (hom_comp_base e E A hdeg)).app A)</span></span>
+<span class="line" id="L640"><a class="ln" href="#L640">640</a><span>      (pullCoord e E A hdeg) (exists_not_isZeroAt_pullCoord e E A hdeg)</span></span>
+<span class="line" id="L641"><a class="ln" href="#L641">641</a><span>      (exists_not_isZeroAt_iso _ _ (exists_not_isZeroAt_pullCoord e E A hdeg))).trans</span></span>
+<span class="line" id="L642"><a class="ln" href="#L642">642</a><span>    (projectivizationMorphism_congr_tuple _ (funext (theta_transport_hom_app e E A hdeg)) _ _))</span></span>
+<span class="line" id="L643"><a class="ln" href="#L643">643</a><span></span></span>
+<span class="line" id="L644"><a class="ln" href="#L644">644</a><span>/<span class="comment">-- `β ≫ g = π`, where `g = puncturedConeToProduct = pullback.lift t Φ`. -/</span></span></span>
+<span class="line" id="L645"><a class="ln" href="#L645">645</a><span><span class="keyword">theorem</span> hom_comp_puncturedConeToProduct :</span></span>
+<span class="line" id="L646"><a class="ln" href="#L646">646</a><span>    hom e E A hdeg ≫ puncturedConeToProduct e E A hdeg =</span></span>
+<span class="line" id="L647"><a class="ln" href="#L647">647</a><span>      AlgebraicGeometry.Scheme.totalSpacePunctured.toBase (conePuncturedLineBundle e A) := <span class="keyword">by</span></span></span>
+<span class="line" id="L648"><a class="ln" href="#L648">648</a><span>  <span class="keyword">apply</span> CategoryTheory.Limits.pullback.hom_ext</span></span>
+<span class="line" id="L649"><a class="ln" href="#L649">649</a><span>  · <span class="keyword">rw</span> [Category.assoc]</span></span>
+<span class="line" id="L650"><a class="ln" href="#L650">650</a><span>    unfold puncturedConeToProduct</span></span>
+<span class="line" id="L651"><a class="ln" href="#L651">651</a><span>    <span class="keyword">rw</span> [CategoryTheory.Limits.pullback.lift_fst]</span></span>
+<span class="line" id="L652"><a class="ln" href="#L652">652</a><span>    <span class="keyword">exact</span> hom_comp_base e E A hdeg</span></span>
+<span class="line" id="L653"><a class="ln" href="#L653">653</a><span>  · <span class="keyword">rw</span> [Category.assoc]</span></span>
+<span class="line" id="L654"><a class="ln" href="#L654">654</a><span>    unfold puncturedConeToProduct</span></span>
+<span class="line" id="L655"><a class="ln" href="#L655">655</a><span>    <span class="keyword">rw</span> [CategoryTheory.Limits.pullback.lift_snd]</span></span>
+<span class="line" id="L656"><a class="ln" href="#L656">656</a><span>    <span class="keyword">exact</span> hom_comp_toX e E A hdeg</span></span>
+<span class="line" id="L657"><a class="ln" href="#L657">657</a><span></span></span>
+<span class="line" id="L658"><a class="ln" href="#L658">658</a><span>/<span class="comment">-- `β = hom` satisfies the backward characterization `IsTotalSpaceToConeHom e E A hdeg β`.</span></span></span>
+<span class="line" id="L659"><a class="ln" href="#L659">659</a><span></span></span>
+<span class="line" id="L660"><a class="ln" href="#L660">660</a><span>Its first component `β ≫ g = π` is `hom_comp_puncturedConeToProduct`. The coordinate identity is</span></span>
+<span class="line" id="L661"><a class="ln" href="#L661">661</a><span>`Modules.coordinate_transport_two` (module `…BackwardTransportTwo`) instantiated with</span></span>
+<span class="line" id="L662"><a class="ln" href="#L662">662</a><span>`hπ := hom_comp_base&#x27;`, `x := puncturedConeToProduct.coord i`, `hy := rfl` after unfolding</span></span>
+<span class="line" id="L663"><a class="ln" href="#L663">663</a><span>`puncturedConeToProduct.coordOverProduct` (`delta`), `hx := hom_pullback_coordZ i`, and `rfl`/`HEq.rfl` for the</span></span>
+<span class="line" id="L664"><a class="ln" href="#L664">664</a><span>equations between the two spellings of `Tot(L)^×`, `C ×_k X`, `β`, `π`, `pr₁` and `z_i`.</span></span>
+<span class="line" id="L665"><a class="ln" href="#L665">665</a><span></span></span>
+<span class="line" id="L666"><a class="ln" href="#L666">666</a><span>Source: eq. (2.1) of the paper (<span class="string">&quot;`β^*z_i = z_i`&quot;</span> is how `β` is defined). Self-contained transport computation.</span></span>
+<span class="line" id="L667"><a class="ln" href="#L667">667</a><span></span></span>
+<span class="line" id="L668"><a class="ln" href="#L668">668</a><span>**Why this shape.** The body of `<span class="keyword">def</span> IsTotalSpaceToConeHom`</span></span>
+<span class="line" id="L669"><a class="ln" href="#L669">669</a><span>carries abstracted <span class="keyword">instance</span> proofs (`conePuncturedLineBundle.eval._proof_1`, `IsConeToTotalSpaceHom._proof_3/_4`),</span></span>
+<span class="line" id="L670"><a class="ln" href="#L670">670</a><span>every fact proved here carries the inline instances; comparing the two spellings under a `DFunLike.coe` head costs</span></span>
+<span class="line" id="L671"><a class="ln" href="#L671">671</a><span>&gt; 60 s (a single such `rfl` times out), because both the elaborator and the kernel unfold `Modules.pullback`/</span></span>
+<span class="line" id="L672"><a class="ln" href="#L672">672</a><span>`pullbackComp` down to linear maps before they reach the proof-irrelevant argument. `coordinate_transport_two` keeps</span></span>
+<span class="line" id="L673"><a class="ln" href="#L673">673</a><span>the two spellings in separate variables and relates them only at the level of schemes and morphisms; its implicit</span></span>
+<span class="line" id="L674"><a class="ln" href="#L674">674</a><span>arguments come first so that the conclusion is unified with the goal (goal spelling) before any fact (fact spelling)</span></span>
+<span class="line" id="L675"><a class="ln" href="#L675">675</a><span>is looked at. The witness `hβ` is left as the hole `?w` while the coordinate goal is solved, so that the goal&#x27;s own</span></span>
+<span class="line" id="L676"><a class="ln" href="#L676">676</a><span>(`_proof`-spelled) binder type, not the type of `hom_comp_puncturedConeToProduct`, drives the unification. Measured:</span></span>
+<span class="line" id="L677"><a class="ln" href="#L677">677</a><span>elaboration + kernel &lt; 2 s. -/</span></span>
+<span class="line" id="L678"><a class="ln" href="#L678">678</a><span><span class="keyword">theorem</span> hom_isTotalSpaceToConeHom : IsTotalSpaceToConeHom e E A hdeg (hom e E A hdeg) := <span class="keyword">by</span></span></span>
+<span class="line" id="L679"><a class="ln" href="#L679">679</a><span>  refine ⟨?w, fun i =&gt; ?coord⟩</span></span>
+<span class="line" id="L680"><a class="ln" href="#L680">680</a><span>  case coord =&gt;</span></span>
+<span class="line" id="L681"><a class="ln" href="#L681">681</a><span>    <span class="keyword">exact</span> AlgebraicGeometry.Scheme.Modules.coordinate_transport_two (hom_comp_base&#x27; e E A hdeg)</span></span>
+<span class="line" id="L682"><a class="ln" href="#L682">682</a><span>      (puncturedConeToProduct.coord e E A hdeg i) (<span class="keyword">by</span> delta puncturedConeToProduct.coordOverProduct; rfl)</span></span>
+<span class="line" id="L683"><a class="ln" href="#L683">683</a><span>      (hom_pullback_coordZ e E A hdeg i) rfl rfl HEq.rfl HEq.rfl HEq.rfl HEq.rfl</span></span>
+<span class="line" id="L684"><a class="ln" href="#L684">684</a><span>  case w =&gt; <span class="keyword">exact</span> hom_comp_puncturedConeToProduct e E A hdeg</span></span>
+<span class="line" id="L685"><a class="ln" href="#L685">685</a><span></span></span>
+<span class="line" id="L686"><a class="ln" href="#L686">686</a><span><span class="keyword">end</span> Inverse</span></span>
+<span class="line" id="L687"><a class="ln" href="#L687">687</a><span></span></span>
+<span class="line" id="L688"><a class="ln" href="#L688">688</a><span>/<span class="comment">-- There is a `β : Tot(L)^× → Z^×` satisfying the backward characterization.</span></span></span>
+<span class="line" id="L689"><a class="ln" href="#L689">689</a><span></span></span>
+<span class="line" id="L690"><a class="ln" href="#L690">690</a><span>Source: eq. (2.1) of the paper; Stacks 02OR (pullback of the zero scheme), 01NE</span></span>
+<span class="line" id="L691"><a class="ln" href="#L691">691</a><span>(uniqueness of morphisms to `ℙ^N`), 03GL (the vanishing ideal).</span></span>
+<span class="line" id="L692"><a class="ln" href="#L692">692</a><span></span></span>
+<span class="line" id="L693"><a class="ln" href="#L693">693</a><span>Assembled from the skeleton in <span class="keyword">namespace</span> `puncturedTotalSpaceToCone` (see the module docstring):</span></span>
+<span class="line" id="L694"><a class="ln" href="#L694">694</a><span>`β := hom`, `β ≫ g = π` is `hom_comp_puncturedConeToProduct`, the coordinate identity is</span></span>
+<span class="line" id="L695"><a class="ln" href="#L695">695</a><span>`hom_isTotalSpaceToConeHom`. -/</span></span>
+<span class="line" id="L696"><a class="ln" href="#L696">696</a><span><span class="keyword">theorem</span> puncturedTotalSpace_exists_isTotalSpaceToConeHom {k : Type u} [Field k] {C X : AlgebraicGeometry.Scheme.{u}}</span></span>
+<span class="line" id="L697"><a class="ln" href="#L697">697</a><span>    [C.Over (AlgebraicGeometry.Spec (CommRingCat.of k))]</span></span>
+<span class="line" id="L698"><a class="ln" href="#L698">698</a><span>    [X.Over (AlgebraicGeometry.Spec (CommRingCat.of k))] {N δ : ℕ}</span></span>
+<span class="line" id="L699"><a class="ln" href="#L699">699</a><span>    (e : ProjectiveEmbedding k X N) (E : EmbeddingEquations k e δ) (A : C.Modules) [A.IsLineBundle]</span></span>
+<span class="line" id="L700"><a class="ln" href="#L700">700</a><span>    (hdeg : ∀ j, 0 &lt; E.deg j) :</span></span>
+<span class="line" id="L701"><a class="ln" href="#L701">701</a><span>    ∃ β : (AlgebraicGeometry.Scheme.totalSpacePunctured (conePuncturedLineBundle e A)).toScheme ⟶ (puncturedCone A N E.deg hdeg E.F E.homogeneous).toScheme,</span></span>
+<span class="line" id="L702"><a class="ln" href="#L702">702</a><span>      IsTotalSpaceToConeHom e E A hdeg β :=</span></span>
+<span class="line" id="L703"><a class="ln" href="#L703">703</a><span>  ⟨Inverse.hom e E A hdeg, Inverse.hom_isTotalSpaceToConeHom e E A hdeg⟩</span></span>
+<span class="line" id="L704"><a class="ln" href="#L704">704</a><span></span></span>
+<span class="line" id="L705"><a class="ln" href="#L705">705</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L706"><a class="ln" href="#L706">706</a><span></span></span>
+<span class="line" id="L707"><a class="ln" href="#L707">707</a><span><span class="keyword">end</span> RationalCurves.ConeInverse</span></span></code></pre></main></body></html>

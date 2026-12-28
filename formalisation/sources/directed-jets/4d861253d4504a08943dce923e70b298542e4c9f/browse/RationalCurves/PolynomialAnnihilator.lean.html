@@ -1,0 +1,105 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RationalCurves/PolynomialAnnihilator.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/RationalCurves/PolynomialAnnihilator.lean">Raw source</a></p><h1>RationalCurves/PolynomialAnnihilator.lean</h1><p class="checkpoint">Accepted checkpoint 4d861253d4504a08943dce923e70b298542e4c9f</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> Mathlib.RingTheory.MvPolynomial.Homogeneous</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span><span class="keyword">import</span> Mathlib.LinearAlgebra.Dual.Lemmas</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span><span class="keyword">import</span> Mathlib.Algebra.Exact.Basic</span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span><span class="keyword">import</span> Mathlib.Tactic.Ring</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span></span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span>/-!</span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span># The Euler relation and the fibrewise polynomial annihilator</span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span></span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span>Version 13, lines 147–172 and 197–202. We establish the linear-algebra</span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span>step *from* exactness of the evaluated sequence. The global choice of the</span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span>twist, generation of the kernel sheaf and the fibre exactness assertion</span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span>for the actual sheaf are separate geometric obligations.</span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span>-/</span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span></span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span><span class="keyword">open</span> MvPolynomial Submodule</span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span></span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span><span class="keyword">namespace</span> RationalCurves</span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span><span class="keyword">noncomputable</span> section</span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span></span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span><span class="keyword">variable</span> {K I J : Type*} [Field K] [Fintype I] {e : ℕ}</span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span></span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span>/<span class="comment">-- The coefficient polynomials of a twisted Pfaffian form in the Euler</span></span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span>kernel. The manuscript uses e = δ − 1. -/</span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span><span class="keyword">structure</span> EulerForm (K I : Type*) [Field K] [Fintype I] (e : ℕ) <span class="keyword">where</span></span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span>  coeff : I → MvPolynomial I K</span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span>  homogeneous : ∀ i, (coeff i).IsHomogeneous e</span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span>  euler : ∑ i, X i * coeff i = 0</span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span></span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span><span class="keyword">namespace</span> EulerForm</span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span></span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span>/<span class="comment">-- Evaluation in the first variable, retaining linearity in velocity. -/</span></span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span><span class="keyword">def</span> atPoint (ω : EulerForm K I e) (z : I → K) : Module.Dual K (I → K) :=</span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span>  ∑ i, (eval z (ω.coeff i)) • (LinearMap.proj i : (I → K) →ₗ[K] K)</span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span></span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span><span class="keyword">theorem</span> atPoint_apply (ω : EulerForm K I e) (z v : I → K) :</span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>    ω.atPoint z v = ∑ i, eval z (ω.coeff i) * v i := <span class="keyword">by</span></span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span>  <span class="keyword">simp</span> [atPoint, LinearMap.sum_apply]</span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span></span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span><span class="keyword">theorem</span> radial (ω : EulerForm K I e) (z : I → K) : ω.atPoint z z = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>  <span class="keyword">have</span> h := congrArg (eval z) ω.euler</span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>  <span class="keyword">rw</span> [atPoint_apply]</span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span>  simpa only [map_sum, map_zero, map_mul, eval_X, mul_comm] using h</span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span></span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span><span class="keyword">theorem</span> scale_eval {p : MvPolynomial I K} (hp : p.IsHomogeneous e) (z : I → K) (a : K) :</span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span>    eval (a • z) p = a^e * eval z p := <span class="keyword">by</span></span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span>  <span class="keyword">rw</span> [eval_eq&#x27;, eval_eq&#x27;, Finset.mul_sum]</span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span>  <span class="keyword">apply</span> Finset.sum_congr rfl</span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span>  <span class="keyword">intro</span> d hd</span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span>  <span class="keyword">have</span> h : ∑ i, d i = e := <span class="keyword">by</span></span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span>    <span class="keyword">rw</span> [← Finsupp.degree_eq_sum, Finsupp.degree_eq_weight_one]</span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span>    <span class="keyword">exact</span> hp (mem_support_iff.mp hd)</span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span>  <span class="keyword">simp</span> only [Pi.smul_apply, smul_eq_mul, mul_pow, Finset.prod_mul_distrib,</span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span>    Finset.prod_pow_eq_pow_sum, h]</span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span>  ring</span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span></span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span><span class="keyword">theorem</span> rescale (ω : EulerForm K I e) (z v : I → K) (a b : K) :</span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span>    ω.atPoint (a • z) (b • v) = a^e * b * ω.atPoint z v := <span class="keyword">by</span></span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span>  <span class="keyword">rw</span> [atPoint_apply, atPoint_apply, Finset.mul_sum]</span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span>  refine Finset.sum_congr rfl fun i _ =&gt; ?_</span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span>  <span class="keyword">rw</span> [scale_eval (ω.homogeneous i), Pi.smul_apply, smul_eq_mul]</span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span>  ring</span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span></span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span>/<span class="comment">-- Choosing the nonzero representative z identifies the Euler quotient</span></span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span>with the tangent space at [z]. The quotient exists for all z. -/</span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span><span class="keyword">abbrev</span> EulerQuotient (z : I → K) := (I → K) ⧸ (K ∙ z)</span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span></span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span><span class="keyword">def</span> downstairs (ω : EulerForm K I e) (z : I → K) :</span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span>    Module.Dual K (EulerQuotient z) :=</span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span>  (K ∙ z).liftQ (ω.atPoint z) ((span_singleton_le_iff_mem _ _).mpr</span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span>    (LinearMap.mem_ker.mpr (ω.radial z)))</span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span></span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span><span class="keyword">theorem</span> downstairs_mk (ω : EulerForm K I e) (z v : I → K) :</span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span>    ω.downstairs z ((K ∙ z).mkQ v) = ω.atPoint z v := rfl</span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span></span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span>/<span class="comment">-- The left map in the evaluated sequence, using the actual polynomial</span></span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span>covectors. For a finite index J the source is the direct sum of copies of K. -/</span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span><span class="keyword">def</span> formMap (ω : J → EulerForm K I e) (z : I → K) :</span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span>    (J →₀ K) →ₗ[K] Module.Dual K (EulerQuotient z) :=</span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span>  Finsupp.linearCombination K (fun j =&gt; (ω j).downstairs z)</span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span></span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span><span class="keyword">theorem</span> span_annihilator (ω : J → EulerForm K I e) (z : I → K)</span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span>    (V : Submodule K (EulerQuotient z))</span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span>    (h : Function.Exact (formMap ω z) V.dualRestrict) :</span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span>    span K (Set.range fun j =&gt; (ω j).downstairs z) = V.dualAnnihilator := <span class="keyword">by</span></span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span>  change _ = LinearMap.ker V.dualRestrict</span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span>  <span class="keyword">rw</span> [h.linearMap_ker_eq, formMap, Finsupp.range_linearCombination]</span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span></span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span>/<span class="comment">-- The common kernel upstairs is precisely the inverse image of V.</span></span></span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a><span>This works in all characteristics and on arbitrary tangent subspaces. -/</span></span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a><span><span class="keyword">theorem</span> kernel_iff (ω : J → EulerForm K I e) (z : I → K)</span></span>
+<span class="line" id="L91"><a class="ln" href="#L91">91</a><span>    (V : Submodule K (EulerQuotient z))</span></span>
+<span class="line" id="L92"><a class="ln" href="#L92">92</a><span>    (h : Function.Exact (formMap ω z) V.dualRestrict) (v : I → K) :</span></span>
+<span class="line" id="L93"><a class="ln" href="#L93">93</a><span>    (∀ j, (ω j).atPoint z v = 0) ↔ (K ∙ z).mkQ v ∈ V := <span class="keyword">by</span></span></span>
+<span class="line" id="L94"><a class="ln" href="#L94">94</a><span>  <span class="keyword">have</span> hspan := span_annihilator ω z V h</span></span>
+<span class="line" id="L95"><a class="ln" href="#L95">95</a><span>  <span class="keyword">have</span> heq := congrArg (fun S : Submodule K (Module.Dual K (EulerQuotient z)) =&gt;</span></span>
+<span class="line" id="L96"><a class="ln" href="#L96">96</a><span>    (S.dualCoannihilator : Set (EulerQuotient z))) hspan</span></span>
+<span class="line" id="L97"><a class="ln" href="#L97">97</a><span>  change ((span K (Set.range fun j =&gt; (ω j).downstairs z)).dualCoannihilator :</span></span>
+<span class="line" id="L98"><a class="ln" href="#L98">98</a><span>    Set (EulerQuotient z)) = (V.dualAnnihilator.dualCoannihilator : Set _) at heq</span></span>
+<span class="line" id="L99"><a class="ln" href="#L99">99</a><span>  <span class="keyword">rw</span> [coe_dualCoannihilator_span, Subspace.dualAnnihilator_dualCoannihilator_eq] at heq</span></span>
+<span class="line" id="L100"><a class="ln" href="#L100">100</a><span>  simpa only [Set.mem_ofPred_eq, Set.forall_mem_range, SetLike.mem_coe, downstairs_mk] using</span></span>
+<span class="line" id="L101"><a class="ln" href="#L101">101</a><span>    Set.ext_iff.mp heq ((K ∙ z).mkQ v)</span></span>
+<span class="line" id="L102"><a class="ln" href="#L102">102</a><span></span></span>
+<span class="line" id="L103"><a class="ln" href="#L103">103</a><span><span class="keyword">end</span> EulerForm</span></span>
+<span class="line" id="L104"><a class="ln" href="#L104">104</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L105"><a class="ln" href="#L105">105</a><span><span class="keyword">end</span> RationalCurves</span></span></code></pre></main></body></html>

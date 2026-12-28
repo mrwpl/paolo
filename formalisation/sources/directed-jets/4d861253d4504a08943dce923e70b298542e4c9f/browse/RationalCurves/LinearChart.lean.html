@@ -1,0 +1,68 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RationalCurves/LinearChart.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/RationalCurves/LinearChart.lean">Raw source</a></p><h1>RationalCurves/LinearChart.lean</h1><p class="checkpoint">Accepted checkpoint 4d861253d4504a08943dce923e70b298542e4c9f</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> RationalCurves.ScalingChartArcs</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span><span class="keyword">import</span> RationalCurves.LinearGraph</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span></span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span>/-! Extract the differential of every coefficient on the actual étale</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span>neighbourhood. The calculation is along the whole base of the chart. -/</span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span></span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span><span class="keyword">open</span> CategoryTheory AlgebraicGeometry AlgebraicGeometry.Scheme.Modules</span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span><span class="keyword">open</span> RationalCurves.Jets</span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span>universe u</span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span><span class="keyword">namespace</span> RationalCurves.EtaleChart.Coordinates</span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span><span class="keyword">noncomputable</span> section</span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span>set_option backward.isDefEq.respectTransparency false</span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span>set_option maxHeartbeats 750000</span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span></span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span><span class="keyword">variable</span> {X S : Scheme.{u}} {p : X ⟶ S} {s : S ⟶ X} {V : X.Modules}</span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span>  {n r k : ℕ} {i : V ⟶ dualSheaf (Omega p)} (c : Coordinates p s i n r)</span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span>  {f : Γ(X,c.domain) →+* Trunc (Parameters k (Fin r) Γ(S,c.base)) (k+1)}</span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span>  (e : s ≫ p = 𝟙 S) (hf : c.Universal f)</span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span><span class="keyword">open</span> MvPolynomial</span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span></span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span>include e hf in</span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span><span class="keyword">theorem</span> specializes (x : Γ(X,c.domain)) : Specializes (f x) (c.σ x) := <span class="keyword">by</span></span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span>  <span class="keyword">intro</span> j</span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span>  by_cases hj : j = 0</span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span>  · subst j</span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span>    <span class="keyword">rw</span> [term_center, hf.1.1.2, constantCoeff_C, Fin.val_zero, if_pos rfl]</span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span>  · <span class="keyword">have</span> h : 0 ≠ j.val := fun he =&gt; hj (Fin.ext he.symm)</span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span>    <span class="keyword">rw</span> [const_weight (c.coefficient_weight e hf x j) h,if_neg (Ne.symm h)]</span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span></span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span>include e hf in</span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span><span class="keyword">theorem</span> linear_free (q : Fin k) (a b : Fin r) :</span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span>    linearAt (q,a) (term (f (c.u b)) q.succ) = if a = b then 1 else 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span>  <span class="keyword">have</span> h : term (f (c.u b)) q.succ = MvPolynomial.X (q,b) := <span class="keyword">by</span></span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span>    change Jets.block (f ∘ c.u) (q,b) = _</span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span>    <span class="keyword">rw</span> [c.free_raw hf,block_raw]</span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>  <span class="keyword">rw</span> [h,linearAt_X]</span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span>  <span class="keyword">simp</span></span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span></span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span>include e hf in</span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span><span class="keyword">theorem</span> linear_differential (a : Fin k × Fin r) :</span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>    ∃ z : Γ(Omega p,c.domain) →ₛₗ[c.σ] Γ(S,c.base), ∀ x,</span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span>      z (Tangent.d p x) = linearAt a (term (f x) a.1.succ) := <span class="keyword">by</span></span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span>  letI := c.φ.toAlgebra</span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span>  obtain ⟨z,hz⟩ := differential_exists (D := Γ(S,c.base)) c.σ f</span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span>    (c.specializes e hf) (fun d =&gt; <span class="keyword">by</span></span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span>      change f (c.φ d) = reduce _ (Polynomial.C (C (c.σ (c.φ d))))</span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span>      <span class="keyword">rw</span> [hf.1.1.1,c.retract e]) a a.1.succ</span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span>  refine ⟨z.comp c.formsIso.toLinearMap,fun x =&gt; ?_⟩</span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span>  change z (Omega_appIso p c.baseAffine c.affine c.overBase (Tangent.d p x)) = _</span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span>  <span class="keyword">rw</span> [Omega_appIso_d]</span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span>  <span class="keyword">exact</span> hz _</span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span></span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span>include e hf in</span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span><span class="keyword">theorem</span> linear_directed (a : Fin k × Fin r)</span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span>    (hu : IsEmpty c.Transverse ∨ ∀ j &lt; k, IsUnit (j+1 : Γ(S,c.base))) :</span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span>    ∃ z : Γ(Omega p,c.domain) →ₛₗ[c.σ] Γ(S,c.base), c.Directed z ∧ ∀ x,</span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span>      z (Tangent.d p x) = linearAt a (term (f x) a.1.succ) := <span class="keyword">by</span></span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span>  obtain ⟨z,hz⟩ := c.linear_differential e hf a</span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span>  refine ⟨z,(c.graph z).mpr (fun j =&gt; ?_),hz⟩</span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span>  rcases hu with h|h</span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span>  · <span class="keyword">exact</span> isEmptyElim j</span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span>  <span class="keyword">simp</span> only [hz]</span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span>  <span class="keyword">exact</span> linear_graph a a.1 (h _ a.1.isLt) _ (fun b =&gt; f (c.L j b))</span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span>    (fun b =&gt; f (c.u b)) _ _ (fun b =&gt; c.specializes e hf (c.L j b))</span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span>    (fun b =&gt; c.specializes e hf (c.u b)) (((c.directed_iff _ _).mp hf.1).2 j)</span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span></span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span><span class="keyword">end</span> RationalCurves.EtaleChart.Coordinates</span></span></code></pre></main></body></html>
