@@ -1,0 +1,162 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RationalCurves/RelativeAlgebraAudit.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/RationalCurves/RelativeAlgebraAudit.lean">Raw source</a></p><h1>RationalCurves/RelativeAlgebraAudit.lean</h1><p class="checkpoint">Accepted checkpoint fcd02951b1139fdc4a73cf55758d0cfd20bc1512</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> RationalCurves.WeightedChartAlgebra</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span></span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span>/-! Independent expansion of the closed immersion, including the <span class="keyword">exact</span></span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span>ideal in the ambient coefficient ring and the homogeneous pieces. -/</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span></span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span><span class="keyword">open</span> CategoryTheory AlgebraicGeometry AlgebraicGeometry.Scheme.Modules</span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span>universe u v</span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span><span class="keyword">namespace</span> RationalCurves</span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span><span class="keyword">noncomputable</span> section</span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span>set_option backward.isDefEq.respectTransparency false</span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span>set_option maxHeartbeats 850000</span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span>set_option maxRecDepth 3200</span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span></span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span><span class="keyword">open</span> Jets Cone</span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span><span class="keyword">variable</span> {K : Type u} [Field K] {X : Scheme.{u}} [X.Over (Spec (CommRingCat.of K))]</span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span>  [Smooth (overField K X)] {V : X.Modules} {i : V ⟶ Tangent.fields (overField K X)}</span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span>  [V.IsCoherent] [Mono i] (d : Data i) {r : ℕ}</span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span></span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span></span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span><span class="keyword">open</span> MvPolynomial</span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span></span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span><span class="keyword">def</span> equationsWritten {d : Data i} {n : ℕ} (P : d.Chart n r) (k : ℕ) :</span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span>    Ideal (MvPolynomial (Fin k × Fin (d.N+1)) Γ(X,P.c.base)) :=</span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span>  <span class="keyword">let</span> z := raw k (fun j =&gt; P.c.σ (P.w j))</span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span>  <span class="keyword">let</span> scalarBase := (C : Γ(X,P.c.base) →+* Parameters k (Fin (d.N+1)) Γ(X,P.c.base)).comp</span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span>    (fieldOn K P.c.base)</span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span>  Ideal.span (Set.range (Sum.elim</span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span>    (fun a : d.equations.ι × Fin (k+1) =&gt;</span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span>      term (eval₂Hom (((reduce (k+1)).comp Polynomial.C).comp scalarBase) z (d.equations.F a.1)) a.2)</span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span>    (fun b : Fin d.system.count × Fin k =&gt;</span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span>      term (∑ j, eval₂Hom (((reduce k).comp Polynomial.C).comp scalarBase)</span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span>        (fun l =&gt; cut (Nat.le_succ k) (z l)) ((d.system.polynomial b.1).coeff j) *</span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span>        reduce k (Polynomial.derivative (rep (z j)))) b.2)))</span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span></span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span><span class="keyword">theorem</span> equationsWritten_eq {d : Data i} {n : ℕ} (P : d.Chart n r) (k : ℕ) :</span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>    equationsWritten P k = P.family.ideal k := <span class="keyword">by</span></span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span>  dsimp only [equationsWritten,Family.ideal]</span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span>  <span class="keyword">apply</span> congrArg Ideal.span</span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span>  <span class="keyword">apply</span> congrArg Set.range</span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>  funext a</span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>  rcases a with (⟨_,_⟩|⟨_,_⟩) &lt;;&gt; rfl</span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span></span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span><span class="keyword">theorem</span> quotient_checked (n : ℕ) [SmoothOfRelativeDimension n (overField K X)]</span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span>    (hc : CharZero K ∨ IsIso i) {x : X} (hx : x ∈ Pfaffian.splitOpen i r) :</span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span>    ∃ P : d.Chart n r, x ∈ P.c.base ∧ P.c.base ≤ Pfaffian.splitOpen i r ∧</span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span>    ∀ k : ℕ, ∃ φ : MvPolynomial (Fin k × Fin (d.N+1)) Γ(X,P.c.base) →ₐ[Γ(X,P.c.base)]</span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span>            MvPolynomial (Fin k × Fin (r+1)) Γ(X,P.c.base),</span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span>      Function.Surjective φ ∧ RingHom.ker φ.toRingHom = equationsWritten P k ∧</span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span>      (∀ m : ℕ, ∀ p : Parameters k (Fin (d.N+1)) Γ(X,P.c.base), IsWeightedHomogeneous (fun a =&gt; a.1.val+1) p m →</span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span>          IsWeightedHomogeneous (fun a =&gt; a.1.val+1) (φ p) m) ∧</span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span>      ∀ m : ℕ, ∀ q : Parameters k (Fin (r+1)) Γ(X,P.c.base), IsWeightedHomogeneous (fun a =&gt; a.1.val+1) q m →</span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span>        ∃ p : Parameters k (Fin (d.N+1)) Γ(X,P.c.base), IsWeightedHomogeneous (fun a =&gt; a.1.val+1) p m ∧ φ p = q := <span class="keyword">by</span></span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span>  obtain ⟨P,h₁,h₂,h⟩ := d.graded_cover n hc hx</span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span>  refine ⟨P,h₁,h₂,fun k =&gt; ?_⟩</span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span>  obtain ⟨f,_,ha,hg⟩ := h k</span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span>  <span class="keyword">exact</span> ⟨tupleMap (f ∘ P.w),ha.surjective,ha.kernel.trans (equationsWritten_eq P k).symm,</span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span>    fun _ _ h =&gt; hg.image h,fun _ _ h =&gt; hg.preimage ha.surjective h⟩</span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span></span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span>#check @Cone.Data.graded_cover</span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span>#check @Cone.Data.Chart.freeBasis_eval</span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span>#check @Jets.Family.IsChart.piece_mk</span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span>#print axioms equationsWritten</span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span>#print axioms equationsWritten_eq</span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span>#print axioms quotient_checked</span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span>#print axioms Jets.term</span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span>#print axioms Jets.term_reduce</span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span>#print axioms Jets.term_ext</span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span>#print axioms Jets.term_zero</span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span>#print axioms Jets.terms_zero</span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span>#print axioms Jets.term_push</span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span>#print axioms Jets.speed_push</span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span>#print axioms Jets.term_center</span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span>#print axioms Jets.term_rep</span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span>#print axioms Jets.push_C</span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span>#print axioms Jets.raw</span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span>#print axioms Jets.block</span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span>#print axioms Jets.block_push</span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span>#print axioms Jets.block_raw</span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span>#print axioms Jets.raw_zero</span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span>#print axioms Jets.tuple_ext</span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span>#print axioms Jets.record</span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span>#print axioms Jets.record_C</span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span>#print axioms Jets.record_X</span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span>#print axioms Jets.record_raw</span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span>#print axioms Jets.solution</span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span>#print axioms Jets.Family.scalar</span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span>#print axioms Jets.Family.values</span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span>#print axioms Jets.Family.forms</span></span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a><span>#print axioms Jets.Family.test</span></span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a><span>#print axioms Jets.Family.scalar_push</span></span>
+<span class="line" id="L91"><a class="ln" href="#L91">91</a><span>#print axioms Jets.Family.values_push</span></span>
+<span class="line" id="L92"><a class="ln" href="#L92">92</a><span>#print axioms Jets.Family.forms_push</span></span>
+<span class="line" id="L93"><a class="ln" href="#L93">93</a><span>#print axioms Jets.Family.test_push</span></span>
+<span class="line" id="L94"><a class="ln" href="#L94">94</a><span>#print axioms Jets.Family.relation</span></span>
+<span class="line" id="L95"><a class="ln" href="#L95">95</a><span>#print axioms Jets.Family.ideal</span></span>
+<span class="line" id="L96"><a class="ln" href="#L96">96</a><span>#print axioms Jets.Family.vanishing</span></span>
+<span class="line" id="L97"><a class="ln" href="#L97">97</a><span>#print axioms Jets.Family.vanishing_record</span></span>
+<span class="line" id="L98"><a class="ln" href="#L98">98</a><span>#print axioms Jets.Family.IsChart</span></span>
+<span class="line" id="L99"><a class="ln" href="#L99">99</a><span>#print axioms Jets.push_record</span></span>
+<span class="line" id="L100"><a class="ln" href="#L100">100</a><span>#print axioms Jets.record_origin</span></span>
+<span class="line" id="L101"><a class="ln" href="#L101">101</a><span>#print axioms Jets.Family.IsChart.classifies</span></span>
+<span class="line" id="L102"><a class="ln" href="#L102">102</a><span>#print axioms Jets.tupleMap</span></span>
+<span class="line" id="L103"><a class="ln" href="#L103">103</a><span>#print axioms Jets.tupleMap_X</span></span>
+<span class="line" id="L104"><a class="ln" href="#L104">104</a><span>#print axioms Jets.Family.IsChart.descend</span></span>
+<span class="line" id="L105"><a class="ln" href="#L105">105</a><span>#print axioms Jets.Family.IsChart.bijective</span></span>
+<span class="line" id="L106"><a class="ln" href="#L106">106</a><span>#print axioms Jets.Family.IsChart.equivalence</span></span>
+<span class="line" id="L107"><a class="ln" href="#L107">107</a><span>#print axioms Jets.Family.IsChart.on_mk</span></span>
+<span class="line" id="L108"><a class="ln" href="#L108">108</a><span>#print axioms Jets.Family.IsChart.surjective</span></span>
+<span class="line" id="L109"><a class="ln" href="#L109">109</a><span>#print axioms Jets.Family.IsChart.kernel</span></span>
+<span class="line" id="L110"><a class="ln" href="#L110">110</a><span>#print axioms Jets.scaleT</span></span>
+<span class="line" id="L111"><a class="ln" href="#L111">111</a><span>#print axioms Jets.scale_reduce</span></span>
+<span class="line" id="L112"><a class="ln" href="#L112">112</a><span>#print axioms Jets.scale_const</span></span>
+<span class="line" id="L113"><a class="ln" href="#L113">113</a><span>#print axioms Jets.term_scale</span></span>
+<span class="line" id="L114"><a class="ln" href="#L114">114</a><span>#print axioms Jets.zero_scale</span></span>
+<span class="line" id="L115"><a class="ln" href="#L115">115</a><span>#print axioms Jets.scale_cut</span></span>
+<span class="line" id="L116"><a class="ln" href="#L116">116</a><span>#print axioms Jets.speed_scale</span></span>
+<span class="line" id="L117"><a class="ln" href="#L117">117</a><span>#print axioms Jets.term_const_mul</span></span>
+<span class="line" id="L118"><a class="ln" href="#L118">118</a><span>#print axioms Jets.dilate</span></span>
+<span class="line" id="L119"><a class="ln" href="#L119">119</a><span>#print axioms Jets.dilate_C</span></span>
+<span class="line" id="L120"><a class="ln" href="#L120">120</a><span>#print axioms Jets.dilate_X</span></span>
+<span class="line" id="L121"><a class="ln" href="#L121">121</a><span>#print axioms Jets.dilate_monomial</span></span>
+<span class="line" id="L122"><a class="ln" href="#L122">122</a><span>#print axioms Jets.dilate_apply</span></span>
+<span class="line" id="L123"><a class="ln" href="#L123">123</a><span>#print axioms Jets.formal_coeff</span></span>
+<span class="line" id="L124"><a class="ln" href="#L124">124</a><span>#print axioms Jets.detect_weight</span></span>
+<span class="line" id="L125"><a class="ln" href="#L125">125</a><span>#print axioms Jets.dilate_tuple</span></span>
+<span class="line" id="L126"><a class="ln" href="#L126">126</a><span>#print axioms Jets.Family.scalar_scale</span></span>
+<span class="line" id="L127"><a class="ln" href="#L127">127</a><span>#print axioms Jets.Family.values_scale</span></span>
+<span class="line" id="L128"><a class="ln" href="#L128">128</a><span>#print axioms Jets.Family.forms_scale</span></span>
+<span class="line" id="L129"><a class="ln" href="#L129">129</a><span>#print axioms Jets.Family.value_weight</span></span>
+<span class="line" id="L130"><a class="ln" href="#L130">130</a><span>#print axioms Jets.Family.form_weight</span></span>
+<span class="line" id="L131"><a class="ln" href="#L131">131</a><span>#print axioms Jets.Family.homogeneous</span></span>
+<span class="line" id="L132"><a class="ln" href="#L132">132</a><span>#print axioms Jets.Graded</span></span>
+<span class="line" id="L133"><a class="ln" href="#L133">133</a><span>#print axioms Jets.Graded.commutes</span></span>
+<span class="line" id="L134"><a class="ln" href="#L134">134</a><span>#print axioms Jets.Graded.component</span></span>
+<span class="line" id="L135"><a class="ln" href="#L135">135</a><span>#print axioms Jets.Graded.image</span></span>
+<span class="line" id="L136"><a class="ln" href="#L136">136</a><span>#print axioms Jets.Graded.preimage</span></span>
+<span class="line" id="L137"><a class="ln" href="#L137">137</a><span>#print axioms EtaleChart.Coordinates.scale_arc</span></span>
+<span class="line" id="L138"><a class="ln" href="#L138">138</a><span>#print axioms EtaleChart.Coordinates.Universal</span></span>
+<span class="line" id="L139"><a class="ln" href="#L139">139</a><span>#print axioms EtaleChart.Coordinates.free_raw</span></span>
+<span class="line" id="L140"><a class="ln" href="#L140">140</a><span>#print axioms EtaleChart.Coordinates.equivariant</span></span>
+<span class="line" id="L141"><a class="ln" href="#L141">141</a><span>#print axioms EtaleChart.Coordinates.coefficient_weight</span></span>
+<span class="line" id="L142"><a class="ln" href="#L142">142</a><span>#print axioms Cone.Data.Chart.family</span></span>
+<span class="line" id="L143"><a class="ln" href="#L143">143</a><span>#print axioms Cone.Data.Chart.test_iff</span></span>
+<span class="line" id="L144"><a class="ln" href="#L144">144</a><span>#print axioms Cone.Data.Chart.is_chart</span></span>
+<span class="line" id="L145"><a class="ln" href="#L145">145</a><span>#print axioms Cone.Data.Chart.graded</span></span>
+<span class="line" id="L146"><a class="ln" href="#L146">146</a><span>#print axioms Cone.Data.Chart.universal_exists</span></span>
+<span class="line" id="L147"><a class="ln" href="#L147">147</a><span>#print axioms Jets.Piece</span></span>
+<span class="line" id="L148"><a class="ln" href="#L148">148</a><span>#print axioms Jets.Family.relations</span></span>
+<span class="line" id="L149"><a class="ln" href="#L149">149</a><span>#print axioms Jets.Family.functions</span></span>
+<span class="line" id="L150"><a class="ln" href="#L150">150</a><span>#print axioms Jets.restriction</span></span>
+<span class="line" id="L151"><a class="ln" href="#L151">151</a><span>#print axioms Jets.Family.IsChart.exact_piece</span></span>
+<span class="line" id="L152"><a class="ln" href="#L152">152</a><span>#print axioms Jets.Family.IsChart.onto</span></span>
+<span class="line" id="L153"><a class="ln" href="#L153">153</a><span>#print axioms Jets.Family.IsChart.pieceEquiv</span></span>
+<span class="line" id="L154"><a class="ln" href="#L154">154</a><span>#print axioms Jets.Family.IsChart.piece_mk</span></span>
+<span class="line" id="L155"><a class="ln" href="#L155">155</a><span>#print axioms Jets.Family.IsChart.pieceBasis</span></span>
+<span class="line" id="L156"><a class="ln" href="#L156">156</a><span>#print axioms Jets.Family.IsChart.rank</span></span>
+<span class="line" id="L157"><a class="ln" href="#L157">157</a><span>#print axioms Cone.Data.graded_cover</span></span>
+<span class="line" id="L158"><a class="ln" href="#L158">158</a><span>#print axioms Cone.Data.Chart.freeBasis</span></span>
+<span class="line" id="L159"><a class="ln" href="#L159">159</a><span>#print axioms Cone.Data.Chart.freeBasis_eval</span></span>
+<span class="line" id="L160"><a class="ln" href="#L160">160</a><span></span></span>
+<span class="line" id="L161"><a class="ln" href="#L161">161</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L162"><a class="ln" href="#L162">162</a><span><span class="keyword">end</span> RationalCurves</span></span></code></pre></main></body></html>

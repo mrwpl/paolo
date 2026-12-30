@@ -1,0 +1,102 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RationalCurves/JetIdeal.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/RationalCurves/JetIdeal.lean">Raw source</a></p><h1>RationalCurves/JetIdeal.lean</h1><p class="checkpoint">Accepted checkpoint fcd02951b1139fdc4a73cf55758d0cfd20bc1512</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> RationalCurves.JetEquations</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span><span class="keyword">import</span> Mathlib.RingTheory.Ideal.Maps</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span></span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span>/-!</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span># Weighted ideal of a directed fibre</span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span></span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span>Take the scheme equations, without radicals. The kernel test works over</span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span>any coefficient ring, not just at closed or reduced points. A weight piece</span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span>is restricted <span class="keyword">by</span> taking the quotient <span class="keyword">by</span> the actual intersection with this ideal.</span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span>-/</span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span></span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span><span class="keyword">open</span> Polynomial MvPolynomial</span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span><span class="keyword">open</span> scoped Classical</span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span><span class="keyword">namespace</span> RationalCurves.Jets</span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span><span class="keyword">noncomputable</span> section</span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span>attribute [local <span class="keyword">instance</span>] MvPolynomial.weightedGradedAlgebra</span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span></span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span><span class="keyword">variable</span> {I J A K : Type*} [Field K] [Fintype I] {e : ℕ}</span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span>  (k : ℕ) (s : I → K) (G : A → MvPolynomial I K) (ω : J → EulerForm K I e)</span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span></span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span><span class="keyword">def</span> generator : (A × Fin (k+1)) ⊕ (J × Fin k) → Coords k I K</span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span>  | .inl (a,n) =&gt; (equation k s (G a)).coeff n</span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span>  | .inr (j,n) =&gt; (pfaffEquation k s (ω j)).coeff n</span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span></span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span><span class="keyword">def</span> jetIdeal : Ideal (Coords k I K) := Ideal.span (Set.range (generator k s G ω))</span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span></span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span><span class="keyword">theorem</span> ideal_homogeneous :</span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span>    (jetIdeal k s G ω).IsHomogeneous (weightedHomogeneousSubmodule K wt) := <span class="keyword">by</span></span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span>  <span class="keyword">apply</span> Ideal.homogeneous_span</span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span>  rintro _ ⟨(⟨a,n⟩|⟨j,n⟩),rfl⟩</span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span>  · <span class="keyword">exact</span> ⟨n.val, equation_weight s (G a) n.val⟩</span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span>  · <span class="keyword">exact</span> ⟨n.val+1, pfaff_weight s (ω j) n.val⟩</span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span></span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span><span class="keyword">theorem</span> component_mem {p : Coords k I K} (hp : p ∈ jetIdeal k s G ω) (m : ℕ) :</span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span>    weightedHomogeneousComponent wt m p ∈ jetIdeal k s G ω :=</span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>  weightedHomogeneousComponent_mem_of_mem K wt (ideal_homogeneous k s G ω) hp m</span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span></span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span><span class="keyword">theorem</span> ideal_kernel {S : Type*} [CommRing S] (f : Coords k I K →+* S) :</span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span>    jetIdeal k s G ω ≤ RingHom.ker f ↔</span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>      (∀ a, Polynomial.X^(k+1) ∣ (equation k s (G a)).map f) ∧</span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>      (∀ j, Polynomial.X^k ∣ (pfaffEquation k s (ω j)).map f) := <span class="keyword">by</span></span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span>  <span class="keyword">simp</span> only [jetIdeal, Ideal.span_le, Set.range_subset_iff, SetLike.mem_coe,</span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span>    RingHom.mem_ker, X_pow_dvd_iff, Polynomial.coeff_map]</span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span>  constructor</span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span>  · <span class="keyword">intro</span> h</span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span>    <span class="keyword">exact</span> ⟨fun a n hn =&gt; h (.inl (a,⟨n,hn⟩)), fun j n hn =&gt; h (.inr (j,⟨n,hn⟩))⟩</span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span>  · rintro ⟨hG,hω⟩ (⟨a,n⟩|⟨j,n⟩)</span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span>    · <span class="keyword">exact</span> hG a n.val n.isLt</span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span>    · <span class="keyword">exact</span> hω j n.val n.isLt</span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span></span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span><span class="keyword">variable</span> {k} {s} (P : Based s k)</span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span></span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span>omit [Fintype I] in</span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span><span class="keyword">def</span> specialise : Coords k I K →+* K :=</span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span>  MvPolynomial.eval fun x =&gt; blockEquiv s k P x.1 x.2</span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span></span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span>omit [Fintype I] in</span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span><span class="keyword">theorem</span> specialise_universal (i : I) :</span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span>    (universal k s i).map (specialise P) = P.poly i := <span class="keyword">by</span></span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span>  ext n</span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span>  <span class="keyword">rw</span> [Polynomial.coeff_map]</span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span>  cases n with</span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span>  | zero =&gt; <span class="keyword">simp</span> [universal_zero, specialise, P.centre]</span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span>  | succ n =&gt;</span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span>    by_cases hn : n &lt; k</span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span>    · <span class="keyword">rw</span> [universal_block s ⟨n,hn⟩ i, specialise, MvPolynomial.eval_X]</span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span>      rfl</span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span>    · <span class="keyword">have</span> hb : (universal k s i).natDegree ≤ k := Based.bound _ _</span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span>      <span class="keyword">rw</span> [coeff_eq_zero_of_natDegree_lt (hb.trans_lt (<span class="keyword">by</span> omega)),</span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span>        coeff_eq_zero_of_natDegree_lt ((P.bound i).trans_lt (<span class="keyword">by</span> omega)), map_zero]</span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span></span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span>omit [Fintype I] in</span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span><span class="keyword">theorem</span> specialise_equation (p : MvPolynomial I K) :</span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span>    (equation k s p).map (specialise P) = MvPolynomial.eval₂Hom Polynomial.C P.poly p := <span class="keyword">by</span></span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span>  <span class="keyword">have</span> h : (mapRingHom (specialise P)).comp (Polynomial.C.comp MvPolynomial.C) =</span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span>      Polynomial.C := <span class="keyword">by</span> ext; <span class="keyword">simp</span> [specialise]</span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span>  change mapRingHom (specialise P) _ = _</span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span>  <span class="keyword">rw</span> [equation, MvPolynomial.map_eval₂Hom, h]</span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span>  <span class="keyword">simp</span> only [coe_mapRingHom, specialise_universal]</span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span></span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span><span class="keyword">theorem</span> specialise_pfaff (η : EulerForm K I e) :</span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span>    (pfaffEquation k s η).map (specialise P) = pfaff η P.poly := <span class="keyword">by</span></span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span>  <span class="keyword">simp</span> only [pfaffEquation, pfaff, Polynomial.map_sum, Polynomial.map_mul, specialise_equation,</span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span>    ← derivative_map, specialise_universal]</span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span></span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span><span class="keyword">theorem</span> directed_iff :</span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span>    Directed k G ω P.poly ↔ jetIdeal k s G ω ≤ RingHom.ker (specialise P) := <span class="keyword">by</span></span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span>  <span class="keyword">simp</span> only [ideal_kernel, specialise_equation, specialise_pfaff, Directed, reduce_zero_iff]</span></span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a><span></span></span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a><span><span class="keyword">variable</span> (k s)</span></span>
+<span class="line" id="L91"><a class="ln" href="#L91">91</a><span></span></span>
+<span class="line" id="L92"><a class="ln" href="#L92">92</a><span>/<span class="comment">-- The kernel in weight m, written as a submodule of the homogeneous piece. -/</span></span></span>
+<span class="line" id="L93"><a class="ln" href="#L93">93</a><span><span class="keyword">def</span> weightKernel (m : ℕ) : Submodule K ↥(weightedHomogeneousSubmodule K</span></span>
+<span class="line" id="L94"><a class="ln" href="#L94">94</a><span>    (wt : Fin k × I → ℕ) m) :=</span></span>
+<span class="line" id="L95"><a class="ln" href="#L95">95</a><span>  ((jetIdeal k s G ω).restrictScalars K).comap (weightedHomogeneousSubmodule K wt m).subtype</span></span>
+<span class="line" id="L96"><a class="ln" href="#L96">96</a><span></span></span>
+<span class="line" id="L97"><a class="ln" href="#L97">97</a><span><span class="keyword">theorem</span> restriction_surjective (m : ℕ) :</span></span>
+<span class="line" id="L98"><a class="ln" href="#L98">98</a><span>    Function.Surjective (weightKernel k s G ω m).mkQ :=</span></span>
+<span class="line" id="L99"><a class="ln" href="#L99">99</a><span>  Submodule.mkQ_surjective _</span></span>
+<span class="line" id="L100"><a class="ln" href="#L100">100</a><span></span></span>
+<span class="line" id="L101"><a class="ln" href="#L101">101</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L102"><a class="ln" href="#L102">102</a><span><span class="keyword">end</span> RationalCurves.Jets</span></span></code></pre></main></body></html>

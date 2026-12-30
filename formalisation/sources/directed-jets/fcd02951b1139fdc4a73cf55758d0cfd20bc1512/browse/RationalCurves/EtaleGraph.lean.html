@@ -1,0 +1,101 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RationalCurves/EtaleGraph.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/RationalCurves/EtaleGraph.lean">Raw source</a></p><h1>RationalCurves/EtaleGraph.lean</h1><p class="checkpoint">Accepted checkpoint fcd02951b1139fdc4a73cf55758d0cfd20bc1512</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> RationalCurves.EtaleCoefficients</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span></span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span>/-!</span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span># The directed graph equation on an affine étale chart</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span></span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span>Version 13, lines 236–261. D is the base, B is an étale neighbourhood</span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span>over the polynomial coordinates u,w, and s is the marked point over a</span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span>test D-algebra R. The entries of L belong to B itself. There is no</span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span>polynomiality or constancy restriction on L as a function of u,w.</span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span>-/</span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span></span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span><span class="keyword">open</span> Polynomial</span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span><span class="keyword">namespace</span> RationalCurves.Jets</span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span><span class="keyword">noncomputable</span> section</span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span></span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span><span class="keyword">variable</span> {I J D B R : Type*} [CommRing D] [CommRing B] [CommRing R] {k : ℕ}</span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span>  [Algebra (MvPolynomial (I ⊕ J) D) B] [Algebra.FormallyEtale (MvPolynomial (I ⊕ J) D) B]</span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span>  (φ : D →+* R) (s : B →+* R)</span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span>  (hs : ∀ p : MvPolynomial (I ⊕ J) D, s (algebraMap _ B p) = MvPolynomial.eval₂Hom φ 0 p)</span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span>  (u : Based (0 : I → R) k)</span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span></span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span>include hs in</span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span><span class="keyword">theorem</span> marked_lift (w : J → R[X]) :</span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span>    ∃! g : B →+* Trunc R (k+1),</span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span>      (∀ p : MvPolynomial (I ⊕ J) D,</span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span>        g (algebraMap _ B p) = reduce (k+1) (chartMap φ u w p)) ∧</span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span>      ∀ b, atZero k (g b) = s b :=</span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span>  etale_lift ((reduce (k+1)).comp (chartMap φ u w)) s</span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span>    fun p =&gt; (hs p).trans (chartMap_zero φ u w p).symm</span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span></span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span><span class="keyword">variable</span> [Fintype I] (L : J → I → B)</span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span></span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span>/<span class="comment">-- Pointed jets in B together with the transverse coordinates satisfying</span></span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span>the graph condition. The last equality is in R[t]/(t^k). -/</span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span><span class="keyword">def</span> GraphLift (P : (J → R[X]) × (B →+* Trunc R (k+1))) : Prop :=</span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>  (∀ j, (P.1 j).coeff 0 = 0) ∧ (∀ j, (P.1 j).natDegree ≤ k) ∧</span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span>  (∀ p : MvPolynomial (I ⊕ J) D, P.2 (algebraMap _ B p) =</span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span>    reduce (k+1) (MvPolynomial.eval₂Hom (C.comp φ) (Sum.elim u.poly P.1) p)) ∧</span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span>  (∀ b, atZero k (P.2 b) = s b) ∧</span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>  ∀ j, reduce k (derivative (P.1 j)) =</span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>    ∑ i, cut (Nat.le_succ k) (P.2 (L j i)) * reduce k (derivative (u.poly i))</span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span></span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span>include hs in</span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span>/<span class="comment">-- Each free coordinate jet determines one and only one marked directed</span></span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span>jet in the chart. The alternative is exactly the absence of transverse</span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span>coordinates, or invertibility of the needed integers in the coefficient ring. -/</span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span><span class="keyword">theorem</span> etale_graph (h : IsEmpty J ∨ ∀ n &lt; k, IsUnit (n+1 : R)) :</span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span>    ∃! P, GraphLift φ s u L P := <span class="keyword">by</span></span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span>  <span class="keyword">let</span> g := fun w =&gt; (marked_lift φ s hs u w).exists.choose</span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span>  <span class="keyword">have</span> hg (w : J → R[X]) := (marked_lift φ s hs u w).exists.choose_spec</span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span>  <span class="keyword">let</span> l := fun (w : J → R[X]) (j : J) (i : I) =&gt; representative (g w (L j i))</span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span>  <span class="keyword">have</span> comp : Compatible (graphRhs u.poly l) := <span class="keyword">by</span></span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span>    <span class="keyword">apply</span> graph_compatible</span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span>    <span class="keyword">intro</span> n w v he j i</span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span>    <span class="keyword">exact</span> reg_compatible (chartMap φ u) (chartMap_compatible φ u) g</span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span>      (fun w =&gt; (hg w).1) (fun w v b =&gt; ((hg w).2 b).trans ((hg v).2 b).symm)</span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span>      n w v he (L j i)</span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span>  <span class="keyword">have</span> sol : ∃! w, Solves (graphRhs u.poly l) k w := <span class="keyword">by</span></span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span>    rcases h with h | h</span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span>    · <span class="keyword">exact</span> no_transverse _ _</span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span>    · <span class="keyword">exact</span> solve_by_coefficients comp h</span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span>  <span class="keyword">have</span> reduced (w : J → R[X]) (j : J) :</span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span>      reduce k (graphRhs u.poly l w j) =</span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span>        ∑ i, cut (Nat.le_succ k) (g w (L j i)) * reduce k (derivative (u.poly i)) := <span class="keyword">by</span></span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span>    <span class="keyword">rw</span> [graphRhs, map_sum]</span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span>    refine Finset.sum_congr rfl fun i _ =&gt; ?_</span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span>    <span class="keyword">rw</span> [map_mul, ← cut_reduce (Nat.le_succ k) (l w j i)]</span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span>    <span class="keyword">simp</span> only [l, reduce_rep]</span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span>  <span class="keyword">have</span> centred (w : J → R[X]) (h₀ : ∀ j, (w j).coeff 0 = 0) :</span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span>      chartMap φ u w = MvPolynomial.eval₂Hom (C.comp φ) (Sum.elim u.poly w) := <span class="keyword">by</span></span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span>    <span class="keyword">have</span> e : (fun j =&gt; centre (w j)) = w := <span class="keyword">by</span> funext j; <span class="keyword">simp</span> [centre, h₀]</span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span>    <span class="keyword">rw</span> [chartMap, e]</span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span>  obtain ⟨w, hw, uniq⟩ := sol</span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span>  refine ⟨(w,g w), ⟨hw.1,hw.2.1,?_,(hg w).2,?_⟩,?_⟩</span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span>  · <span class="keyword">intro</span> p</span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span>    <span class="keyword">exact</span> ((hg w).1 p).trans (<span class="keyword">by</span> <span class="keyword">rw</span> [centred w hw.1])</span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span>  · <span class="keyword">intro</span> j</span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span>    <span class="keyword">exact</span> (hw.2.2 j).trans (reduced w j)</span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span>  · rintro ⟨v,f⟩ ⟨h₀,hb,hf,hz,hd⟩</span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span>    <span class="keyword">have</span> hfg : f = g v := <span class="keyword">by</span></span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span>      refine (marked_lift φ s hs u v).unique ⟨?_,hz⟩ (hg v)</span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span>      <span class="keyword">intro</span> p</span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span>      <span class="keyword">rw</span> [centred v h₀]</span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span>      <span class="keyword">exact</span> hf p</span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span>    subst f</span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span>    <span class="keyword">have</span> hv : v = w := uniq v ⟨h₀,hb,fun j =&gt; (hd j).trans (reduced v j).symm⟩</span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span>    subst v</span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span>    rfl</span></span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a><span></span></span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a><span>include hs in</span></span>
+<span class="line" id="L91"><a class="ln" href="#L91">91</a><span><span class="keyword">theorem</span> etale_graph_charZero {K : Type*} [Field K] [CharZero K] [Algebra K R] :</span></span>
+<span class="line" id="L92"><a class="ln" href="#L92">92</a><span>    ∃! P, GraphLift φ s u L P := <span class="keyword">by</span></span></span>
+<span class="line" id="L93"><a class="ln" href="#L93">93</a><span>  <span class="keyword">apply</span> etale_graph φ s hs u L</span></span>
+<span class="line" id="L94"><a class="ln" href="#L94">94</a><span>  right</span></span>
+<span class="line" id="L95"><a class="ln" href="#L95">95</a><span>  <span class="keyword">intro</span> n _</span></span>
+<span class="line" id="L96"><a class="ln" href="#L96">96</a><span>  <span class="keyword">have</span> h : IsUnit ((n+1 : ℕ) : K) :=</span></span>
+<span class="line" id="L97"><a class="ln" href="#L97">97</a><span>    isUnit_iff_ne_zero.mpr (Nat.cast_ne_zero.mpr (Nat.succ_ne_zero _))</span></span>
+<span class="line" id="L98"><a class="ln" href="#L98">98</a><span>  simpa using h.map (algebraMap K R)</span></span>
+<span class="line" id="L99"><a class="ln" href="#L99">99</a><span></span></span>
+<span class="line" id="L100"><a class="ln" href="#L100">100</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L101"><a class="ln" href="#L101">101</a><span><span class="keyword">end</span> RationalCurves.Jets</span></span></code></pre></main></body></html>

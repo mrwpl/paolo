@@ -1,0 +1,46 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RationalCurves/CurveImageDimension.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/RationalCurves/CurveImageDimension.lean">Raw source</a></p><h1>RationalCurves/CurveImageDimension.lean</h1><p class="checkpoint">Accepted checkpoint fcd02951b1139fdc4a73cf55758d0cfd20bc1512</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> RationalCurves.GeneralImagePoint</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span><span class="keyword">import</span> MiyaokaMori.AlgebraicGeometry.Varieties.Basic.SchemeImageIntegral</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span><span class="keyword">import</span> MiyaokaMori.AlgebraicGeometry.Varieties.Curves.IntegralCurve</span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span></span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span>/-! The dimension of a nonconstant closed image of an integral</span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span>curve. The proof uses specializations, so does not require separability. -/</span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span><span class="keyword">open</span> CategoryTheory AlgebraicGeometry TopologicalSpace</span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span><span class="keyword">open</span> scoped AlgebraicGeometry</span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span>universe u</span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span><span class="keyword">namespace</span> RationalCurves.Extension</span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span><span class="keyword">noncomputable</span> section</span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span>set_option backward.isDefEq.respectTransparency false</span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span>set_option maxHeartbeats 950000</span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span>set_option maxRecDepth 3200</span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span></span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span><span class="keyword">theorem</span> dim_image {R Y : Scheme.{u}} [IsIntegral R] [IsIntegral Y]</span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span>    (f : R ⟶ Y) [UniversallyClosed f] [Surjective f]</span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span>    (hR : topologicalKrullDim R = 1) (hn : ∃ a b, f a ≠ f b) :</span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span>    topologicalKrullDim Y = 1 := <span class="keyword">by</span></span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span>  <span class="keyword">let</span> _ : PartialOrder Y := specializationOrder Y</span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span>  refine (Order.krullDim_eq_of_orderIso (irreducibleSetEquivPoints (α := Y))).trans ?_</span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span>  <span class="keyword">let</span> η := f (genericPoint R)</span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span>  <span class="keyword">have</span> hη (y : Y) : y ≤ η := <span class="keyword">by</span></span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span>    obtain ⟨z,rfl⟩ := f.surjective y</span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span>    <span class="keyword">exact</span> Scheme.le_iff_specializes.mpr ((genericPoint_specializes z).map f.continuous)</span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span>  <span class="keyword">apply</span> le_antisymm</span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span>  · <span class="keyword">apply</span> Order.krullDim_le_one_iff.mpr</span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span>    <span class="keyword">intro</span> y</span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span>    by_cases h : y = η</span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span>    · <span class="keyword">exact</span> Or.inr (h.symm ▸ (show IsMax η from fun _ _ =&gt; hη _))</span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span>    obtain ⟨z,rfl⟩ := f.surjective y</span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span>    <span class="keyword">have</span> e : z ≠ genericPoint R := fun he =&gt; h (congrArg f he)</span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span>    <span class="keyword">have</span> hc : IsClosed ({f z} : Set Y) := <span class="keyword">by</span></span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span>      simpa only [Set.image_singleton] using f.isClosedMap _ (CurveDegree.closed_off_generic hR e)</span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span>    left</span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>    <span class="keyword">intro</span> t ht</span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span>    <span class="keyword">have</span> et : t = f z := (Scheme.le_iff_specializes.mp ht).mem_closed hc rfl</span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span>    <span class="keyword">exact</span> et.ge</span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span>  · <span class="keyword">apply</span> Order.one_le_krullDim_iff.mpr</span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>    obtain ⟨x,y,hxy⟩ := hn</span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>    by_cases e : f x = η</span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span>    · <span class="keyword">exact</span> ⟨f y,η,lt_of_le_of_ne (hη _) (fun h =&gt; hxy (e.trans h.symm))⟩</span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span>    <span class="keyword">exact</span> ⟨f x,η,lt_of_le_of_ne (hη _) e⟩</span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span></span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span><span class="keyword">end</span> RationalCurves.Extension</span></span></code></pre></main></body></html>

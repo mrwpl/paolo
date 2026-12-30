@@ -1,0 +1,108 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RationalCurves/HomogeneousQuotientAudit.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/RationalCurves/HomogeneousQuotientAudit.lean">Raw source</a></p><h1>RationalCurves/HomogeneousQuotientAudit.lean</h1><p class="checkpoint">Accepted checkpoint fcd02951b1139fdc4a73cf55758d0cfd20bc1512</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> RationalCurves.RestrictToJets</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span></span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span>/-! Exact section-level formulation of the homogeneous quotient on</span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span>every chart subopen, also after base change. -/</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span></span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span><span class="keyword">open</span> CategoryTheory AlgebraicGeometry AlgebraicGeometry.Scheme.Modules</span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span>universe u v</span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span><span class="keyword">namespace</span> RationalCurves</span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span><span class="keyword">noncomputable</span> section</span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span>set_option backward.isDefEq.respectTransparency false</span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span>set_option maxHeartbeats 850000</span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span>set_option maxRecDepth 3200</span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span></span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span><span class="keyword">open</span> Jets Cone</span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span><span class="keyword">variable</span> {K : Type u} [Field K] {X : Scheme.{u}} [X.Over (Spec (CommRingCat.of K))]</span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span>  [Smooth (overField K X)] {V : X.Modules} {i : V ⟶ Tangent.fields (overField K X)}</span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span>  [V.IsCoherent] [Mono i] (d : Data i) {r : ℕ}</span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span></span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span></span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span><span class="keyword">open</span> MvPolynomial</span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span></span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span><span class="keyword">variable</span> {d} {k n : ℕ} [NeZero k] {Y : Scheme.{u}} (l : Y ⟶ X)</span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span>  (P : d.Param n r k) {A : Y.Opens} (a : A ≤ l ⁻¹ᵁ P.patch.c.base)</span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span></span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span><span class="keyword">def</span> writtenOn :</span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span>    Ideal (MvPolynomial (Fin k × Fin (d.N+1)) Γ(Y,A)) :=</span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span>  <span class="keyword">let</span> α := (l.appLE P.patch.c.base A a).hom</span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span>  <span class="keyword">let</span> z := raw k (fun j =&gt; α (P.patch.c.σ (P.patch.w j)))</span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span>  <span class="keyword">let</span> scalarBase := (C : Γ(Y,A) →+* Parameters k (Fin (d.N+1)) Γ(Y,A)).comp</span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span>    (α.comp (fieldOn K P.patch.c.base))</span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span>  Ideal.span (Set.range (Sum.elim</span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span>    (fun a : d.equations.ι × Fin (k+1) =&gt;</span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span>      term (eval₂Hom (((reduce (k+1)).comp Polynomial.C).comp scalarBase) z (d.equations.F a.1)) a.2)</span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span>    (fun b : Fin d.system.count × Fin k =&gt;</span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span>      term (∑ j, eval₂Hom (((reduce k).comp Polynomial.C).comp scalarBase)</span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>        (fun l =&gt; cut (Nat.le_succ k) (z l)) ((d.system.polynomial b.1).coeff j) *</span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span>        reduce k (Polynomial.derivative (rep (z j)))) b.2)))</span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span></span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span><span class="keyword">theorem</span> writtenOn_eq :</span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>    writtenOn l P a = (P.patch.family.base (P.coeffs l a)).ideal k := <span class="keyword">by</span></span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>  dsimp only [writtenOn,Family.ideal]</span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span>  <span class="keyword">apply</span> congrArg Ideal.span</span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span>  <span class="keyword">apply</span> congrArg Set.range</span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span>  funext z</span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span>  rcases z with (⟨_,_⟩|⟨_,_⟩) &lt;;&gt; rfl</span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span></span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span><span class="keyword">variable</span> [SmoothOfRelativeDimension n (overField K X)]</span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span>  (hc : CharZero K ∨ IsIso i) (hl : ∀ y : Y, l y ∈ Pfaffian.splitOpen i r) (m : ℕ)</span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span></span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span><span class="keyword">theorem</span> kernel_on_checked</span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span>    (p : weightedHomogeneousSubmodule Γ(Y,A) (fun x : Fin k × Fin (d.N+1) =&gt; x.1.val+1) m) :</span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span>    (d.restrictJets n hc r k l hl m).app A</span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span>      ((d.ambientSystem n hc r k l hl m).realize P a p) = 0 ↔ p.val ∈ writtenOn l P a := <span class="keyword">by</span></span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span>  <span class="keyword">rw</span> [writtenOn_eq]</span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span>  <span class="keyword">exact</span> d.restrict_zero n hc r k l hl m P a p</span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span></span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span><span class="keyword">def</span> quotient_on_checked :</span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span>    <span class="keyword">let</span> S := weightedHomogeneousSubmodule Γ(Y,A) (fun x : Fin k × Fin (d.N+1) =&gt; x.1.val+1) m</span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span>    (↥S ⧸ (((writtenOn l P a).restrictScalars Γ(Y,A)).comap S.subtype)) ≃ₗ[Γ(Y,A)]</span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span>    Γ(d.directed n hc r k l hl m,A) := <span class="keyword">by</span></span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span>  <span class="keyword">rw</span> [writtenOn_eq]</span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span>  <span class="keyword">exact</span> d.equationQuotient n hc r k l hl m P a</span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span></span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span>#check @Cone.Data.restrictJets_epi</span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span>#check @Cone.Data.restrict_on</span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span>#check @kernel_on_checked</span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span>#print axioms writtenOn</span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span>#print axioms writtenOn_eq</span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span>#print axioms kernel_on_checked</span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span>#print axioms quotient_on_checked</span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span>#print axioms Jets.Family.base</span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span>#print axioms Jets.induced</span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span>#print axioms Jets.push_twice</span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span>#print axioms Jets.Family.IsChart.base</span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span>#print axioms Jets.induced_graded</span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span>#print axioms Jets.induced_X</span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span>#print axioms Jets.induced_C</span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span>#print axioms Jets.induced_natural</span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span>#print axioms Jets.rescale</span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span>#print axioms Jets.rescale_X</span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span>#print axioms Jets.rescale_C</span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span>#print axioms Jets.Transports.compat</span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span>#print axioms Jets.rescale_comp</span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span>#print axioms Jets.rescale_one</span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span>#print axioms Jets.rescale_map</span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span>#print axioms Jets.rescale_graded</span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span>#print axioms Jets.rescalePiece</span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span>#print axioms WeightCocycle.Arrow.onValues</span></span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a><span>#print axioms WeightCocycle.Arrow.onValues_res</span></span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a><span>#print axioms WeightCocycle.Arrow.before</span></span>
+<span class="line" id="L91"><a class="ln" href="#L91">91</a><span>#print axioms WeightCocycle.Arrow.hom</span></span>
+<span class="line" id="L92"><a class="ln" href="#L92">92</a><span>#print axioms WeightCocycle.Arrow.hom_unit</span></span>
+<span class="line" id="L93"><a class="ln" href="#L93">93</a><span>#print axioms WeightCocycle.Arrow.before_display</span></span>
+<span class="line" id="L94"><a class="ln" href="#L94">94</a><span>#print axioms WeightCocycle.Arrow.on_realize</span></span>
+<span class="line" id="L95"><a class="ln" href="#L95">95</a><span>#print axioms WeightCocycle.Arrow.epi</span></span>
+<span class="line" id="L96"><a class="ln" href="#L96">96</a><span>#print axioms ScalarChanges.ambient</span></span>
+<span class="line" id="L97"><a class="ln" href="#L97">97</a><span>#print axioms Cone.Data.ratios</span></span>
+<span class="line" id="L98"><a class="ln" href="#L98">98</a><span>#print axioms Cone.Data.ambientSystem</span></span>
+<span class="line" id="L99"><a class="ln" href="#L99">99</a><span>#print axioms Cone.Data.ambientSections</span></span>
+<span class="line" id="L100"><a class="ln" href="#L100">100</a><span>#print axioms Cone.Data.quotientArrow</span></span>
+<span class="line" id="L101"><a class="ln" href="#L101">101</a><span>#print axioms Cone.Data.restrictJets</span></span>
+<span class="line" id="L102"><a class="ln" href="#L102">102</a><span>#print axioms Cone.Data.restrictJets_epi</span></span>
+<span class="line" id="L103"><a class="ln" href="#L103">103</a><span>#print axioms Cone.Data.equationQuotient</span></span>
+<span class="line" id="L104"><a class="ln" href="#L104">104</a><span>#print axioms Cone.Data.restrict_on</span></span>
+<span class="line" id="L105"><a class="ln" href="#L105">105</a><span>#print axioms Cone.Data.restrict_zero</span></span>
+<span class="line" id="L106"><a class="ln" href="#L106">106</a><span></span></span>
+<span class="line" id="L107"><a class="ln" href="#L107">107</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L108"><a class="ln" href="#L108">108</a><span><span class="keyword">end</span> RationalCurves</span></span></code></pre></main></body></html>

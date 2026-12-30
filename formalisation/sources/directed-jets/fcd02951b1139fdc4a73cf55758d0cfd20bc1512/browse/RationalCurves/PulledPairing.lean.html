@@ -1,0 +1,95 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RationalCurves/PulledPairing.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/RationalCurves/PulledPairing.lean">Raw source</a></p><h1>RationalCurves/PulledPairing.lean</h1><p class="checkpoint">Accepted checkpoint fcd02951b1139fdc4a73cf55758d0cfd20bc1512</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> RationalCurves.TangentDifferential</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span><span class="keyword">import</span> MiyaokaMori.AlgebraicGeometry.Modules.Differentials.OmegaPullbackMap</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span></span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span>/-! Evaluate pulled fields on pulled forms. In particular the isomorphism</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span>used to transport the differential is compatible with evaluation on</span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span>sections, and not merely an abstract identification of bundles. The</span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span>calculation of theta follows the proof of dualCoord_theta_dualFrame in</span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span>MiyaokaMori.AlgebraicGeometry.Modules.Dual.DualPullbackComparisonMap</span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span>(Apache-2.0) for arbitrary covectors. -/</span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span></span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span><span class="keyword">open</span> CategoryTheory AlgebraicGeometry Opposite</span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span><span class="keyword">open</span> AlgebraicGeometry.Scheme.Modules</span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span><span class="keyword">open</span> MiyaokaMori.DualPullback MiyaokaMori.ModuleDualSectionEquiv</span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span>universe u</span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span><span class="keyword">namespace</span> RationalCurves.Tangent</span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span><span class="keyword">noncomputable</span> section</span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span>set_option backward.isDefEq.respectTransparency false</span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span>set_option maxHeartbeats 650000</span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span></span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span><span class="keyword">variable</span> {X Y : Scheme.{u}} (f : X ⟶ Y) {F G : Y.Modules} {V : Y.Opens} {A : X.Opens}</span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span></span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span><span class="keyword">theorem</span> old_on (φ : Γ(dualSheaf F,V)) :</span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span>    (dualSheafIsoOld F).hom.app V φ = sectionEquiv F V (dualSheafSections F V φ) := <span class="keyword">by</span></span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span>  <span class="keyword">have</span> h := (sheafificationRightFullyFaithful Y).map_preimage</span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span>    (X := dualSheaf F) (Y := moduleSheafDual F) (unitIso F).hom</span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span>  <span class="keyword">exact</span> congrArg (fun a =&gt; (a.app (op V)).hom φ) h</span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span></span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span><span class="keyword">abbrev</span> along (f : X ⟶ Y) (F : Y.Modules) (V : Y.Opens) (v : Γ(F,V)) :</span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span>    Γ((Scheme.Modules.pullback f).obj F, f ⁻¹ᵁ V) :=</span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span>  ((pullbackPushforwardAdjunction f).unit.app F).app V v</span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span></span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span><span class="keyword">theorem</span> along_map (i : F ⟶ G) (v : Γ(F,V)) :</span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span>    ((Scheme.Modules.pullback f).map i).app (f ⁻¹ᵁ V) (along f F V v) =</span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span>    along f G V (i.app V v) := <span class="keyword">by</span></span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span>  <span class="keyword">have</span> h := (pullbackPushforwardAdjunction f).unit.naturality i</span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>  <span class="keyword">exact</span> (congrArg (fun a =&gt; a.app V v) h).symm</span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span></span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span><span class="keyword">theorem</span> pull_map (i : F ⟶ G) (v : Γ(F,V)) (h : A ≤ f ⁻¹ᵁ V) :</span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span>    ((Scheme.Modules.pullback f).map i).app A (pullbackSectionsOn f F V A h v) =</span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>      pullbackSectionsOn f G V A h (i.app V v) := <span class="keyword">by</span></span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>  change ((Scheme.Modules.pullback f).map i).app A</span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span>    (((Scheme.Modules.pullback f).obj F).res h (along f F V v)) =</span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span>      ((Scheme.Modules.pullback f).obj G).res h (along f G V (i.app V v))</span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span>  <span class="keyword">rw</span> [Pfaffian.res_apply, along_map]</span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span></span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span><span class="keyword">theorem</span> theta_value (φ : Γ(dualSheaf F,V)) (x : Γ(F,V)) :</span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span>    (theta f F V (dualSheafSections F V φ)).1 (Over.mk (homOfLE le_rfl))</span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span>      (along f F V x) = f.app V (dualPair φ le_rfl x) := <span class="keyword">by</span></span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span>  <span class="keyword">rw</span> [theta_apply]</span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span>  change resO (le_imPre f V le_rfl) (toX f V ((Phi f F V (dualSheafSections F V φ)).app</span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span>    (f ⁻¹ᵁ V) (((Scheme.Modules.pullbackPushforwardAdjunction f).unit.app F).app V x))) = _</span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span>  <span class="keyword">rw</span> [Phi_app_unit]</span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span>  change resO (le_imPre f V le_rfl) (f.appLE (V ⊓ V) _ (imPre_le_preimage_inf f V V)</span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span>    (dualPair φ inf_le_right (F.res inf_le_left x))) = _</span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span>  <span class="keyword">rw</span> [show dualPair φ (inf_le_right : V ⊓ V ≤ V) (F.res inf_le_left x) =</span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span>        resO (inf_le_left : V ⊓ V ≤ V) (dualPair φ le_rfl x) from</span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span>          dualPair_res φ inf_le_left le_rfl x,</span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span>    appLE_resO, resO_resO, resO_self]</span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span></span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span><span class="keyword">variable</span> [F.IsLocallyFree] [F.IsFiniteType]</span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span></span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span><span class="keyword">theorem</span> dualPull_unit (φ : Γ(dualSheaf F,V)) :</span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span>    dualSheafSections _ _ ((dualPull f F).hom.app (f ⁻¹ᵁ V) (along f _ _ φ)) =</span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span>      theta f F V (dualSheafSections F V φ) := <span class="keyword">by</span></span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span>  <span class="keyword">apply</span> (sectionEquiv _ _).injective</span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span>  <span class="keyword">rw</span> [← old_on]</span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span>  <span class="keyword">have</span> h : (dualPull f F).hom ≫ (dualSheafIsoOld _).hom =</span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span>      (Scheme.Modules.pullback f).map (dualSheafIsoOld F).hom ≫ Psi f F := <span class="keyword">by</span></span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span>    unfold dualPull</span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span>    <span class="keyword">simp</span></span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span>  change ((dualPull f F).hom ≫ (dualSheafIsoOld _).hom).app _ _ = _</span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span>  <span class="keyword">rw</span> [h]</span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span>  change (Psi f F).app _ (((Scheme.Modules.pullback f).map (dualSheafIsoOld F).hom).app</span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span>    (f ⁻¹ᵁ V) (along f _ V φ)) = _</span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span>  <span class="keyword">rw</span> [along_map,old_on]</span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span>  refine (Psi_app_unit f F V _).trans ?_</span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span>  change sectionEquiv _ _ (theta f F V ((sectionEquiv F V).symm</span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span>    (sectionEquiv F V (dualSheafSections F V φ)))) = _</span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span>  <span class="keyword">rw</span> [LinearEquiv.symm_apply_apply]</span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span></span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span><span class="keyword">theorem</span> dualPull_pair (φ : Γ(dualSheaf F,V)) (x : Γ(F,V)) (h : A ≤ f ⁻¹ᵁ V) :</span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span>    dualPair ((dualPull f F).hom.app A (pullbackSectionsOn f _ V A h φ))</span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span>      le_rfl (pullbackSectionsOn f F V A h x) = f.appLE V A h (dualPair φ le_rfl x) := <span class="keyword">by</span></span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span>  change dualPair ((dualPull f F).hom.app A (((Scheme.Modules.pullback f).obj _).res h</span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span>      (along f _ _ φ))) le_rfl (((Scheme.Modules.pullback f).obj F).res h (along f F V x)) = _</span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span>  <span class="keyword">rw</span> [Pfaffian.res_apply, dualPair_res_left]</span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span>  refine (dualPair_res _ h le_rfl _).trans ?_</span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span>  change X.presheaf.map (homOfLE h).op ((dualSheafSections _ _</span></span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a><span>    ((dualPull f F).hom.app _ (along f _ _ φ))).1 (Over.mk (homOfLE le_rfl))</span></span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a><span>      (along f F V x)) = _</span></span>
+<span class="line" id="L91"><a class="ln" href="#L91">91</a><span>  <span class="keyword">rw</span> [dualPull_unit, theta_value]</span></span>
+<span class="line" id="L92"><a class="ln" href="#L92">92</a><span>  rfl</span></span>
+<span class="line" id="L93"><a class="ln" href="#L93">93</a><span></span></span>
+<span class="line" id="L94"><a class="ln" href="#L94">94</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L95"><a class="ln" href="#L95">95</a><span><span class="keyword">end</span> RationalCurves.Tangent</span></span></code></pre></main></body></html>

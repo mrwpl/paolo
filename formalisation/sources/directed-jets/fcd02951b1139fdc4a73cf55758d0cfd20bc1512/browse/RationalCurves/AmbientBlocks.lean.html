@@ -1,0 +1,43 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RationalCurves/AmbientBlocks.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/RationalCurves/AmbientBlocks.lean">Raw source</a></p><h1>RationalCurves/AmbientBlocks.lean</h1><p class="checkpoint">Accepted checkpoint fcd02951b1139fdc4a73cf55758d0cfd20bc1512</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> RationalCurves.AmbientHomogeneity</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span><span class="keyword">import</span> RationalCurves.JetWeightFrame</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span></span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span>/-! Descent of the ambient homogeneous polynomials. Each component</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span>of every Taylor block changes <span class="keyword">by</span> the same line-frame ratio. -/</span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span></span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory Opposite Module</span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span><span class="keyword">open</span> scoped Classical</span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span>universe u v</span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span><span class="keyword">namespace</span> RationalCurves</span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span><span class="keyword">noncomputable</span> section</span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span>set_option backward.isDefEq.respectTransparency false</span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span>set_option maxHeartbeats 720000</span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span>set_option maxRecDepth 2400</span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span></span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span><span class="keyword">variable</span> {X : Scheme.{u}} {A B C : X.Opens} {J : Type v} {k r : ℕ} [NeZero k]</span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span></span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span><span class="keyword">structure</span> ScalarChanges (U : Charts X J) <span class="keyword">where</span></span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span>  factor : ∀ (i j : J) {A : X.Opens}, A ≤ U.domain i → A ≤ U.domain j → Γ(X,A)</span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span>  ident : ∀ i {A} (a : A ≤ U.domain i), factor i i a a = 1</span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span>  mul : ∀ i j l {A} (a : A ≤ U.domain i) (b : A ≤ U.domain j) (c : A ≤ U.domain l),</span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span>    factor i j a b * factor j l b c = factor i l a c</span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span>  compat : ∀ i j {A B} (a : A ≤ U.domain i) (b : A ≤ U.domain j) (h : B ≤ A),</span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span>    restriction h (factor i j a b) = factor i j (h.trans a) (h.trans b)</span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span></span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span><span class="keyword">namespace</span> ScalarChanges</span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span><span class="keyword">variable</span> {U : Charts X J} (L : ScalarChanges U) (k : ℕ) [NeZero k] (r m : ℕ)</span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span></span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span><span class="keyword">def</span> ambient : WeightCocycle U (Weights.jet k) r m <span class="keyword">where</span></span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span>  act i j _ a b := Jets.rescalePiece (L.factor i j a b) m</span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span>  ident i _ a p := <span class="keyword">by</span></span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span>    <span class="keyword">rw</span> [L.ident]</span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span>    <span class="keyword">exact</span> Subtype.ext (Jets.rescale_one p.val)</span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span>  mul i j l _ a b c p := <span class="keyword">by</span></span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span>    <span class="keyword">rw</span> [← L.mul i j l a b c]</span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>    <span class="keyword">exact</span> Subtype.ext (Jets.rescale_comp _ _ p.val)</span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span>  restrict i j _ _ a b h p := <span class="keyword">by</span></span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span>    <span class="keyword">rw</span> [← L.compat i j a b h]</span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span>    <span class="keyword">exact</span> Subtype.ext (Jets.rescale_map _ _ p.val)</span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span></span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span><span class="keyword">end</span> ScalarChanges</span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span><span class="keyword">end</span> RationalCurves</span></span></code></pre></main></body></html>

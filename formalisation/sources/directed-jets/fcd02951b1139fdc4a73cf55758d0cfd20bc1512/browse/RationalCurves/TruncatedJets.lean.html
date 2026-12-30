@@ -1,0 +1,114 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RationalCurves/TruncatedJets.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/RationalCurves/TruncatedJets.lean">Raw source</a></p><h1>RationalCurves/TruncatedJets.lean</h1><p class="checkpoint">Accepted checkpoint fcd02951b1139fdc4a73cf55758d0cfd20bc1512</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> Mathlib.Algebra.Polynomial.Derivative</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span><span class="keyword">import</span> Mathlib.Algebra.Polynomial.Div</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span><span class="keyword">import</span> Mathlib.RingTheory.Ideal.Quotient.Operations</span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span><span class="keyword">import</span> Mathlib.Algebra.MvPolynomial.Eval</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span></span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span>/-!</span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span># Truncation at the marked point</span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span></span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span>Version 13, lines 216–231. Work over an arbitrary commutative base ring R,</span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span>so these identities also <span class="keyword">apply</span> to families and to positive characteristic.</span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span>At precision n the retained coefficients are 0 through n-1.</span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span>-/</span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span></span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span><span class="keyword">open</span> Polynomial</span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span><span class="keyword">namespace</span> RationalCurves.Jets</span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span><span class="keyword">noncomputable</span> section</span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span></span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span><span class="keyword">variable</span> {R I : Type*} [CommRing R] {k n : ℕ}</span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span></span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span><span class="keyword">abbrev</span> Trunc (R : Type*) [CommRing R] (n : ℕ) :=</span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span>  R[X] ⧸ Ideal.span {(X : R[X]) ^ n}</span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span></span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span><span class="keyword">def</span> reduce (n : ℕ) : R[X] →+* Trunc R n :=</span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span>  Ideal.Quotient.mk _</span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span></span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span><span class="keyword">theorem</span> reduce_eq_iff {p q : R[X]} :</span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span>    reduce n p = reduce n q ↔ X ^ n ∣ p - q := <span class="keyword">by</span></span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span>  <span class="keyword">rw</span> [reduce, Ideal.Quotient.eq, Ideal.mem_span_singleton]</span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span></span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span><span class="keyword">theorem</span> reduce_zero_iff {p : R[X]} :</span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span>    reduce n p = 0 ↔ X ^ n ∣ p := <span class="keyword">by</span></span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span>  <span class="keyword">rw</span> [← map_zero (reduce n), reduce_eq_iff, sub_zero]</span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span></span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span><span class="keyword">theorem</span> agree_iff {p q : R[X]} :</span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span>    reduce n p = reduce n q ↔ ∀ i &lt; n, p.coeff i = q.coeff i := <span class="keyword">by</span></span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>  <span class="keyword">simp</span> only [reduce_eq_iff, X_pow_dvd_iff, coeff_sub, sub_eq_zero]</span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span></span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span><span class="keyword">theorem</span> weaken {p q : R[X]} (h : reduce n p = reduce n q) (le : k ≤ n) :</span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span>    reduce k p = reduce k q :=</span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>  agree_iff.mpr fun i hi =&gt; agree_iff.mp h i (lt_of_lt_of_le hi le)</span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span></span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span>/<span class="comment">-- Differentiation is well defined with one fewer retained coefficient. -/</span></span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span><span class="keyword">theorem</span> velocity_congr {p q : R[X]} (h : reduce (k+1) p = reduce (k+1) q) :</span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span>    reduce k (derivative p) = reduce k (derivative q) := <span class="keyword">by</span></span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span>  <span class="keyword">apply</span> agree_iff.mpr</span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span>  <span class="keyword">intro</span> i hi</span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span>  <span class="keyword">rw</span> [coeff_derivative, coeff_derivative, agree_iff.mp h _ (Nat.succ_lt_succ hi)]</span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span></span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span><span class="keyword">def</span> truncate (n : ℕ) (b : ℕ → R) : R[X] :=</span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span>  ∑ i ∈ Finset.range n, monomial i (b i)</span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span></span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span><span class="keyword">theorem</span> coeff_truncate (b : ℕ → R) (i : ℕ) :</span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span>    (truncate n b).coeff i = if i &lt; n then b i else 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span>  <span class="keyword">simp</span> [truncate, coeff_monomial]</span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span></span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span><span class="keyword">theorem</span> truncate_bound (b : ℕ → R) : (truncate (k+1) b).natDegree ≤ k := <span class="keyword">by</span></span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span>  <span class="keyword">apply</span> natDegree_le_iff_coeff_eq_zero.mpr</span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span>  <span class="keyword">intro</span> i hi</span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span>  <span class="keyword">rw</span> [coeff_truncate, if_neg (<span class="keyword">by</span> omega)]</span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span></span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span><span class="keyword">theorem</span> eq_of_low_degree {p q : R[X]} (hp : p.natDegree ≤ k) (hq : q.natDegree ≤ k)</span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span>    (h : reduce (k+1) p = reduce (k+1) q) : p = q := <span class="keyword">by</span></span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span>  ext i</span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span>  by_cases hi : i &lt; k+1</span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span>  · <span class="keyword">exact</span> agree_iff.mp h i hi</span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span>  · <span class="keyword">rw</span> [coeff_eq_zero_of_natDegree_lt (p := p) (<span class="keyword">by</span> omega),</span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span>        coeff_eq_zero_of_natDegree_lt (p := q) (<span class="keyword">by</span> omega)]</span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span></span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span>/<span class="comment">-- Every residue has a unique degree-at-most-k polynomial representative. -/</span></span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span><span class="keyword">theorem</span> existsUnique_rep (p : Trunc R (k+1)) :</span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span>    ∃! q : R[X], q.natDegree ≤ k ∧ reduce (k+1) q = p := <span class="keyword">by</span></span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span>  obtain ⟨q, rfl⟩ := Ideal.Quotient.mk_surjective p</span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span>  <span class="keyword">have</span> h : reduce (k+1) (truncate (k+1) q.coeff) = reduce (k+1) q := <span class="keyword">by</span></span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span>    <span class="keyword">exact</span> agree_iff.mpr fun i hi =&gt; <span class="keyword">by</span> <span class="keyword">rw</span> [coeff_truncate, if_pos hi]</span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span>  <span class="keyword">exact</span> ⟨_, ⟨truncate_bound _, h⟩, fun r hr =&gt; eq_of_low_degree hr.1 (truncate_bound _)</span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span>    (hr.2.trans h.symm)⟩</span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span></span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span>/<span class="comment">-- Substitution in a polynomial commutes with passing to the truncated ring. -/</span></span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span><span class="keyword">theorem</span> eval_congr {P Q : I → R[X]} (h : ∀ i, reduce n (P i) = reduce n (Q i))</span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span>    (G : MvPolynomial I R) :</span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span>    reduce n (MvPolynomial.eval₂Hom C P G) = reduce n (MvPolynomial.eval₂Hom C Q G) := <span class="keyword">by</span></span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span>  <span class="keyword">rw</span> [MvPolynomial.map_eval₂Hom, MvPolynomial.map_eval₂Hom, funext h]</span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span></span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span>/<span class="comment">-- In a trivialisation of the line at x, the centre is the actual constant</span></span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span>coefficient, and the remaining k coefficients are the jet coordinates. -/</span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span>@[ext] <span class="keyword">structure</span> Based (s : I → R) (k : ℕ) <span class="keyword">where</span></span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span>  poly : I → R[X]</span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span>  centre : ∀ i, (poly i).coeff 0 = s i</span></span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a><span>  bound : ∀ i, (poly i).natDegree ≤ k</span></span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a><span></span></span>
+<span class="line" id="L91"><a class="ln" href="#L91">91</a><span><span class="keyword">def</span> blockEquiv (s : I → R) (k : ℕ) : Based s k ≃ (Fin k → I → R) <span class="keyword">where</span></span></span>
+<span class="line" id="L92"><a class="ln" href="#L92">92</a><span>  toFun P j i := (P.poly i).coeff (j.val+1)</span></span>
+<span class="line" id="L93"><a class="ln" href="#L93">93</a><span>  invFun B :=</span></span>
+<span class="line" id="L94"><a class="ln" href="#L94">94</a><span>    { poly := fun i =&gt; truncate (k+1) (fun</span></span>
+<span class="line" id="L95"><a class="ln" href="#L95">95</a><span>        | 0 =&gt; s i</span></span>
+<span class="line" id="L96"><a class="ln" href="#L96">96</a><span>        | j+1 =&gt; if h : j &lt; k then B ⟨j,h⟩ i else 0)</span></span>
+<span class="line" id="L97"><a class="ln" href="#L97">97</a><span>      centre := fun i =&gt; <span class="keyword">by</span> <span class="keyword">simp</span> [coeff_truncate]</span></span>
+<span class="line" id="L98"><a class="ln" href="#L98">98</a><span>      bound := fun i =&gt; truncate_bound _ }</span></span>
+<span class="line" id="L99"><a class="ln" href="#L99">99</a><span>  left_inv P := <span class="keyword">by</span></span></span>
+<span class="line" id="L100"><a class="ln" href="#L100">100</a><span>    <span class="keyword">apply</span> Based.ext</span></span>
+<span class="line" id="L101"><a class="ln" href="#L101">101</a><span>    funext i</span></span>
+<span class="line" id="L102"><a class="ln" href="#L102">102</a><span>    <span class="keyword">apply</span> eq_of_low_degree (truncate_bound _) (P.bound i)</span></span>
+<span class="line" id="L103"><a class="ln" href="#L103">103</a><span>    <span class="keyword">apply</span> agree_iff.mpr</span></span>
+<span class="line" id="L104"><a class="ln" href="#L104">104</a><span>    <span class="keyword">intro</span> n hn</span></span>
+<span class="line" id="L105"><a class="ln" href="#L105">105</a><span>    <span class="keyword">simp</span> only [coeff_truncate, if_pos hn]</span></span>
+<span class="line" id="L106"><a class="ln" href="#L106">106</a><span>    cases n with</span></span>
+<span class="line" id="L107"><a class="ln" href="#L107">107</a><span>    | zero =&gt; <span class="keyword">exact</span> (P.centre i).symm</span></span>
+<span class="line" id="L108"><a class="ln" href="#L108">108</a><span>    | succ j =&gt; <span class="keyword">simp</span> [show j &lt; k <span class="keyword">by</span> omega]</span></span>
+<span class="line" id="L109"><a class="ln" href="#L109">109</a><span>  right_inv B := <span class="keyword">by</span></span></span>
+<span class="line" id="L110"><a class="ln" href="#L110">110</a><span>    funext j i</span></span>
+<span class="line" id="L111"><a class="ln" href="#L111">111</a><span>    <span class="keyword">simp</span> [coeff_truncate, j.isLt]</span></span>
+<span class="line" id="L112"><a class="ln" href="#L112">112</a><span></span></span>
+<span class="line" id="L113"><a class="ln" href="#L113">113</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L114"><a class="ln" href="#L114">114</a><span><span class="keyword">end</span> RationalCurves.Jets</span></span></code></pre></main></body></html>
