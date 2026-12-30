@@ -2,14 +2,15 @@
 window.DIRECTED_JETS_GRAPH = {
   "meta": {
     "title": "Directed bend and break via jets",
-    "checkpoint": "4d861253d4504a08943dce923e70b298542e4c9f",
-    "updatedAt": "2026-12-28T23:38:03.414435+00:00",
-    "manuscriptSha256": "333eb992927173e97b606230dd9583570483a63f5a21f430c0417c171b9a9534",
+    "checkpoint": "fcd02951b1139fdc4a73cf55758d0cfd20bc1512",
+    "updatedAt": "2026-12-30T04:41:13.621850+00:00",
+    "manuscriptSha256": "957dc4b9b10405bbe1f238ddea4869f7d17b3bd4e84190b0e8bfdebe3acc9044",
     "edgeMeaning": "Curated mathematical support, supplier → consumer; not the complete Lean import or kernel dependency graph.",
     "limitations": [
-      "The same Lean implementation and cached pinned upstream imports were reused. No artifact-cleared whole-library build, fresh downloaded-release build or independently implemented proof-kernel check is claimed. Reference paths may include types inside proof bodies and do not alone certify mathematical fidelity. The manuscript uses the integral-variety convention. The proof uses its selected relative-etale coordinate branch, with a numerical-ampleness expansion at N01."
+      "The same Lean implementation and cached pinned imports were reused. The adviser review did not run a new compiler. No artifact-cleared whole-library build, fresh downloaded-release build or independently implemented proof-kernel check is claimed. The pinned MiyaokaMori-CharZero repository supplies substantial geometry, including punctured cones, normalisation, ruled surfaces, point blowups, special-fibre cycles, intersection numbers and the component-chain argument. No upstream Miyaoka-Mori endpoint or the old general-point endpoint closes the new theorem. Reference paths may contain types inside proof values and do not give a minimal dependency set. The theorem uses the integral-variety convention and classical closed points."
     ],
-    "snapshot": "2026-12-28T23:38:03.414435+00:00 · accepted source snapshot"
+    "snapshot": "2026-12-30T04:41:13.621850+00:00 · accepted source snapshot",
+    "mainTheorem": "RationalCurves.directed_bend_and_break_every_regular_point"
   },
   "nodes": [
     {
@@ -43,7 +44,9 @@ window.DIRECTED_JETS_GRAPH = {
       ],
       "milestoneKinds": [
         "definitions"
-      ]
+      ],
+      "manuscriptVersion": "Earlier general-point snapshot",
+      "manuscriptSha256": "333eb992927173e97b606230dd9583570483a63f5a21f430c0417c171b9a9534"
     },
     {
       "id": "W02",
@@ -70,7 +73,9 @@ window.DIRECTED_JETS_GRAPH = {
           "label": "Checked source and method review",
           "summary": "Ordinary/direct checks, standard-only transitive axiom inventories and targeted statement/method review. See the shared verification summary."
         }
-      ]
+      ],
+      "manuscriptVersion": "Earlier general-point snapshot",
+      "manuscriptSha256": "333eb992927173e97b606230dd9583570483a63f5a21f430c0417c171b9a9534"
     },
     {
       "id": "W03",
@@ -111,7 +116,9 @@ window.DIRECTED_JETS_GRAPH = {
           "label": "Checked source and method review",
           "summary": "Ordinary/direct checks, standard-only transitive axiom inventories and targeted statement/method review. See the shared verification summary."
         }
-      ]
+      ],
+      "manuscriptVersion": "Earlier general-point snapshot",
+      "manuscriptSha256": "333eb992927173e97b606230dd9583570483a63f5a21f430c0417c171b9a9534"
     },
     {
       "id": "G01",
@@ -138,7 +145,9 @@ window.DIRECTED_JETS_GRAPH = {
       ],
       "milestoneKinds": [
         "definitions"
-      ]
+      ],
+      "manuscriptVersion": "Earlier general-point snapshot",
+      "manuscriptSha256": "333eb992927173e97b606230dd9583570483a63f5a21f430c0417c171b9a9534"
     },
     {
       "id": "G02",
@@ -169,7 +178,9 @@ window.DIRECTED_JETS_GRAPH = {
       ],
       "milestoneKinds": [
         "definitions"
-      ]
+      ],
+      "manuscriptVersion": "Earlier general-point snapshot",
+      "manuscriptSha256": "333eb992927173e97b606230dd9583570483a63f5a21f430c0417c171b9a9534"
     },
     {
       "id": "J01",
@@ -203,7 +214,9 @@ window.DIRECTED_JETS_GRAPH = {
       ],
       "milestoneKinds": [
         "definitions"
-      ]
+      ],
+      "manuscriptVersion": "Earlier general-point snapshot",
+      "manuscriptSha256": "333eb992927173e97b606230dd9583570483a63f5a21f430c0417c171b9a9534"
     },
     {
       "id": "J02",
@@ -231,7 +244,9 @@ window.DIRECTED_JETS_GRAPH = {
           "label": "Checked source and method review",
           "summary": "Ordinary/direct checks, standard-only transitive axiom inventories and targeted statement/method review. See the shared verification summary."
         }
-      ]
+      ],
+      "manuscriptVersion": "Earlier general-point snapshot",
+      "manuscriptSha256": "333eb992927173e97b606230dd9583570483a63f5a21f430c0417c171b9a9534"
     },
     {
       "id": "J03",
@@ -267,7 +282,9 @@ window.DIRECTED_JETS_GRAPH = {
           "label": "Checked source and method review",
           "summary": "Ordinary/direct checks, standard-only transitive axiom inventories and targeted statement/method review. See the shared verification summary."
         }
-      ]
+      ],
+      "manuscriptVersion": "Earlier general-point snapshot",
+      "manuscriptSha256": "333eb992927173e97b606230dd9583570483a63f5a21f430c0417c171b9a9534"
     },
     {
       "id": "C01",
@@ -298,7 +315,9 @@ window.DIRECTED_JETS_GRAPH = {
       ],
       "milestoneKinds": [
         "definitions"
-      ]
+      ],
+      "manuscriptVersion": "Earlier general-point snapshot",
+      "manuscriptSha256": "333eb992927173e97b606230dd9583570483a63f5a21f430c0417c171b9a9534"
     },
     {
       "id": "C02",
@@ -325,7 +344,9 @@ window.DIRECTED_JETS_GRAPH = {
           "label": "Checked source and method review",
           "summary": "Ordinary/direct checks, standard-only transitive axiom inventories and targeted statement/method review. See the shared verification summary."
         }
-      ]
+      ],
+      "manuscriptVersion": "Earlier general-point snapshot",
+      "manuscriptSha256": "333eb992927173e97b606230dd9583570483a63f5a21f430c0417c171b9a9534"
     },
     {
       "id": "C03",
@@ -354,7 +375,9 @@ window.DIRECTED_JETS_GRAPH = {
           "label": "Checked source and method review",
           "summary": "Ordinary/direct checks, standard-only transitive axiom inventories and targeted statement/method review. See the shared verification summary."
         }
-      ]
+      ],
+      "manuscriptVersion": "Earlier general-point snapshot",
+      "manuscriptSha256": "333eb992927173e97b606230dd9583570483a63f5a21f430c0417c171b9a9534"
     },
     {
       "id": "N01",
@@ -386,7 +409,9 @@ window.DIRECTED_JETS_GRAPH = {
           "label": "Checked source and method review",
           "summary": "Ordinary/direct checks, standard-only transitive axiom inventories and targeted statement/method review. See the shared verification summary."
         }
-      ]
+      ],
+      "manuscriptVersion": "Earlier general-point snapshot",
+      "manuscriptSha256": "333eb992927173e97b606230dd9583570483a63f5a21f430c0417c171b9a9534"
     },
     {
       "id": "R01",
@@ -413,7 +438,9 @@ window.DIRECTED_JETS_GRAPH = {
           "label": "Checked source and method review",
           "summary": "Ordinary/direct checks, standard-only transitive axiom inventories and targeted statement/method review. See the shared verification summary."
         }
-      ]
+      ],
+      "manuscriptVersion": "Earlier general-point snapshot",
+      "manuscriptSha256": "333eb992927173e97b606230dd9583570483a63f5a21f430c0417c171b9a9534"
     },
     {
       "id": "R02",
@@ -441,7 +468,9 @@ window.DIRECTED_JETS_GRAPH = {
           "label": "Checked source and method review",
           "summary": "Ordinary/direct checks, standard-only transitive axiom inventories and targeted statement/method review. See the shared verification summary."
         }
-      ]
+      ],
+      "manuscriptVersion": "Earlier general-point snapshot",
+      "manuscriptSha256": "333eb992927173e97b606230dd9583570483a63f5a21f430c0417c171b9a9534"
     },
     {
       "id": "R03",
@@ -469,7 +498,9 @@ window.DIRECTED_JETS_GRAPH = {
           "label": "Checked source and method review",
           "summary": "Ordinary/direct checks, standard-only transitive axiom inventories and targeted statement/method review. See the shared verification summary."
         }
-      ]
+      ],
+      "manuscriptVersion": "Earlier general-point snapshot",
+      "manuscriptSha256": "333eb992927173e97b606230dd9583570483a63f5a21f430c0417c171b9a9534"
     },
     {
       "id": "R04",
@@ -497,18 +528,20 @@ window.DIRECTED_JETS_GRAPH = {
           "label": "Checked source and method review",
           "summary": "Ordinary/direct checks, standard-only transitive axiom inventories and targeted statement/method review. See the shared verification summary."
         }
-      ]
+      ],
+      "manuscriptVersion": "Earlier general-point snapshot",
+      "manuscriptSha256": "333eb992927173e97b606230dd9583570483a63f5a21f430c0417c171b9a9534"
     },
     {
       "id": "MAIN",
-      "title": "Directed bend and break",
+      "title": "Earlier general-point theorem",
       "phase": "Theorem",
       "status": "verified",
       "dependencies": [
         "R04"
       ],
       "summary": "Assemble the intrinsic input, polynomial construction and directed rational image. Descend the incidence open to the reduced image of C.",
-      "detail": "Every closed point of a nonempty Zariski open in f(C) lies on an actual K-rational curve tangent to V. The independent expanded statement spells out degree, regularity, rationality, tangency and incidence.",
+      "detail": "Every closed point of a nonempty Zariski open in f(C) lies on an actual K-rational curve tangent to V. The independent expanded statement spells out degree, regularity, rationality, tangency and incidence. This earlier endpoint is preserved. The stronger every-point theorem is EP10 and does not use this endpoint as its proof.",
       "leanDeclarations": [
         "RationalCurves.directed_bend_and_break",
         "RationalCurves.directed_bend_and_break_expanded"
@@ -531,6 +564,365 @@ window.DIRECTED_JETS_GRAPH = {
         {
           "label": "Checked source and method review",
           "summary": "Ordinary/direct checks, standard-only transitive axiom inventories and targeted statement/method review. See the shared verification summary."
+        }
+      ],
+      "manuscriptVersion": "Earlier general-point snapshot",
+      "manuscriptSha256": "333eb992927173e97b606230dd9583570483a63f5a21f430c0417c171b9a9534"
+    },
+    {
+      "id": "EP01",
+      "title": "The every-point statement",
+      "phase": "Every point",
+      "status": "verified",
+      "dependencies": [],
+      "summary": "Nonempty image intersection with the subbundle open; preserve original field, universe, positivity and characteristic alternatives.",
+      "detail": "The literal and named propositions are definitionally equal. A final audit must also ascribe the actual theorem to each independently.",
+      "leanDeclarations": [
+        "RationalCurves.EveryPoint.Target",
+        "RationalCurves.EveryPoint.Expanded",
+        "RationalCurves.EveryPoint.exact_contract"
+      ],
+      "manuscriptSpans": [
+        [
+          27,
+          35
+        ]
+      ],
+      "manuscriptVersion": "Every-point revision",
+      "manuscriptSha256": "957dc4b9b10405bbe1f238ddea4869f7d17b3bd4e84190b0e8bfdebe3acc9044",
+      "evidence": [
+        {
+          "label": "Checked extension and adviser review",
+          "summary": "Ordinary/direct source checks, expanded endpoint ascriptions, standard-only transitive axiom inventories and a separate AI adviser statement/method review. The public verification summary records dates and limits."
+        }
+      ],
+      "milestoneKinds": [
+        "definitions"
+      ]
+    },
+    {
+      "id": "EP02",
+      "title": "One generic polynomial over a finite field extension",
+      "phase": "Every point",
+      "status": "verified",
+      "dependencies": [
+        "R01",
+        "R02",
+        "G01"
+      ],
+      "summary": "Retain one nonconstant polynomial tuple from the geometric generic point of the existing negative horizontal curve; derive a finite field extension containing its coefficients.",
+      "detail": "Lift the stalk at the generic point to the residue field of the affine cone. Take a field quotient of the finite type algebra generated by the entries and the inverse minor over the horizontal curve's function field.",
+      "leanDeclarations": [
+        "RationalCurves.Cone.Data.Plot.Extension.finite_lift",
+        "RationalCurves.Cone.Data.Plot.Extension.generic_solution",
+        "RationalCurves.Cone.Data.Plot.Extension.solution",
+        "RationalCurves.Cone.Data.generic_family",
+        "RationalCurves.EveryPoint.finite_character",
+        "RationalCurves.EveryPoint.lift_relative",
+        "RationalCurves.EveryPoint.lift_stalk",
+        "RationalCurves.EveryPoint.polynomial_identities",
+        "RationalCurves.EveryPoint.representative_test"
+      ],
+      "manuscriptSpans": [
+        [
+          446,
+          475
+        ]
+      ],
+      "manuscriptVersion": "Every-point revision",
+      "manuscriptSha256": "957dc4b9b10405bbe1f238ddea4869f7d17b3bd4e84190b0e8bfdebe3acc9044",
+      "evidence": [
+        {
+          "label": "Checked extension and adviser review",
+          "summary": "Ordinary/direct source checks, expanded endpoint ascriptions, standard-only transitive axiom inventories and a separate AI adviser statement/method review. The public verification summary records dates and limits."
+        }
+      ]
+    },
+    {
+      "id": "EP03",
+      "title": "A finite smooth covering curve",
+      "phase": "Every point",
+      "status": "verified",
+      "dependencies": [
+        "EP02"
+      ],
+      "summary": "Construct its smooth projective curve model B and the finite surjective map g:B→C over the original field.",
+      "detail": "Normalize the horizontal curve in the finite coefficient extension. Use perfect-field finiteness even for inseparable extensions, then identify the function field compatibly with the given inclusion.",
+      "leanDeclarations": [
+        "RationalCurves.Cone.Data.covering_family",
+        "RationalCurves.EveryPoint.atGeneric_dominant",
+        "RationalCurves.EveryPoint.atGeneric_field",
+        "RationalCurves.EveryPoint.finite_model",
+        "RationalCurves.EveryPoint.smooth_cover",
+        "RationalCurves.EveryPoint.solution_map"
+      ],
+      "manuscriptSpans": [
+        [
+          473,
+          476
+        ]
+      ],
+      "manuscriptVersion": "Every-point revision",
+      "manuscriptSha256": "957dc4b9b10405bbe1f238ddea4869f7d17b3bd4e84190b0e8bfdebe3acc9044",
+      "evidence": [
+        {
+          "label": "Checked extension and adviser review",
+          "summary": "Ordinary/direct source checks, expanded endpoint ascriptions, standard-only transitive axiom inventories and a separate AI adviser statement/method review. The public verification summary records dates and limits."
+        }
+      ]
+    },
+    {
+      "id": "EP04",
+      "title": "The marked ruled-surface family",
+      "phase": "Every point",
+      "status": "verified",
+      "dependencies": [
+        "EP03"
+      ],
+      "summary": "Construct the actual rational map B×P1 ⇢ X, nonconstant on a general fibre, agreeing generically with f∘g on B×{0}.",
+      "detail": "On the trivial ruled surface over the finite cover the translated affine parameter is transcendental over the base function field. Evaluating the polynomial family in the stalk of the zero section and spreading the point gives the partial map. A projective ratio distinguishes the generic image from the marked value.",
+      "leanDeclarations": [
+        "RationalCurves.Cone.Data.Chart.local_cone",
+        "RationalCurves.Cone.Data.Chart.local_family",
+        "RationalCurves.Cone.Data.Chart.local_lift",
+        "RationalCurves.Cone.Data.Chart.marked_map",
+        "RationalCurves.Cone.Data.Chart.marked_surface",
+        "RationalCurves.Cone.Data.Chart.moving_family",
+        "RationalCurves.EveryPoint.coordinate_injective",
+        "RationalCurves.EveryPoint.diagonal_distinct",
+        "RationalCurves.EveryPoint.line_coordinate",
+        "RationalCurves.EveryPoint.marked_into_field",
+        "RationalCurves.EveryPoint.marked_variable"
+      ],
+      "manuscriptSpans": [
+        [
+          476,
+          481
+        ]
+      ],
+      "manuscriptVersion": "Every-point revision",
+      "manuscriptSha256": "957dc4b9b10405bbe1f238ddea4869f7d17b3bd4e84190b0e8bfdebe3acc9044",
+      "evidence": [
+        {
+          "label": "Checked extension and adviser review",
+          "summary": "Ordinary/direct source checks, expanded endpoint ascriptions, standard-only transitive axiom inventories and a separate AI adviser statement/method review. The public verification summary records dates and limits."
+        }
+      ]
+    },
+    {
+      "id": "EP05",
+      "title": "Resolve and retain the section",
+      "phase": "Every point",
+      "status": "verified",
+      "dependencies": [
+        "EP04"
+      ],
+      "summary": "Resolve by point blowups, construct p:S→B and h:S→X, and prove the strict transform gives σ with p∘σ=id and h∘σ=f∘g.",
+      "detail": "Resolve by point blowups avoiding only the domain of the partial map. Lift the generic mark, extend over every DVR of the smooth base, and prove the identities of morphisms by separatedness.",
+      "leanDeclarations": [
+        "RationalCurves.Cone.Data.Chart.after_dominant",
+        "RationalCurves.Cone.Data.Chart.resolved_family",
+        "RationalCurves.EveryPoint.extend_generic",
+        "RationalCurves.EveryPoint.lift_mark",
+        "RationalCurves.EveryPoint.resolve_marked",
+        "RationalCurves.EveryPoint.stays_moving"
+      ],
+      "manuscriptSpans": [
+        [
+          482,
+          485
+        ]
+      ],
+      "manuscriptVersion": "Every-point revision",
+      "manuscriptSha256": "957dc4b9b10405bbe1f238ddea4869f7d17b3bd4e84190b0e8bfdebe3acc9044",
+      "evidence": [
+        {
+          "label": "Checked extension and adviser review",
+          "summary": "Ordinary/direct source checks, expanded endpoint ascriptions, standard-only transitive axiom inventories and a separate AI adviser statement/method review. The public verification summary records dates and limits."
+        }
+      ]
+    },
+    {
+      "id": "EP06",
+      "title": "Connected rational special fibres",
+      "phase": "Every point",
+      "status": "verified",
+      "dependencies": [
+        "EP05"
+      ],
+      "summary": "For every closed y, construct the fibre cycle Σ e_i D_i, connected support, positive multiplicities and actual rational components.",
+      "detail": "Apply the ruled-surface fibre theorem along the actual tower with its open set of isomorphism. The resulting cycle retains all positive multiplicities and has connected support covered by smooth rational components.",
+      "leanDeclarations": [
+        "RationalCurves.EveryPoint.special_fibres"
+      ],
+      "manuscriptSpans": [
+        [
+          488,
+          491
+        ]
+      ],
+      "manuscriptVersion": "Every-point revision",
+      "manuscriptSha256": "957dc4b9b10405bbe1f238ddea4869f7d17b3bd4e84190b0e8bfdebe3acc9044",
+      "evidence": [
+        {
+          "label": "Checked extension and adviser review",
+          "summary": "Ordinary/direct source checks, expanded endpoint ascriptions, standard-only transitive axiom inventories and a separate AI adviser statement/method review. The public verification summary records dates and limits."
+        }
+      ]
+    },
+    {
+      "id": "EP07",
+      "title": "The first noncontracted component",
+      "phase": "Every point",
+      "status": "verified",
+      "dependencies": [
+        "EP06"
+      ],
+      "summary": "Use constancy of positive fibre degree and a chain starting at σ(y); choose the first noncontracted component through x.",
+      "detail": "Compare the map with the section value on closed points above every dense open. Use nefness and one moving component for positive degree, numerical equivalence to transfer that degree, and a chain from the marked section to the first moving component.",
+      "leanDeclarations": [
+        "RationalCurves.EveryPoint.closed_motion",
+        "RationalCurves.EveryPoint.detects_motion",
+        "RationalCurves.EveryPoint.fibre_positive",
+        "RationalCurves.EveryPoint.first_component",
+        "RationalCurves.EveryPoint.moving_component"
+      ],
+      "manuscriptSpans": [
+        [
+          491,
+          499
+        ]
+      ],
+      "manuscriptVersion": "Every-point revision",
+      "manuscriptSha256": "957dc4b9b10405bbe1f238ddea4869f7d17b3bd4e84190b0e8bfdebe3acc9044",
+      "evidence": [
+        {
+          "label": "Checked extension and adviser review",
+          "summary": "Ordinary/direct source checks, expanded endpoint ascriptions, standard-only transitive axiom inventories and a separate AI adviser statement/method review. The public verification summary records dates and limits."
+        }
+      ]
+    },
+    {
+      "id": "EP08",
+      "title": "Tangency through multiple components",
+      "phase": "Every point",
+      "status": "verified",
+      "dependencies": [
+        "EP02",
+        "EP05",
+        "EP06"
+      ],
+      "summary": "In characteristic zero, derive h*ω∧d(p*z)=0 and specialize with p*z=u v^e, cancelling v^(e−1); no reduced-fibre assumption.",
+      "detail": "Derive the wedge identity by testing vertical derivatives in the surface function field. At the generic point of the component, evaluate on lifts of tangent and normal tests, factor the pulled back uniformizer as u v^e with e positive, cancel v^(e−1) in the DVR and reduce. Characteristic zero makes the multiplicity invertible in the residue field.",
+      "leanDeclarations": [
+        "RationalCurves.EveryPoint.base_parameter",
+        "RationalCurves.EveryPoint.cancel_fibre_power",
+        "RationalCurves.EveryPoint.curve_stalk",
+        "RationalCurves.EveryPoint.kills_change_chart",
+        "RationalCurves.EveryPoint.lift_residue_tangent",
+        "RationalCurves.EveryPoint.normal_vector",
+        "RationalCurves.EveryPoint.on_component",
+        "RationalCurves.EveryPoint.paired_values",
+        "RationalCurves.EveryPoint.parameter_derivative",
+        "RationalCurves.EveryPoint.reduce_normal",
+        "RationalCurves.EveryPoint.restrict_annihilator",
+        "RationalCurves.EveryPoint.specialize_forms",
+        "RationalCurves.EveryPoint.stalk_smooth",
+        "RationalCurves.EveryPoint.vertical_chain",
+        "RationalCurves.EveryPoint.vertical_form",
+        "RationalCurves.EveryPoint.vertical_generic",
+        "RationalCurves.EveryPoint.vertical_of_parameter",
+        "RationalCurves.EveryPoint.vertical_wedge"
+      ],
+      "manuscriptSpans": [
+        [
+          501,
+          515
+        ]
+      ],
+      "manuscriptVersion": "Every-point revision",
+      "manuscriptSha256": "957dc4b9b10405bbe1f238ddea4869f7d17b3bd4e84190b0e8bfdebe3acc9044",
+      "evidence": [
+        {
+          "label": "Checked extension and adviser review",
+          "summary": "Ordinary/direct source checks, expanded endpoint ascriptions, standard-only transitive axiom inventories and a separate AI adviser statement/method review. The public verification summary records dates and limits."
+        }
+      ]
+    },
+    {
+      "id": "EP09",
+      "title": "The intrinsic rational image over K",
+      "phase": "Every point",
+      "status": "verified",
+      "dependencies": [
+        "EP07",
+        "EP08"
+      ],
+      "summary": "Apply original-field rationality and intrinsic tangent definitions; retain the full tangent case in arbitrary characteristic without vacuous zero differential.",
+      "detail": "Use the proper integral image of the component. Embed its field over K into K(t) and apply Lüroth. Show a nonzero image derivation on an affine function. Descend the test by separability in characteristic zero, and use the actual isomorphism onto the tangent sheaf in the other case.",
+      "leanDeclarations": [
+        "RationalCurves.EveryPoint.component_image",
+        "RationalCurves.EveryPoint.directed_component",
+        "RationalCurves.EveryPoint.extend_image",
+        "RationalCurves.EveryPoint.image_direction",
+        "RationalCurves.EveryPoint.image_rational",
+        "RationalCurves.EveryPoint.kills_down",
+        "RationalCurves.EveryPoint.line_field",
+        "RationalCurves.EveryPoint.nonzero_direction",
+        "RationalCurves.EveryPoint.regular_chart"
+      ],
+      "manuscriptSpans": [
+        [
+          496,
+          502
+        ],
+        [
+          515,
+          518
+        ]
+      ],
+      "manuscriptVersion": "Every-point revision",
+      "manuscriptSha256": "957dc4b9b10405bbe1f238ddea4869f7d17b3bd4e84190b0e8bfdebe3acc9044",
+      "evidence": [
+        {
+          "label": "Checked extension and adviser review",
+          "summary": "Ordinary/direct source checks, expanded endpoint ascriptions, standard-only transitive axiom inventories and a separate AI adviser statement/method review. The public verification summary records dates and limits."
+        }
+      ]
+    },
+    {
+      "id": "EP10",
+      "title": "Directed curves through every regular image point",
+      "phase": "Every point",
+      "status": "verified",
+      "dependencies": [
+        "EP01",
+        "EP09"
+      ],
+      "summary": "Prove every closed point of f(C)∩regular(V) has DirectedThrough; ordinary/direct checks, standard-only transitive axioms and a method/dependency review.",
+      "detail": "Construct a single covering family before choosing the point, take a closed point over it, and apply the component result. Verify by ascription to the named and fully expanded statements, separate direct replay, transitive axiom output, and matching proof dependency graphs.",
+      "leanDeclarations": [
+        "RationalCurves.EveryPoint.every_fibre",
+        "RationalCurves.directed_bend_and_break_every_regular_point",
+        "RationalCurves.every_point_expanded",
+        "RationalCurves.every_point_named"
+      ],
+      "manuscriptSpans": [
+        [
+          27,
+          35
+        ],
+        [
+          470,
+          518
+        ]
+      ],
+      "manuscriptVersion": "Every-point revision",
+      "manuscriptSha256": "957dc4b9b10405bbe1f238ddea4869f7d17b3bd4e84190b0e8bfdebe3acc9044",
+      "evidence": [
+        {
+          "label": "Checked extension and adviser review",
+          "summary": "Ordinary/direct source checks, expanded endpoint ascriptions, standard-only transitive axiom inventories and a separate AI adviser statement/method review. The public verification summary records dates and limits."
         }
       ]
     }
