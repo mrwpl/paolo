@@ -970,7 +970,7 @@ window.DIRECTED_JETS_GRAPH = {
       "detail": "The actual twisted cone has its radial tangent sequence. Hyperplane positivity and k=delta*b follow from the original hypotheses.",
       "leanDeclarations": [
         "RationalCurves.JetAlgebra.fullConeVectorBundle",
-        "RationalCurves.JetAlgebra.exists_fullNonradial_jet_chart"
+        "RationalCurves.JetAlgebra.exists_harmonic_parameter"
       ],
       "manuscriptSpans": [
         [
@@ -1058,7 +1058,8 @@ window.DIRECTED_JETS_GRAPH = {
       "summary": "Actual coefficient and alternating-minor maps define I and J. Two-sided affine dictionaries identify the radial quotient and coherent mixed factors.",
       "detail": "Actual coefficient and alternating-minor maps define I and J. Two-sided affine dictionaries identify the radial quotient and coherent mixed factors.",
       "leanDeclarations": [
-        "RationalCurves.JetAlgebra.fullAffineNonradialImage"
+        "RationalCurves.JetAlgebra.fullRelationQuotientIso",
+        "RationalCurves.JetAlgebra.fullRelationPowerComplex_exact"
       ],
       "manuscriptSpans": [
         [
@@ -1149,7 +1150,8 @@ window.DIRECTED_JETS_GRAPH = {
       "detail": "Sum the coefficient bound for 0<z<1 and take the prescribed limit. The harmonic contradiction gives density; constructibility gives a genuine open.",
       "leanDeclarations": [
         "RationalCurves.JetAlgebra.no_filtration_bound",
-        "RationalCurves.JetAlgebra.fullAffineNonradialImage_dense"
+        "RationalCurves.JetAlgebra.fullAffineNonradialImage_dense",
+        "RationalCurves.JetAlgebra.exists_fullNonradial_jet_chart"
       ],
       "manuscriptSpans": [
         [
