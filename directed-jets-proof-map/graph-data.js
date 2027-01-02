@@ -2,15 +2,17 @@
 window.DIRECTED_JETS_GRAPH = {
   "meta": {
     "title": "Directed bend and break via jets",
-    "checkpoint": "fcd02951b1139fdc4a73cf55758d0cfd20bc1512",
-    "updatedAt": "2026-12-30T04:41:13.621850+00:00",
+    "checkpoint": "60470c97c96a3c65ecc5c28d48a6d97faab48000",
+    "updatedAt": "2027-01-02T17:00:03.207188+00:00",
     "manuscriptSha256": "957dc4b9b10405bbe1f238ddea4869f7d17b3bd4e84190b0e8bfdebe3acc9044",
     "edgeMeaning": "Curated mathematical support, supplier → consumer; not the complete Lean import or kernel dependency graph.",
     "limitations": [
-      "The same Lean implementation and cached pinned imports were reused. The adviser review did not run a new compiler. No artifact-cleared whole-library build, fresh downloaded-release build or independently implemented proof-kernel check is claimed. The pinned MiyaokaMori-CharZero repository supplies substantial geometry, including punctured cones, normalisation, ruled surfaces, point blowups, special-fibre cycles, intersection numbers and the component-chain argument. No upstream Miyaoka-Mori endpoint or the old general-point endpoint closes the new theorem. Reference paths may contain types inside proof values and do not give a minimal dependency set. The theorem uses the integral-variety convention and classical closed points."
+      "The same Lean implementation and cached pinned imports were reused. The adviser review did not run a new compiler. No artifact-cleared whole-library build, fresh downloaded-release build or independently implemented proof-kernel check is claimed. The pinned MiyaokaMori-CharZero repository supplies substantial geometry, including punctured cones, normalisation, ruled surfaces, point blowups, special-fibre cycles, intersection numbers and the component-chain argument. No upstream Miyaoka-Mori endpoint or the old general-point endpoint closes the new theorem. Reference paths may contain types inside proof values and do not give a minimal dependency set. The theorem uses the integral-variety convention and classical closed points.",
+      "The same Lean implementation and cached pinned imports were used. No independently implemented kernel check, clean downloaded-source build or external human peer review is claimed. The new theorem is over ℂ and asserts general closed-point incidence without tangency. Its contradiction is the graded jet-algebra, generic-nilpotence, double-filtration and convergent generating-series argument; the old bend-and-break endpoint is not called. The explicit torsion-length formula is supporting identification of the Euler-characteristic convention, not an extra endpoint premise. Substantial geometry is supplied by the pinned MiyaokaMori package, including its Stacks-derived modules; Mathlib supplies Luroth and analytic/algebraic foundations. Proof-reference graphs distinguish implementation and signature references and are not minimal dependency certificates."
     ],
-    "snapshot": "2026-12-30T04:41:13.621850+00:00 · accepted source snapshot",
-    "mainTheorem": "RationalCurves.directed_bend_and_break_every_regular_point"
+    "snapshot": "2027-01-02T17:00:03.207188+00:00 · accepted source snapshot",
+    "mainTheorem": "RationalCurves.directed_bend_and_break_every_regular_point",
+    "alternativeMainTheorem": "RationalCurves.JetAlgebra.bendAndBreak_jetAlgebra"
   },
   "nodes": [
     {
@@ -923,6 +925,304 @@ window.DIRECTED_JETS_GRAPH = {
         {
           "label": "Checked extension and adviser review",
           "summary": "Ordinary/direct source checks, expanded endpoint ascriptions, standard-only transitive axiom inventories and a separate AI adviser statement/method review. The public verification summary records dates and limits."
+        }
+      ]
+    },
+    {
+      "id": "JA01",
+      "title": "Complex-field statement and degree dictionary",
+      "phase": "Algebra of jets",
+      "status": "verified",
+      "dependencies": [],
+      "summary": "Exact nonconstant complex-field statement; anticanonical intersection equals the degree of the pulled-back tangent determinant.",
+      "detail": "Exact nonconstant complex-field statement; anticanonical intersection equals the degree of the pulled-back tangent determinant.",
+      "leanDeclarations": [
+        "RationalCurves.JetAlgebra.BendAndBreakStatement",
+        "RationalCurves.JetAlgebra.anticanonical_degree_spec"
+      ],
+      "manuscriptSpans": [
+        [
+          21,
+          25
+        ]
+      ],
+      "manuscriptVersion": "Algebra-of-jets alternative",
+      "manuscriptSha256": "2b314d53e1742adee14fb4b9194ee5864e1acee4a9bcdd9ad423df20c053e52b",
+      "evidence": [
+        {
+          "label": "Source-matched ordinary/direct checks and method review",
+          "summary": "The alternative algebra-of-jets proof has 361 additive mathematical/audit modules, 96 source-matched ordinary/direct audit groups and 663 distinct standard-only named inventories. Its named endpoint, independently expanded endpoint and actual checked-body method graph passed ordinary compilation and separate direct replay. The original constants, actual integral rational image, general-image open and torsion local-length convention are checked. The current Codex author reviewed statement, manuscript method and dependencies. The earlier directed general-point and every-point evidence is retained separately. The same Lean implementation and cached pinned imports were used. No independently implemented kernel check, clean downloaded-source build or external human peer review is claimed. The new theorem is over ℂ and asserts general closed-point incidence without tangency. Its contradiction is the graded jet-algebra, generic-nilpotence, double-filtration and convergent generating-series argument; the old bend-and-break endpoint is not called. The explicit torsion-length formula is supporting identification of the Euler-characteristic convention, not an extra endpoint premise. Substantial geometry is supplied by the pinned MiyaokaMori package, including its Stacks-derived modules; Mathlib supplies Luroth and analytic/algebraic foundations. Proof-reference graphs distinguish implementation and signature references and are not minimal dependency certificates."
+        }
+      ],
+      "milestoneKinds": [
+        "definitions"
+      ]
+    },
+    {
+      "id": "JA02",
+      "title": "Twisted cone and harmonic parameter choice",
+      "phase": "Algebra of jets",
+      "status": "verified",
+      "dependencies": [
+        "JA01"
+      ],
+      "summary": "The actual twisted cone has its radial tangent sequence. Hyperplane positivity and k=delta*b follow from the original hypotheses.",
+      "detail": "The actual twisted cone has its radial tangent sequence. Hyperplane positivity and k=delta*b follow from the original hypotheses.",
+      "leanDeclarations": [
+        "RationalCurves.JetAlgebra.fullConeVectorBundle",
+        "RationalCurves.JetAlgebra.exists_fullNonradial_jet_chart"
+      ],
+      "manuscriptSpans": [
+        [
+          29,
+          36
+        ]
+      ],
+      "manuscriptVersion": "Algebra-of-jets alternative",
+      "manuscriptSha256": "2b314d53e1742adee14fb4b9194ee5864e1acee4a9bcdd9ad423df20c053e52b",
+      "evidence": [
+        {
+          "label": "Source-matched ordinary/direct checks and method review",
+          "summary": "The alternative algebra-of-jets proof has 361 additive mathematical/audit modules, 96 source-matched ordinary/direct audit groups and 663 distinct standard-only named inventories. Its named endpoint, independently expanded endpoint and actual checked-body method graph passed ordinary compilation and separate direct replay. The original constants, actual integral rational image, general-image open and torsion local-length convention are checked. The current Codex author reviewed statement, manuscript method and dependencies. The earlier directed general-point and every-point evidence is retained separately. The same Lean implementation and cached pinned imports were used. No independently implemented kernel check, clean downloaded-source build or external human peer review is claimed. The new theorem is over ℂ and asserts general closed-point incidence without tangency. Its contradiction is the graded jet-algebra, generic-nilpotence, double-filtration and convergent generating-series argument; the old bend-and-break endpoint is not called. The explicit torsion-length formula is supporting identification of the Euler-characteristic convention, not an extra endpoint premise. Substantial geometry is supplied by the pinned MiyaokaMori package, including its Stacks-derived modules; Mathlib supplies Luroth and analytic/algebraic foundations. Proof-reference graphs distinguish implementation and signature references and are not minimal dependency certificates."
+        }
+      ]
+    },
+    {
+      "id": "JA03",
+      "title": "Actual graded jet algebra and symmetric zero fibre",
+      "phase": "Algebra of jets",
+      "status": "verified",
+      "dependencies": [
+        "JA02"
+      ],
+      "summary": "Actual coordinate algebra, smooth weighted-polynomial charts, augmentation filtration and glued symmetric zero fibre.",
+      "detail": "Actual coordinate algebra, smooth weighted-polynomial charts, augmentation filtration and glued symmetric zero fibre.",
+      "leanDeclarations": [
+        "RationalCurves.JetAlgebra.fullJetAlgebra",
+        "RationalCurves.JetAlgebra.globalJet_rank_formula",
+        "RationalCurves.JetAlgebra.globalJet_degree_formula"
+      ],
+      "manuscriptSpans": [
+        [
+          38,
+          48
+        ]
+      ],
+      "manuscriptVersion": "Algebra-of-jets alternative",
+      "manuscriptSha256": "2b314d53e1742adee14fb4b9194ee5864e1acee4a9bcdd9ad423df20c053e52b",
+      "evidence": [
+        {
+          "label": "Source-matched ordinary/direct checks and method review",
+          "summary": "The alternative algebra-of-jets proof has 361 additive mathematical/audit modules, 96 source-matched ordinary/direct audit groups and 663 distinct standard-only named inventories. Its named endpoint, independently expanded endpoint and actual checked-body method graph passed ordinary compilation and separate direct replay. The original constants, actual integral rational image, general-image open and torsion local-length convention are checked. The current Codex author reviewed statement, manuscript method and dependencies. The earlier directed general-point and every-point evidence is retained separately. The same Lean implementation and cached pinned imports were used. No independently implemented kernel check, clean downloaded-source build or external human peer review is claimed. The new theorem is over ℂ and asserts general closed-point incidence without tangency. Its contradiction is the graded jet-algebra, generic-nilpotence, double-filtration and convergent generating-series argument; the old bend-and-break endpoint is not called. The explicit torsion-length formula is supporting identification of the Euler-characteristic convention, not an extra endpoint premise. Substantial geometry is supplied by the pinned MiyaokaMori package, including its Stacks-derived modules; Mathlib supplies Luroth and analytic/algebraic foundations. Proof-reference graphs distinguish implementation and signature references and are not minimal dependency certificates."
+        }
+      ]
+    },
+    {
+      "id": "JA04",
+      "title": "Convergent rank and degree generating series",
+      "phase": "Algebra of jets",
+      "status": "verified",
+      "dependencies": [
+        "JA03"
+      ],
+      "summary": "Count weighted monomials and line degrees; prove the convergent rank, weighted-rank and degree series.",
+      "detail": "Count weighted monomials and line degrees; prove the convergent rank, weighted-rank and degree series.",
+      "leanDeclarations": [
+        "RationalCurves.JetAlgebra.globalJet_rank_series",
+        "RationalCurves.JetAlgebra.globalJet_weighted_rank_series",
+        "RationalCurves.JetAlgebra.globalJet_degree_series"
+      ],
+      "manuscriptSpans": [
+        [
+          49,
+          58
+        ]
+      ],
+      "manuscriptVersion": "Algebra-of-jets alternative",
+      "manuscriptSha256": "2b314d53e1742adee14fb4b9194ee5864e1acee4a9bcdd9ad423df20c053e52b",
+      "evidence": [
+        {
+          "label": "Source-matched ordinary/direct checks and method review",
+          "summary": "The alternative algebra-of-jets proof has 361 additive mathematical/audit modules, 96 source-matched ordinary/direct audit groups and 663 distinct standard-only named inventories. Its named endpoint, independently expanded endpoint and actual checked-body method graph passed ordinary compilation and separate direct replay. The original constants, actual integral rational image, general-image open and torsion local-length convention are checked. The current Codex author reviewed statement, manuscript method and dependencies. The earlier directed general-point and every-point evidence is retained separately. The same Lean implementation and cached pinned imports were used. No independently implemented kernel check, clean downloaded-source build or external human peer review is claimed. The new theorem is over ℂ and asserts general closed-point incidence without tangency. Its contradiction is the graded jet-algebra, generic-nilpotence, double-filtration and convergent generating-series argument; the old bend-and-break endpoint is not called. The explicit torsion-length formula is supporting identification of the Euler-characteristic convention, not an extra endpoint premise. Substantial geometry is supplied by the pinned MiyaokaMori package, including its Stacks-derived modules; Mathlib supplies Luroth and analytic/algebraic foundations. Proof-reference graphs distinguish implementation and signature references and are not minimal dependency certificates."
+        }
+      ]
+    },
+    {
+      "id": "JA05",
+      "title": "High and radial ideals and the radial quotient",
+      "phase": "Algebra of jets",
+      "status": "verified",
+      "dependencies": [
+        "JA03"
+      ],
+      "summary": "Actual coefficient and alternating-minor maps define I and J. Two-sided affine dictionaries identify the radial quotient and coherent mixed factors.",
+      "detail": "Actual coefficient and alternating-minor maps define I and J. Two-sided affine dictionaries identify the radial quotient and coherent mixed factors.",
+      "leanDeclarations": [
+        "RationalCurves.JetAlgebra.fullAffineNonradialImage"
+      ],
+      "manuscriptSpans": [
+        [
+          60,
+          66
+        ]
+      ],
+      "manuscriptVersion": "Algebra-of-jets alternative",
+      "manuscriptSha256": "2b314d53e1742adee14fb4b9194ee5864e1acee4a9bcdd9ad423df20c053e52b",
+      "evidence": [
+        {
+          "label": "Source-matched ordinary/direct checks and method review",
+          "summary": "The alternative algebra-of-jets proof has 361 additive mathematical/audit modules, 96 source-matched ordinary/direct audit groups and 663 distinct standard-only named inventories. Its named endpoint, independently expanded endpoint and actual checked-body method graph passed ordinary compilation and separate direct replay. The original constants, actual integral rational image, general-image open and torsion local-length convention are checked. The current Codex author reviewed statement, manuscript method and dependencies. The earlier directed general-point and every-point evidence is retained separately. The same Lean implementation and cached pinned imports were used. No independently implemented kernel check, clean downloaded-source build or external human peer review is claimed. The new theorem is over ℂ and asserts general closed-point incidence without tangency. Its contradiction is the graded jet-algebra, generic-nilpotence, double-filtration and convergent generating-series argument; the old bend-and-break endpoint is not called. The explicit torsion-length formula is supporting identification of the Euler-characteristic convention, not an extra endpoint premise. Substantial geometry is supplied by the pinned MiyaokaMori package, including its Stacks-derived modules; Mathlib supplies Luroth and analytic/algebraic foundations. Proof-reference graphs distinguish implementation and signature references and are not minimal dependency certificates."
+        }
+      ]
+    },
+    {
+      "id": "JA06",
+      "title": "Generic nilpotence and actual rank-zero tail",
+      "phase": "Algebra of jets",
+      "status": "verified",
+      "dependencies": [
+        "JA05"
+      ],
+      "summary": "Nondensity gives a cleared nonzero denominator and a radial ideal power containment. Actual generic stalks then give a uniform rank-zero tail.",
+      "detail": "Nondensity gives a cleared nonzero denominator and a radial ideal power containment. Actual generic stalks then give a uniform rank-zero tail.",
+      "leanDeclarations": [
+        "RationalCurves.JetAlgebra.fullDoubleFactor_rank_tail_of_nondense"
+      ],
+      "manuscriptSpans": [
+        [
+          66,
+          69
+        ]
+      ],
+      "manuscriptVersion": "Algebra-of-jets alternative",
+      "manuscriptSha256": "2b314d53e1742adee14fb4b9194ee5864e1acee4a9bcdd9ad423df20c053e52b",
+      "evidence": [
+        {
+          "label": "Source-matched ordinary/direct checks and method review",
+          "summary": "The alternative algebra-of-jets proof has 361 additive mathematical/audit modules, 96 source-matched ordinary/direct audit groups and 663 distinct standard-only named inventories. Its named endpoint, independently expanded endpoint and actual checked-body method graph passed ordinary compilation and separate direct replay. The original constants, actual integral rational image, general-image open and torsion local-length convention are checked. The current Codex author reviewed statement, manuscript method and dependencies. The earlier directed general-point and every-point evidence is retained separately. The same Lean implementation and cached pinned imports were used. No independently implemented kernel check, clean downloaded-source build or external human peer review is claimed. The new theorem is over ℂ and asserts general closed-point incidence without tangency. Its contradiction is the graded jet-algebra, generic-nilpotence, double-filtration and convergent generating-series argument; the old bend-and-break endpoint is not called. The explicit torsion-length formula is supporting identification of the Euler-characteristic convention, not an extra endpoint premise. Substantial geometry is supplied by the pinned MiyaokaMori package, including its Stacks-derived modules; Mathlib supplies Luroth and analytic/algebraic foundations. Proof-reference graphs distinguish implementation and signature references and are not minimal dependency certificates."
+        }
+      ]
+    },
+    {
+      "id": "JA07",
+      "title": "Double-filtration bound including torsion lengths",
+      "phase": "Algebra of jets",
+      "status": "verified",
+      "dependencies": [
+        "JA05",
+        "JA06"
+      ],
+      "summary": "Actual finite negative-line word epimorphisms give the double-factor degree bound. Torsion is retained; its degree is explicitly the sum of finite actual local lengths.",
+      "detail": "Actual finite negative-line word epimorphisms give the double-factor degree bound. Torsion is retained; its degree is explicitly the sum of finite actual local lengths.",
+      "leanDeclarations": [
+        "RationalCurves.JetAlgebra.fullCoherentDoubleFactor_degree_lower_bound",
+        "RationalCurves.JetAlgebra.fullVector_coefficient_bound_of_rank_tail",
+        "RationalCurves.JetAlgebra.coherentDegree_all_torsion_lengths",
+        "RationalCurves.JetAlgebra.torsion_stalk_length_finite"
+      ],
+      "manuscriptSpans": [
+        [
+          70,
+          84
+        ]
+      ],
+      "manuscriptVersion": "Algebra-of-jets alternative",
+      "manuscriptSha256": "2b314d53e1742adee14fb4b9194ee5864e1acee4a9bcdd9ad423df20c053e52b",
+      "evidence": [
+        {
+          "label": "Source-matched ordinary/direct checks and method review",
+          "summary": "The alternative algebra-of-jets proof has 361 additive mathematical/audit modules, 96 source-matched ordinary/direct audit groups and 663 distinct standard-only named inventories. Its named endpoint, independently expanded endpoint and actual checked-body method graph passed ordinary compilation and separate direct replay. The original constants, actual integral rational image, general-image open and torsion local-length convention are checked. The current Codex author reviewed statement, manuscript method and dependencies. The earlier directed general-point and every-point evidence is retained separately. The same Lean implementation and cached pinned imports were used. No independently implemented kernel check, clean downloaded-source build or external human peer review is claimed. The new theorem is over ℂ and asserts general closed-point incidence without tangency. Its contradiction is the graded jet-algebra, generic-nilpotence, double-filtration and convergent generating-series argument; the old bend-and-break endpoint is not called. The explicit torsion-length formula is supporting identification of the Euler-characteristic convention, not an extra endpoint premise. Substantial geometry is supplied by the pinned MiyaokaMori package, including its Stacks-derived modules; Mathlib supplies Luroth and analytic/algebraic foundations. Proof-reference graphs distinguish implementation and signature references and are not minimal dependency certificates."
+        }
+      ]
+    },
+    {
+      "id": "JA08",
+      "title": "Generating-series contradiction and nonradial open",
+      "phase": "Algebra of jets",
+      "status": "verified",
+      "dependencies": [
+        "JA02",
+        "JA04",
+        "JA07"
+      ],
+      "summary": "Sum the coefficient bound for 0<z<1 and take the prescribed limit. The harmonic contradiction gives density; constructibility gives a genuine open.",
+      "detail": "Sum the coefficient bound for 0<z<1 and take the prescribed limit. The harmonic contradiction gives density; constructibility gives a genuine open.",
+      "leanDeclarations": [
+        "RationalCurves.JetAlgebra.no_filtration_bound",
+        "RationalCurves.JetAlgebra.fullAffineNonradialImage_dense"
+      ],
+      "manuscriptSpans": [
+        [
+          85,
+          89
+        ]
+      ],
+      "manuscriptVersion": "Algebra-of-jets alternative",
+      "manuscriptSha256": "2b314d53e1742adee14fb4b9194ee5864e1acee4a9bcdd9ad423df20c053e52b",
+      "evidence": [
+        {
+          "label": "Source-matched ordinary/direct checks and method review",
+          "summary": "The alternative algebra-of-jets proof has 361 additive mathematical/audit modules, 96 source-matched ordinary/direct audit groups and 663 distinct standard-only named inventories. Its named endpoint, independently expanded endpoint and actual checked-body method graph passed ordinary compilation and separate direct replay. The original constants, actual integral rational image, general-image open and torsion local-length convention are checked. The current Codex author reviewed statement, manuscript method and dependencies. The earlier directed general-point and every-point evidence is retained separately. The same Lean implementation and cached pinned imports were used. No independently implemented kernel check, clean downloaded-source build or external human peer review is claimed. The new theorem is over ℂ and asserts general closed-point incidence without tangency. Its contradiction is the graded jet-algebra, generic-nilpotence, double-filtration and convergent generating-series argument; the old bend-and-break endpoint is not called. The explicit torsion-length formula is supporting identification of the Euler-characteristic convention, not an extra endpoint premise. Substantial geometry is supplied by the pinned MiyaokaMori package, including its Stacks-derived modules; Mathlib supplies Luroth and analytic/algebraic foundations. Proof-reference graphs distinguish implementation and signature references and are not minimal dependency certificates."
+        }
+      ]
+    },
+    {
+      "id": "JA09",
+      "title": "Actual polynomial parameter and rational integral image",
+      "phase": "Algebra of jets",
+      "status": "verified",
+      "dependencies": [
+        "JA08"
+      ],
+      "summary": "Actual field-preserving characters give bounded polynomials satisfying the equations as identities. A surviving minor proves nonconstancy; proper extension and Luroth give an actual rational integral image.",
+      "detail": "Actual field-preserving characters give bounded polynomials satisfying the equations as identities. A surviving minor proves nonconstancy; proper extension and Luroth give an actual rational integral image.",
+      "leanDeclarations": [
+        "RationalCurves.JetAlgebra.fullCharacter_nonconstant_parameter",
+        "RationalCurves.JetAlgebra.projectiveImageCurve_rational",
+        "RationalCurves.JetAlgebra.source_open_to_image_open"
+      ],
+      "manuscriptSpans": [
+        [
+          89,
+          93
+        ]
+      ],
+      "manuscriptVersion": "Algebra-of-jets alternative",
+      "manuscriptSha256": "2b314d53e1742adee14fb4b9194ee5864e1acee4a9bcdd9ad423df20c053e52b",
+      "evidence": [
+        {
+          "label": "Source-matched ordinary/direct checks and method review",
+          "summary": "The alternative algebra-of-jets proof has 361 additive mathematical/audit modules, 96 source-matched ordinary/direct audit groups and 663 distinct standard-only named inventories. Its named endpoint, independently expanded endpoint and actual checked-body method graph passed ordinary compilation and separate direct replay. The original constants, actual integral rational image, general-image open and torsion local-length convention are checked. The current Codex author reviewed statement, manuscript method and dependencies. The earlier directed general-point and every-point evidence is retained separately. The same Lean implementation and cached pinned imports were used. No independently implemented kernel check, clean downloaded-source build or external human peer review is claimed. The new theorem is over ℂ and asserts general closed-point incidence without tangency. Its contradiction is the graded jet-algebra, generic-nilpotence, double-filtration and convergent generating-series argument; the old bend-and-break endpoint is not called. The explicit torsion-length formula is supporting identification of the Euler-characteristic convention, not an extra endpoint premise. Substantial geometry is supplied by the pinned MiyaokaMori package, including its Stacks-derived modules; Mathlib supplies Luroth and analytic/algebraic foundations. Proof-reference graphs distinguish implementation and signature references and are not minimal dependency certificates."
+        }
+      ]
+    },
+    {
+      "id": "JA10",
+      "title": "Alternative bend-and-break theorem",
+      "phase": "Algebra of jets",
+      "status": "verified",
+      "dependencies": [
+        "JA01",
+        "JA09"
+      ],
+      "summary": "The exact named and independently expanded complex-field endpoints, separate direct replay, permitted transitive axioms and checked-body method review.",
+      "detail": "The exact named and independently expanded complex-field endpoints, separate direct replay, permitted transitive axioms and checked-body method review.",
+      "leanDeclarations": [
+        "RationalCurves.JetAlgebra.bendAndBreak_jetAlgebra",
+        "RationalCurves.JetAlgebra.bendAndBreak_jetAlgebra_expanded"
+      ],
+      "manuscriptSpans": [
+        [
+          21,
+          93
+        ]
+      ],
+      "manuscriptVersion": "Algebra-of-jets alternative",
+      "manuscriptSha256": "2b314d53e1742adee14fb4b9194ee5864e1acee4a9bcdd9ad423df20c053e52b",
+      "evidence": [
+        {
+          "label": "Source-matched ordinary/direct checks and method review",
+          "summary": "The alternative algebra-of-jets proof has 361 additive mathematical/audit modules, 96 source-matched ordinary/direct audit groups and 663 distinct standard-only named inventories. Its named endpoint, independently expanded endpoint and actual checked-body method graph passed ordinary compilation and separate direct replay. The original constants, actual integral rational image, general-image open and torsion local-length convention are checked. The current Codex author reviewed statement, manuscript method and dependencies. The earlier directed general-point and every-point evidence is retained separately. The same Lean implementation and cached pinned imports were used. No independently implemented kernel check, clean downloaded-source build or external human peer review is claimed. The new theorem is over ℂ and asserts general closed-point incidence without tangency. Its contradiction is the graded jet-algebra, generic-nilpotence, double-filtration and convergent generating-series argument; the old bend-and-break endpoint is not called. The explicit torsion-length formula is supporting identification of the Euler-characteristic convention, not an extra endpoint premise. Substantial geometry is supplied by the pinned MiyaokaMori package, including its Stacks-derived modules; Mathlib supplies Luroth and analytic/algebraic foundations. Proof-reference graphs distinguish implementation and signature references and are not minimal dependency certificates."
         }
       ]
     }
