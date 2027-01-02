@@ -4,7 +4,7 @@ This source release formalises Paolo Cascini's version-13 proof, including the s
 
 The main theorem is `RationalCurves.directed_bend_and_break_every_regular_point`. Import `RationalCurves.EveryPoint.Main`. Its named and independently expanded statement checks are in `RationalCurves.EveryPoint.MainAudit`; `RationalCurves.EveryPoint.MethodAudit` inspects the proof-reference graph.
 
-The earlier general-point theorem is retained as `RationalCurves.directed_bend_and_break`, with import `RationalCurves.DirectedBendAndBreak`. The release preserves all 665 earlier modules and adds 73 new modules, totalling 738 mathematical and audit modules. The empty initial package-root scaffold is omitted; use the explicit imports and build targets in BUILD.md. All theorem statements and proof bodies are unchanged.
+The earlier general-point theorem is retained as `RationalCurves.directed_bend_and_break`, with import `RationalCurves.DirectedBendAndBreak`. The earlier every-point release preserved 665 modules and added 73, totalling 738. This release retains those 738 Lean modules and adds 361 modules for the algebra-of-jets alternative, for 1,099 mathematical and audit modules. The empty initial package-root scaffold is omitted; use the explicit imports and build targets in BUILD.md. All theorem statements and proof bodies are unchanged.
 
 The endpoint is through every closed point of f(C) in the actual subbundle locus, over the original algebraically closed field, in characteristic zero or for the full tangent sheaf. Intrinsic tangency is tested on the rational image itself. The new proof constructs a finite covering curve, resolves the resulting ruled-surface family, follows special-fibre components and treats their full multiplicities in the tangency calculation.
 
