@@ -1,0 +1,6 @@
+import RationalCurves.JetAlgebra.LocalMixedWordSums
+namespace RationalCurves.JetAlgebra
+#print axioms fullLocalMixedWordProduct
+#print axioms fullLocalMixedWordProduct_read
+#print axioms fullMixedSection_word_sum
+end RationalCurves.JetAlgebra

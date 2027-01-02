@@ -1,0 +1,8 @@
+import RationalCurves.JetAlgebra.FunctionFieldConstants
+namespace RationalCurves.JetAlgebra
+#print axioms appLE_top_eq_appTop
+#print axioms functionFieldConstants
+#print axioms functionFieldConstants_eq_germ
+#print axioms functionFieldConstants_spec
+#print axioms dominantFunctionFieldMap_constants
+end RationalCurves.JetAlgebra

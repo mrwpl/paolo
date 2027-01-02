@@ -1,0 +1,7 @@
+import RationalCurves.JetAlgebra.BasedJetGenerators
+
+namespace RationalCurves.JetAlgebra
+#print axioms coeffClass_mem_coefficientSubalgebra
+#print axioms coefficientSubalgebra_eq_top
+#print axioms coefficient_eval_surjective
+end RationalCurves.JetAlgebra

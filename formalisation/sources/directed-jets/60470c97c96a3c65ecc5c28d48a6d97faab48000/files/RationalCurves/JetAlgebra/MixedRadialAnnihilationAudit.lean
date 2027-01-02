@@ -1,0 +1,5 @@
+import RationalCurves.JetAlgebra.MixedRadialAnnihilation
+namespace RationalCurves.JetAlgebra
+#print axioms fullMixedScalarAction_read
+#print axioms fullMixedRadialKernel_annihilates
+end RationalCurves.JetAlgebra

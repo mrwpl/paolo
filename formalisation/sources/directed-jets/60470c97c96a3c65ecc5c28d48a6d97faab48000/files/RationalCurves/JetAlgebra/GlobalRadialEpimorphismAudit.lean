@@ -1,0 +1,13 @@
+import RationalCurves.JetAlgebra.GlobalRadialEpimorphism
+import RationalCurves.JetAlgebra.RadialWeightSurjectivityAudit
+namespace RationalCurves.JetAlgebra
+#print axioms fullRadialJetEval_homogeneous_preimage
+#print axioms fullRadialWeightMap_affine_surjective
+#print axioms fullRadialWeightMap_epi
+#print axioms fullRadialWeightPolynomial
+#print axioms fullRadialWeightPolynomial_coeff
+#print axioms fullRadialWeightPolynomial_homogeneous
+#print axioms fullRadialWeightSection_preimage
+#print axioms fullSeed_unit_charts_le
+#print axioms gradedComponent_preimage
+end RationalCurves.JetAlgebra

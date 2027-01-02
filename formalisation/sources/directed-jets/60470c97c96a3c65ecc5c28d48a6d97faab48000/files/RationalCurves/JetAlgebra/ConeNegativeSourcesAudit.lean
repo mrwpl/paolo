@@ -1,0 +1,20 @@
+import RationalCurves.JetAlgebra.ConeNegativeSources
+import RationalCurves.JetAlgebra.NegativeSourceWordsAudit
+import RationalCurves.JetAlgebra.HomogeneousWordsAudit
+
+namespace RationalCurves.JetAlgebra
+#print axioms negative_one_iso
+#print axioms negative_two_iso
+#print axioms negative_add_iso
+#print axioms HomogeneousFamily.wordSourceNegativeIso
+#print axioms HomogeneousFamily.wordWeight_succ
+#print axioms HomogeneousFamily.wordMap
+#print axioms HomogeneousFamily.wordMap_landsIn_power
+#print axioms fullHighSourceNegativeIso
+#print axioms fullRadialSourceNegativeIso
+#print axioms fullHighWordNegativeIso
+#print axioms fullRadialWordNegativeIso
+#print axioms fullMixedWordNegativeIso
+#print axioms fullHighNegativeWordMap
+#print axioms fullHighNegativeWordMap_landsIn
+end RationalCurves.JetAlgebra

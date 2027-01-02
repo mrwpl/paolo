@@ -1,0 +1,7 @@
+import RationalCurves.JetAlgebra.JetSectionMultiplication
+import RationalCurves.JetAlgebra.RadialSourceFramesAudit
+namespace RationalCurves.JetAlgebra
+#print axioms fullJetSection_sectionsGMul
+#print axioms fullJetSection_mul
+#print axioms fullJetSection_cast
+end RationalCurves.JetAlgebra

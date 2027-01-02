@@ -1,0 +1,7 @@
+import RationalCurves.JetAlgebra.TorsionDegree
+
+namespace RationalCurves.JetAlgebra
+#print axioms generic_notMem_support_of_rank_zero
+#print axioms euler_nonneg_of_isAffine
+#print axioms coherentDegree_rank_zero_nonneg
+end RationalCurves.JetAlgebra

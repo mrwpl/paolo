@@ -1,0 +1,13 @@
+import RationalCurves.JetAlgebra.GeometricRadialJet
+import RationalCurves.JetAlgebra.ConeSeedScalingAudit
+import RationalCurves.JetAlgebra.SpecUnitsNaturalityAudit
+namespace RationalCurves.JetAlgebra
+#print axioms radialJetBase
+#print axioms radialJetClosedBase
+#print axioms radialJetBase_center
+#print axioms radialJetUnit
+#print axioms radialJetUnit_center
+#print axioms fullGeometricRadialJet
+#print axioms fullGeometricRadialJet_over
+#print axioms fullGeometricRadialJet_center
+end RationalCurves.JetAlgebra

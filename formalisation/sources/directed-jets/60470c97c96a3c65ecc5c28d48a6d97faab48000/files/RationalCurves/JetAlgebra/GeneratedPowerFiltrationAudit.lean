@@ -1,0 +1,9 @@
+import RationalCurves.JetAlgebra.GeneratedPowerFiltration
+
+namespace RationalCurves.JetAlgebra
+#print axioms HomogeneousFamily.powerStep_comp
+#print axioms HomogeneousFamily.powerStep_mono
+#print axioms HomogeneousFamily.powerFactor_coherent
+#print axioms generated_power_degree_sum
+#print axioms generated_power_rank_sum
+end RationalCurves.JetAlgebra

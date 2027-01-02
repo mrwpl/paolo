@@ -1,0 +1,6 @@
+import RationalCurves.JetAlgebra.AffineCokernelSections
+namespace RationalCurves.JetAlgebra
+#print axioms mono_app_injective
+#print axioms affine_cokernel_zero_iff
+#print axioms homogeneous_sup_components
+end RationalCurves.JetAlgebra

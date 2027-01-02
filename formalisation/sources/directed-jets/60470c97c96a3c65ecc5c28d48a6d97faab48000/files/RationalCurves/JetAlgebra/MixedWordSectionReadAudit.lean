@@ -1,0 +1,4 @@
+import RationalCurves.JetAlgebra.MixedWordSectionRead
+namespace RationalCurves.JetAlgebra
+#print axioms fullMixedWordMap_read
+end RationalCurves.JetAlgebra

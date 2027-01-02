@@ -1,0 +1,25 @@
+import RationalCurves.JetAlgebra.ActualRadialQuotient
+import RationalCurves.JetAlgebra.RadialCoordinateReadAudit
+import RationalCurves.JetAlgebra.TransportRadialQuotientAudit
+namespace RationalCurves.JetAlgebra
+#print axioms basedCoeff_eq_term
+#print axioms fullBasedJetCoordinateEval_radial
+#print axioms fullBasedJetRadialQuotient
+#print axioms fullBasedJetRadialQuotient_mk
+#print axioms fullConeSection_fst
+#print axioms fullCurveBaseChange_lands
+#print axioms fullCurveFrameFunctions_scale
+#print axioms fullCurveSeedValues
+#print axioms fullRadialJetEval_frameCoeff
+#print axioms fullRadialJetEval_kernel
+#print axioms fullRadialJetEval_surjective
+#print axioms fullRadialRead_frame
+#print axioms fullScaledSeed_preimage
+#print axioms fullSeed_preimage
+#print axioms fullSeed_read
+#print axioms mappedRadialQuotient
+#print axioms mappedRadialQuotient_mk
+#print axioms mapped_radial_kernel
+#print axioms mapped_radial_surjective
+#print axioms specUnit_read
+end RationalCurves.JetAlgebra

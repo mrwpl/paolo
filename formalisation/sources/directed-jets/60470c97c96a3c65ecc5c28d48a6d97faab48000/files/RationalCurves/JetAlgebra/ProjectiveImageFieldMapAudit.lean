@@ -1,0 +1,6 @@
+import RationalCurves.JetAlgebra.ProjectiveImageFieldMap
+namespace RationalCurves.JetAlgebra
+#print axioms projectiveImageMap_dominant
+#print axioms projectiveImageFieldMap
+#print axioms projectiveImageFieldMap_constants
+end RationalCurves.JetAlgebra

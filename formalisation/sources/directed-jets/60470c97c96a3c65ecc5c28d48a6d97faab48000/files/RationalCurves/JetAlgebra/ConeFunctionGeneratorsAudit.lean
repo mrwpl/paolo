@@ -1,0 +1,10 @@
+import RationalCurves.JetAlgebra.ConeFunctionGenerators
+import RationalCurves.JetAlgebra.ClosedTotalSpaceGeneratorsAudit
+
+namespace RationalCurves.JetAlgebra
+#print axioms adjoin_generators_of_pushout
+#print axioms affine_baseChange_adjoin
+#print axioms closed_totalSpace_sections_induction
+#print axioms closed_totalSpace_adjoin
+#print axioms fullConeFrameFunctions_adjoin
+end RationalCurves.JetAlgebra

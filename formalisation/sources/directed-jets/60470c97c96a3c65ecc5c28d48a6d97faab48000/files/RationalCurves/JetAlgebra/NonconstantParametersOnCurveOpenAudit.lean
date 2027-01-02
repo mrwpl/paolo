@@ -1,0 +1,4 @@
+import RationalCurves.JetAlgebra.NonconstantParametersOnCurveOpen
+namespace RationalCurves.JetAlgebra
+#print axioms fullNonconstant_parameters_on_curve_open
+end RationalCurves.JetAlgebra

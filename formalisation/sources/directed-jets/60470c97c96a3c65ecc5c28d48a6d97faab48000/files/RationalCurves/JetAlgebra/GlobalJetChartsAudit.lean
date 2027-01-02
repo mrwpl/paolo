@@ -1,0 +1,11 @@
+import RationalCurves.JetAlgebra.GlobalJetCharts
+
+namespace RationalCurves.JetAlgebra
+#print axioms fullConeSection_closed
+#print axioms fullPuncturedInclusion_open
+#print axioms fullPuncturedInclusion_over
+#print axioms fullPuncturedSection_comp
+#print axioms fullConeSection_mem_smoothOpen
+#print axioms fullConeSmoothOpen_smooth
+#print axioms fullJetAlgebra_locallyWeightedPolynomial
+end RationalCurves.JetAlgebra

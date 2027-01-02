@@ -1,0 +1,15 @@
+import RationalCurves.JetAlgebra.ActualJetGenerators
+import RationalCurves.JetAlgebra.CurveFunctionGeneratorsAudit
+
+namespace RationalCurves.JetAlgebra
+#print axioms adjoin_generators_of_pushout
+#print axioms affine_baseChange_adjoin
+#print axioms closed_totalSpace_sections_induction
+#print axioms closed_totalSpace_adjoin
+#print axioms fullConeFrameFunctions_adjoin
+#print axioms fullCurveFrameFunctions_adjoin
+#print axioms fullCurveFrameFunctions_adjoin_relative
+#print axioms fullBasedJetCoordinateEval
+#print axioms fullBasedJetCoordinateEval_surjective
+#print axioms fullBasedJetCoordinateEval_X
+end RationalCurves.JetAlgebra

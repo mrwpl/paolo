@@ -1,0 +1,4 @@
+import RationalCurves.JetAlgebra.ActualNonconstantParameter
+namespace RationalCurves.JetAlgebra
+#print axioms fullCharacter_nonconstant_parameter
+end RationalCurves.JetAlgebra

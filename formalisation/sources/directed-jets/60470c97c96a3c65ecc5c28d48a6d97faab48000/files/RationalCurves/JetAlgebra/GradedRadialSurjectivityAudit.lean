@@ -1,0 +1,6 @@
+import RationalCurves.JetAlgebra.GradedRadialSurjectivity
+namespace RationalCurves.JetAlgebra
+#print axioms gradedComponent_preimage
+#print axioms fullRadialJetEval_homogeneous_preimage
+#print axioms fullRadialWeightSection_preimage
+end RationalCurves.JetAlgebra

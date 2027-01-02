@@ -1,0 +1,5 @@
+import RationalCurves.JetAlgebra.ConeFrameEntries
+namespace RationalCurves.JetAlgebra
+#print axioms fullConeTotalMap
+#print axioms fullCone_entry_frame
+end RationalCurves.JetAlgebra

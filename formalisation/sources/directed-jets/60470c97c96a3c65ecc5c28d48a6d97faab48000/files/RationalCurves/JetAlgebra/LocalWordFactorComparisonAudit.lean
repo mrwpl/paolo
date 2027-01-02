@@ -1,0 +1,4 @@
+import RationalCurves.JetAlgebra.LocalWordFactorComparison
+namespace RationalCurves.JetAlgebra
+#print axioms fullLocalMixedWordProduct_toFactor
+end RationalCurves.JetAlgebra

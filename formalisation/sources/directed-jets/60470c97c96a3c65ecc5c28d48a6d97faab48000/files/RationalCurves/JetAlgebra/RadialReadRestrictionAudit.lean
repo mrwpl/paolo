@@ -1,0 +1,5 @@
+import RationalCurves.JetAlgebra.RadialReadRestriction
+import RationalCurves.JetAlgebra.AffineReadNaturalityAudit
+namespace RationalCurves.JetAlgebra
+#print axioms fullRadialGeometryRead_restrict
+end RationalCurves.JetAlgebra

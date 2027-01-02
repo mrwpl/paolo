@@ -1,0 +1,7 @@
+import RationalCurves.JetAlgebra.RadialCoefficientSections
+import RationalCurves.JetAlgebra.SeedUnitChartsAudit
+namespace RationalCurves.JetAlgebra
+#print axioms fullCurveDualFrame
+#print axioms fullRadialMap_on_frame
+#print axioms fullRadialMap_frame_chart
+end RationalCurves.JetAlgebra

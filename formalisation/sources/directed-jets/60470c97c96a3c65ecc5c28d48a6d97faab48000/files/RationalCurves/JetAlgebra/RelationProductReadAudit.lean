@@ -1,0 +1,8 @@
+import RationalCurves.JetAlgebra.RelationProductRead
+import RationalCurves.JetAlgebra.RelationFamilyAudit
+namespace RationalCurves.JetAlgebra
+#print axioms HomogeneousFamily.zeroPowerSources
+#print axioms HomogeneousFamily.powerGen_zero_ι
+#print axioms HomogeneousFamily.powerGen_zero_app_tensor
+#print axioms fullRelationProduct_read
+end RationalCurves.JetAlgebra

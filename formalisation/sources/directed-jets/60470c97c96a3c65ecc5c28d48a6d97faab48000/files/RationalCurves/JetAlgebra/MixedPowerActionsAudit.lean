@@ -1,0 +1,10 @@
+import RationalCurves.JetAlgebra.MixedPowerActions
+namespace RationalCurves.JetAlgebra
+#print axioms HomogeneousFamily.mixedLandsIn_self
+#print axioms HomogeneousFamily.mixedLandsIn_of_epi
+#print axioms HomogeneousFamily.mixedLandsIn_of_whiskerLeft_biproduct
+#print axioms HomogeneousFamily.ι_mixedGen
+#print axioms HomogeneousFamily.mixedLandsIn_whiskerLeft_mul
+#print axioms HomogeneousFamily.mixedScalarAction
+#print axioms HomogeneousFamily.mixedScalarAction_comp
+end RationalCurves.JetAlgebra

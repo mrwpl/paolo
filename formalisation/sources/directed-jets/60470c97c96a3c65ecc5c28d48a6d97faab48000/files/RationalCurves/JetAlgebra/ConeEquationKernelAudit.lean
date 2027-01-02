@@ -1,0 +1,5 @@
+import RationalCurves.JetAlgebra.ConeEquationKernel
+namespace RationalCurves.JetAlgebra
+#print axioms fullCone_equation_ideal_le_kernel
+#print axioms fullCone_equation_ideal_le_kernel_of_map
+end RationalCurves.JetAlgebra

@@ -1,0 +1,9 @@
+import RationalCurves.JetAlgebra.ClosedTotalSpaceGenerators
+import RationalCurves.JetAlgebra.AffineFunctionGeneratorsAudit
+
+namespace RationalCurves.JetAlgebra
+#print axioms adjoin_generators_of_pushout
+#print axioms affine_baseChange_adjoin
+#print axioms closed_totalSpace_sections_induction
+#print axioms closed_totalSpace_adjoin
+end RationalCurves.JetAlgebra

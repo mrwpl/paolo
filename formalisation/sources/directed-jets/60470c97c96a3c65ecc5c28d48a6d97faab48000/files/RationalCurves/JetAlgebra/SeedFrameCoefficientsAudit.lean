@@ -1,0 +1,5 @@
+import RationalCurves.JetAlgebra.SeedFrameCoefficients
+import RationalCurves.JetAlgebra.SeedValueReadAudit
+namespace RationalCurves.JetAlgebra
+#print axioms fullSeedCoordinate_frame
+end RationalCurves.JetAlgebra

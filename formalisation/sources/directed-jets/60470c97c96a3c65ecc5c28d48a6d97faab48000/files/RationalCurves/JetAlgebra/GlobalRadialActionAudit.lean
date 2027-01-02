@@ -1,0 +1,22 @@
+import RationalCurves.JetAlgebra.GlobalRadialAction
+namespace RationalCurves.JetAlgebra
+#print axioms HomogeneousFamily.mixedLandsIn_of_epi
+#print axioms HomogeneousFamily.mixedLandsIn_of_whiskerLeft_biproduct
+#print axioms HomogeneousFamily.mixedLandsIn_self
+#print axioms HomogeneousFamily.mixedLandsIn_whiskerLeft_mul
+#print axioms HomogeneousFamily.mixedScalarAction
+#print axioms HomogeneousFamily.mixedScalarAction_comp
+#print axioms HomogeneousFamily.mixedToDoubleFactor_zero_iff_sections
+#print axioms HomogeneousFamily.ι_mixedGen
+#print axioms affine_cokernel_zero_iff
+#print axioms fullDoubleFactor_zero_iff_ideal
+#print axioms fullMixedCoefficientFactorMap
+#print axioms fullMixedCoefficient_relations_zero
+#print axioms fullMixedRadialAction
+#print axioms fullMixedRadialAction_comp
+#print axioms fullMixedRadialKernel_annihilates
+#print axioms fullMixedScalarAction_read
+#print axioms fullPowerFactor_zero_iff
+#print axioms homogeneous_sup_components
+#print axioms mono_app_injective
+end RationalCurves.JetAlgebra

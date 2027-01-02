@@ -1,0 +1,7 @@
+import RationalCurves.JetAlgebra.GenericInjectionDegree
+
+namespace RationalCurves.JetAlgebra
+#print axioms stalk_injective_of_generic
+#print axioms mono_of_generic_injective
+#print axioms coherentDegree_ge_of_generic_bijective
+end RationalCurves.JetAlgebra

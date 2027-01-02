@@ -1,0 +1,7 @@
+import RationalCurves.JetAlgebra.SeedEvaluationComparison
+import RationalCurves.JetAlgebra.SeedFrameCoefficientsAudit
+import RationalCurves.JetAlgebra.PullbackDualFramePairingAudit
+namespace RationalCurves.JetAlgebra
+#print axioms fullCurveDualFrame_pairing
+#print axioms fullSeedEvaluation_on_frame
+end RationalCurves.JetAlgebra

@@ -1,0 +1,4 @@
+import RationalCurves.JetAlgebra.DoubleFactorSectionKernel
+namespace RationalCurves.JetAlgebra
+#print axioms HomogeneousFamily.mixedToDoubleFactor_zero_iff_sections
+end RationalCurves.JetAlgebra

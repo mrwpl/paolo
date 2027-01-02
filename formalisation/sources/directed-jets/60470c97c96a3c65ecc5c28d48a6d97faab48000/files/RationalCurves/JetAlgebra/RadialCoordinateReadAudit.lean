@@ -1,0 +1,8 @@
+import RationalCurves.JetAlgebra.RadialCoordinateRead
+import RationalCurves.JetAlgebra.CurveScaleFunctionsAudit
+namespace RationalCurves.JetAlgebra
+#print axioms specUnit_read
+#print axioms basedCoeff_eq_term
+#print axioms fullSeed_read
+#print axioms fullRadialRead_frame
+end RationalCurves.JetAlgebra

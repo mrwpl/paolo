@@ -1,0 +1,8 @@
+import RationalCurves.JetAlgebra.TransportRadialQuotient
+
+namespace RationalCurves.JetAlgebra
+#print axioms mapped_radial_surjective
+#print axioms mapped_radial_kernel
+#print axioms mappedRadialQuotient
+#print axioms mappedRadialQuotient_mk
+end RationalCurves.JetAlgebra

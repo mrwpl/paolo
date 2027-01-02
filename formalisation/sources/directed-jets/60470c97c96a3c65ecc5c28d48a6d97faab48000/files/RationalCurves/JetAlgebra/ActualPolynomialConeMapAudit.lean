@@ -1,0 +1,4 @@
+import RationalCurves.JetAlgebra.ActualPolynomialConeMap
+namespace RationalCurves.JetAlgebra
+#print axioms fullCharacter_cone_map
+end RationalCurves.JetAlgebra

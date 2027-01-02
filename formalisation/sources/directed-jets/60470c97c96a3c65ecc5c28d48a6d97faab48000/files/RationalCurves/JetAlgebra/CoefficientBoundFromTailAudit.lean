@@ -1,0 +1,6 @@
+import RationalCurves.JetAlgebra.CoefficientBoundFromTail
+namespace RationalCurves.JetAlgebra
+#print axioms actual_factor_uniform_bound_of_rank_tail
+#print axioms fullJet_coefficient_bound_of_rank_tail
+#print axioms fullVector_coefficient_bound_of_rank_tail
+end RationalCurves.JetAlgebra

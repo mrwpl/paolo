@@ -1,0 +1,11 @@
+import RationalCurves.JetAlgebra.AffineCoefficientIdeals
+import RationalCurves.JetAlgebra.RadialCoefficientSectionsAudit
+namespace RationalCurves.JetAlgebra
+#print axioms fullHighFrameGenerator
+#print axioms fullRadialFrameGenerator
+#print axioms fullAffineHighIdeal
+#print axioms fullAffineRadialIdeal
+#print axioms fullAffineHighIdeal_eq_map
+#print axioms fullAffineRadialIdeal_eq_map
+#print axioms fullAffineHighRadial_kernel
+end RationalCurves.JetAlgebra

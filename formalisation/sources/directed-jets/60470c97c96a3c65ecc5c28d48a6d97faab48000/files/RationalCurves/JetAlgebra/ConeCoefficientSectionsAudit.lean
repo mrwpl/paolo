@@ -1,0 +1,13 @@
+import RationalCurves.JetAlgebra.FunctionBaseChangeSectionsAudit
+import RationalCurves.JetAlgebra.ConeCoefficientSections
+
+namespace RationalCurves.JetAlgebra
+#print axioms adjoint_pullbackUnitHom
+#print axioms pullbackUnitIso_on_section
+#print axioms baseChangeFunctionHom_unit
+#print axioms baseChangeFunctionHom_on_section
+#print axioms functionUnitMap_app
+#print axioms fullConeCoordinateFunction_section
+#print axioms fullCurveCoordinateFunction_on_pullback
+#print axioms fullCoefficientMap_on_pullback
+end RationalCurves.JetAlgebra

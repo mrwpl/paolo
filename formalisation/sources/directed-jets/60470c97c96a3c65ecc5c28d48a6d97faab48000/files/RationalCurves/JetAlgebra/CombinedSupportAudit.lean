@@ -1,0 +1,844 @@
+import RationalCurves.JetAlgebra.ActualCharacterPolynomialAudit
+import RationalCurves.JetAlgebra.ActualDoubleFactorDegreeAudit
+import RationalCurves.JetAlgebra.ActualGenericTailAudit
+import RationalCurves.JetAlgebra.ActualJetGeneratorsAudit
+import RationalCurves.JetAlgebra.ActualNonconstantParameterAudit
+import RationalCurves.JetAlgebra.ActualNonradialCharacterAudit
+import RationalCurves.JetAlgebra.ActualNonradialDensityAudit
+import RationalCurves.JetAlgebra.ActualPolynomialConeMapAudit
+import RationalCurves.JetAlgebra.ActualPolynomialEquationsAudit
+import RationalCurves.JetAlgebra.ActualProjectiveParameterAudit
+import RationalCurves.JetAlgebra.ActualPuncturedParameterAudit
+import RationalCurves.JetAlgebra.ActualRadialJetAudit
+import RationalCurves.JetAlgebra.ActualRadialQuotientAudit
+import RationalCurves.JetAlgebra.AffineAnnihilatorRankAudit
+import RationalCurves.JetAlgebra.AffineCoefficientIdealsAudit
+import RationalCurves.JetAlgebra.AffineCokernelSectionsAudit
+import RationalCurves.JetAlgebra.AffineFunctionGeneratorsAudit
+import RationalCurves.JetAlgebra.AffineJetConstructibleAudit
+import RationalCurves.JetAlgebra.AffineJetFieldMapAudit
+import RationalCurves.JetAlgebra.AffinePresentationSectionsAudit
+import RationalCurves.JetAlgebra.AffineReadNaturalityAudit
+import RationalCurves.JetAlgebra.AnalyticClosureAudit
+import RationalCurves.JetAlgebra.AugmentationFiltrationAudit
+import RationalCurves.JetAlgebra.AugmentationNumericsAudit
+import RationalCurves.JetAlgebra.BasedJetFromGeometryAudit
+import RationalCurves.JetAlgebra.BasedJetGeneratorsAudit
+import RationalCurves.JetAlgebra.CharacterEquationsAudit
+import RationalCurves.JetAlgebra.CharacterPolynomialAudit
+import RationalCurves.JetAlgebra.CharactersOnCurveOpenAudit
+import RationalCurves.JetAlgebra.ClearedGenericNilpotenceAudit
+import RationalCurves.JetAlgebra.ClosedTotalSpaceGeneratorsAudit
+import RationalCurves.JetAlgebra.CoefficientBoundFromTailAudit
+import RationalCurves.JetAlgebra.CoefficientGradingAudit
+import RationalCurves.JetAlgebra.CoefficientHomAudit
+import RationalCurves.JetAlgebra.CoefficientSourceFramesAudit
+import RationalCurves.JetAlgebra.CoherentDegreeAudit
+import RationalCurves.JetAlgebra.CoherentDoubleFiltrationAudit
+import RationalCurves.JetAlgebra.CoherentGeneratorsAudit
+import RationalCurves.JetAlgebra.CoherentSumsAudit
+import RationalCurves.JetAlgebra.ConeCoefficientSectionsAudit
+import RationalCurves.JetAlgebra.ConeDoubleFiltrationAudit
+import RationalCurves.JetAlgebra.ConeEquationKernelAudit
+import RationalCurves.JetAlgebra.ConeFrameEntriesAudit
+import RationalCurves.JetAlgebra.ConeFunctionEquationsAudit
+import RationalCurves.JetAlgebra.ConeFunctionGeneratorsAudit
+import RationalCurves.JetAlgebra.ConeIdealPowersAudit
+import RationalCurves.JetAlgebra.ConeNegativeSourcesAudit
+import RationalCurves.JetAlgebra.ConeScaleFunctionsAudit
+import RationalCurves.JetAlgebra.ConeScalingNaturalityAudit
+import RationalCurves.JetAlgebra.ConeSeedScalingAudit
+import RationalCurves.JetAlgebra.ConeTangentComparisonAudit
+import RationalCurves.JetAlgebra.ConeTupleProjectivizationAudit
+import RationalCurves.JetAlgebra.ConeVectorMinorsAudit
+import RationalCurves.JetAlgebra.ConstructibleDenseOpenAudit
+import RationalCurves.JetAlgebra.CoordinateSeriesAudit
+import RationalCurves.JetAlgebra.CurveDegreesAudit
+import RationalCurves.JetAlgebra.CurveFunctionEquationsAudit
+import RationalCurves.JetAlgebra.CurveFunctionGeneratorsAudit
+import RationalCurves.JetAlgebra.CurveScaleFunctionsAudit
+import RationalCurves.JetAlgebra.DoubleFactorAudit
+import RationalCurves.JetAlgebra.DoubleFactorIdealKernelAudit
+import RationalCurves.JetAlgebra.DoubleFactorSectionKernelAudit
+import RationalCurves.JetAlgebra.ExpandedEndpointAudit
+import RationalCurves.JetAlgebra.ExponentSeriesAudit
+import RationalCurves.JetAlgebra.FiniteProductSeriesAudit
+import RationalCurves.JetAlgebra.FoundationsAudit
+import RationalCurves.JetAlgebra.FrameRadialQuotientAudit
+import RationalCurves.JetAlgebra.FullConeAudit
+import RationalCurves.JetAlgebra.FullConeScaleFunctionsAudit
+import RationalCurves.JetAlgebra.FullJetPiecesAudit
+import RationalCurves.JetAlgebra.FunctionBaseChangeSectionsAudit
+import RationalCurves.JetAlgebra.FunctionFieldConstantsAudit
+import RationalCurves.JetAlgebra.GeneralImageOpenAudit
+import RationalCurves.JetAlgebra.GeneratedPowerActionsAudit
+import RationalCurves.JetAlgebra.GeneratedPowerFiltrationAudit
+import RationalCurves.JetAlgebra.GeneratedPowersAudit
+import RationalCurves.JetAlgebra.GenericInjectionDegreeAudit
+import RationalCurves.JetAlgebra.GenericNilpotenceAudit
+import RationalCurves.JetAlgebra.GeometricEndpointAudit
+import RationalCurves.JetAlgebra.GeometricFactorsAudit
+import RationalCurves.JetAlgebra.GeometricNonradialOpenAudit
+import RationalCurves.JetAlgebra.GeometricRadialJetAudit
+import RationalCurves.JetAlgebra.GlobalConeCoefficientsAudit
+import RationalCurves.JetAlgebra.GlobalJetAlgebraAudit
+import RationalCurves.JetAlgebra.GlobalJetChartsAudit
+import RationalCurves.JetAlgebra.GlobalJetNumericsAudit
+import RationalCurves.JetAlgebra.GlobalLinearPiecesAudit
+import RationalCurves.JetAlgebra.GlobalRadialActionAudit
+import RationalCurves.JetAlgebra.GlobalRadialCoefficientsAudit
+import RationalCurves.JetAlgebra.GlobalRadialEpimorphismAudit
+import RationalCurves.JetAlgebra.GlobalRadialWeightKernelAudit
+import RationalCurves.JetAlgebra.GlobalRadialWeightMapsAudit
+import RationalCurves.JetAlgebra.GradedRadialSurjectivityAudit
+import RationalCurves.JetAlgebra.HarmonicParameterChoiceAudit
+import RationalCurves.JetAlgebra.HomogeneousIdealCoefficientsAudit
+import RationalCurves.JetAlgebra.HomogeneousPowerCoefficientsAudit
+import RationalCurves.JetAlgebra.HomogeneousWordsAudit
+import RationalCurves.JetAlgebra.HyperplaneDegreePositiveAudit
+import RationalCurves.JetAlgebra.ImageLurothAudit
+import RationalCurves.JetAlgebra.JetSectionMultiplicationAudit
+import RationalCurves.JetAlgebra.JetSectionRestrictionAudit
+import RationalCurves.JetAlgebra.JetSeriesAudit
+import RationalCurves.JetAlgebra.LineGeneratorsAudit
+import RationalCurves.JetAlgebra.LocalMixedWordSumsAudit
+import RationalCurves.JetAlgebra.LocalWordFactorComparisonAudit
+import RationalCurves.JetAlgebra.MethodAudit
+import RationalCurves.JetAlgebra.MixedIdealDictionaryAudit
+import RationalCurves.JetAlgebra.MixedPowerActionsAudit
+import RationalCurves.JetAlgebra.MixedPowerFiltrationAudit
+import RationalCurves.JetAlgebra.MixedPowersAudit
+import RationalCurves.JetAlgebra.MixedRadialAnnihilationAudit
+import RationalCurves.JetAlgebra.MixedSectionsAudit
+import RationalCurves.JetAlgebra.MixedWordCoefficientsAudit
+import RationalCurves.JetAlgebra.MixedWordMapsAudit
+import RationalCurves.JetAlgebra.MixedWordProductReadAudit
+import RationalCurves.JetAlgebra.MixedWordSectionReadAudit
+import RationalCurves.JetAlgebra.NegativeSourceWordsAudit
+import RationalCurves.JetAlgebra.NegativeWordEpimorphismAudit
+import RationalCurves.JetAlgebra.NegativeWordMapSectionsAudit
+import RationalCurves.JetAlgebra.NegativeWordPresentationAudit
+import RationalCurves.JetAlgebra.NonconstantParametersOnCurveOpenAudit
+import RationalCurves.JetAlgebra.NonradialCharacterAudit
+import RationalCurves.JetAlgebra.NonradialPolynomialAudit
+import RationalCurves.JetAlgebra.NumericAudit
+import RationalCurves.JetAlgebra.PoleSumsAudit
+import RationalCurves.JetAlgebra.PolynomialOpenLiftAudit
+import RationalCurves.JetAlgebra.PolynomialParameterNonconstantAudit
+import RationalCurves.JetAlgebra.PowerFactorKernelAudit
+import RationalCurves.JetAlgebra.PowerIdealLiftAudit
+import RationalCurves.JetAlgebra.PowerIdealMembershipAudit
+import RationalCurves.JetAlgebra.PowerSectionsAudit
+import RationalCurves.JetAlgebra.ProductGeneratorsAudit
+import RationalCurves.JetAlgebra.ProjectiveImageCurveAudit
+import RationalCurves.JetAlgebra.ProjectiveImageFieldMapAudit
+import RationalCurves.JetAlgebra.ProjectiveLineFieldMapAudit
+import RationalCurves.JetAlgebra.ProjectiveScalarMinorsAudit
+import RationalCurves.JetAlgebra.ProperPolynomialExtensionAudit
+import RationalCurves.JetAlgebra.PullbackDualFramePairingAudit
+import RationalCurves.JetAlgebra.PushoutGeneratorsAudit
+import RationalCurves.JetAlgebra.RadialAlgebraAudit
+import RationalCurves.JetAlgebra.RadialAlgebraRestrictionAudit
+import RationalCurves.JetAlgebra.RadialCoefficientSectionsAudit
+import RationalCurves.JetAlgebra.RadialCoordinateReadAudit
+import RationalCurves.JetAlgebra.RadialGradingAudit
+import RationalCurves.JetAlgebra.RadialReadRestrictionAudit
+import RationalCurves.JetAlgebra.RadialRelationsAudit
+import RationalCurves.JetAlgebra.RadialRestrictionGeometryAudit
+import RationalCurves.JetAlgebra.RadialScalarUnitAudit
+import RationalCurves.JetAlgebra.RadialSourceFramesAudit
+import RationalCurves.JetAlgebra.RadialWeightSurjectivityAudit
+import RationalCurves.JetAlgebra.RadialWordBasisSumsAudit
+import RationalCurves.JetAlgebra.RationalParametersOnCurveOpenAudit
+import RationalCurves.JetAlgebra.RelationFamilyAudit
+import RationalCurves.JetAlgebra.RelationKernelLiftAudit
+import RationalCurves.JetAlgebra.RelationPresentationZeroAudit
+import RationalCurves.JetAlgebra.RelationProductReadAudit
+import RationalCurves.JetAlgebra.RelationQuotientAudit
+import RationalCurves.JetAlgebra.SeedEvaluationComparisonAudit
+import RationalCurves.JetAlgebra.SeedEvaluationSectionsAudit
+import RationalCurves.JetAlgebra.SeedFrameCoefficientsAudit
+import RationalCurves.JetAlgebra.SeedTotalCoordinatesAudit
+import RationalCurves.JetAlgebra.SeedUnitChartsAudit
+import RationalCurves.JetAlgebra.SeedValueReadAudit
+import RationalCurves.JetAlgebra.SeedVectorAtPointAudit
+import RationalCurves.JetAlgebra.SpecUnitsNaturalityAudit
+import RationalCurves.JetAlgebra.StatementAudit
+import RationalCurves.JetAlgebra.SymmetricCoordinatesAudit
+import RationalCurves.JetAlgebra.SymmetricSheafAudit
+import RationalCurves.JetAlgebra.TorsionDegreeAudit
+import RationalCurves.JetAlgebra.TorsionLocalLengthsAudit
+import RationalCurves.JetAlgebra.TotalSpaceScaleFunctionsAudit
+import RationalCurves.JetAlgebra.TransportRadialQuotientAudit
+import RationalCurves.JetAlgebra.TwistedGeneratorsAudit
+import RationalCurves.JetAlgebra.UnitSectionReadAudit
+import RationalCurves.JetAlgebra.WeightedRankSeriesAudit
+import RationalCurves.JetAlgebra.WordCoefficientMapsAudit
+import RationalCurves.JetAlgebra.WordSectionReadAudit
+import RationalCurves.JetAlgebra.ZeroDimensionalEulerAudit
+
+namespace RationalCurves.JetAlgebra
+#print axioms HomogeneousFamily.coherentDoubleFactor_coherent
+#print axioms HomogeneousFamily.coherentDoubleFactor_cutoff
+#print axioms HomogeneousFamily.innerPiece_coherent
+#print axioms HomogeneousFamily.innerStep_comp
+#print axioms HomogeneousFamily.innerStep_mono
+#print axioms HomogeneousFamily.innerZeroIso
+#print axioms HomogeneousFamily.landsIn_generator_mul
+#print axioms HomogeneousFamily.landsIn_iff_exists
+#print axioms HomogeneousFamily.landsIn_tensor_left
+#print axioms HomogeneousFamily.landsIn_whiskerLeft_mul
+#print axioms HomogeneousFamily.mixedGen_app_tensor
+#print axioms HomogeneousFamily.mixedLandsIn_generator_mul_transport
+#print axioms HomogeneousFamily.mixedLandsIn_iff_exists
+#print axioms HomogeneousFamily.mixedLandsIn_of_epi
+#print axioms HomogeneousFamily.mixedLandsIn_of_whiskerLeft_biproduct
+#print axioms HomogeneousFamily.mixedLandsIn_self
+#print axioms HomogeneousFamily.mixedLandsIn_whiskerLeft_mul
+#print axioms HomogeneousFamily.mixedPower_cast_ι_app
+#print axioms HomogeneousFamily.mixedPower_coherent
+#print axioms HomogeneousFamily.mixedPower_cutoff
+#print axioms HomogeneousFamily.mixedPower_landsIn
+#print axioms HomogeneousFamily.mixedPower_mono
+#print axioms HomogeneousFamily.mixedPower_succ
+#print axioms HomogeneousFamily.mixedPower_zero
+#print axioms HomogeneousFamily.mixedScalarAction
+#print axioms HomogeneousFamily.mixedScalarAction_comp
+#print axioms HomogeneousFamily.mixedSources
+#print axioms HomogeneousFamily.mixedSources_quasicoherent
+#print axioms HomogeneousFamily.mixedStep_comp
+#print axioms HomogeneousFamily.mixedStep_mono
+#print axioms HomogeneousFamily.mixedStep_toPower
+#print axioms HomogeneousFamily.mixedToDoubleFactor_cast_app
+#print axioms HomogeneousFamily.mixedToDoubleFactor_epi
+#print axioms HomogeneousFamily.mixedToDoubleFactor_zero_iff_sections
+#print axioms HomogeneousFamily.mixedToPower_comp
+#print axioms HomogeneousFamily.mixedToPower_zero
+#print axioms HomogeneousFamily.mixedWordLift_comp
+#print axioms HomogeneousFamily.mixedWordMap_landsIn
+#print axioms HomogeneousFamily.mixedWordWeight
+#print axioms HomogeneousFamily.mixed_sections_decompose
+#print axioms HomogeneousFamily.powerFactor_coherent
+#print axioms HomogeneousFamily.powerGen_app_tensor
+#print axioms HomogeneousFamily.powerGen_zero_app_tensor
+#print axioms HomogeneousFamily.powerGen_zero_ι
+#print axioms HomogeneousFamily.powerSources
+#print axioms HomogeneousFamily.powerSources_quasicoherent
+#print axioms HomogeneousFamily.powerStep_comp
+#print axioms HomogeneousFamily.powerStep_mono
+#print axioms HomogeneousFamily.power_coherent
+#print axioms HomogeneousFamily.power_isZero_of_weight
+#print axioms HomogeneousFamily.power_mono
+#print axioms HomogeneousFamily.power_quasicoherent
+#print axioms HomogeneousFamily.power_sections_decompose
+#print axioms HomogeneousFamily.power_succ
+#print axioms HomogeneousFamily.power_zero
+#print axioms HomogeneousFamily.scalar_generator_swap
+#print axioms HomogeneousFamily.wordMap
+#print axioms HomogeneousFamily.wordMap_landsIn_power
+#print axioms HomogeneousFamily.wordSection
+#print axioms HomogeneousFamily.wordSourceNegativeIso
+#print axioms HomogeneousFamily.wordWeight_succ
+#print axioms HomogeneousFamily.zeroPowerSources
+#print axioms HomogeneousFamily.ι_mixedGen
+#print axioms Psi_frame_pairing
+#print axioms Psi_frame_pairing_on
+#print axioms Symmetric.coefficients_bijective
+#print axioms Symmetric.coframe_change
+#print axioms Symmetric.coframe_res
+#print axioms Symmetric.pieceIso_independent
+#print axioms Symmetric.pieceIso_natural
+#print axioms Symmetric.piece_change
+#print axioms Symmetric.piece_res
+#print axioms Symmetric.polys_change
+#print axioms Symmetric.polys_res
+#print axioms Symmetric.polys_weight
+#print axioms Symmetric.tensorIso
+#print axioms Symmetric.variableSection_change
+#print axioms actual_factor_uniform_bound_of_rank_tail
+#print axioms adjoin_generators_of_pushout
+#print axioms adjoint_pullbackUnitHom
+#print axioms affineFunctionFieldToFraction
+#print axioms affineFunctionFieldToFraction_algebraMap
+#print axioms affineFunctionFieldToFraction_constants
+#print axioms affineLineFunctionFieldMap
+#print axioms affineRead_change_ring
+#print axioms affineRead_congr
+#print axioms affineRead_restrict
+#print axioms affine_baseChange_adjoin
+#print axioms affine_cokernel_zero_iff
+#print axioms affine_epi_sections_surjective
+#print axioms affine_image_sections_lift
+#print axioms affine_point_eq_of_closed_kernel
+#print axioms affine_tensor_frame_sections
+#print axioms anticanonical_degree
+#print axioms anticanonical_degree_spec
+#print axioms anticanonical_positive_iff
+#print axioms appLE_restrict_apply
+#print axioms appLE_top_eq_appTop
+#print axioms augmentation_degree_sum
+#print axioms augmentation_degree_zero
+#print axioms augmentation_rank_sum
+#print axioms augmentation_rank_zero
+#print axioms augmentation_step_mono
+#print axioms baseChangeFunctionHom_adjoint
+#print axioms baseChangeFunctionHom_on_section
+#print axioms baseChangeFunctionHom_unit
+#print axioms base_function_of_nondense_image
+#print axioms basedAugmentation_eq_atZero
+#print axioms basedCoeff_eq_term
+#print axioms basedJetFromGeometry
+#print axioms basedJetGeometryRead
+#print axioms basedJetGeometryRead_center
+#print axioms basedJetGeometryRead_scalar
+#print axioms basedJetGeometry_lands
+#print axioms basedJet_map_homogeneous
+#print axioms basedJet_ringHom_ext
+#print axioms bendAndBreak_jetAlgebra
+#print axioms bendAndBreak_jetAlgebra_expanded
+#print axioms characterJet
+#print axioms characterJet_reduce
+#print axioms characterJet_scalar
+#print axioms characterPolynomial
+#print axioms characterPolynomial_coeff
+#print axioms characterPolynomial_constant
+#print axioms characterPolynomial_cutoff
+#print axioms characterPolynomial_degree
+#print axioms characterPolynomial_equation
+#print axioms cleared_filtration_tail
+#print axioms cleared_power_of_escaping_function
+#print axioms cleared_power_of_nondense_image
+#print axioms closed_totalSpace_adjoin
+#print axioms closed_totalSpace_sections_induction
+#print axioms coeffClass_mem_coefficientSubalgebra
+#print axioms coefficientHom_affine
+#print axioms coefficientHom_chart
+#print axioms coefficientHom_exists
+#print axioms coefficientLinear_restrict
+#print axioms coefficientSubalgebra_eq_top
+#print axioms coefficient_bound_pole
+#print axioms coefficient_eval_surjective
+#print axioms coefficient_image_homogeneous_of_generators
+#print axioms coherentDegree_add
+#print axioms coherentDegree_all_torsion_lengths
+#print axioms coherentDegree_eq_sum
+#print axioms coherentDegree_finite
+#print axioms coherentDegree_ge_of_generic_bijective
+#print axioms coherentDegree_iso
+#print axioms coherentDegree_line
+#print axioms coherentDegree_pow
+#print axioms coherentDegree_rank_zero
+#print axioms coherentDegree_rank_zero_nonneg
+#print axioms coherentDegree_sum
+#print axioms coherentDegree_torsion_lengths
+#print axioms coherentDegree_vector
+#print axioms coherentDegree_zero_of_isZero
+#print axioms coherentRank_add
+#print axioms coherentRank_eq_rankAtStalk
+#print axioms coherentRank_iso
+#print axioms coherentRank_pow
+#print axioms coherentRank_sum
+#print axioms coherentRank_vector
+#print axioms coherentRank_zero_of_affine_annihilator
+#print axioms coherentRank_zero_of_isZero
+#print axioms coherent_double_degree_sum
+#print axioms coherent_double_rank_sum
+#print axioms coherent_filtration_degree
+#print axioms coherent_filtration_rank
+#print axioms coherent_finite_sum
+#print axioms coherent_full_symmetric_piece
+#print axioms coherent_generated_line_degree
+#print axioms coherent_generated_negative_degree
+#print axioms coherent_rees_zero_piece
+#print axioms coneLinearFunction
+#print axioms conePullbackLineIso
+#print axioms conePullbackLineIso_coordinate
+#print axioms conePullbackTotalMap
+#print axioms coneRadialQuotient
+#print axioms coneRadialQuotient_mk
+#print axioms cone_inclusion_preimage
+#print axioms cone_relations_le_high_radial
+#print axioms cone_relations_le_radial_kernel
+#print axioms cone_scale_lands
+#print axioms cone_scale_linearFunction
+#print axioms cone_scale_precomp
+#print axioms cone_tuple_pullback_projectivizes
+#print axioms cone_vector_minors_of_second_eq
+#print axioms constructible_open_or_complement
+#print axioms coordinate_fiber_sum
+#print axioms curve_closed_off_generic
+#print axioms curve_image_dimension
+#print axioms degreePole_limit
+#print axioms dense_constructible_contains_open
+#print axioms desc_stalk_decomposition
+#print axioms dominantFunctionFieldMap_constants
+#print axioms doubleDenominator_eq_top
+#print axioms doubleFactorMk_surjective
+#print axioms doubleFactorRadialModule
+#print axioms doubleFactor_annihilated
+#print axioms doubleFactor_finite
+#print axioms doubleFactor_finite_radial
+#print axioms doubleFactor_radial_smul
+#print axioms doubleFactor_subsingleton
+#print axioms doubleProductMap_surjective
+#print axioms doubleStage_annihilation
+#print axioms doubleStage_descends
+#print axioms doubleWord_radial_span
+#print axioms doubleWord_span
+#print axioms double_twist_degree_bound
+#print axioms dualEv_pairing_restrict
+#print axioms euler_nonneg_of_isAffine
+#print axioms exists_basis_subfamily
+#print axioms exists_dense_nonradial_jet_order
+#print axioms exists_fin_epimorphic_family
+#print axioms exists_fullNonradial_jet_chart
+#print axioms exists_harmonic_parameter
+#print axioms exponent_eq_coordinate_sum
+#print axioms filtration_tail_eq
+#print axioms filtration_tail_le
+#print axioms frame_hom_app_zero
+#print axioms frame_map_iso
+#print axioms frame_tensorSections
+#print axioms fullActiveMixedWords
+#print axioms fullAffineHighIdeal
+#print axioms fullAffineHighIdeal_eq_map
+#print axioms fullAffineHighRadial_kernel
+#print axioms fullAffineJetAlgebra
+#print axioms fullAffineJetAlgebra_connected
+#print axioms fullAffineJetBaseMap
+#print axioms fullAffineJetFieldMap
+#print axioms fullAffineJetFieldMap_finiteType
+#print axioms fullAffineJetRing
+#print axioms fullAffineJet_finitePresentation
+#print axioms fullAffineNonradialImage
+#print axioms fullAffineNonradialImage_constructible
+#print axioms fullAffineNonradialImage_dense
+#print axioms fullAffineRadialIdeal
+#print axioms fullAffineRadialIdeal_eq_map
+#print axioms fullAffineRelationIdeal_eq_span
+#print axioms fullAugmentationRees_zero
+#print axioms fullBasedJetCoordinateEval
+#print axioms fullBasedJetCoordinateEval_X
+#print axioms fullBasedJetCoordinateEval_radial
+#print axioms fullBasedJetCoordinateEval_surjective
+#print axioms fullBasedJetRadialQuotient
+#print axioms fullBasedJetRadialQuotient_mk
+#print axioms fullBasedJetRestrictionRing
+#print axioms fullBasedJetRestrictionRing_coeff
+#print axioms fullBasedJetRestrictionRing_scalar
+#print axioms fullCharacterPolynomial
+#print axioms fullCharacterPolynomial_coeff
+#print axioms fullCharacterPolynomial_congruence
+#print axioms fullCharacterPolynomial_constant
+#print axioms fullCharacterPolynomial_cutoff
+#print axioms fullCharacterPolynomial_identities
+#print axioms fullCharacterPolynomial_nonradial
+#print axioms fullCharacter_cone_map
+#print axioms fullCharacter_nonconstant_parameter
+#print axioms fullCharacter_projective_parameter
+#print axioms fullCharacter_punctured_map
+#print axioms fullCoefficientMap
+#print axioms fullCoefficientMap_chart
+#print axioms fullCoefficientMap_on_pullback
+#print axioms fullCoherentDoubleFactor_coherent
+#print axioms fullCoherentDoubleFactor_cutoff
+#print axioms fullCoherentDoubleFactor_degree_lower_bound
+#print axioms fullConeBundle_determinant
+#print axioms fullConeBundle_rank
+#print axioms fullConeComplex_shortExact
+#print axioms fullConeCoordinateFunction
+#print axioms fullConeCoordinateFunction_scale
+#print axioms fullConeCoordinateFunction_section
+#print axioms fullConeFrameFunctions_adjoin
+#print axioms fullConeFrameFunctions_equations
+#print axioms fullConeScale_lands
+#print axioms fullConeSection_closed
+#print axioms fullConeSection_fst
+#print axioms fullConeSection_mem_smoothOpen
+#print axioms fullConeSection_over
+#print axioms fullConeSeed_preimage
+#print axioms fullConeSequence
+#print axioms fullConeSmoothOpen_smooth
+#print axioms fullConeTotalMap
+#print axioms fullConeTuple_toTotal
+#print axioms fullCone_degree
+#print axioms fullCone_entry_frame
+#print axioms fullCone_equation_ideal_le_kernel
+#print axioms fullCone_equation_ideal_le_kernel_of_map
+#print axioms fullCone_tuple_over
+#print axioms fullCone_zero
+#print axioms fullCurveBaseChange_lands
+#print axioms fullCurveCoordinateFunction
+#print axioms fullCurveCoordinateFunction_on_pullback
+#print axioms fullCurveDualFrame
+#print axioms fullCurveDualFrame_isFrame
+#print axioms fullCurveDualFrame_pairing
+#print axioms fullCurveDualPullback
+#print axioms fullCurveDualPullback_inv
+#print axioms fullCurveFrameFunctions_adjoin
+#print axioms fullCurveFrameFunctions_adjoin_relative
+#print axioms fullCurveFrameFunctions_equations
+#print axioms fullCurveFrameFunctions_scale
+#print axioms fullCurveLine_degree_positive
+#print axioms fullCurveSeedValues
+#print axioms fullCurveSeedValues_cone
+#print axioms fullCurveSeedValues_one
+#print axioms fullCurveSeedValues_total
+#print axioms fullDoubleFactor_affine_annihilator
+#print axioms fullDoubleFactor_rank_tail_of_nondense
+#print axioms fullDoubleFactor_zero_iff_ideal
+#print axioms fullFamilyFrameGenerator
+#print axioms fullFrameRadialQuotient
+#print axioms fullFrameRadialQuotient_mk
+#print axioms fullGeneralRationalImage
+#print axioms fullGeometricRadialJet
+#print axioms fullGeometricRadialJet_center
+#print axioms fullGeometricRadialJet_over
+#print axioms fullGeometricRadialJet_restrict
+#print axioms fullHighFamily
+#print axioms fullHighFrameGenerator
+#print axioms fullHighFrameGenerator_coeffClass
+#print axioms fullHighNegativeWordMap
+#print axioms fullHighNegativeWordMap_landsIn
+#print axioms fullHighPower_coherent
+#print axioms fullHighPower_cutoff
+#print axioms fullHighPower_mono
+#print axioms fullHighPower_sections_mem
+#print axioms fullHighRadialMixedSection_iff
+#print axioms fullHighSourceNegativeIso
+#print axioms fullHighWordNegativeIso
+#print axioms fullJetAlgebra
+#print axioms fullJetAlgebra_affine_coordinates
+#print axioms fullJetAlgebra_locallyWeightedPolynomial
+#print axioms fullJetChart_restrict
+#print axioms fullJetData
+#print axioms fullJetDimension_eq
+#print axioms fullJetPiece_determinant
+#print axioms fullJetPiece_finiteType
+#print axioms fullJetPiece_locallyFree
+#print axioms fullJetPiece_rank
+#print axioms fullJetPiece_stalk_rank
+#print axioms fullJetSection_cast
+#print axioms fullJetSection_mul
+#print axioms fullJetSection_one
+#print axioms fullJetSection_restrict
+#print axioms fullJetSection_sectionsGMul
+#print axioms fullJetSection_unit
+#print axioms fullJet_coefficient_bound_of_rank_tail
+#print axioms fullJet_degree
+#print axioms fullJet_degree_series
+#print axioms fullJet_double_degree_sum
+#print axioms fullJet_double_rank_sum
+#print axioms fullJet_rank_series
+#print axioms fullJet_weighted_rank_series
+#print axioms fullLinearJetPiece_cotangent
+#print axioms fullLinearJetPiece_dual
+#print axioms fullLocalMixedWordProduct
+#print axioms fullLocalMixedWordProduct_read
+#print axioms fullLocalMixedWordProduct_toFactor
+#print axioms fullMixedCoefficientFactorMap
+#print axioms fullMixedCoefficient_relations_zero
+#print axioms fullMixedNegativeWordFactorMap
+#print axioms fullMixedPowerSection_iff_ideal
+#print axioms fullMixedPowerSection_lift_ideal
+#print axioms fullMixedPowerSection_mem_ideal
+#print axioms fullMixedProduct_read
+#print axioms fullMixedRadialAction
+#print axioms fullMixedRadialAction_comp
+#print axioms fullMixedRadialKernel_annihilates
+#print axioms fullMixedScalarAction_read
+#print axioms fullMixedSection_word_sum
+#print axioms fullMixedWordGenerator_mem_grading
+#print axioms fullMixedWordMap_read
+#print axioms fullMixedWordNegativeIso
+#print axioms fullMixedWordProduct_cast_read
+#print axioms fullMixedWordProduct_read
+#print axioms fullMixedWord_coefficients
+#print axioms fullNegativeWordLabels
+#print axioms fullNegativeWordLabelsFintype
+#print axioms fullNegativeWordMap
+#print axioms fullNegativeWordMap_app
+#print axioms fullNegativeWordPresentation
+#print axioms fullNegativeWordPresentation_affine_surjective
+#print axioms fullNegativeWordPresentation_epi
+#print axioms fullNegativeWord_basis_sum
+#print axioms fullNonconstant_parameters_on_curve_open
+#print axioms fullNonradial_character_at_closed
+#print axioms fullNonradial_characters_on_curve_open
+#print axioms fullNonradial_open_of_positive
+#print axioms fullPowerFactor_zero_iff
+#print axioms fullPowerProduct_read
+#print axioms fullPowerSection_iff_ideal
+#print axioms fullPowerSection_lift_ideal
+#print axioms fullPowerSection_mem_ideal
+#print axioms fullPuncturedInclusion_open
+#print axioms fullPuncturedInclusion_over
+#print axioms fullPuncturedSection_comp
+#print axioms fullRadialFamily
+#print axioms fullRadialFrameGenerator
+#print axioms fullRadialFrameGenerator_coeffClass
+#print axioms fullRadialGeometryRead_restrict
+#print axioms fullRadialJetEval
+#print axioms fullRadialJetEval_coeffClass
+#print axioms fullRadialJetEval_coeff_restrict
+#print axioms fullRadialJetEval_coefficient_homogeneous
+#print axioms fullRadialJetEval_frameCoeff
+#print axioms fullRadialJetEval_frame_homogeneous
+#print axioms fullRadialJetEval_generator_homogeneous
+#print axioms fullRadialJetEval_homogeneous_preimage
+#print axioms fullRadialJetEval_kernel
+#print axioms fullRadialJetEval_locally_surjective
+#print axioms fullRadialJetEval_point
+#print axioms fullRadialJetEval_restrict
+#print axioms fullRadialJetEval_surjective
+#print axioms fullRadialMap
+#print axioms fullRadialMap_frame_chart
+#print axioms fullRadialMap_on_frame
+#print axioms fullRadialMap_self
+#print axioms fullRadialMap_swap
+#print axioms fullRadialMonomialHom
+#print axioms fullRadialMonomialHom_affine
+#print axioms fullRadialMonomialHom_exists
+#print axioms fullRadialMonomialLinear
+#print axioms fullRadialMonomialLinear_restrict
+#print axioms fullRadialPoint
+#print axioms fullRadialPower_coherent
+#print axioms fullRadialPower_cutoff
+#print axioms fullRadialPower_mono
+#print axioms fullRadialPower_sections_mem
+#print axioms fullRadialRead_frame
+#print axioms fullRadialSourceFrame_isFrame
+#print axioms fullRadialSourceNegativeIso
+#print axioms fullRadialWeightFintype
+#print axioms fullRadialWeightInjection
+#print axioms fullRadialWeightMap
+#print axioms fullRadialWeightMap_affine_surjective
+#print axioms fullRadialWeightMap_component
+#print axioms fullRadialWeightMap_component_affine
+#print axioms fullRadialWeightMap_epi
+#print axioms fullRadialWeightMap_kernel_frame
+#print axioms fullRadialWeightMap_zero_iff
+#print axioms fullRadialWeightPiece
+#print axioms fullRadialWeightPiece_coherent
+#print axioms fullRadialWeightPolynomial
+#print axioms fullRadialWeightPolynomial_coeff
+#print axioms fullRadialWeightPolynomial_homogeneous
+#print axioms fullRadialWeightProjection
+#print axioms fullRadialWeightSection_preimage
+#print axioms fullRadialWordNegativeIso
+#print axioms fullRational_curves_on_source_open
+#print axioms fullRelationComplex
+#print axioms fullRelationComplex_exact
+#print axioms fullRelationFamily
+#print axioms fullRelationFamily_source_quasicoherent
+#print axioms fullRelationFrame
+#print axioms fullRelationFrameGenerator
+#print axioms fullRelationFrameGenerator_eq
+#print axioms fullRelationFrameGenerator_mem_grading
+#print axioms fullRelationFrame_isFrame
+#print axioms fullRelationKernel_local_lift
+#print axioms fullRelationPowerComplex
+#print axioms fullRelationPowerComplex_exact
+#print axioms fullRelationPowerKernelIso
+#print axioms fullRelationPower_zero
+#print axioms fullRelationPresentation_zero
+#print axioms fullRelationProduct_read
+#print axioms fullRelationProduct_zero
+#print axioms fullRelationQuotientIso
+#print axioms fullRelationQuotientIso_π
+#print axioms fullScaledSeed
+#print axioms fullScaledSeed_center
+#print axioms fullScaledSeed_fst
+#print axioms fullScaledSeed_one
+#print axioms fullScaledSeed_over
+#print axioms fullScaledSeed_precomp
+#print axioms fullScaledSeed_preimage
+#print axioms fullSeedCoordinate_frame
+#print axioms fullSeedEvaluation
+#print axioms fullSeedEvaluation_app
+#print axioms fullSeedEvaluation_on_frame
+#print axioms fullSeedToTotal
+#print axioms fullSeedToTotal_entry
+#print axioms fullSeedToTotal_left
+#print axioms fullSeedVector_at_point
+#print axioms fullSeed_preimage
+#print axioms fullSeed_read
+#print axioms fullSeed_unit_charts
+#print axioms fullSeed_unit_charts_le
+#print axioms fullTwistedCone_affine
+#print axioms fullUpstairs_tangent
+#print axioms fullVector_coefficient_bound_of_rank_tail
+#print axioms fullWordMap_read
+#print axioms fullWordRadialFactorMap
+#print axioms fullWordRadialFactorMap_app_coeff
+#print axioms fullWordRadialFactorMap_comp
+#print axioms full_tangent_coherent
+#print axioms full_tangent_rank
+#print axioms functionFieldConstants
+#print axioms functionFieldConstants_complex
+#print axioms functionFieldConstants_eq_germ
+#print axioms functionFieldConstants_spec
+#print axioms functionUnitMap_app
+#print axioms functionalOfSection_app_smul
+#print axioms generated_power_degree_sum
+#print axioms generated_power_rank_sum
+#print axioms generic_line_generators_span
+#print axioms generic_notMem_support_of_rank_zero
+#print axioms generic_power_containment
+#print axioms geometricFactor_continuous
+#print axioms geometricFactor_one
+#print axioms globalConeTangent_iso_full
+#print axioms globalConeTangent_localFrames
+#print axioms globalConeTangent_to_punctured
+#print axioms globalConeVectorBundle
+#print axioms globalCone_degree
+#print axioms globalCone_degree_tangent
+#print axioms globalJetPiece_coherent
+#print axioms globalJetPiece_finiteType
+#print axioms globalJetPiece_locallyFree
+#print axioms globalJet_degree_eq_full
+#print axioms globalJet_degree_formula
+#print axioms globalJet_degree_series
+#print axioms globalJet_degree_symmetric
+#print axioms globalJet_rank_eq_full
+#print axioms globalJet_rank_formula
+#print axioms globalJet_rank_series
+#print axioms globalJet_rank_symmetric
+#print axioms globalJet_weighted_rank_series
+#print axioms gradedComponent_preimage
+#print axioms harmonic_contradiction
+#print axioms harmonic_monotone
+#print axioms hasSum_coordinate_arrays
+#print axioms hasSum_coordinate_coefficients
+#print axioms hasSum_exponent_coefficients
+#print axioms hasSum_fin_product
+#print axioms hasSum_fintype_product
+#print axioms hasSum_rank_coefficients
+#print axioms hasSum_weight_arrays
+#print axioms hasSum_weighted_rank_coefficients
+#print axioms highIdeal_fg
+#print axioms high_radial_le_kernel
+#print axioms homogeneous_ideal_active_coefficients
+#print axioms homogeneous_ideal_coefficients
+#print axioms homogeneous_ideal_product_coefficients
+#print axioms homogeneous_span_pow
+#print axioms homogeneous_sup_components
+#print axioms identityIntegralCurve
+#print axioms identityIntegralCurve_degree
+#print axioms integralCurve_luroth
+#print axioms isZero_empty_sum
+#print axioms jet_degreeWeightPole
+#print axioms jet_rankWeightPole
+#print axioms leftUnitor_inv_app_scalar_tensor
+#print axioms linePowerVectorBundle
+#print axioms linePower_degree
+#print axioms mappedRadialQuotient
+#print axioms mappedRadialQuotient_mk
+#print axioms mapped_radial_kernel
+#print axioms mapped_radial_surjective
+#print axioms mixedWordIn_span
+#print axioms mono_app_injective
+#print axioms mono_of_generic_injective
+#print axioms negativeLine_degree
+#print axioms negative_add_iso
+#print axioms negative_det_degree
+#print axioms negative_one_iso
+#print axioms negative_two_iso
+#print axioms no_filtration_bound
+#print axioms nonconstant_generic_image_not_closed
+#print axioms nonradial_character_above_maximal
+#print axioms nonradial_character_of_prime
+#print axioms normalize_degreePole
+#print axioms normalize_rankPole
+#print axioms normalizedFactor_eq
+#print axioms normalizedFactor_limit
+#print axioms pointClosureEuler
+#print axioms pointClosureEuler_eq_one
+#print axioms point_restrict
+#print axioms pole_obstruction
+#print axioms polynomial_lift_open
+#print axioms powerFactor_degree_sum
+#print axioms powerFactor_rank_sum
+#print axioms projectiveImageCurve
+#print axioms projectiveImageCurve_contains
+#print axioms projectiveImageCurve_rational
+#print axioms projectiveImageFieldMap
+#print axioms projectiveImageFieldMap_constants
+#print axioms projectiveImageMap
+#print axioms projectiveImageMap_dominant
+#print axioms projectiveImageMap_factors
+#print axioms projectiveImageMap_over
+#print axioms projectiveLineChart_dominant
+#print axioms projectiveLineFunctionFieldMap
+#print axioms projectiveLineFunctionFieldMap_constants
+#print axioms projective_image_dimension
+#print axioms projective_parameter_isProper
+#print axioms projective_parameter_nonconstant
+#print axioms projective_toImage_isProper
+#print axioms proper_extends_from_open
+#print axioms proper_full_domain
+#print axioms proper_polynomial_parameter
+#print axioms pullbackUnitIso_on_section
+#print axioms pullback_line_degree_positive
+#print axioms radialIdeal_fg
+#print axioms radialJetBase
+#print axioms radialJetBase_center
+#print axioms radialJetBase_restrict
+#print axioms radialJetClosedBase
+#print axioms radialJetUnit
+#print axioms radialJetUnit_center
+#print axioms radialJetUnit_restrict
+#print axioms radialQuotient
+#print axioms radialQuotient_mk
+#print axioms radialRestrictionRing
+#print axioms radialScalarUnit
+#print axioms radialScalarUnit_center
+#print axioms radialScalarUnit_map
+#print axioms radialScalarUnit_val
+#print axioms radialScalar_block
+#print axioms radialScalar_center
+#print axioms radialScalar_isUnit
+#print axioms radialScalar_map
+#print axioms radial_kernel
+#print axioms radial_raw
+#print axioms radial_surjective
+#print axioms radical_of_no_escaping_prime
+#print axioms rankPole_limit
+#print axioms rankSeriesValue_pos
+#print axioms rationalThrough_of_nonconstant_parameter
+#print axioms ringPresheaf_restrict_transport
+#print axioms scalar_minors_of_projectivization_eq
+#print axioms sectionEval_app
+#print axioms sectionEval_app_of_res_smul
+#print axioms section_zero_of_locally_zero
+#print axioms seedEvalSheafMonoidal
+#print axioms seedEvalSheafSymmetric
+#print axioms source_open_to_image_open
+#print axioms span_generatorWords
+#print axioms span_mixedWords
+#print axioms specUnit
+#print axioms specUnit_naturality
+#print axioms specUnit_one
+#print axioms specUnit_read
+#print axioms stalk_injective_of_generic
+#print axioms sumSuccShortComplex_shortExact
+#print axioms symmetricBundleIso
+#print axioms symmetricTensor_degree
+#print axioms symmetric_bundle_degree
+#print axioms symmetric_bundle_rank
+#print axioms tangent_open_pullback
+#print axioms tangent_smooth_baseChange
+#print axioms tensorSections_finset_sum_left
+#print axioms tensorSections_smul_right_native
+#print axioms theta_frame_pairing
+#print axioms torsionSupport_dimension_zero
+#print axioms torsion_stalk_length_finite
+#print axioms totalSeedEntry
+#print axioms totalSpace_smul_linearFunction
+#print axioms totalSpace_smul_linearFunctionOn
+#print axioms vector_degree_via_section
+#print axioms vector_isZero_of_rank_zero
+#print axioms weight_fiber_sum
+#print axioms weighted_coordinate_sum
+#print axioms zeroDimensionalIntegral_euler_one
+end RationalCurves.JetAlgebra

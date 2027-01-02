@@ -1,0 +1,7 @@
+import RationalCurves.JetAlgebra.HomogeneousWords
+
+namespace RationalCurves.JetAlgebra
+#print axioms HomogeneousFamily.wordWeight_succ
+#print axioms HomogeneousFamily.wordMap
+#print axioms HomogeneousFamily.wordMap_landsIn_power
+end RationalCurves.JetAlgebra

@@ -1,0 +1,137 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RationalCurves/DirectedJetCharts.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/RationalCurves/DirectedJetCharts.lean">Raw source</a></p><h1>RationalCurves/DirectedJetCharts.lean</h1><p class="checkpoint">Accepted checkpoint 60470c97c96a3c65ecc5c28d48a6d97faab48000</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> RationalCurves.TruncatedJets</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span></span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span>/-!</span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span># Triangular solution in graph coordinates</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span></span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span>Version 13, active branch, lines 234–261. The free coordinate polynomials</span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span>u are fixed. The input for the transverse equation is evaluation of L on</span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span>the truncations of (u,w). The only compatibility needed to solve it is</span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span>that evaluation respects truncation. Polynomial substitution satisfies</span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span>this property. Obtaining the relative étale chart is a separate step.</span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span>-/</span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span></span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span><span class="keyword">open</span> Polynomial</span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span><span class="keyword">namespace</span> RationalCurves.Jets</span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span><span class="keyword">noncomputable</span> section</span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span></span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span><span class="keyword">variable</span> {I J R : Type*} [CommRing R] {k : ℕ}</span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span></span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span>/<span class="comment">-- The equation w&#x27; = F(w) to precision k in centred transverse coordinates. -/</span></span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span><span class="keyword">def</span> Solves (F : (J → R[X]) → J → R[X]) (k : ℕ) (w : J → R[X]) : Prop :=</span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span>  (∀ j, (w j).coeff 0 = 0) ∧ (∀ j, (w j).natDegree ≤ k) ∧</span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span>    ∀ j, reduce k (derivative (w j)) = reduce k (F w j)</span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span></span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span><span class="keyword">def</span> Compatible (F : (J → R[X]) → J → R[X]) : Prop :=</span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span>  ∀ n (w v : J → R[X]), (∀ j, reduce n (w j) = reduce n (v j)) →</span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span>    ∀ j, reduce n (F w j) = reduce n (F v j)</span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span></span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span><span class="keyword">variable</span> {F : (J → R[X]) → J → R[X]}</span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span></span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span><span class="keyword">theorem</span> Solves.coefficient {w : J → R[X]} (h : Solves F k w) (j : J)</span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span>    (q : ℕ) (hq : q &lt; k) :</span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span>    (w j).coeff (q+1) * (q+1 : R) = (F w j).coeff q := <span class="keyword">by</span></span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span>  <span class="keyword">rw</span> [← coeff_derivative]</span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span>  <span class="keyword">exact</span> agree_iff.mp (h.2.2 j) q hq</span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span></span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>/<span class="comment">-- A single extra coefficient is determined by the preceding solution.</span></span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span>No division is used until the last coefficient is chosen. -/</span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span><span class="keyword">theorem</span> extend_solution (hF : Compatible F) {w : J → R[X]} (h : Solves F k w)</span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span>    (hu : IsUnit (k+1 : R)) :</span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>    ∃ v, Solves F (k+1) v ∧ ∀ j, reduce (k+1) (v j) = reduce (k+1) (w j) := <span class="keyword">by</span></span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>  <span class="keyword">let</span> b : J → R := fun j =&gt; (F w j).coeff k * ↑hu.unit⁻¹</span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span>  <span class="keyword">let</span> v : J → R[X] := fun j =&gt; w j + monomial (k+1) (b j)</span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span>  <span class="keyword">have</span> hv (j) : reduce (k+1) (v j) = reduce (k+1) (w j) := <span class="keyword">by</span></span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span>    <span class="keyword">apply</span> agree_iff.mpr</span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span>    <span class="keyword">intro</span> i hi</span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span>    <span class="keyword">simp</span> [v, coeff_monomial, hi.ne&#x27;]</span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span>  refine ⟨v, ⟨fun j =&gt; (agree_iff.mp (hv j) 0 (Nat.succ_pos k)).trans (h.1 j), ?_, ?_⟩, hv⟩</span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span>  · <span class="keyword">intro</span> j</span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span>    refine natDegree_le_iff_coeff_eq_zero.mpr fun i hi =&gt; ?_</span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span>    <span class="keyword">simp</span> [v, coeff_monomial, hi.ne, coeff_eq_zero_of_natDegree_lt</span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span>      ((h.2.1 j).trans_lt (lt_trans (Nat.lt_succ_self k) hi))]</span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span>  · <span class="keyword">intro</span> j</span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span>    <span class="keyword">rw</span> [hF _ v w hv j, agree_iff]</span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span>    <span class="keyword">intro</span> i hi</span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span>    <span class="keyword">rw</span> [coeff_derivative]</span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span>    rcases Nat.lt_or_eq_of_le (Nat.le_of_lt_succ hi) with lt | rfl</span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span>    · <span class="keyword">rw</span> [agree_iff.mp (hv j) _ (Nat.succ_lt_succ lt), h.coefficient j i lt]</span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span>    · <span class="keyword">simp</span> only [v, coeff_add, coeff_eq_zero_of_natDegree_lt</span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span>        ((h.2.1 j).trans_lt (Nat.lt_succ_self _)), coeff_monomial_same, zero_add]</span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span>      <span class="keyword">exact</span> Units.inv_mul_cancel_right _ hu.unit</span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span></span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span><span class="keyword">theorem</span> unique_solution (hF : Compatible F) (hu : ∀ q &lt; k, IsUnit (q+1 : R))</span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span>    {w v : J → R[X]} (hw : Solves F k w) (hv : Solves F k v) : w = v := <span class="keyword">by</span></span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span>  <span class="keyword">have</span> he : ∀ n ≤ k, ∀ j, reduce (n+1) (w j) = reduce (n+1) (v j) := <span class="keyword">by</span></span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span>    <span class="keyword">intro</span> n</span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span>    induction n with</span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span>    | zero =&gt;</span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span>      <span class="keyword">intro</span> _ j</span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span>      <span class="keyword">apply</span> agree_iff.mpr</span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span>      <span class="keyword">intro</span> i hi</span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span>      obtain rfl : i = 0 := <span class="keyword">by</span> omega</span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span>      <span class="keyword">rw</span> [hw.1, hv.1]</span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span>    | succ n ih =&gt;</span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span>      <span class="keyword">intro</span> hn j</span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span>      <span class="keyword">have</span> hp := ih (<span class="keyword">by</span> omega)</span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span>      <span class="keyword">apply</span> agree_iff.mpr</span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span>      <span class="keyword">intro</span> i hi</span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span>      rcases Nat.lt_or_eq_of_le (Nat.le_of_lt_succ hi) with lt | rfl</span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span>      · <span class="keyword">exact</span> agree_iff.mp (hp j) i lt</span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span>      · <span class="keyword">apply</span> (hu n hn).mul_right_cancel</span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span>        <span class="keyword">rw</span> [hw.coefficient j n hn, hv.coefficient j n hn]</span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span>        <span class="keyword">exact</span> agree_iff.mp (hF (n+1) w v hp j) n (Nat.lt_succ_self n)</span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span>  funext j</span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span>  <span class="keyword">exact</span> eq_of_low_degree (hw.2.1 j) (hv.2.1 j) (he k le_rfl j)</span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span></span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span><span class="keyword">theorem</span> solve_by_coefficients (hF : Compatible F) (hu : ∀ q &lt; k, IsUnit (q+1 : R)) :</span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span>    ∃! w, Solves F k w := <span class="keyword">by</span></span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span>  <span class="keyword">have</span> ex : ∃ w, Solves F k w := <span class="keyword">by</span></span></span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a><span>    induction k with</span></span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a><span>    | zero =&gt;</span></span>
+<span class="line" id="L91"><a class="ln" href="#L91">91</a><span>      refine ⟨fun _ =&gt; 0, <span class="keyword">by</span> <span class="keyword">simp</span>, <span class="keyword">by</span> <span class="keyword">simp</span>, fun j =&gt; ?_⟩</span></span>
+<span class="line" id="L92"><a class="ln" href="#L92">92</a><span>      <span class="keyword">exact</span> agree_iff.mpr fun i hi =&gt; (Nat.not_lt_zero i hi).elim</span></span>
+<span class="line" id="L93"><a class="ln" href="#L93">93</a><span>    | succ k ih =&gt;</span></span>
+<span class="line" id="L94"><a class="ln" href="#L94">94</a><span>      obtain ⟨w,hw⟩ := ih fun q hq =&gt; hu q (Nat.lt_succ_of_lt hq)</span></span>
+<span class="line" id="L95"><a class="ln" href="#L95">95</a><span>      obtain ⟨v,hv,_⟩ := extend_solution hF hw (hu k (Nat.lt_succ_self k))</span></span>
+<span class="line" id="L96"><a class="ln" href="#L96">96</a><span>      <span class="keyword">exact</span> ⟨v,hv⟩</span></span>
+<span class="line" id="L97"><a class="ln" href="#L97">97</a><span>  obtain ⟨w,hw⟩ := ex</span></span>
+<span class="line" id="L98"><a class="ln" href="#L98">98</a><span>  <span class="keyword">exact</span> ⟨w,hw,fun _ h =&gt; unique_solution hF hu h hw⟩</span></span>
+<span class="line" id="L99"><a class="ln" href="#L99">99</a><span></span></span>
+<span class="line" id="L100"><a class="ln" href="#L100">100</a><span>/<span class="comment">-- When the lifted distribution is the whole tangent space the transverse</span></span></span>
+<span class="line" id="L101"><a class="ln" href="#L101">101</a><span>index is empty. There is no division and no characteristic hypothesis. -/</span></span>
+<span class="line" id="L102"><a class="ln" href="#L102">102</a><span><span class="keyword">theorem</span> no_transverse [IsEmpty J] (F : (J → R[X]) → J → R[X]) (k : ℕ) :</span></span>
+<span class="line" id="L103"><a class="ln" href="#L103">103</a><span>    ∃! w, Solves F k w :=</span></span>
+<span class="line" id="L104"><a class="ln" href="#L104">104</a><span>  ⟨0, ⟨isEmptyElim, isEmptyElim, isEmptyElim⟩, fun _ _ =&gt; Subsingleton.elim _ _⟩</span></span>
+<span class="line" id="L105"><a class="ln" href="#L105">105</a><span></span></span>
+<span class="line" id="L106"><a class="ln" href="#L106">106</a><span><span class="keyword">variable</span> [Fintype I]</span></span>
+<span class="line" id="L107"><a class="ln" href="#L107">107</a><span></span></span>
+<span class="line" id="L108"><a class="ln" href="#L108">108</a><span><span class="keyword">def</span> graphRhs (u : I → R[X]) (L : (J → R[X]) → J → I → R[X])</span></span>
+<span class="line" id="L109"><a class="ln" href="#L109">109</a><span>    (w : J → R[X]) (j : J) : R[X] := ∑ i, L w j i * derivative (u i)</span></span>
+<span class="line" id="L110"><a class="ln" href="#L110">110</a><span></span></span>
+<span class="line" id="L111"><a class="ln" href="#L111">111</a><span><span class="keyword">theorem</span> graph_compatible (u : I → R[X]) (L : (J → R[X]) → J → I → R[X])</span></span>
+<span class="line" id="L112"><a class="ln" href="#L112">112</a><span>    (hL : ∀ n (w v : J → R[X]), (∀ j, reduce n (w j) = reduce n (v j)) →</span></span>
+<span class="line" id="L113"><a class="ln" href="#L113">113</a><span>      ∀ j i, reduce n (L w j i) = reduce n (L v j i)) : Compatible (graphRhs u L) := <span class="keyword">by</span></span></span>
+<span class="line" id="L114"><a class="ln" href="#L114">114</a><span>  <span class="keyword">intro</span> n w v h j</span></span>
+<span class="line" id="L115"><a class="ln" href="#L115">115</a><span>  <span class="keyword">simp</span> only [graphRhs, map_sum, map_mul, hL n w v h]</span></span>
+<span class="line" id="L116"><a class="ln" href="#L116">116</a><span></span></span>
+<span class="line" id="L117"><a class="ln" href="#L117">117</a><span><span class="keyword">def</span> polyRhs (L : J → I → MvPolynomial (I ⊕ J) R) (u : I → R[X]) :=</span></span>
+<span class="line" id="L118"><a class="ln" href="#L118">118</a><span>  graphRhs u fun w j i =&gt; MvPolynomial.eval₂Hom C (Sum.elim u w) (L j i)</span></span>
+<span class="line" id="L119"><a class="ln" href="#L119">119</a><span></span></span>
+<span class="line" id="L120"><a class="ln" href="#L120">120</a><span><span class="keyword">theorem</span> poly_compatible (L : J → I → MvPolynomial (I ⊕ J) R) (u : I → R[X]) :</span></span>
+<span class="line" id="L121"><a class="ln" href="#L121">121</a><span>    Compatible (polyRhs L u) := <span class="keyword">by</span></span></span>
+<span class="line" id="L122"><a class="ln" href="#L122">122</a><span>  <span class="keyword">apply</span> graph_compatible</span></span>
+<span class="line" id="L123"><a class="ln" href="#L123">123</a><span>  <span class="keyword">intro</span> n w v h j i</span></span>
+<span class="line" id="L124"><a class="ln" href="#L124">124</a><span>  <span class="keyword">apply</span> eval_congr</span></span>
+<span class="line" id="L125"><a class="ln" href="#L125">125</a><span>  rintro (a|b)</span></span>
+<span class="line" id="L126"><a class="ln" href="#L126">126</a><span>  · rfl</span></span>
+<span class="line" id="L127"><a class="ln" href="#L127">127</a><span>  · <span class="keyword">exact</span> h b</span></span>
+<span class="line" id="L128"><a class="ln" href="#L128">128</a><span></span></span>
+<span class="line" id="L129"><a class="ln" href="#L129">129</a><span><span class="keyword">theorem</span> polynomial_chart {K : Type*} [Field K] [CharZero K]</span></span>
+<span class="line" id="L130"><a class="ln" href="#L130">130</a><span>    (L : J → I → MvPolynomial (I ⊕ J) K) (u : I → K[X]) (k : ℕ) :</span></span>
+<span class="line" id="L131"><a class="ln" href="#L131">131</a><span>    ∃! w, Solves (polyRhs L u) k w := <span class="keyword">by</span></span></span>
+<span class="line" id="L132"><a class="ln" href="#L132">132</a><span>  refine solve_by_coefficients (poly_compatible L u) fun q _ =&gt; ?_</span></span>
+<span class="line" id="L133"><a class="ln" href="#L133">133</a><span>  <span class="keyword">rw</span> [← Nat.cast_succ]</span></span>
+<span class="line" id="L134"><a class="ln" href="#L134">134</a><span>  <span class="keyword">exact</span> isUnit_iff_ne_zero.mpr (Nat.cast_ne_zero.mpr (Nat.succ_ne_zero _))</span></span>
+<span class="line" id="L135"><a class="ln" href="#L135">135</a><span></span></span>
+<span class="line" id="L136"><a class="ln" href="#L136">136</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L137"><a class="ln" href="#L137">137</a><span><span class="keyword">end</span> RationalCurves.Jets</span></span></code></pre></main></body></html>

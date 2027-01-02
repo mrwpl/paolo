@@ -1,0 +1,9 @@
+import RationalCurves.JetAlgebra.ActualRadialJet
+import RationalCurves.JetAlgebra.GeometricRadialJetAudit
+import RationalCurves.JetAlgebra.BasedJetFromGeometryAudit
+namespace RationalCurves.JetAlgebra
+#print axioms fullRadialPoint
+#print axioms fullRadialJetEval
+#print axioms fullRadialJetEval_point
+#print axioms fullRadialJetEval_coeffClass
+end RationalCurves.JetAlgebra

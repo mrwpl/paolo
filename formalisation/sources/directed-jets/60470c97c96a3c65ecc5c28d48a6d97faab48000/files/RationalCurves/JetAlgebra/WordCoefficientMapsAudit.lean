@@ -1,0 +1,7 @@
+import RationalCurves.JetAlgebra.WordCoefficientMaps
+namespace RationalCurves.JetAlgebra
+#print axioms leftUnitor_inv_app_scalar_tensor
+#print axioms fullWordRadialFactorMap
+#print axioms fullWordRadialFactorMap_comp
+#print axioms fullWordRadialFactorMap_app_coeff
+end RationalCurves.JetAlgebra

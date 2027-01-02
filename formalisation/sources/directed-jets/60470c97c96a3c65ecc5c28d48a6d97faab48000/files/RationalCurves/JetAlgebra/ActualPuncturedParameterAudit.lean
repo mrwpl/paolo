@@ -1,0 +1,4 @@
+import RationalCurves.JetAlgebra.ActualPuncturedParameter
+namespace RationalCurves.JetAlgebra
+#print axioms fullCharacter_punctured_map
+end RationalCurves.JetAlgebra

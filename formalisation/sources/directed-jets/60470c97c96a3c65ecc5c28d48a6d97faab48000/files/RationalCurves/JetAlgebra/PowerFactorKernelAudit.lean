@@ -1,0 +1,4 @@
+import RationalCurves.JetAlgebra.PowerFactorKernel
+namespace RationalCurves.JetAlgebra
+#print axioms fullPowerFactor_zero_iff
+end RationalCurves.JetAlgebra

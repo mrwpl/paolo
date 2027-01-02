@@ -1,0 +1,5 @@
+import RationalCurves.JetAlgebra.ActualPolynomialEquations
+namespace RationalCurves.JetAlgebra
+#print axioms fullCharacterPolynomial_congruence
+#print axioms fullCharacterPolynomial_identities
+end RationalCurves.JetAlgebra

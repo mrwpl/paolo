@@ -1,0 +1,5 @@
+import RationalCurves.JetAlgebra.WordSectionRead
+namespace RationalCurves.JetAlgebra
+#print axioms HomogeneousFamily.wordSection
+#print axioms fullWordMap_read
+end RationalCurves.JetAlgebra

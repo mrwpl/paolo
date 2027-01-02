@@ -1,0 +1,6 @@
+import RationalCurves.JetAlgebra.AffinePresentationSections
+namespace RationalCurves.JetAlgebra
+#print axioms affine_epi_sections_surjective
+#print axioms affine_image_sections_lift
+#print axioms affine_tensor_frame_sections
+end RationalCurves.JetAlgebra

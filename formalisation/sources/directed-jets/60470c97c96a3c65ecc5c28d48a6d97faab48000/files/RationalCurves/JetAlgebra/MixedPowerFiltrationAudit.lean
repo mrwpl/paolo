@@ -1,0 +1,8 @@
+import RationalCurves.JetAlgebra.MixedPowerFiltration
+
+namespace RationalCurves.JetAlgebra
+#print axioms HomogeneousFamily.mixedToPower_zero
+#print axioms HomogeneousFamily.mixedStep_comp
+#print axioms HomogeneousFamily.mixedStep_mono
+#print axioms HomogeneousFamily.mixedStep_toPower
+end RationalCurves.JetAlgebra

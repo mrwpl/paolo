@@ -1,0 +1,5 @@
+import RationalCurves.JetAlgebra.RelationKernelLift
+import RationalCurves.JetAlgebra.RelationProductReadAudit
+namespace RationalCurves.JetAlgebra
+#print axioms fullRelationKernel_local_lift
+end RationalCurves.JetAlgebra

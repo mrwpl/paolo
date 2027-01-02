@@ -1,0 +1,10 @@
+import RationalCurves.JetAlgebra.AugmentationNumerics
+
+namespace RationalCurves.JetAlgebra
+#print axioms coherent_rees_zero_piece
+#print axioms augmentation_degree_zero
+#print axioms augmentation_rank_zero
+#print axioms coherent_full_symmetric_piece
+#print axioms globalJet_degree_symmetric
+#print axioms globalJet_rank_symmetric
+end RationalCurves.JetAlgebra

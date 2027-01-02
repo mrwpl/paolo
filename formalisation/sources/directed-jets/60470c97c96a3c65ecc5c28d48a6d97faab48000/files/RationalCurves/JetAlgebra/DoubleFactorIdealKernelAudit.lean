@@ -1,0 +1,4 @@
+import RationalCurves.JetAlgebra.DoubleFactorIdealKernel
+namespace RationalCurves.JetAlgebra
+#print axioms fullDoubleFactor_zero_iff_ideal
+end RationalCurves.JetAlgebra

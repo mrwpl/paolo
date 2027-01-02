@@ -1,0 +1,8 @@
+import RationalCurves.JetAlgebra.ActualCharacterPolynomial
+namespace RationalCurves.JetAlgebra
+#print axioms fullHighFrameGenerator_coeffClass
+#print axioms fullCharacterPolynomial
+#print axioms fullCharacterPolynomial_coeff
+#print axioms fullCharacterPolynomial_constant
+#print axioms fullCharacterPolynomial_cutoff
+end RationalCurves.JetAlgebra

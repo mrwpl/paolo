@@ -1,0 +1,8 @@
+import RationalCurves.JetAlgebra.CurveScaleFunctions
+namespace RationalCurves.JetAlgebra
+#print axioms fullScaledSeed_preimage
+#print axioms fullSeed_preimage
+#print axioms fullConeSection_fst
+#print axioms fullCurveBaseChange_lands
+#print axioms fullCurveFrameFunctions_scale
+end RationalCurves.JetAlgebra

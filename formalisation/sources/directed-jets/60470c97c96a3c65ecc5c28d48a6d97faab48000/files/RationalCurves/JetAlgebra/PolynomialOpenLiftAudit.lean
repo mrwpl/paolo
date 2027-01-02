@@ -1,0 +1,4 @@
+import RationalCurves.JetAlgebra.PolynomialOpenLift
+namespace RationalCurves.JetAlgebra
+#print axioms polynomial_lift_open
+end RationalCurves.JetAlgebra

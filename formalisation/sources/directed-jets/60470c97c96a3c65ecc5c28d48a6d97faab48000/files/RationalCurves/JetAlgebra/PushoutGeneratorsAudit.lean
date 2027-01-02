@@ -1,0 +1,5 @@
+import RationalCurves.JetAlgebra.PushoutGenerators
+
+namespace RationalCurves.JetAlgebra
+#print axioms adjoin_generators_of_pushout
+end RationalCurves.JetAlgebra

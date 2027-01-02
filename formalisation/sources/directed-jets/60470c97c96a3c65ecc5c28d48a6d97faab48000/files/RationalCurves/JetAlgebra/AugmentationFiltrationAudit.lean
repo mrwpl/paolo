@@ -1,0 +1,12 @@
+import RationalCurves.JetAlgebra.AugmentationFiltration
+
+namespace RationalCurves.JetAlgebra
+#print axioms coherent_filtration_degree
+#print axioms coherent_filtration_rank
+#print axioms augmentation_step_mono
+#print axioms augmentation_degree_sum
+#print axioms augmentation_rank_sum
+#print axioms globalJetPiece_finiteType
+#print axioms globalJetPiece_locallyFree
+#print axioms globalJetPiece_coherent
+end RationalCurves.JetAlgebra

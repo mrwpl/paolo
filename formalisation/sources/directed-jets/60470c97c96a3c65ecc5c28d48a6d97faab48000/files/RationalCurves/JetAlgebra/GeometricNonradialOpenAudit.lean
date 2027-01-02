@@ -1,0 +1,5 @@
+import RationalCurves.JetAlgebra.GeometricNonradialOpen
+namespace RationalCurves.JetAlgebra
+#print axioms fullNonradial_open_of_positive
+#print axioms exists_fullNonradial_jet_chart
+end RationalCurves.JetAlgebra

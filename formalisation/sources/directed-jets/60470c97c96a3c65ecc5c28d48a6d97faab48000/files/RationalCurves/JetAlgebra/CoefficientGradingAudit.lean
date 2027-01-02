@@ -1,0 +1,5 @@
+import RationalCurves.JetAlgebra.CoefficientGrading
+namespace RationalCurves.JetAlgebra
+#print axioms coefficient_image_homogeneous_of_generators
+#print axioms basedJet_map_homogeneous
+end RationalCurves.JetAlgebra

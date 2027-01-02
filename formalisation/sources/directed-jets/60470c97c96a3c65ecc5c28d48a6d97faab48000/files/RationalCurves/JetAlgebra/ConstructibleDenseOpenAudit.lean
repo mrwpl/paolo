@@ -1,0 +1,5 @@
+import RationalCurves.JetAlgebra.ConstructibleDenseOpen
+namespace RationalCurves.JetAlgebra
+#print axioms constructible_open_or_complement
+#print axioms dense_constructible_contains_open
+end RationalCurves.JetAlgebra

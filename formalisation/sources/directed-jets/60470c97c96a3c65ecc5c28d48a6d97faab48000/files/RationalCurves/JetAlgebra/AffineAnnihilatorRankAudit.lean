@@ -1,0 +1,4 @@
+import RationalCurves.JetAlgebra.AffineAnnihilatorRank
+namespace RationalCurves.JetAlgebra
+#print axioms coherentRank_zero_of_affine_annihilator
+end RationalCurves.JetAlgebra

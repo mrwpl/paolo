@@ -1,0 +1,5 @@
+import RationalCurves.JetAlgebra.HomogeneousIdealCoefficients
+namespace RationalCurves.JetAlgebra
+#print axioms homogeneous_ideal_coefficients
+#print axioms homogeneous_ideal_active_coefficients
+end RationalCurves.JetAlgebra

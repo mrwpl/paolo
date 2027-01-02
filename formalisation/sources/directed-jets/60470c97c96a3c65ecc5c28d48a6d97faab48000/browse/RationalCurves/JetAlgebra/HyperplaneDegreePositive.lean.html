@@ -1,0 +1,88 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RationalCurves/JetAlgebra/HyperplaneDegreePositive.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../../source.css"></head><body><header><a href="../../../../../../">Birational Geometry in Lean</a><nav><a href="../../../index.html">Source index</a> <a href="../../../build.html">Build &amp; verification</a> <a href="../../../source.tar.gz" download>Source archive</a> <a href="../../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../../index.html">Declaration index</a> · <a href="../../../files/RationalCurves/JetAlgebra/HyperplaneDegreePositive.lean">Raw source</a></p><h1>RationalCurves/JetAlgebra/HyperplaneDegreePositive.lean</h1><p class="checkpoint">Accepted checkpoint 60470c97c96a3c65ecc5c28d48a6d97faab48000</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> RationalCurves.JetAlgebra.GlobalConeCoefficients</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span><span class="keyword">import</span> RationalCurves.JetAlgebra.CurveDegrees</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span><span class="keyword">import</span> MiyaokaMori.AlgebraicGeometry.Varieties.Curves.CurveAsSmoothProjectiveVariety</span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span><span class="keyword">import</span> MiyaokaMori.AlgebraicGeometry.Divisors.Degree.NefPullback</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span><span class="keyword">import</span> MiyaokaMori.AlgebraicGeometry.Divisors.Degree.AmpleImpliesNef</span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span><span class="keyword">import</span> MiyaokaMori.AlgebraicGeometry.Chow.IntersectionNumber.DegreeZeroIffConstant</span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span></span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span>/-! Positivity of the manuscript&#x27;s actual A=f*O_X(1). This reuses the</span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span>pinned ample/nef degree criterion for a nonconstant morphism and compares</span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span>the actual identity curve&#x27;s degree with the curve&#x27;s line-bundle degree. -/</span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span></span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span><span class="keyword">open</span> CategoryTheory AlgebraicGeometry AlgebraicGeometry.Scheme.Modules</span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span><span class="keyword">open</span> AlgebraicGeometry.Intersection</span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span>universe u</span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span><span class="keyword">namespace</span> RationalCurves.JetAlgebra</span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span><span class="keyword">noncomputable</span> section</span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span>set_option backward.isDefEq.respectTransparency false</span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span>set_option maxHeartbeats 1400000</span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span><span class="keyword">variable</span> {K : Type u} [Field K] (C : SmoothProjectiveCurve K)</span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span></span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span><span class="keyword">def</span> identityIntegralCurve : IntegralCurve K C.toScheme <span class="keyword">where</span></span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span>  carrier := C.toScheme</span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span>  ι := 𝟙 C.toScheme</span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span>  isProper := <span class="keyword">by</span> simpa only [Category.id_comp] using C.isProper</span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span>  dim_eq_one := C.dim_one</span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span></span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span><span class="keyword">theorem</span> identityIntegralCurve_degree (L : LineBundle C.toVariety) :</span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span>    (identityIntegralCurve C).degree L.toModules = L.degree := <span class="keyword">by</span></span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span>  letI : L.toModules.IsLineBundle := LineBundle.toModules_isLineBundle L</span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span>  letI : ((Scheme.Modules.pullback (𝟙 C.toScheme)).obj L.toModules).IsLineBundle :=</span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span>    Scheme.Modules.IsLineBundle.pullback (𝟙 C.toScheme) L.toModules</span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span>  <span class="keyword">rw</span> [IntegralCurve.degree_eq_topSelfIntersection,LineBundle.degree_eq_topSelfIntersection C C.isProper L]</span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span>  calc</span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span>    _ = topSelfIntersection C.toScheme C.isProper</span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span>        ((Scheme.Modules.pullback (𝟙 C.toScheme)).obj L.toModules) :=</span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>      topSelfIntersection_congr_over (IntegralCurve.over (identityIntegralCurve C)) inferInstance</span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span>        (<span class="keyword">by</span> <span class="keyword">exact</span> Category.id_comp _) _ _ _</span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span>    _ = _ := topSelfIntersection_congr C.toScheme C.isProper</span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span>      ((Scheme.Modules.pullback (𝟙 C.toScheme)).obj L.toModules) L.toModules</span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>      ((pullbackId C.toScheme).app L.toModules)</span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span></span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span><span class="keyword">theorem</span> pullback_line_degree_positive [IsAlgClosed K] (X : SmoothProjectiveVariety K)</span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span>    (f : C.toScheme ⟶ X.toScheme) [f.IsOver (Spec (CommRingCat.of K))]</span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span>    (L : LineBundle X.toVariety) (hL : IsAmple L.toModules)</span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span>    (hnc : ∃ c c&#x27; : C.toScheme, f c ≠ f c&#x27;) : 0 &lt; (f ^* L).degree := <span class="keyword">by</span></span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span>  <span class="keyword">have</span> : IsProper (X.toScheme ↘ Spec (CommRingCat.of K)) := IsProjectiveOver.isProper X.projective</span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span>  <span class="keyword">have</span> : IsProper (f ≫ X.toScheme ↘ Spec (CommRingCat.of K)) := <span class="keyword">by</span></span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span>    <span class="keyword">rw</span> [(inferInstance : f.IsOver (Spec (CommRingCat.of K))).1]</span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span>    <span class="keyword">exact</span> C.isProper</span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span>  letI : IsProper f := IsProper.of_comp f (X.toScheme ↘ Spec (CommRingCat.of K))</span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span>  <span class="keyword">let</span> Γ := identityIntegralCurve C</span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span>  <span class="keyword">let</span> z := IntegralCurve.fundamentalClass (X := C.toVariety) Γ</span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span>  <span class="keyword">let</span> D : ℤ := LineBundle.inter (X := C.toSmoothProjectiveVariety) (f ^* L) z</span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span>  <span class="keyword">have</span> hnef : IsNef (X := C.toSmoothProjectiveVariety) (f ^* L) :=</span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span>    @IsNef.pullback K _ _ C.toSmoothProjectiveVariety X f</span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span>      ⟨(inferInstance : f.IsOver (Spec (CommRingCat.of K))).1⟩ inferInstance L</span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span>      (IsAmple.isNef (X := X) hL)</span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span>  <span class="keyword">have</span> hn : ¬ IsConstantMorphism (Γ.ι ≫ f) := <span class="keyword">by</span></span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span>    rintro ⟨x,hx⟩</span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span>    obtain ⟨c,c&#x27;,hne⟩ := hnc</span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span>    <span class="keyword">apply</span> hne</span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span>    <span class="keyword">have</span> hc : f c = x := <span class="keyword">by</span> simpa [Γ,identityIntegralCurve] using hx c</span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span>    <span class="keyword">have</span> hc&#x27; : f c&#x27; = x := <span class="keyword">by</span> simpa [Γ,identityIntegralCurve] using hx c&#x27;</span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span>    <span class="keyword">exact</span> hc.trans hc&#x27;.symm</span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span>  <span class="keyword">have</span> hz : D ≠ 0 := fun h =&gt;</span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span>    hn ((@degree_eq_zero_iff_constant K _ _ C.toSmoothProjectiveVariety X f</span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span>      ⟨(inferInstance : f.IsOver (Spec (CommRingCat.of K))).1⟩ inferInstance L hL Γ).mp h)</span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span>  <span class="keyword">have</span> hp : 0 &lt; D := <span class="keyword">by</span></span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span>    <span class="keyword">have</span> hnneg : 0 ≤ D := hnef Γ</span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span>    omega</span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span>  <span class="keyword">have</span> he : D = (f ^* L).degree :=</span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span>    (LineBundle.inter_fundamentalClass_eq_degree (X := C.toSmoothProjectiveVariety) (f ^* L) Γ).trans</span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span>      (identityIntegralCurve_degree C (f ^* L))</span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span>  rwa [he] at hp</span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span></span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span><span class="keyword">theorem</span> fullCurveLine_degree_positive [IsAlgClosed K] (X : SmoothProjectiveVariety K)</span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span>    (f : C.toScheme ⟶ X.toScheme) [f.IsOver (Spec (CommRingCat.of K))]</span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span>    (hnc : ∃ c c&#x27; : C.toScheme, f c ≠ f c&#x27;) :</span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span>    0 &lt; (LineBundle.ofModules (fullCurveLine X C f)).degree := <span class="keyword">by</span></span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span>  <span class="keyword">let</span> L : LineBundle X.toVariety := LineBundle.ofModules (fullConeLine X)</span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span>  <span class="keyword">have</span> hd := pullback_line_degree_positive C X f L (Cone.M_ample (fullJetData X).e) hnc</span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span>  <span class="keyword">have</span> he : (LineBundle.ofModules (fullCurveLine X C f)).degree = (f ^* L).degree :=</span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span>    LineBundle.degree_congr (Iso.refl _)</span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span>  <span class="keyword">rw</span> [he]</span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span>  <span class="keyword">exact</span> hd</span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span></span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span><span class="keyword">end</span> RationalCurves.JetAlgebra</span></span></code></pre></main></body></html>

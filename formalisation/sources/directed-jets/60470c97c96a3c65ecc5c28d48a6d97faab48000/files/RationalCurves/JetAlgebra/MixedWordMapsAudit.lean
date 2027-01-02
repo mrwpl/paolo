@@ -1,0 +1,9 @@
+import RationalCurves.JetAlgebra.MixedWordMaps
+
+namespace RationalCurves.JetAlgebra
+#print axioms HomogeneousFamily.mixedLandsIn_iff_exists
+#print axioms HomogeneousFamily.mixedLandsIn_generator_mul_transport
+#print axioms HomogeneousFamily.mixedWordMap_landsIn
+#print axioms HomogeneousFamily.mixedWordLift_comp
+#print axioms fullMixedNegativeWordFactorMap
+end RationalCurves.JetAlgebra

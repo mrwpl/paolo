@@ -1,0 +1,91 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RationalCurves/TensorFrameChange.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/RationalCurves/TensorFrameChange.lean">Raw source</a></p><h1>RationalCurves/TensorFrameChange.lean</h1><p class="checkpoint">Accepted checkpoint 60470c97c96a3c65ecc5c28d48a6d97faab48000</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> RationalCurves.TensorPolynomial</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span><span class="keyword">import</span> RationalCurves.WeightedCharacters</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span><span class="keyword">import</span> Mathlib.LinearAlgebra.Matrix.Basis</span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span></span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span>/-!</span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span># Functoriality of the block presentation</span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span></span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span>The coordinates of a vector change <span class="keyword">by</span> c.toMatrix b from b to c. The</span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span>polynomial representing a tensor changes <span class="keyword">by</span> the reverse matrix b.toMatrix c.</span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span>-/</span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span></span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span><span class="keyword">open</span> Module MvPolynomial</span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span><span class="keyword">open</span> scoped Classical</span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span><span class="keyword">namespace</span> RationalCurves.Weights</span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span><span class="keyword">noncomputable</span> section</span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span></span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span><span class="keyword">variable</span> {k r : ℕ} {R T : Type*} [CommRing R] [AddCommGroup T] [Module R T]</span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span>  (b c : Basis (Fin r) R T)</span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span></span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span><span class="keyword">def</span> blockHom (q : Fin k) :</span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span>    SymmetricAlgebra R (Dual R T) →ₐ[R] MvPolynomial (Index k r) R :=</span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span>  (rename (Prod.mk q)).comp (SymmetricAlgebra.equivMvPolynomial b.dualBasis).toAlgHom</span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span></span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span><span class="keyword">theorem</span> blockHom_var (q : Fin k) (i : Fin r) :</span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span>    blockHom b q (SymmetricAlgebra.ι R _ (b.dualBasis i)) = X (q,i) := <span class="keyword">by</span></span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span>  change rename (Prod.mk q) ((SymmetricAlgebra.equivMvPolynomial b.dualBasis)</span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span>    (SymmetricAlgebra.ι R _ (b.dualBasis i))) = _</span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span>  <span class="keyword">rw</span> [SymmetricAlgebra.equivMvPolynomial_ι_apply, rename_X]</span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span></span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span><span class="keyword">theorem</span> dual_change (i : Fin r) :</span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span>    b.dualBasis i = ∑ j, (b.toMatrix c) i j • c.dualBasis j := <span class="keyword">by</span></span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span>  <span class="keyword">apply</span> c.ext</span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span>  <span class="keyword">intro</span> x</span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span>  <span class="keyword">simp</span> only [LinearMap.sum_apply, LinearMap.smul_apply, smul_eq_mul,</span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span>    Basis.dualBasis_apply_self, mul_ite, mul_one, mul_zero]</span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>  <span class="keyword">simp</span> [Basis.toMatrix_apply]</span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span></span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span><span class="keyword">theorem</span> block_change (q : Fin k) :</span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span>    blockHom c q = (substitute k (b.toMatrix c)).comp (blockHom b q) := <span class="keyword">by</span></span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>  <span class="keyword">apply</span> SymmetricAlgebra.algHom_ext</span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>  <span class="keyword">apply</span> b.dualBasis.ext</span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span>  <span class="keyword">intro</span> i</span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span>  change blockHom c q (SymmetricAlgebra.ι R _ (b.dualBasis i)) =</span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span>    substitute k (b.toMatrix c) (blockHom b q (SymmetricAlgebra.ι R _ (b.dualBasis i)))</span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span>  <span class="keyword">rw</span> [blockHom_var, substitute_X, dual_change b c i]</span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span>  <span class="keyword">simp</span> only [map_sum, map_smul, blockHom_var]</span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span>  <span class="keyword">simp</span> only [Algebra.smul_def, algebraMap_eq, linearForm]</span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span></span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span><span class="keyword">theorem</span> inBlock_change (q : Fin k) (n : ℕ) (p : symPower R T n) :</span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span>    inBlock c q n p = substitute k (b.toMatrix c) (inBlock b q n p) :=</span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span>  DFunLike.congr_fun (block_change b c q) p.val</span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span></span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span><span class="keyword">variable</span> [NeZero k] (W : Weights k) (m : ℕ)</span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span></span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span><span class="keyword">theorem</span> multiplyBlocks_change :</span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span>    W.multiplyBlocks c m = (substitute k (b.toMatrix c)).toLinearMap.comp (W.multiplyBlocks b m) := <span class="keyword">by</span></span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span>  <span class="keyword">apply</span> (W.tensorBasis m b).ext</span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span>  rintro ⟨d,x⟩</span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span>  <span class="keyword">rw</span> [W.tensorBasis_apply, LinearMap.comp_apply, W.multiplyBlocks_apply, W.multiplyBlocks_apply]</span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span>  <span class="keyword">simp</span> only [AlgHom.toLinearMap_apply, map_prod, inBlock_change b c]</span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span></span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span><span class="keyword">theorem</span> tensor_change (v : W.polynomialBundleFibre m R T) :</span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span>    W.tensorEquiv m c v = W.pull m (b.toMatrix c) (W.tensorEquiv m b v) := <span class="keyword">by</span></span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span>  <span class="keyword">apply</span> Subtype.ext</span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span>  <span class="keyword">rw</span> [W.pull_val]</span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span>  <span class="keyword">have</span> h : (W.space R r m).subtype.comp (W.tensorEquiv m c).toLinearMap =</span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span>      (substitute k (b.toMatrix c)).toLinearMap.comp</span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span>        ((W.space R r m).subtype.comp (W.tensorEquiv m b).toLinearMap) := <span class="keyword">by</span></span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span>    <span class="keyword">rw</span> [tensor_multiply, tensor_multiply, multiplyBlocks_change b c]</span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span>  <span class="keyword">exact</span> LinearMap.congr_fun h v</span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span></span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span><span class="keyword">theorem</span> tensor_det [NeZero r] :</span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span>    LinearMap.det (((W.tensorEquiv m b).symm.trans (W.tensorEquiv m c)).toLinearMap) =</span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span>      (b.toMatrix c).det ^ W.exponent r m := <span class="keyword">by</span></span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span>  <span class="keyword">have</span> h : ((W.tensorEquiv m b).symm.trans (W.tensorEquiv m c)).toLinearMap =</span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span>      W.pull m (b.toMatrix c) := <span class="keyword">by</span></span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span>    <span class="keyword">apply</span> LinearMap.ext</span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span>    <span class="keyword">intro</span> v</span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span>    change W.tensorEquiv m c ((W.tensorEquiv m b).symm v) = _</span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span>    <span class="keyword">rw</span> [tensor_change b c, LinearEquiv.apply_symm_apply]</span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span>  <span class="keyword">rw</span> [h]</span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span>  <span class="keyword">exact</span> W.character_eq m _</span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span></span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span><span class="keyword">theorem</span> tensor_det_inverse [NeZero r] :</span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span>    LinearMap.det (((W.tensorEquiv m b).symm.trans (W.tensorEquiv m c)).toLinearMap) *</span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span>      (c.toMatrix b).det ^ W.exponent r m = 1 := <span class="keyword">by</span></span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span>  <span class="keyword">rw</span> [W.tensor_det, ← mul_pow, ← Matrix.det_mul, Basis.toMatrix_mul_toMatrix_flip,</span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span>    Matrix.det_one, one_pow]</span></span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a><span></span></span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L91"><a class="ln" href="#L91">91</a><span><span class="keyword">end</span> RationalCurves.Weights</span></span></code></pre></main></body></html>

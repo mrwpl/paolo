@@ -1,0 +1,41 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RationalCurves/EveryPoint/MethodAudit.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../../source.css"></head><body><header><a href="../../../../../../">Birational Geometry in Lean</a><nav><a href="../../../index.html">Source index</a> <a href="../../../build.html">Build &amp; verification</a> <a href="../../../source.tar.gz" download>Source archive</a> <a href="../../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../../index.html">Declaration index</a> · <a href="../../../files/RationalCurves/EveryPoint/MethodAudit.lean">Raw source</a></p><h1>RationalCurves/EveryPoint/MethodAudit.lean</h1><p class="checkpoint">Accepted checkpoint 60470c97c96a3c65ecc5c28d48a6d97faab48000</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> RationalCurves.EveryPoint.Main</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span><span class="keyword">import</span> Lean</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span></span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span>/-! Read-only audit of the checked proof term. Distinguish references</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span>in implementations from those in signatures. Follow project and</span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span>geometric library constants, including auxiliary declarations. Stop</span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span>at the other imported libraries. The axiom inventory is unrestricted. -/</span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span><span class="keyword">open</span> Lean</span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span><span class="keyword">namespace</span> RationalCurves</span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span></span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span>set_option maxHeartbeats 22000000 in</span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span>run_cmd do</span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span>  <span class="keyword">let</span> env ← getEnv</span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span>  <span class="keyword">let</span> scope := fun (c : Name) =&gt; do</span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span>    <span class="keyword">let</span> idx ← env.getModuleIdxFor? c</span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span>    <span class="keyword">let</span> m := env.header.moduleNames[idx.toNat]!</span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span>    if (`RationalCurves).isPrefixOf m || (`MiyaokaMori).isPrefixOf m then some m else none</span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span>  <span class="keyword">let</span> mut queue := [``directed_bend_and_break_every_regular_point]</span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span>  <span class="keyword">let</span> mut seen : NameSet := {}</span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span>  <span class="keyword">let</span> mut rows : Array String := #[]</span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span>  for _ in [:500000] do</span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span>    <span class="keyword">let</span> c :: cs := queue | break</span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span>    queue := cs</span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span>    if seen.contains c then continue</span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span>    seen := seen.insert c</span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span>    <span class="keyword">let</span> some m := scope c | throwError <span class="string">&quot;unresolved module {c}&quot;</span></span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span>    <span class="keyword">let</span> some decl := env.checked.get.find? c | throwError <span class="string">&quot;missing declaration {c}&quot;</span></span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span>    <span class="keyword">let</span> body := match decl.value? (allowOpaque := true) with</span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span>      | some v =&gt; v.getUsedConstants</span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span>      | none =&gt; #[]</span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span>    <span class="keyword">let</span> vals := (body.filter fun n =&gt; (scope n).isSome).qsort Name.lt</span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span>    <span class="keyword">let</span> tys := (decl.type.getUsedConstants.filter fun n =&gt; (scope n).isSome).qsort Name.lt</span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span>    queue := vals.toList ++ tys.toList ++ queue</span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span>    rows := rows.push (toJson (#[c.toString, m.toString] ++</span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span>      (vals.map toString) ++ #[<span class="string">&quot;/&quot;</span>] ++ (tys.map toString))).compress</span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>  unless queue.isEmpty &amp;&amp; rows.size &gt; 100 do throwError <span class="string">&quot;incomplete every-point traversal&quot;</span></span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span>  logInfo (<span class="string">&quot;EVERY_POINT_GRAPH_BEGIN\n&quot;</span> ++ String.intercalate <span class="string">&quot;\n&quot;</span> rows.toList ++ <span class="string">&quot;\nEVERY_POINT_GRAPH_END&quot;</span>)</span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span></span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span>#check directed_bend_and_break_every_regular_point</span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>#print axioms directed_bend_and_break_every_regular_point</span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span><span class="keyword">end</span> RationalCurves</span></span></code></pre></main></body></html>

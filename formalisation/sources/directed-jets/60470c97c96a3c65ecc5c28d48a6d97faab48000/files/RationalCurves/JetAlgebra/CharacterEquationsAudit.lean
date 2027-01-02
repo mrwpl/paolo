@@ -1,0 +1,5 @@
+import RationalCurves.JetAlgebra.CharacterEquations
+namespace RationalCurves.JetAlgebra
+#print axioms characterJet_scalar
+#print axioms characterPolynomial_equation
+end RationalCurves.JetAlgebra

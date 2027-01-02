@@ -1,0 +1,7 @@
+import RationalCurves.JetAlgebra.ProperPolynomialExtension
+namespace RationalCurves.JetAlgebra
+#print axioms curve_closed_off_generic
+#print axioms proper_full_domain
+#print axioms proper_extends_from_open
+#print axioms proper_polynomial_parameter
+end RationalCurves.JetAlgebra

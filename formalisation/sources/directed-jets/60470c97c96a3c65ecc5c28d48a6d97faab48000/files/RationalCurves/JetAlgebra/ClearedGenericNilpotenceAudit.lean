@@ -1,0 +1,7 @@
+import RationalCurves.JetAlgebra.ClearedGenericNilpotence
+namespace RationalCurves.JetAlgebra
+#print axioms base_function_of_nondense_image
+#print axioms cleared_power_of_escaping_function
+#print axioms cleared_power_of_nondense_image
+#print axioms cleared_filtration_tail
+end RationalCurves.JetAlgebra

@@ -1,0 +1,17 @@
+import RationalCurves.JetAlgebra.MixedPowers
+import RationalCurves.JetAlgebra.GeneratedPowerActionsAudit
+
+namespace RationalCurves.JetAlgebra
+#print axioms HomogeneousFamily.landsIn_iff_exists
+#print axioms HomogeneousFamily.landsIn_generator_mul
+#print axioms HomogeneousFamily.scalar_generator_swap
+#print axioms HomogeneousFamily.landsIn_whiskerLeft_mul
+#print axioms HomogeneousFamily.landsIn_tensor_left
+#print axioms HomogeneousFamily.mixedPower_zero
+#print axioms HomogeneousFamily.mixedPower_succ
+#print axioms HomogeneousFamily.mixedPower_mono
+#print axioms HomogeneousFamily.mixedPower_coherent
+#print axioms HomogeneousFamily.mixedPower_cutoff
+#print axioms HomogeneousFamily.mixedPower_landsIn
+#print axioms HomogeneousFamily.mixedToPower_comp
+end RationalCurves.JetAlgebra

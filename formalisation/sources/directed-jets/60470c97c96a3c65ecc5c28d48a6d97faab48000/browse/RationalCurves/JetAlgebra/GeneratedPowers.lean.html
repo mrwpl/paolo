@@ -1,0 +1,100 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RationalCurves/JetAlgebra/GeneratedPowers.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../../source.css"></head><body><header><a href="../../../../../../">Birational Geometry in Lean</a><nav><a href="../../../index.html">Source index</a> <a href="../../../build.html">Build &amp; verification</a> <a href="../../../source.tar.gz" download>Source archive</a> <a href="../../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../../index.html">Declaration index</a> · <a href="../../../files/RationalCurves/JetAlgebra/GeneratedPowers.lean">Raw source</a></p><h1>RationalCurves/JetAlgebra/GeneratedPowers.lean</h1><p class="checkpoint">Accepted checkpoint 60470c97c96a3c65ecc5c28d48a6d97faab48000</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> RationalCurves.JetAlgebra.AugmentationFiltration</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span></span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span>/-! Weight pieces generated <span class="keyword">by</span> products of specified homogeneous sheaf</span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span>maps. The recursion is the finite-generator version of the pinned</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span>augmentation-power image construction (Apache-2.0). Each factor is an</span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span>actual image in S_m; coherence and the weight cutoff are proved here.</span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span>The comparison with affine ideal powers is a separate obligation. -/</span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span></span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span><span class="keyword">open</span> CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory</span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span><span class="keyword">open</span> AlgebraicGeometry AlgebraicGeometry.Scheme.Modules</span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span>universe u</span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span><span class="keyword">namespace</span> RationalCurves.JetAlgebra</span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span><span class="keyword">noncomputable</span> section</span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span>set_option backward.isDefEq.respectTransparency false</span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span>set_option maxHeartbeats 1000000</span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span></span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span><span class="keyword">structure</span> HomogeneousFamily {Y : Scheme.{u}} (S : Y.GradedQCAlgebra) (ι : Type) <span class="keyword">where</span></span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span>  weight : ι → ℕ</span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span>  source : ι → Y.Modules</span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span>  arrow : ∀ i, source i ⟶ S.part (weight i)</span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span></span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span><span class="keyword">namespace</span> HomogeneousFamily</span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span><span class="keyword">variable</span> {Y : Scheme.{u}} {S : Y.GradedQCAlgebra} {ι : Type} [Fintype ι]</span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span>  (F : HomogeneousFamily S ι)</span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span></span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span><span class="keyword">abbrev</span> active (m : ℕ) := {i : ι // F.weight i ≤ m}</span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span></span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span><span class="keyword">def</span> power (F : HomogeneousFamily S ι) : ℕ → ∀ m : ℕ, Σ M : Y.Modules, M ⟶ S.part m</span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span>  | 0, m =&gt; ⟨S.part m, 𝟙 _⟩</span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span>  | p+1, m =&gt;</span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span>    <span class="keyword">let</span> g : biproduct (fun i : F.active m =&gt;</span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span>        F.source i.1 ⊗ (F.power p (m-F.weight i.1)).1) ⟶ S.part m :=</span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span>      biproduct.desc fun i =&gt;</span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span>        (F.arrow i.1 ⊗ₘ (F.power p (m-F.weight i.1)).2) ≫</span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span>          S.mul (F.weight i.1) (m-F.weight i.1) ≫</span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>          eqToHom (congrArg S.part (<span class="keyword">by</span> <span class="keyword">have</span> := i.2; omega))</span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span>    ⟨image g, image.ι g⟩</span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span></span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span><span class="keyword">def</span> powerGen (p m : ℕ) : biproduct (fun i : F.active m =&gt;</span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>      F.source i.1 ⊗ (F.power p (m-F.weight i.1)).1) ⟶ S.part m :=</span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>  biproduct.desc fun i =&gt;</span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span>    (F.arrow i.1 ⊗ₘ (F.power p (m-F.weight i.1)).2) ≫</span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span>      S.mul (F.weight i.1) (m-F.weight i.1) ≫</span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span>      eqToHom (congrArg S.part (<span class="keyword">by</span> <span class="keyword">have</span> := i.2; omega))</span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span></span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span><span class="keyword">theorem</span> power_zero (m : ℕ) : F.power 0 m = ⟨S.part m, 𝟙 _⟩ := rfl</span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span></span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span><span class="keyword">theorem</span> power_succ (p m : ℕ) : F.power (p+1) m = ⟨image (F.powerGen p m), image.ι _⟩ := rfl</span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span></span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span><span class="keyword">theorem</span> power_mono (p m : ℕ) : Mono (F.power p m).2 := <span class="keyword">by</span></span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span>  cases p with</span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span>  | zero =&gt; <span class="keyword">exact</span> (inferInstance : Mono (𝟙 (S.part m)))</span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span>  | succ p =&gt; <span class="keyword">exact</span> (inferInstance : Mono (image.ι (F.powerGen p m)))</span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span></span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span><span class="keyword">theorem</span> power_quasicoherent (hF : ∀ i, (F.source i).IsQuasicoherent) (p m : ℕ) :</span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span>    (F.power p m).1.IsQuasicoherent := <span class="keyword">by</span></span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span>  induction p generalizing m with</span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span>  | zero =&gt; <span class="keyword">exact</span> S.quasicoherent m</span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span>  | succ p ih =&gt;</span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span>    <span class="keyword">have</span> hsrc : ∀ i : F.active m,</span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span>        (F.source i.1 ⊗ (F.power p (m-F.weight i.1)).1).IsQuasicoherent := <span class="keyword">by</span></span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span>      <span class="keyword">intro</span> i</span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span>      <span class="keyword">have</span> := hF i.1</span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span>      <span class="keyword">have</span> := ih (m-F.weight i.1)</span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span>      <span class="keyword">exact</span> isQuasicoherent_tensorObj _ _</span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span>    <span class="keyword">have</span> := isQuasicoherent_biproduct _ hsrc</span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span>    <span class="keyword">have</span> := S.quasicoherent m</span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span>    <span class="keyword">exact</span> isQuasicoherent_image (F.powerGen p m)</span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span></span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span><span class="keyword">theorem</span> power_coherent [IsLocallyNoetherian Y]</span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span>    (hF : ∀ i, (F.source i).IsQuasicoherent) (p m : ℕ) [(S.part m).IsCoherent] :</span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span>    (F.power p m).1.IsCoherent := <span class="keyword">by</span></span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span>  <span class="keyword">have</span> := F.power_quasicoherent hF p m</span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span>  <span class="keyword">have</span> := F.power_mono p m</span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span>  <span class="keyword">exact</span> isCoherent_of_mono (F.power p m).2</span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span></span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span><span class="keyword">theorem</span> power_isZero_of_weight (F : HomogeneousFamily S ι) (d : ℕ) (hd : ∀ i, d ≤ F.weight i) :</span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span>    ∀ p m : ℕ, m &lt; p*d → IsZero (F.power p m).1</span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span>  | 0, m, h =&gt; <span class="keyword">by</span> <span class="keyword">simp</span> only [zero_mul] at h; omega</span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span>  | p+1, m, h =&gt; <span class="keyword">by</span></span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span>    <span class="keyword">have</span> hsrc : IsZero (biproduct (fun i : F.active m =&gt;</span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span>        F.source i.1 ⊗ (F.power p (m-F.weight i.1)).1)) := <span class="keyword">by</span></span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span>      <span class="keyword">rw</span> [IsZero.iff_id_eq_zero]</span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span>      <span class="keyword">apply</span> biproduct.hom_ext</span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span>      <span class="keyword">intro</span> i</span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span>      <span class="keyword">have</span> hsmall : m-F.weight i.1 &lt; p*d := <span class="keyword">by</span></span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span>        <span class="keyword">have</span> := hd i.1</span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span>        <span class="keyword">have</span> := i.2</span></span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a><span>        <span class="keyword">rw</span> [Nat.succ_mul] at h</span></span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a><span>        omega</span></span>
+<span class="line" id="L91"><a class="ln" href="#L91">91</a><span>      <span class="keyword">have</span> hz := power_isZero_of_weight F d hd p (m-F.weight i.1) hsmall</span></span>
+<span class="line" id="L92"><a class="ln" href="#L92">92</a><span>      <span class="keyword">have</span> ht : 𝟙 (F.source i.1 ⊗ (F.power p (m-F.weight i.1)).1) = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L93"><a class="ln" href="#L93">93</a><span>        <span class="keyword">rw</span> [← whiskerLeft_id, hz.eq_of_src (𝟙 _) 0, whiskerLeft_zero&#x27;]</span></span>
+<span class="line" id="L94"><a class="ln" href="#L94">94</a><span>      <span class="keyword">rw</span> [Category.id_comp, zero_comp, ← Category.comp_id (biproduct.π _ i), ht, comp_zero]</span></span>
+<span class="line" id="L95"><a class="ln" href="#L95">95</a><span>    <span class="keyword">have</span> hg : F.powerGen p m = 0 := hsrc.eq_of_src _ _</span></span>
+<span class="line" id="L96"><a class="ln" href="#L96">96</a><span>    <span class="keyword">exact</span> IsZero.of_iso (isZero_zero _) (imageZero&#x27; hg)</span></span>
+<span class="line" id="L97"><a class="ln" href="#L97">97</a><span></span></span>
+<span class="line" id="L98"><a class="ln" href="#L98">98</a><span><span class="keyword">end</span> HomogeneousFamily</span></span>
+<span class="line" id="L99"><a class="ln" href="#L99">99</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L100"><a class="ln" href="#L100">100</a><span><span class="keyword">end</span> RationalCurves.JetAlgebra</span></span></code></pre></main></body></html>

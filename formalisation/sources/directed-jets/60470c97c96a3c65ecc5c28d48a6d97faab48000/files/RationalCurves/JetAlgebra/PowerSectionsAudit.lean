@@ -1,0 +1,7 @@
+import RationalCurves.JetAlgebra.PowerSections
+namespace RationalCurves.JetAlgebra
+#print axioms HomogeneousFamily.powerSources
+#print axioms HomogeneousFamily.powerSources_quasicoherent
+#print axioms HomogeneousFamily.powerGen_app_tensor
+#print axioms HomogeneousFamily.power_sections_decompose
+end RationalCurves.JetAlgebra

@@ -1,0 +1,28 @@
+import RationalCurves.JetAlgebra.MixedIdealDictionary
+namespace RationalCurves.JetAlgebra
+#print axioms HomogeneousFamily.mixedGen_app_tensor
+#print axioms HomogeneousFamily.mixedSources
+#print axioms HomogeneousFamily.mixedSources_quasicoherent
+#print axioms HomogeneousFamily.mixed_sections_decompose
+#print axioms HomogeneousFamily.powerGen_app_tensor
+#print axioms HomogeneousFamily.powerSources
+#print axioms HomogeneousFamily.powerSources_quasicoherent
+#print axioms HomogeneousFamily.power_sections_decompose
+#print axioms affine_epi_sections_surjective
+#print axioms affine_image_sections_lift
+#print axioms affine_tensor_frame_sections
+#print axioms fullFamilyFrameGenerator
+#print axioms fullHighPower_sections_mem
+#print axioms fullHighRadialMixedSection_iff
+#print axioms fullMixedPowerSection_iff_ideal
+#print axioms fullMixedPowerSection_lift_ideal
+#print axioms fullMixedPowerSection_mem_ideal
+#print axioms fullMixedProduct_read
+#print axioms fullPowerProduct_read
+#print axioms fullPowerSection_iff_ideal
+#print axioms fullPowerSection_lift_ideal
+#print axioms fullPowerSection_mem_ideal
+#print axioms fullRadialPower_sections_mem
+#print axioms homogeneous_ideal_product_coefficients
+#print axioms homogeneous_span_pow
+end RationalCurves.JetAlgebra

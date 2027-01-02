@@ -1,0 +1,12 @@
+import RationalCurves.JetAlgebra.ProjectiveImageCurve
+namespace RationalCurves.JetAlgebra
+#print axioms curve_image_dimension
+#print axioms projective_parameter_isProper
+#print axioms projective_toImage_isProper
+#print axioms projective_image_dimension
+#print axioms projectiveImageCurve
+#print axioms projectiveImageMap
+#print axioms projectiveImageMap_factors
+#print axioms projectiveImageMap_over
+#print axioms projectiveImageCurve_contains
+end RationalCurves.JetAlgebra

@@ -1,0 +1,10 @@
+import RationalCurves.JetAlgebra.CharacterPolynomial
+namespace RationalCurves.JetAlgebra
+#print axioms characterPolynomial
+#print axioms characterPolynomial_coeff
+#print axioms characterPolynomial_degree
+#print axioms characterPolynomial_constant
+#print axioms characterJet
+#print axioms characterJet_reduce
+#print axioms characterPolynomial_cutoff
+end RationalCurves.JetAlgebra

@@ -1,0 +1,9 @@
+import RationalCurves.JetAlgebra.BasedJetFromGeometry
+namespace RationalCurves.JetAlgebra
+#print axioms basedJetGeometry_lands
+#print axioms basedJetGeometryRead
+#print axioms basedJetGeometryRead_scalar
+#print axioms basedJetGeometryRead_center
+#print axioms basedAugmentation_eq_atZero
+#print axioms basedJetFromGeometry
+end RationalCurves.JetAlgebra

@@ -1,0 +1,8 @@
+import RationalCurves.JetAlgebra.RadialWeightSurjectivity
+import RationalCurves.JetAlgebra.GradedRadialSurjectivityAudit
+namespace RationalCurves.JetAlgebra
+#print axioms fullRadialWeightPolynomial
+#print axioms fullRadialWeightPolynomial_homogeneous
+#print axioms fullRadialWeightPolynomial_coeff
+#print axioms fullRadialWeightMap_affine_surjective
+end RationalCurves.JetAlgebra

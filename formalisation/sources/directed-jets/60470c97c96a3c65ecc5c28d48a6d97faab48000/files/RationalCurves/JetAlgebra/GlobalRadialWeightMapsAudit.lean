@@ -1,0 +1,11 @@
+import RationalCurves.JetAlgebra.GlobalRadialWeightMaps
+import RationalCurves.JetAlgebra.GlobalRadialCoefficientsAudit
+namespace RationalCurves.JetAlgebra
+#print axioms fullRadialWeightFintype
+#print axioms fullRadialWeightPiece
+#print axioms fullRadialWeightProjection
+#print axioms fullRadialWeightPiece_coherent
+#print axioms fullRadialWeightMap
+#print axioms fullRadialWeightMap_component
+#print axioms fullRadialWeightMap_component_affine
+end RationalCurves.JetAlgebra

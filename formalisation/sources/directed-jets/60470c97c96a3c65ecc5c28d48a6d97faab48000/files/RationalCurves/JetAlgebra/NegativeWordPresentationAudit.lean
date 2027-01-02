@@ -1,0 +1,9 @@
+import RationalCurves.JetAlgebra.NegativeWordPresentation
+namespace RationalCurves.JetAlgebra
+#print axioms fullRadialWeightInjection
+#print axioms fullActiveMixedWords
+#print axioms fullNegativeWordLabels
+#print axioms fullNegativeWordLabelsFintype
+#print axioms fullNegativeWordMap
+#print axioms fullNegativeWordPresentation
+end RationalCurves.JetAlgebra

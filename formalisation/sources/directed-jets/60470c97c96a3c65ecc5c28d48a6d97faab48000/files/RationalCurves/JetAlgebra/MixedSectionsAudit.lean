@@ -1,0 +1,7 @@
+import RationalCurves.JetAlgebra.MixedSections
+namespace RationalCurves.JetAlgebra
+#print axioms HomogeneousFamily.mixedSources
+#print axioms HomogeneousFamily.mixedSources_quasicoherent
+#print axioms HomogeneousFamily.mixedGen_app_tensor
+#print axioms HomogeneousFamily.mixed_sections_decompose
+end RationalCurves.JetAlgebra

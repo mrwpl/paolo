@@ -1,0 +1,5 @@
+import RationalCurves.JetAlgebra.GeneralImageOpen
+namespace RationalCurves.JetAlgebra
+#print axioms nonconstant_generic_image_not_closed
+#print axioms source_open_to_image_open
+end RationalCurves.JetAlgebra

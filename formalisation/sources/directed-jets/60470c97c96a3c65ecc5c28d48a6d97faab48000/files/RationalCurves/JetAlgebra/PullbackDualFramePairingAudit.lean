@@ -1,0 +1,7 @@
+import RationalCurves.JetAlgebra.PullbackDualFramePairing
+namespace RationalCurves.JetAlgebra
+#print axioms theta_frame_pairing
+#print axioms Psi_frame_pairing
+#print axioms dualEv_pairing_restrict
+#print axioms Psi_frame_pairing_on
+end RationalCurves.JetAlgebra

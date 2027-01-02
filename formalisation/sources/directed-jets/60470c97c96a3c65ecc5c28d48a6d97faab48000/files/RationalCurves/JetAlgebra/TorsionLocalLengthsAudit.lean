@@ -1,0 +1,9 @@
+import RationalCurves.JetAlgebra.TorsionLocalLengths
+namespace RationalCurves.JetAlgebra
+#print axioms torsionSupport_dimension_zero
+#print axioms pointClosureEuler
+#print axioms pointClosureEuler_eq_one
+#print axioms coherentDegree_torsion_lengths
+#print axioms torsion_stalk_length_finite
+#print axioms coherentDegree_all_torsion_lengths
+end RationalCurves.JetAlgebra

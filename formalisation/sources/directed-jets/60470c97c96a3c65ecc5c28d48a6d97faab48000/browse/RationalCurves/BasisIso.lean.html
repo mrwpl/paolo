@@ -1,0 +1,124 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RationalCurves/BasisIso.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/RationalCurves/BasisIso.lean">Raw source</a></p><h1>RationalCurves/BasisIso.lean</h1><p class="checkpoint">Accepted checkpoint 60470c97c96a3c65ecc5c28d48a6d97faab48000</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> RationalCurves.SheafFrames</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span></span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span>/-! Compare module sheaves on a basis such as affine opens, which</span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span>need not be closed under intersections or arbitrary shrinking. Refine</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span>intersections once more when checking the gluing condition. -/</span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span></span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span><span class="keyword">open</span> AlgebraicGeometry CategoryTheory Opposite TopologicalSpace</span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span>universe u</span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span><span class="keyword">namespace</span> RationalCurves</span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span><span class="keyword">noncomputable</span> section</span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span>set_option backward.isDefEq.respectTransparency false</span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span></span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span><span class="keyword">variable</span> {X : Scheme.{u}} {A B : X.Opens} {L N : X.Modules}</span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span></span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span><span class="keyword">structure</span> BasisIso (L N : X.Modules) <span class="keyword">where</span></span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span>  good : X.Opens → Prop</span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span>  cover : ∀ {U : X.Opens} {x : X}, x ∈ U → ∃ V : X.Opens, x ∈ V ∧ V ≤ U ∧ good V</span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span>  linear : ∀ A, good A → Γ(L,A) ≃ₗ[Γ(X,A)] Γ(N,A)</span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span>  comm : ∀ {A B} (a : good A) (b : good B) (h : B ≤ A) (v : Γ(L,A)),</span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span>    linear B b (L.res h v) = N.res h (linear A a v)</span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span></span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span><span class="keyword">namespace</span> BasisIso</span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span><span class="keyword">variable</span> (e : BasisIso L N)</span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span></span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span><span class="keyword">def</span> symm : BasisIso N L <span class="keyword">where</span></span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span>  good := e.good</span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span>  cover := e.cover</span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span>  linear A a := (e.linear A a).symm</span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span>  comm a b h v := <span class="keyword">by</span></span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span>    <span class="keyword">apply</span> (e.linear _ b).injective</span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span>    <span class="keyword">rw</span> [LinearEquiv.apply_symm_apply, e.comm a b h, LinearEquiv.apply_symm_apply]</span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span></span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span><span class="keyword">abbrev</span> pieces (A : X.Opens) := {V : X.Opens // V ≤ A ∧ e.good V}</span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span></span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span><span class="keyword">theorem</span> covers (A : X.Opens) : A ≤ iSup (fun i : e.pieces A =&gt; i.val) := <span class="keyword">by</span></span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>  <span class="keyword">intro</span> x hx</span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span>  obtain ⟨V,hv,h,g⟩ := e.cover hx</span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span>  <span class="keyword">exact</span> Opens.mem_iSup.mpr ⟨⟨V,h,g⟩,hv⟩</span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span></span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span><span class="keyword">theorem</span> extOn {F : X.Modules} {s t : Γ(F,A)}</span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>    (h : ∀ (B : X.Opens) (i : B ≤ A), e.good B → F.res i s = F.res i t) : s = t := <span class="keyword">by</span></span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span>  <span class="keyword">let</span> Q : TopCat.Sheaf Ab X := ⟨_, F.isSheaf⟩</span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span>  <span class="keyword">exact</span> Q.eq_of_locally_eq&#x27; (fun i : e.pieces A =&gt; i.val) A</span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span>    (fun i =&gt; homOfLE i.property.1) (e.covers A) s t (fun i =&gt; h i.val i.property.1 i.property.2)</span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span></span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span><span class="keyword">theorem</span> exists_image (s : Γ(L,A)) : ∃ t : Γ(N,A),</span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span>    ∀ (B : X.Opens) (i : B ≤ A) (b : e.good B), N.res i t = e.linear _ b (L.res i s) := <span class="keyword">by</span></span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span>  <span class="keyword">let</span> S : ∀ i : e.pieces A, Γ(N,i.val) := fun i =&gt; e.linear _ i.property.2 (L.res i.property.1 s)</span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span>  <span class="keyword">have</span> hc : TopCat.Presheaf.IsCompatible N.presheaf (fun i : e.pieces A =&gt; i.val) S := <span class="keyword">by</span></span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span>    <span class="keyword">intro</span> i j</span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span>    change N.res (inf_le_left : i.val ⊓ j.val ≤ i.val) (S i) =</span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span>      N.res (inf_le_right : i.val ⊓ j.val ≤ j.val) (S j)</span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span>    <span class="keyword">apply</span> e.extOn</span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span>    <span class="keyword">intro</span> W h g</span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span>    dsimp only [S]</span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span>    <span class="keyword">rw</span> [N.res_res,N.res_res,← e.comm i.property.2 g,← e.comm j.property.2 g,</span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span>      L.res_res,L.res_res]</span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span>  <span class="keyword">let</span> Q : TopCat.Sheaf Ab X := ⟨_, N.isSheaf⟩</span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span>  obtain ⟨t, ht, -⟩ := Q.existsUnique_gluing&#x27; _ A (fun i =&gt; homOfLE i.property.1) (e.covers A) _ hc</span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span>  <span class="keyword">exact</span> ⟨t, fun B i b =&gt; ht ⟨B,i,b⟩⟩</span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span></span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span><span class="keyword">def</span> value (s : Γ(L,A)) : Γ(N,A) := (e.exists_image s).choose</span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span></span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span><span class="keyword">theorem</span> value_res (s : Γ(L,A)) (i : B ≤ A) (b : e.good B) :</span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span>    N.res i (e.value s) = e.linear B b (L.res i s) :=</span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span>  (e.exists_image s).choose_spec B i b</span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span></span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span><span class="keyword">def</span> lin (A : X.Opens) : Γ(L,A) →ₗ[Γ(X,A)] Γ(N,A) <span class="keyword">where</span></span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span>  toFun := e.value</span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span>  map_add&#x27; s t := <span class="keyword">by</span></span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span>    <span class="keyword">apply</span> e.extOn</span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span>    <span class="keyword">intro</span> B i b</span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span>    <span class="keyword">have</span> hl : L.res i (s+t) = L.res i s + L.res i t := (sectionRes L i).map_add _ _</span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span>    <span class="keyword">have</span> hn : N.res i (e.value s + e.value t) = N.res i (e.value s) + N.res i (e.value t) :=</span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span>      (sectionRes N i).map_add _ _</span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span>    <span class="keyword">rw</span> [e.value_res _ i b, hl, hn, map_add, e.value_res _ i b, e.value_res _ i b]</span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span>  map_smul&#x27; r s := <span class="keyword">by</span></span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span>    <span class="keyword">apply</span> e.extOn</span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span>    <span class="keyword">intro</span> B i b</span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span>    <span class="keyword">rw</span> [e.value_res _ i b, L.res_smul, N.res_smul, map_smul, e.value_res _ i b]</span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span>    rfl</span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span></span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span><span class="keyword">theorem</span> natural (h : B ≤ A) (s : Γ(L,A)) : e.value (L.res h s) = N.res h (e.value s) := <span class="keyword">by</span></span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span>  <span class="keyword">apply</span> e.extOn</span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span>  <span class="keyword">intro</span> C i c</span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span>  <span class="keyword">rw</span> [e.value_res _ i c, L.res_res, N.res_res, e.value_res _ _ c]</span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span></span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span><span class="keyword">def</span> hom : L ⟶ N <span class="keyword">where</span></span></span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a><span>  val := {</span></span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a><span>    app := fun A =&gt; ModuleCat.ofHom (e.lin A.unop)</span></span>
+<span class="line" id="L91"><a class="ln" href="#L91">91</a><span>    naturality := <span class="keyword">by</span></span></span>
+<span class="line" id="L92"><a class="ln" href="#L92">92</a><span>      <span class="keyword">intro</span> A B f</span></span>
+<span class="line" id="L93"><a class="ln" href="#L93">93</a><span>      ext s</span></span>
+<span class="line" id="L94"><a class="ln" href="#L94">94</a><span>      <span class="keyword">exact</span> e.natural f.unop.le s }</span></span>
+<span class="line" id="L95"><a class="ln" href="#L95">95</a><span></span></span>
+<span class="line" id="L96"><a class="ln" href="#L96">96</a><span><span class="keyword">theorem</span> symm_comp (s : Γ(L,A)) : e.symm.value (e.value s) = s := <span class="keyword">by</span></span></span>
+<span class="line" id="L97"><a class="ln" href="#L97">97</a><span>  <span class="keyword">apply</span> e.extOn</span></span>
+<span class="line" id="L98"><a class="ln" href="#L98">98</a><span>  <span class="keyword">intro</span> B i b</span></span>
+<span class="line" id="L99"><a class="ln" href="#L99">99</a><span>  <span class="keyword">rw</span> [e.symm.value_res _ i b, e.value_res _ i b]</span></span>
+<span class="line" id="L100"><a class="ln" href="#L100">100</a><span>  <span class="keyword">exact</span> (e.linear _ b).symm_apply_apply _</span></span>
+<span class="line" id="L101"><a class="ln" href="#L101">101</a><span></span></span>
+<span class="line" id="L102"><a class="ln" href="#L102">102</a><span><span class="keyword">def</span> iso : L ≅ N <span class="keyword">where</span></span></span>
+<span class="line" id="L103"><a class="ln" href="#L103">103</a><span>  hom := e.hom</span></span>
+<span class="line" id="L104"><a class="ln" href="#L104">104</a><span>  inv := e.symm.hom</span></span>
+<span class="line" id="L105"><a class="ln" href="#L105">105</a><span>  hom_inv_id := <span class="keyword">by</span></span></span>
+<span class="line" id="L106"><a class="ln" href="#L106">106</a><span>    <span class="keyword">apply</span> Scheme.Modules.hom_ext</span></span>
+<span class="line" id="L107"><a class="ln" href="#L107">107</a><span>    <span class="keyword">intro</span> A</span></span>
+<span class="line" id="L108"><a class="ln" href="#L108">108</a><span>    ext s</span></span>
+<span class="line" id="L109"><a class="ln" href="#L109">109</a><span>    <span class="keyword">exact</span> e.symm_comp s</span></span>
+<span class="line" id="L110"><a class="ln" href="#L110">110</a><span>  inv_hom_id := <span class="keyword">by</span></span></span>
+<span class="line" id="L111"><a class="ln" href="#L111">111</a><span>    <span class="keyword">apply</span> Scheme.Modules.hom_ext</span></span>
+<span class="line" id="L112"><a class="ln" href="#L112">112</a><span>    <span class="keyword">intro</span> A</span></span>
+<span class="line" id="L113"><a class="ln" href="#L113">113</a><span>    ext s</span></span>
+<span class="line" id="L114"><a class="ln" href="#L114">114</a><span>    <span class="keyword">exact</span> e.symm.symm_comp s</span></span>
+<span class="line" id="L115"><a class="ln" href="#L115">115</a><span></span></span>
+<span class="line" id="L116"><a class="ln" href="#L116">116</a><span><span class="keyword">theorem</span> iso_on (a : e.good A) (s : Γ(L,A)) :</span></span>
+<span class="line" id="L117"><a class="ln" href="#L117">117</a><span>    e.iso.hom.app A s = e.linear A a s := <span class="keyword">by</span></span></span>
+<span class="line" id="L118"><a class="ln" href="#L118">118</a><span>  <span class="keyword">have</span> h := e.value_res s (le_refl A) a</span></span>
+<span class="line" id="L119"><a class="ln" href="#L119">119</a><span>  <span class="keyword">rw</span> [N.res_self, L.res_self] at h</span></span>
+<span class="line" id="L120"><a class="ln" href="#L120">120</a><span>  <span class="keyword">exact</span> h</span></span>
+<span class="line" id="L121"><a class="ln" href="#L121">121</a><span></span></span>
+<span class="line" id="L122"><a class="ln" href="#L122">122</a><span><span class="keyword">end</span> BasisIso</span></span>
+<span class="line" id="L123"><a class="ln" href="#L123">123</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L124"><a class="ln" href="#L124">124</a><span><span class="keyword">end</span> RationalCurves</span></span></code></pre></main></body></html>

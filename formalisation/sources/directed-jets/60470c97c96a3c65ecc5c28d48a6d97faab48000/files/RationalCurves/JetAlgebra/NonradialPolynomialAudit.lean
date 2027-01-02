@@ -1,0 +1,5 @@
+import RationalCurves.JetAlgebra.NonradialPolynomial
+namespace RationalCurves.JetAlgebra
+#print axioms fullRadialFrameGenerator_coeffClass
+#print axioms fullCharacterPolynomial_nonradial
+end RationalCurves.JetAlgebra

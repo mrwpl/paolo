@@ -1,0 +1,67 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RationalCurves/FieldReaderAudit.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/RationalCurves/FieldReaderAudit.lean">Raw source</a></p><h1>RationalCurves/FieldReaderAudit.lean</h1><p class="checkpoint">Accepted checkpoint 60470c97c96a3c65ecc5c28d48a6d97faab48000</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> RationalCurves.FieldReader</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span></span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span>/-! The base field, closed point and all chart equations survive specialization. -/</span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span><span class="keyword">open</span> CategoryTheory AlgebraicGeometry AlgebraicGeometry.Scheme.Modules</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span><span class="keyword">open</span> scoped AlgebraicGeometry CategoryTheory.MonoidalCategory</span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span>universe u</span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span><span class="keyword">namespace</span> RationalCurves</span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span><span class="keyword">open</span> Cone Cone.Data Ambient Jets</span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span><span class="keyword">noncomputable</span> section</span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span>set_option backward.isDefEq.respectTransparency false</span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span>set_option maxHeartbeats 1400000</span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span>set_option maxRecDepth 3600</span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span></span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span><span class="keyword">variable</span> {K : Type u} [Field K] {X C : Scheme.{u}} [X.Over (Spec (CommRingCat.of K))]</span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span>  [Smooth (overField K X)] {V : X.Modules} {i : V ⟶ Tangent.fields (overField K X)}</span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span>  [V.IsCoherent] [Mono i] {d : Data i} {n r k : ℕ}</span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span><span class="keyword">variable</span> {f : C ⟶ X}</span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span></span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span><span class="keyword">variable</span> (P : d.Plot f n r k) [IsIntegral C] [NeZero k]</span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span></span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span><span class="keyword">variable</span> [IsAlgClosed K] [C.Over (Spec (CommRingCat.of K))]</span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span>    [LocallyOfFiniteType (overField K C)]</span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span>    {Z : Scheme.{u}} (j : Z ⟶ P.total) (z : Z) (hz : (j ≫ P.π) z ∈ P.site.toOpens)</span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span></span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span><span class="keyword">theorem</span> specialize_expanded (w : P.chartRing) (hw : w ∉ (P.atPoint j z hz).asHomogeneousIdeal)</span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span>    (hc : IsClosed ({(j ≫ P.π) z} : Set C)) :</span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span>    ∃ β : MvPolynomial (Fin k × Fin (d.N+1)) Γ(C,P.site.toOpens) →+* K,</span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span>      (β.comp MvPolynomial.C).comp (fieldOn K P.site.toOpens) = RingHom.id K ∧</span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span>      (∀ x, AffinePoint.point P.site.2 (β.comp MvPolynomial.C) x = (j ≫ P.π) z) ∧</span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span>      (∀ a ∈ (P.atPoint j z hz).asHomogeneousIdeal, β (P.ambient a) = 0) ∧</span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span>      β (P.ambient w) ≠ 0 :=</span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span>  P.specialize j z hz w hw hc</span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span></span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span><span class="keyword">theorem</span> specialized_tuple (β : P.coordinates →+* K)</span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span>    (hv : ∀ a ∈ (P.atPoint j z hz).asHomogeneousIdeal, β (P.ambient a) = 0) :</span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>    <span class="keyword">let</span> α := (β.comp MvPolynomial.C).comp (P.param.coeffs f P.inside)</span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span>    <span class="keyword">let</span> t := push β (k+1) ∘ raw k P.centreCoeffs</span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span>    (∀ a, atZero k (t a) = α (P.param.patch.seedValues a)) ∧</span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span>      (∀ a, MvPolynomial.eval₂Hom (((reduce (k+1)).comp Polynomial.C).comp</span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>        (α.comp (fieldOn K P.param.patch.c.base))) t (d.equations.F a) = 0) ∧</span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>      ∀ l, (d.system.polynomial l).value</span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span>        (((reduce k).comp Polynomial.C).comp (α.comp (fieldOn K P.param.patch.c.base)))</span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span>        (cut (Nat.le_succ k) ∘ t) (speed ∘ t) = 0 :=</span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span>  P.valid_tuple j z hz β hv</span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span></span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span>#check specialize_expanded</span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span>#check specialized_tuple</span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span>#check Plot.truncated</span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span>#check Plot.minor_eq</span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span>#print axioms Specialize.avoid</span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span>#print axioms Specialize.centre</span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span>#print axioms Specialize.finite</span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span>#print axioms Specialize.above_field</span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span>#print axioms Cone.Data.Plot.coordinates</span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span>#print axioms Cone.Data.Plot.chartRing</span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span>#print axioms Cone.Data.Plot.coefficientMap</span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span>#print axioms Cone.Data.Plot.fin_map</span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span>#print axioms Cone.Data.Plot.specialize</span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span>#print axioms Cone.Data.Plot.readTuple</span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span>#print axioms Cone.Data.Plot.read_entry</span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span>#print axioms Cone.Data.Plot.valid_tuple</span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span>#print axioms Cone.Data.Plot.truncated</span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span>#print axioms Cone.Data.Plot.minor_eq</span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span>#print axioms specialize_expanded</span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span>#print axioms specialized_tuple</span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span><span class="keyword">end</span> RationalCurves</span></span></code></pre></main></body></html>

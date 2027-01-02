@@ -1,0 +1,11 @@
+import RationalCurves.JetAlgebra.ConeTangentComparison
+
+namespace RationalCurves.JetAlgebra
+#print axioms tangent_open_pullback
+#print axioms tangent_smooth_baseChange
+#print axioms fullUpstairs_tangent
+#print axioms globalConeTangent_to_punctured
+#print axioms globalConeTangent_iso_full
+#print axioms globalCone_degree
+#print axioms globalCone_degree_tangent
+end RationalCurves.JetAlgebra

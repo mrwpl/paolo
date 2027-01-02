@@ -1,0 +1,10 @@
+import RationalCurves.JetAlgebra.ProjectiveLineFieldMap
+namespace RationalCurves.JetAlgebra
+#print axioms projectiveLineChart_dominant
+#print axioms affineFunctionFieldToFraction
+#print axioms affineFunctionFieldToFraction_algebraMap
+#print axioms affineFunctionFieldToFraction_constants
+#print axioms affineLineFunctionFieldMap
+#print axioms projectiveLineFunctionFieldMap
+#print axioms projectiveLineFunctionFieldMap_constants
+end RationalCurves.JetAlgebra

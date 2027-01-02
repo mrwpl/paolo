@@ -1,0 +1,24 @@
+import RationalCurves.JetAlgebra.ConeDoubleFiltration
+import RationalCurves.JetAlgebra.CoherentDoubleFiltrationAudit
+
+namespace RationalCurves.JetAlgebra
+#print axioms HomogeneousFamily.mixedToPower_zero
+#print axioms HomogeneousFamily.mixedStep_comp
+#print axioms HomogeneousFamily.mixedStep_mono
+#print axioms HomogeneousFamily.mixedStep_toPower
+#print axioms HomogeneousFamily.innerStep_comp
+#print axioms HomogeneousFamily.innerStep_mono
+#print axioms HomogeneousFamily.innerZeroIso
+#print axioms HomogeneousFamily.innerPiece_coherent
+#print axioms HomogeneousFamily.coherentDoubleFactor_coherent
+#print axioms HomogeneousFamily.mixedToDoubleFactor_epi
+#print axioms HomogeneousFamily.coherentDoubleFactor_cutoff
+#print axioms powerFactor_degree_sum
+#print axioms powerFactor_rank_sum
+#print axioms coherent_double_degree_sum
+#print axioms coherent_double_rank_sum
+#print axioms fullCoherentDoubleFactor_coherent
+#print axioms fullCoherentDoubleFactor_cutoff
+#print axioms fullJet_double_degree_sum
+#print axioms fullJet_double_rank_sum
+end RationalCurves.JetAlgebra

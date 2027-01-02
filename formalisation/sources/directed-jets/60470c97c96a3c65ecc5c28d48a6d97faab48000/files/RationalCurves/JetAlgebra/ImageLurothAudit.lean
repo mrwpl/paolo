@@ -1,0 +1,5 @@
+import RationalCurves.JetAlgebra.ImageLuroth
+namespace RationalCurves.JetAlgebra
+#print axioms integralCurve_luroth
+#print axioms projectiveImageCurve_rational
+end RationalCurves.JetAlgebra

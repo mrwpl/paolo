@@ -1,0 +1,7 @@
+import RationalCurves.JetAlgebra.MixedWordProductRead
+namespace RationalCurves.JetAlgebra
+#print axioms HomogeneousFamily.mixedPower_cast_ι_app
+#print axioms HomogeneousFamily.mixedToDoubleFactor_cast_app
+#print axioms fullMixedWordProduct_read
+#print axioms fullMixedWordProduct_cast_read
+end RationalCurves.JetAlgebra

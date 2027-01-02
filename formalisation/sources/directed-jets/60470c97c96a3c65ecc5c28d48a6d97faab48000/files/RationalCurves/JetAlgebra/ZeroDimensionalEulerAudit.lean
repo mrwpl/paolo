@@ -1,0 +1,4 @@
+import RationalCurves.JetAlgebra.ZeroDimensionalEuler
+namespace RationalCurves.JetAlgebra
+#print axioms zeroDimensionalIntegral_euler_one
+end RationalCurves.JetAlgebra

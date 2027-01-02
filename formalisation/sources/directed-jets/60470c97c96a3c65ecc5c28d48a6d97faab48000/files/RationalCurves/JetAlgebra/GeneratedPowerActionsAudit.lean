@@ -1,0 +1,9 @@
+import RationalCurves.JetAlgebra.GeneratedPowerActions
+
+namespace RationalCurves.JetAlgebra
+#print axioms HomogeneousFamily.landsIn_iff_exists
+#print axioms HomogeneousFamily.landsIn_generator_mul
+#print axioms HomogeneousFamily.scalar_generator_swap
+#print axioms HomogeneousFamily.landsIn_whiskerLeft_mul
+#print axioms HomogeneousFamily.landsIn_tensor_left
+end RationalCurves.JetAlgebra

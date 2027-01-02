@@ -1,0 +1,7 @@
+import RationalCurves.JetAlgebra.ConeTupleProjectivization
+namespace RationalCurves.JetAlgebra
+#print axioms conePullbackLineIso
+#print axioms conePullbackTotalMap
+#print axioms conePullbackLineIso_coordinate
+#print axioms cone_tuple_pullback_projectivizes
+end RationalCurves.JetAlgebra

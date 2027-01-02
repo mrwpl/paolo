@@ -1,0 +1,4 @@
+import RationalCurves.JetAlgebra.CharactersOnCurveOpen
+namespace RationalCurves.JetAlgebra
+#print axioms fullNonradial_characters_on_curve_open
+end RationalCurves.JetAlgebra

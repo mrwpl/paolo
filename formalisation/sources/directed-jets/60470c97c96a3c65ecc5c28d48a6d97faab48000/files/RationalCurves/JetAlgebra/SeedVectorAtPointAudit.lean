@@ -1,0 +1,4 @@
+import RationalCurves.JetAlgebra.SeedVectorAtPoint
+namespace RationalCurves.JetAlgebra
+#print axioms fullSeedVector_at_point
+end RationalCurves.JetAlgebra

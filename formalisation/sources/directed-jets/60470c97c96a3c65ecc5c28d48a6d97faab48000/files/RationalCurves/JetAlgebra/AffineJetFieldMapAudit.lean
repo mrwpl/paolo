@@ -1,0 +1,7 @@
+import RationalCurves.JetAlgebra.AffineJetFieldMap
+namespace RationalCurves.JetAlgebra
+#print axioms fullAffineJetRing
+#print axioms fullAffineJetBaseMap
+#print axioms fullAffineJetFieldMap
+#print axioms fullAffineJetFieldMap_finiteType
+end RationalCurves.JetAlgebra

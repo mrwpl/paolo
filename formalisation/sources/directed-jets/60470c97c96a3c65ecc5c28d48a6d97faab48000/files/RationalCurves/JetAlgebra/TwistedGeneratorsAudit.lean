@@ -1,0 +1,16 @@
+import RationalCurves.JetAlgebra.TwistedGeneratorDegree
+import RationalCurves.JetAlgebra.CoherentGeneratorsAudit
+
+namespace RationalCurves.JetAlgebra
+#print axioms exists_basis_subfamily
+#print axioms coherentRank_pow
+#print axioms coherentDegree_pow
+#print axioms linePowerVectorBundle
+#print axioms linePower_degree
+#print axioms desc_stalk_decomposition
+#print axioms generic_line_generators_span
+#print axioms coherent_generated_line_degree
+#print axioms negativeLine_degree
+#print axioms coherent_generated_negative_degree
+#print axioms double_twist_degree_bound
+end RationalCurves.JetAlgebra

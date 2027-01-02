@@ -1,0 +1,6 @@
+import RationalCurves.JetAlgebra.HarmonicParameterChoice
+namespace RationalCurves.JetAlgebra
+#print axioms harmonic_monotone
+#print axioms exists_harmonic_parameter
+#print axioms exists_dense_nonradial_jet_order
+end RationalCurves.JetAlgebra

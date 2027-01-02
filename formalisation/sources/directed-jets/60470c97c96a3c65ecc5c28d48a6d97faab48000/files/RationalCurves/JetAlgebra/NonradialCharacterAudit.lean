@@ -1,0 +1,5 @@
+import RationalCurves.JetAlgebra.NonradialCharacter
+namespace RationalCurves.JetAlgebra
+#print axioms nonradial_character_of_prime
+#print axioms nonradial_character_above_maximal
+end RationalCurves.JetAlgebra

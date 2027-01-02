@@ -1,0 +1,36 @@
+import RationalCurves.JetAlgebra.RelationQuotient
+import RationalCurves.JetAlgebra.RelationPresentationZeroAudit
+namespace RationalCurves.JetAlgebra
+#print axioms HomogeneousFamily.powerGen_zero_app_tensor
+#print axioms HomogeneousFamily.powerGen_zero_ι
+#print axioms HomogeneousFamily.zeroPowerSources
+#print axioms frame_hom_app_zero
+#print axioms frame_tensorSections
+#print axioms fullAffineRelationIdeal_eq_span
+#print axioms fullJetSection_cast
+#print axioms fullJetSection_mul
+#print axioms fullJetSection_sectionsGMul
+#print axioms fullRadialSourceFrame_isFrame
+#print axioms fullRelationComplex
+#print axioms fullRelationComplex_exact
+#print axioms fullRelationFamily
+#print axioms fullRelationFamily_source_quasicoherent
+#print axioms fullRelationFrame
+#print axioms fullRelationFrameGenerator
+#print axioms fullRelationFrameGenerator_eq
+#print axioms fullRelationFrameGenerator_mem_grading
+#print axioms fullRelationFrame_isFrame
+#print axioms fullRelationKernel_local_lift
+#print axioms fullRelationPowerComplex
+#print axioms fullRelationPowerComplex_exact
+#print axioms fullRelationPowerKernelIso
+#print axioms fullRelationPower_zero
+#print axioms fullRelationPresentation_zero
+#print axioms fullRelationProduct_read
+#print axioms fullRelationProduct_zero
+#print axioms fullRelationQuotientIso
+#print axioms fullRelationQuotientIso_π
+#print axioms homogeneous_ideal_active_coefficients
+#print axioms homogeneous_ideal_coefficients
+#print axioms section_zero_of_locally_zero
+end RationalCurves.JetAlgebra

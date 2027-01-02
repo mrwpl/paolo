@@ -1,0 +1,4 @@
+import RationalCurves.JetAlgebra.CurveFunctionEquations
+namespace RationalCurves.JetAlgebra
+#print axioms fullCurveFrameFunctions_equations
+end RationalCurves.JetAlgebra

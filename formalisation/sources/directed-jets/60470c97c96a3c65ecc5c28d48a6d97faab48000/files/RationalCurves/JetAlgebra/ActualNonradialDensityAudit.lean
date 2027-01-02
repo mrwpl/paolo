@@ -1,0 +1,5 @@
+import RationalCurves.JetAlgebra.ActualNonradialDensity
+namespace RationalCurves.JetAlgebra
+#print axioms fullAffineNonradialImage
+#print axioms fullAffineNonradialImage_dense
+end RationalCurves.JetAlgebra

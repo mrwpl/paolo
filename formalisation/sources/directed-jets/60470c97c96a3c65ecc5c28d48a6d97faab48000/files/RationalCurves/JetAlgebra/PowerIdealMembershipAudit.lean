@@ -1,0 +1,8 @@
+import RationalCurves.JetAlgebra.PowerIdealMembership
+namespace RationalCurves.JetAlgebra
+#print axioms fullFamilyFrameGenerator
+#print axioms fullPowerProduct_read
+#print axioms fullPowerSection_mem_ideal
+#print axioms fullHighPower_sections_mem
+#print axioms fullRadialPower_sections_mem
+end RationalCurves.JetAlgebra

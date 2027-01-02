@@ -1,0 +1,14 @@
+import RationalCurves.JetAlgebra.NegativeWordMapSections
+namespace RationalCurves.JetAlgebra
+#print axioms fullActiveMixedWords
+#print axioms fullNegativeWordLabels
+#print axioms fullNegativeWordLabelsFintype
+#print axioms fullNegativeWordMap
+#print axioms fullNegativeWordMap_app
+#print axioms fullNegativeWordPresentation
+#print axioms fullRadialWeightInjection
+#print axioms fullWordRadialFactorMap
+#print axioms fullWordRadialFactorMap_app_coeff
+#print axioms fullWordRadialFactorMap_comp
+#print axioms leftUnitor_inv_app_scalar_tensor
+end RationalCurves.JetAlgebra

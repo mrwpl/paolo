@@ -1,0 +1,103 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RationalCurves/JetAlgebra/PolynomialParameterNonconstant.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../../source.css"></head><body><header><a href="../../../../../../">Birational Geometry in Lean</a><nav><a href="../../../index.html">Source index</a> <a href="../../../build.html">Build &amp; verification</a> <a href="../../../source.tar.gz" download>Source archive</a> <a href="../../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../../index.html">Declaration index</a> · <a href="../../../files/RationalCurves/JetAlgebra/PolynomialParameterNonconstant.lean">Raw source</a></p><h1>RationalCurves/JetAlgebra/PolynomialParameterNonconstant.lean</h1><p class="checkpoint">Accepted checkpoint 60470c97c96a3c65ecc5c28d48a6d97faab48000</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> RationalCurves.JetAlgebra.ConeVectorMinors</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span><span class="keyword">import</span> RationalCurves.ParameterChart</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span><span class="keyword">import</span> RationalCurves.SpecializeAffineBase</span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span><span class="keyword">import</span> MiyaokaMori.AlgebraicGeometry.Morphisms.ClosedPointResidueUnique</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span></span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span>/-! A surviving polynomial seed minor forces the actual P1 parameter</span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span>to be nonconstant. Constant underlying maps into the closed original</span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span>K-point agree as morphisms on the reduced parameter <span class="keyword">open</span>. The actual</span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span>cone minor criterion and injective localization give the contradiction. -/</span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span></span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span><span class="keyword">open</span> CategoryTheory AlgebraicGeometry AlgebraicGeometry.Scheme.Modules</span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span><span class="keyword">open</span> scoped AlgebraicGeometry</span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span>universe u</span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span><span class="keyword">namespace</span> RationalCurves.JetAlgebra</span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span><span class="keyword">noncomputable</span> section</span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span>set_option backward.isDefEq.respectTransparency false</span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span>set_option maxHeartbeats 1500000</span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span><span class="keyword">variable</span> {K : Type u} [Field K] [IsAlgClosed K] {X : Scheme.{u}}</span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span>  [X.Over (Spec (CommRingCat.of K))] [LocallyOfFiniteType (Cone.overField K X)]</span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span>  {N δ : ℕ} {e : ProjectiveEmbedding K X N} (E : EmbeddingEquations K e δ)</span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span></span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span><span class="keyword">theorem</span> projective_parameter_nonconstant {U : X.Opens} (hU : IsAffineOpen U)</span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span>    {a : Γ(Cone.M e,U)} (ha : IsFrame (Cone.M e) U a)</span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span>    (α : Γ(X,U) →+* K) (hα : α.comp (Cone.fieldOn K U) = RingHom.id K)</span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span>    (s : Fin (N+1) → K) (P : Fin (N+1) → Polynomial K)</span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span>    (p : Polynomial K) (hp : p ≠ 0)</span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span>    (o : AffinePoint.space K ⟶ Extension.patch p)</span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span>    (h : Extension.patch p ⟶ Cone.punctured E)</span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span>    (hvec : h ≫ Cone.embed E =</span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span>      (Cone.vector (Cone.M e) hU a ((Extension.scalars p).comp α)</span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span>        (algebraMap (Polynomial K) (Localization.Away p) ∘ P)).left)</span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span>    (hseed : (AffinePoint.point hU α ≫ Cone.seed E) ≫ Cone.embed E =</span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span>      (Cone.vector (Cone.M e) hU a α s).left)</span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span>    (hzero : o ≫ h = AffinePoint.point hU α ≫ Cone.seed E)</span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span>    (φ : ProjectiveLine K ⟶ X)</span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>    (hreal : Extension.inclusion p ≫ φ = h ≫ Cone.π₂ E)</span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span>    (hfield : φ ≫ Cone.overField K X = ProjectiveLine K ↘ Spec (CommRingCat.of K))</span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span>    (hminor : ∃ i j, Polynomial.C (s i) * P j ≠ Polynomial.C (s j) * P i) :</span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span>    ∃ z z&#x27;, φ z ≠ φ z&#x27; := <span class="keyword">by</span></span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>  classical</span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>  letI : IsDomain (Localization.Away p) := Localization.Away.isDomain hp</span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span>  <span class="keyword">let</span> q := AffinePoint.point hU α</span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span>  <span class="keyword">let</span> t₀ : AffinePoint.space K := IsLocalRing.closedPoint K</span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span>  <span class="keyword">let</span> x := q t₀</span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span>  <span class="keyword">have</span> hq : q ≫ Cone.overField K X = 𝟙 _ := RationalCurves.Specialize.above_field hU α hα</span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span>  <span class="keyword">have</span> hx : IsClosed ({x} : Set X) :=</span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span>    (pointEquivClosedPoint (Cone.overField K X) ⟨q,hq⟩).2</span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span>  by_contra! hn</span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span>  <span class="keyword">have</span> hc : ∀ z, φ z = x := <span class="keyword">by</span></span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span>    <span class="keyword">intro</span> z</span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span>    calc</span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span>      φ z = φ (Extension.inclusion p (o t₀)) := hn _ _</span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span>      _ = x := <span class="keyword">by</span></span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span>        change (o ≫ Extension.inclusion p ≫ φ) t₀ = x</span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span>        <span class="keyword">rw</span> [hreal,← Category.assoc,hzero,Category.assoc,Cone.seed_right,Category.comp_id]</span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span>  <span class="keyword">let</span> r := Spec.map (CommRingCat.ofHom (Extension.scalars p))</span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span>  <span class="keyword">let</span> b := r ≫ q</span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span>  <span class="keyword">have</span> heq : h ≫ Cone.π₂ E = b := <span class="keyword">by</span></span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span>    <span class="keyword">apply</span> eq_of_constant_at_closedPoint (Cone.overField K X) x hx</span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span>    · <span class="keyword">intro</span> z</span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span>      change (h ≫ Cone.π₂ E) z = x</span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span>      <span class="keyword">rw</span> [← hreal]</span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span>      <span class="keyword">exact</span> hc _</span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span>    · <span class="keyword">intro</span> z</span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span>      change q (r z) = q t₀</span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span>      <span class="keyword">exact</span> congrArg q (Subsingleton.elim _ _)</span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span>    · calc</span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span>        (h ≫ Cone.π₂ E) ≫ Cone.overField K X = r := <span class="keyword">by</span></span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span>          <span class="keyword">rw</span> [← hreal,Category.assoc,hfield,Extension.inclusion_over]</span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span>        _ = b ≫ Cone.overField K X := <span class="keyword">by</span></span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span>          dsimp only [b]</span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span>          <span class="keyword">rw</span> [Category.assoc,hq,Category.comp_id]</span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span>  <span class="keyword">let</span> h₂ := b ≫ Cone.seed E</span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span>  <span class="keyword">have</span> hsame : h ≫ Cone.π₂ E = h₂ ≫ Cone.π₂ E := <span class="keyword">by</span></span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span>    dsimp only [h₂]</span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span>    <span class="keyword">rw</span> [Category.assoc,Cone.seed_right,Category.comp_id]</span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span>    <span class="keyword">exact</span> heq</span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span>  <span class="keyword">have</span> hv₂ : h₂ ≫ Cone.embed E =</span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span>      (Cone.vector (Cone.M e) hU a ((Extension.scalars p).comp α)</span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span>        ((Extension.scalars p) ∘ s)).left := <span class="keyword">by</span></span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span>    calc</span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span>      h₂ ≫ Cone.embed E = r ≫ ((q ≫ Cone.seed E) ≫ Cone.embed E) := <span class="keyword">by</span></span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span>        dsimp only [h₂,b]</span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span>        <span class="keyword">simp</span> only [Category.assoc]</span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span>      _ = r ≫ (Cone.vector (Cone.M e) hU a α s).left := congrArg (r ≫ ·) hseed</span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span>      _ = _ := Cone.vector_change (Cone.M e) hU a α s (Extension.scalars p)</span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span>  obtain ⟨i,j,hij⟩ := hminor</span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span>  <span class="keyword">have</span> hm := cone_vector_minors_of_second_eq E hU ha ((Extension.scalars p).comp α)</span></span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a><span>    (algebraMap (Polynomial K) (Localization.Away p) ∘ P) ((Extension.scalars p) ∘ s)</span></span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a><span>    h h₂ hvec hv₂ hsame i j</span></span>
+<span class="line" id="L91"><a class="ln" href="#L91">91</a><span>  <span class="keyword">apply</span> hij</span></span>
+<span class="line" id="L92"><a class="ln" href="#L92">92</a><span>  <span class="keyword">apply</span> IsLocalization.injective (Localization.Away p)</span></span>
+<span class="line" id="L93"><a class="ln" href="#L93">93</a><span>    (powers_le_nonZeroDivisors_of_noZeroDivisors hp)</span></span>
+<span class="line" id="L94"><a class="ln" href="#L94">94</a><span>  <span class="keyword">rw</span> [map_mul,map_mul]</span></span>
+<span class="line" id="L95"><a class="ln" href="#L95">95</a><span>  change Extension.scalars p (s i) * algebraMap (Polynomial K) (Localization.Away p) (P j) =</span></span>
+<span class="line" id="L96"><a class="ln" href="#L96">96</a><span>    Extension.scalars p (s j) * algebraMap (Polynomial K) (Localization.Away p) (P i)</span></span>
+<span class="line" id="L97"><a class="ln" href="#L97">97</a><span>  calc</span></span>
+<span class="line" id="L98"><a class="ln" href="#L98">98</a><span>    _ = algebraMap (Polynomial K) (Localization.Away p) (P j) * Extension.scalars p (s i) := mul_comm _ _</span></span>
+<span class="line" id="L99"><a class="ln" href="#L99">99</a><span>    _ = algebraMap (Polynomial K) (Localization.Away p) (P i) * Extension.scalars p (s j) := hm.symm</span></span>
+<span class="line" id="L100"><a class="ln" href="#L100">100</a><span>    _ = _ := mul_comm _ _</span></span>
+<span class="line" id="L101"><a class="ln" href="#L101">101</a><span></span></span>
+<span class="line" id="L102"><a class="ln" href="#L102">102</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L103"><a class="ln" href="#L103">103</a><span><span class="keyword">end</span> RationalCurves.JetAlgebra</span></span></code></pre></main></body></html>

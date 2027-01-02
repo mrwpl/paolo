@@ -1,0 +1,5 @@
+import RationalCurves.JetAlgebra.ActualGenericTail
+namespace RationalCurves.JetAlgebra
+#print axioms fullDoubleFactor_affine_annihilator
+#print axioms fullDoubleFactor_rank_tail_of_nondense
+end RationalCurves.JetAlgebra

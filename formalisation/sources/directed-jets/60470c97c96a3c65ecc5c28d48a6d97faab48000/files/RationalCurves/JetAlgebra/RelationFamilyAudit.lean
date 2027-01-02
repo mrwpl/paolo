@@ -1,0 +1,12 @@
+import RationalCurves.JetAlgebra.RelationFamily
+import RationalCurves.JetAlgebra.JetSectionMultiplicationAudit
+namespace RationalCurves.JetAlgebra
+#print axioms fullRelationFamily
+#print axioms fullRelationFamily_source_quasicoherent
+#print axioms fullRelationFrame
+#print axioms fullRelationFrame_isFrame
+#print axioms fullRelationFrameGenerator
+#print axioms fullRelationFrameGenerator_eq
+#print axioms fullRelationFrameGenerator_mem_grading
+#print axioms fullAffineRelationIdeal_eq_span
+end RationalCurves.JetAlgebra

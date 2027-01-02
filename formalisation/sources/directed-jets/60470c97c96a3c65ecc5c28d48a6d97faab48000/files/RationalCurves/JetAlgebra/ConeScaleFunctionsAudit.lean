@@ -1,0 +1,7 @@
+import RationalCurves.JetAlgebra.ConeScaleFunctions
+namespace RationalCurves.JetAlgebra
+#print axioms coneLinearFunction
+#print axioms cone_scale_lands
+#print axioms cone_inclusion_preimage
+#print axioms cone_scale_linearFunction
+end RationalCurves.JetAlgebra

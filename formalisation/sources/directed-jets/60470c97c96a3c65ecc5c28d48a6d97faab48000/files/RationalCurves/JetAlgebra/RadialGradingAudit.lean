@@ -1,0 +1,9 @@
+import RationalCurves.JetAlgebra.RadialGrading
+import RationalCurves.JetAlgebra.CoefficientGradingAudit
+namespace RationalCurves.JetAlgebra
+#print axioms basedJet_map_homogeneous
+#print axioms coefficient_image_homogeneous_of_generators
+#print axioms fullRadialJetEval_coefficient_homogeneous
+#print axioms fullRadialJetEval_frame_homogeneous
+#print axioms fullRadialJetEval_generator_homogeneous
+end RationalCurves.JetAlgebra

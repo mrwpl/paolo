@@ -1,0 +1,6 @@
+import RationalCurves.JetAlgebra.JetSectionRestriction
+namespace RationalCurves.JetAlgebra
+#print axioms ringPresheaf_restrict_transport
+#print axioms fullJetChart_restrict
+#print axioms fullJetSection_restrict
+end RationalCurves.JetAlgebra

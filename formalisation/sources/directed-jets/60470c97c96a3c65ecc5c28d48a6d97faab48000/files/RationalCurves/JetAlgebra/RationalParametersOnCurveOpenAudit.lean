@@ -1,0 +1,6 @@
+import RationalCurves.JetAlgebra.RationalParametersOnCurveOpen
+namespace RationalCurves.JetAlgebra
+#print axioms functionFieldConstants_complex
+#print axioms rationalThrough_of_nonconstant_parameter
+#print axioms fullRational_curves_on_source_open
+end RationalCurves.JetAlgebra

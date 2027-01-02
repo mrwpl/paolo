@@ -1,0 +1,5 @@
+import RationalCurves.JetAlgebra.PowerIdealLift
+namespace RationalCurves.JetAlgebra
+#print axioms fullPowerSection_lift_ideal
+#print axioms fullPowerSection_iff_ideal
+end RationalCurves.JetAlgebra

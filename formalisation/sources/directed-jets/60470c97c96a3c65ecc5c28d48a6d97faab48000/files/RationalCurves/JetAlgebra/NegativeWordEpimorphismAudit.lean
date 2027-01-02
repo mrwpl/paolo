@@ -1,0 +1,5 @@
+import RationalCurves.JetAlgebra.NegativeWordEpimorphism
+namespace RationalCurves.JetAlgebra
+#print axioms fullNegativeWordPresentation_affine_surjective
+#print axioms fullNegativeWordPresentation_epi
+end RationalCurves.JetAlgebra

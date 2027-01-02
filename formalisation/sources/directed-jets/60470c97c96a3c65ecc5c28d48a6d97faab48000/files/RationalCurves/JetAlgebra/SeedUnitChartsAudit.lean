@@ -1,0 +1,6 @@
+import RationalCurves.JetAlgebra.SeedUnitCharts
+import RationalCurves.JetAlgebra.SeedEvaluationComparisonAudit
+namespace RationalCurves.JetAlgebra
+#print axioms fullCurveSeedValues_one
+#print axioms fullSeed_unit_charts
+end RationalCurves.JetAlgebra

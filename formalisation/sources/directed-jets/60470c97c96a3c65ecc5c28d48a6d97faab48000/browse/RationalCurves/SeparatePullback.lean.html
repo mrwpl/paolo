@@ -1,0 +1,90 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RationalCurves/SeparatePullback.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/RationalCurves/SeparatePullback.lean">Raw source</a></p><h1>RationalCurves/SeparatePullback.lean</h1><p class="checkpoint">Accepted checkpoint 60470c97c96a3c65ecc5c28d48a6d97faab48000</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> RationalCurves.PulledPairing</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span><span class="keyword">import</span> MiyaokaMori.AlgebraicGeometry.Modules.LocallyFree.LocallyFreeQuasicoherent</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span></span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span>/-! A pulled field over an arbitrary <span class="keyword">open</span> is determined <span class="keyword">by</span> the values</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span>of the pulled-back forms on one affine neighbourhood of its image. -/</span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span></span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span><span class="keyword">open</span> CategoryTheory AlgebraicGeometry Opposite TopologicalSpace</span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span><span class="keyword">open</span> AlgebraicGeometry.Scheme.Modules</span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span>universe u</span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span><span class="keyword">namespace</span> RationalCurves.Tangent</span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span><span class="keyword">noncomputable</span> section</span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span>set_option backward.isDefEq.respectTransparency false</span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span>set_option maxHeartbeats 550000</span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span></span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span><span class="keyword">variable</span> {X Y : Scheme.{u}} {V : Y.Opens} {A B : X.Opens} {F : Y.Modules}</span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span></span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span><span class="keyword">theorem</span> affine_ext {M : X.Modules} {s t : Γ(M,A)}</span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span>    (h : ∀ (B : X.Opens) (i : B ≤ A), IsAffineOpen B → M.res i s = M.res i t) : s = t := <span class="keyword">by</span></span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span>  choose W hW hx hA using fun x : A =&gt;</span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span>    exists_isAffineOpen_mem_and_subset (x := x.val) (U := A) x.property</span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span>  <span class="keyword">let</span> Q : TopCat.Sheaf Ab X := ⟨_, M.isSheaf⟩</span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span>  <span class="keyword">have</span> hc : A ≤ iSup W := fun x y =&gt; Opens.mem_iSup.mpr ⟨⟨x,y⟩,hx ⟨x,y⟩⟩</span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span>  <span class="keyword">exact</span> Q.eq_of_locally_eq&#x27; W A (fun x =&gt; homOfLE (show W x ≤ A from hA x)) hc</span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span>    s t (fun x =&gt; h (W x) (hA x) (hW x))</span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span></span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span><span class="keyword">variable</span> (f : X ⟶ Y)</span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span></span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span><span class="keyword">theorem</span> pull_res (a : A ≤ f ⁻¹ᵁ V) (b : B ≤ A) (v : Γ(F,V)) :</span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span>    ((Scheme.Modules.pullback f).obj F).res b (pullbackSectionsOn f F V A a v) =</span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span>      pullbackSectionsOn f F V B (b.trans a) v :=</span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span>  Scheme.Modules.res_res _ b a (along f F V v)</span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span></span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span><span class="keyword">theorem</span> dual_ext_on_pull [F.IsQuasicoherent] (hV : IsAffineOpen V) (a : A ≤ f ⁻¹ᵁ V)</span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span>    {φ ψ : Γ(dualSheaf ((Scheme.Modules.pullback f).obj F),A)}</span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span>    (h : ∀ v : Γ(F,V), dualPair φ le_rfl (pullbackSectionsOn f F V A a v) =</span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>      dualPair ψ le_rfl (pullbackSectionsOn f F V A a v)) : φ = ψ := <span class="keyword">by</span></span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span>  <span class="keyword">have</span> he (B : X.Opens) (b : B ≤ A) (hb : IsAffineOpen B) : dualPair φ b = dualPair ψ b := <span class="keyword">by</span></span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span>    <span class="keyword">apply</span> LinearMap.ext</span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span>    <span class="keyword">intro</span> x</span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>    <span class="keyword">have</span> hx := mem_span_range_pullbackSectionsOn f F hV hb (b.trans a) x</span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>    induction hx using Submodule.span_induction with</span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span>    | mem y hy =&gt;</span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span>      obtain ⟨v,rfl⟩ := hy</span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span>      <span class="keyword">rw</span> [← pull_res f a b v, dualPair_res φ b le_rfl, dualPair_res ψ b le_rfl, h]</span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span>    | zero =&gt; <span class="keyword">simp</span></span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span>    | add u v _ _ hu hv =&gt; <span class="keyword">rw</span> [map_add, map_add, hu, hv]</span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span>    | smul r v _ hv =&gt; <span class="keyword">rw</span> [_root_.map_smul, _root_.map_smul, hv]</span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span>  <span class="keyword">apply</span> dualSheaf_ext</span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span>  <span class="keyword">intro</span> U u</span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span>  <span class="keyword">apply</span> LinearMap.ext</span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span>  <span class="keyword">intro</span> x</span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span>  <span class="keyword">apply</span> affine_ext (M := SheafOfModules.unit X.ringCatSheaf)</span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span>  <span class="keyword">intro</span> B b hb</span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span>  <span class="keyword">exact</span> (dualPair_res φ b u x).symm.trans (<span class="keyword">by</span> <span class="keyword">rw</span> [he B _ hb]; <span class="keyword">exact</span> dualPair_res ψ b u x)</span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span></span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span><span class="keyword">variable</span> [F.IsLocallyFree] [F.IsFiniteType]</span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span></span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span><span class="keyword">def</span> test (a : A ≤ f ⁻¹ᵁ V) (v : Γ(F,V)) :</span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span>    Γ((Scheme.Modules.pullback f).obj (dualSheaf F),A) →ₗ[Γ(X,A)] Γ(X,A) :=</span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span>  Pfaffian.pair (dualPull f F).hom (pullbackSectionsOn f F V A a v)</span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span></span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span><span class="keyword">def</span> evaluate (a : A ≤ f ⁻¹ᵁ V) (z : Γ((Scheme.Modules.pullback f).obj (dualSheaf F),A)) :</span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span>    Γ(F,V) →ₛₗ[(f.appLE V A a).hom] Γ(X,A) <span class="keyword">where</span></span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span>  toFun v := test f a v z</span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span>  map_add&#x27; u v := <span class="keyword">by</span></span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span>    change dualPair ((dualPull f F).hom.app A z) le_rfl</span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span>      (pullbackSectionsOn f F V A a (u+v)) = _</span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span>    <span class="keyword">rw</span> [map_add, map_add]</span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span>    rfl</span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span>  map_smul&#x27; r v := <span class="keyword">by</span></span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span>    change dualPair ((dualPull f F).hom.app A z) le_rfl</span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span>      (pullbackSectionsOn f F V A a (r • v)) = _</span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span>    <span class="keyword">rw</span> [pullbackSectionsOn_smul_native, _root_.map_smul]</span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span>    rfl</span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span></span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span><span class="keyword">theorem</span> test_along (a : A ≤ f ⁻¹ᵁ V) (v : Γ(F,V)) (φ : Γ(dualSheaf F,V)) :</span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span>    test f a v (pullbackSectionsOn f _ V A a φ) = f.appLE V A a (dualPair φ le_rfl v) :=</span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span>  dualPull_pair f φ v a</span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span></span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span><span class="keyword">theorem</span> evaluation_ext (hV : IsAffineOpen V) (a : A ≤ f ⁻¹ᵁ V)</span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span>    {x y : Γ((Scheme.Modules.pullback f).obj (dualSheaf F),A)}</span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span>    (h : ∀ v, evaluate f a x v = evaluate f a y v) : x = y := <span class="keyword">by</span></span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span>  <span class="keyword">have</span> := isQuasicoherent_of_isLocallyFree F</span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span>  <span class="keyword">have</span> hφ : (dualPull f F).hom.app A x = (dualPull f F).hom.app A y :=</span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span>    dual_ext_on_pull f hV a h</span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span>  <span class="keyword">apply</span> (ConcreteCategory.bijective_of_isIso ((dualPull f F).hom.app A)).injective</span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span>  <span class="keyword">exact</span> hφ</span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span></span></span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a><span><span class="keyword">end</span> RationalCurves.Tangent</span></span></code></pre></main></body></html>

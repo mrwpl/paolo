@@ -1,0 +1,9 @@
+import RationalCurves.JetAlgebra.GlobalRadialCoefficients
+import RationalCurves.JetAlgebra.JetSectionRestrictionAudit
+namespace RationalCurves.JetAlgebra
+#print axioms fullRadialMonomialLinear
+#print axioms fullRadialMonomialLinear_restrict
+#print axioms fullRadialMonomialHom_exists
+#print axioms fullRadialMonomialHom
+#print axioms fullRadialMonomialHom_affine
+end RationalCurves.JetAlgebra

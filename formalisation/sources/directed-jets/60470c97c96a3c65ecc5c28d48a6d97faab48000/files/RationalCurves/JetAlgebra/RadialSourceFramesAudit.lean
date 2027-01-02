@@ -1,0 +1,7 @@
+import RationalCurves.JetAlgebra.RadialSourceFrames
+import RationalCurves.JetAlgebra.HomogeneousIdealCoefficientsAudit
+namespace RationalCurves.JetAlgebra
+#print axioms frame_tensorSections
+#print axioms frame_hom_app_zero
+#print axioms fullRadialSourceFrame_isFrame
+end RationalCurves.JetAlgebra

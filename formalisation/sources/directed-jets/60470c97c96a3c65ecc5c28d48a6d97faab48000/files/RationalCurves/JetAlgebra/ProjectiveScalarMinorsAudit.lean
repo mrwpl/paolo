@@ -1,0 +1,4 @@
+import RationalCurves.JetAlgebra.ProjectiveScalarMinors
+namespace RationalCurves.JetAlgebra
+#print axioms scalar_minors_of_projectivization_eq
+end RationalCurves.JetAlgebra

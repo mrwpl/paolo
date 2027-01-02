@@ -1,0 +1,5 @@
+import RationalCurves.JetAlgebra.ActualNonradialCharacter
+namespace RationalCurves.JetAlgebra
+#print axioms affine_point_eq_of_closed_kernel
+#print axioms fullNonradial_character_at_closed
+end RationalCurves.JetAlgebra

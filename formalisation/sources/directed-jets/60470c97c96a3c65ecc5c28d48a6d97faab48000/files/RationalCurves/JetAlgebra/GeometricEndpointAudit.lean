@@ -1,0 +1,5 @@
+import RationalCurves.JetAlgebra.GeometricEndpoint
+namespace RationalCurves.JetAlgebra
+#print axioms fullGeneralRationalImage
+#print axioms bendAndBreak_jetAlgebra
+end RationalCurves.JetAlgebra

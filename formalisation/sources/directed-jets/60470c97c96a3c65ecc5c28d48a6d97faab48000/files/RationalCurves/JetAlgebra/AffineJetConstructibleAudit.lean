@@ -1,0 +1,5 @@
+import RationalCurves.JetAlgebra.AffineJetConstructible
+namespace RationalCurves.JetAlgebra
+#print axioms fullAffineJet_finitePresentation
+#print axioms fullAffineNonradialImage_constructible
+end RationalCurves.JetAlgebra

@@ -1,0 +1,8 @@
+import RationalCurves.JetAlgebra.SeedEvaluationSections
+namespace RationalCurves.JetAlgebra
+#print axioms seedEvalSheafMonoidal
+#print axioms seedEvalSheafSymmetric
+#print axioms sectionEval_app
+#print axioms sectionEval_app_of_res_smul
+#print axioms fullSeedEvaluation_app
+end RationalCurves.JetAlgebra

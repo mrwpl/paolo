@@ -1,0 +1,5 @@
+import RationalCurves.JetAlgebra.HomogeneousPowerCoefficients
+namespace RationalCurves.JetAlgebra
+#print axioms homogeneous_span_pow
+#print axioms homogeneous_ideal_product_coefficients
+end RationalCurves.JetAlgebra

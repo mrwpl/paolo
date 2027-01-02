@@ -1,0 +1,17 @@
+import RationalCurves.JetAlgebra.ActualDoubleFactorDegree
+namespace RationalCurves.JetAlgebra
+#print axioms HomogeneousFamily.mixedPower_cast_ι_app
+#print axioms HomogeneousFamily.mixedToDoubleFactor_cast_app
+#print axioms exists_fin_epimorphic_family
+#print axioms fullCoherentDoubleFactor_degree_lower_bound
+#print axioms fullLocalMixedWordProduct
+#print axioms fullLocalMixedWordProduct_read
+#print axioms fullLocalMixedWordProduct_toFactor
+#print axioms fullMixedSection_word_sum
+#print axioms fullMixedWordProduct_cast_read
+#print axioms fullMixedWordProduct_read
+#print axioms fullNegativeWordPresentation_affine_surjective
+#print axioms fullNegativeWordPresentation_epi
+#print axioms fullNegativeWord_basis_sum
+#print axioms tensorSections_finset_sum_left
+end RationalCurves.JetAlgebra

@@ -1,0 +1,7 @@
+import RationalCurves.JetAlgebra.HyperplaneDegreePositive
+namespace RationalCurves.JetAlgebra
+#print axioms identityIntegralCurve
+#print axioms identityIntegralCurve_degree
+#print axioms pullback_line_degree_positive
+#print axioms fullCurveLine_degree_positive
+end RationalCurves.JetAlgebra

@@ -1,0 +1,7 @@
+import RationalCurves.JetAlgebra.RelationPresentationZero
+import RationalCurves.JetAlgebra.RelationKernelLiftAudit
+namespace RationalCurves.JetAlgebra
+#print axioms section_zero_of_locally_zero
+#print axioms fullRelationProduct_zero
+#print axioms fullRelationPresentation_zero
+end RationalCurves.JetAlgebra

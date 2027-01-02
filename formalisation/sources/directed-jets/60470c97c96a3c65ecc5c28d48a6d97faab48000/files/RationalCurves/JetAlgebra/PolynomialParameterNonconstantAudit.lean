@@ -1,0 +1,4 @@
+import RationalCurves.JetAlgebra.PolynomialParameterNonconstant
+namespace RationalCurves.JetAlgebra
+#print axioms projective_parameter_nonconstant
+end RationalCurves.JetAlgebra

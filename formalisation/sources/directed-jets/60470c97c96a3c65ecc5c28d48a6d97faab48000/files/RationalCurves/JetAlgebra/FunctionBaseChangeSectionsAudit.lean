@@ -1,0 +1,8 @@
+import RationalCurves.JetAlgebra.FunctionBaseChangeSections
+
+namespace RationalCurves.JetAlgebra
+#print axioms adjoint_pullbackUnitHom
+#print axioms pullbackUnitIso_on_section
+#print axioms baseChangeFunctionHom_unit
+#print axioms baseChangeFunctionHom_on_section
+end RationalCurves.JetAlgebra

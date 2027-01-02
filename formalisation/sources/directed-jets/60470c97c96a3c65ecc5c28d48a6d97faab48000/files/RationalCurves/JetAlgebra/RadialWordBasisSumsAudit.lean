@@ -1,0 +1,5 @@
+import RationalCurves.JetAlgebra.RadialWordBasisSums
+namespace RationalCurves.JetAlgebra
+#print axioms tensorSections_finset_sum_left
+#print axioms fullNegativeWord_basis_sum
+end RationalCurves.JetAlgebra

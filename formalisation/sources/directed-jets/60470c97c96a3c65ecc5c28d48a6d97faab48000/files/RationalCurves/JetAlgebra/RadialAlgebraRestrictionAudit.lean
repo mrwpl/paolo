@@ -1,0 +1,21 @@
+import RationalCurves.JetAlgebra.RadialAlgebraRestriction
+import RationalCurves.JetAlgebra.RadialReadRestrictionAudit
+namespace RationalCurves.JetAlgebra
+#print axioms affineRead_change_ring
+#print axioms affineRead_congr
+#print axioms affineRead_restrict
+#print axioms basedJet_ringHom_ext
+#print axioms fullBasedJetRestrictionRing
+#print axioms fullBasedJetRestrictionRing_coeff
+#print axioms fullBasedJetRestrictionRing_scalar
+#print axioms fullGeometricRadialJet_restrict
+#print axioms fullRadialGeometryRead_restrict
+#print axioms fullRadialJetEval_coeff_restrict
+#print axioms fullRadialJetEval_restrict
+#print axioms point_restrict
+#print axioms radialJetBase_restrict
+#print axioms radialJetUnit_restrict
+#print axioms radialRestrictionRing
+#print axioms radialScalarUnit_map
+#print axioms radialScalar_map
+end RationalCurves.JetAlgebra

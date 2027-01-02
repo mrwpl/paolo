@@ -1,0 +1,21 @@
+import RationalCurves.JetAlgebra.GlobalRadialWeightKernel
+import RationalCurves.JetAlgebra.GlobalRadialWeightMapsAudit
+namespace RationalCurves.JetAlgebra
+#print axioms fullJetChart_restrict
+#print axioms fullJetSection_restrict
+#print axioms fullRadialMonomialHom
+#print axioms fullRadialMonomialHom_affine
+#print axioms fullRadialMonomialHom_exists
+#print axioms fullRadialMonomialLinear
+#print axioms fullRadialMonomialLinear_restrict
+#print axioms fullRadialWeightFintype
+#print axioms fullRadialWeightMap
+#print axioms fullRadialWeightMap_component
+#print axioms fullRadialWeightMap_component_affine
+#print axioms fullRadialWeightMap_kernel_frame
+#print axioms fullRadialWeightMap_zero_iff
+#print axioms fullRadialWeightPiece
+#print axioms fullRadialWeightPiece_coherent
+#print axioms fullRadialWeightProjection
+#print axioms ringPresheaf_restrict_transport
+end RationalCurves.JetAlgebra

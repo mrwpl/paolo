@@ -1,0 +1,9 @@
+import RationalCurves.JetAlgebra.TotalSpaceScaleFunctions
+import RationalCurves.JetAlgebra.ActualRadialJetAudit
+namespace RationalCurves.JetAlgebra
+#print axioms tensorSections_smul_right_native
+#print axioms functionalOfSection_app_smul
+#print axioms appLE_restrict_apply
+#print axioms totalSpace_smul_linearFunctionOn
+#print axioms totalSpace_smul_linearFunction
+end RationalCurves.JetAlgebra

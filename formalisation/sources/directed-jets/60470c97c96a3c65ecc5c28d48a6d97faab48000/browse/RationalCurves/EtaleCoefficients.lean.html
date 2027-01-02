@@ -1,0 +1,98 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RationalCurves/EtaleCoefficients.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/RationalCurves/EtaleCoefficients.lean">Raw source</a></p><h1>RationalCurves/EtaleCoefficients.lean</h1><p class="checkpoint">Accepted checkpoint 60470c97c96a3c65ecc5c28d48a6d97faab48000</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> RationalCurves.EtaleJetLift</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span><span class="keyword">import</span> RationalCurves.DirectedJetCharts</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span></span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span>/-! Evaluation of regular functions on an étale lift is compatible with</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span>truncating the input coordinates. No polynomial expression for the regular</span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span>function in the coordinates is required. -/</span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span></span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span><span class="keyword">open</span> Polynomial</span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span><span class="keyword">namespace</span> RationalCurves.Jets</span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span><span class="keyword">noncomputable</span> section</span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span></span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span><span class="keyword">variable</span> {R A B J : Type*} [CommRing R] [CommRing A] [CommRing B]</span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span>    [Algebra A B] [Algebra.FormallyEtale A B] {k : ℕ}</span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span></span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span><span class="keyword">theorem</span> lifts_agree (g h : B →+* Trunc R (k+1))</span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span>    (hc : ∀ a, g (algebraMap A B a) = h (algebraMap A B a))</span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span>    (hz : ∀ b, atZero k (g b) = atZero k (h b)) : g = h := <span class="keyword">by</span></span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span>  <span class="keyword">let</span> f := h.comp (algebraMap A B)</span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span>  <span class="keyword">let</span> s := (atZero k).comp h</span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span>  <span class="keyword">have</span> u := etale_lift f s (fun _ =&gt; rfl)</span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span>  <span class="keyword">exact</span> u.unique ⟨hc,hz⟩ ⟨fun _ =&gt; rfl, fun _ =&gt; rfl⟩</span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span></span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span><span class="keyword">def</span> representative (p : Trunc R (k+1)) : R[X] := (existsUnique_rep p).exists.choose</span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span></span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span><span class="keyword">theorem</span> reduce_rep (p : Trunc R (k+1)) : reduce (k+1) (representative p) = p :=</span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span>  (existsUnique_rep p).exists.choose_spec.2</span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span></span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span>/<span class="comment">-- Truncation agreement for the polynomial representative of a value</span></span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span>of any element of the coordinate ring B of the étale neighbourhood. -/</span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span><span class="keyword">theorem</span> reg_compatible (f : (J → R[X]) → A →+* R[X])</span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span>    (hf : ∀ n (w v : J → R[X]), (∀ j, reduce n (w j) = reduce n (v j)) →</span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span>      ∀ a, reduce n (f w a) = reduce n (f v a))</span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span>    (g : (J → R[X]) → B →+* Trunc R (k+1))</span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span>    (hg : ∀ w a, g w (algebraMap A B a) = reduce (k+1) (f w a))</span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span>    (hz : ∀ w v b, atZero k (g w b) = atZero k (g v b))</span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>    (n : ℕ) (w v : J → R[X]) (hw : ∀ j, reduce n (w j) = reduce n (v j)) (b : B) :</span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span>    reduce n (representative (g w b)) = reduce n (representative (g v b)) := <span class="keyword">by</span></span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span>  rcases le_total (k+1) n with hn | hn</span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span>  · <span class="keyword">have</span> eq : g w = g v := lifts_agree (A := A) _ _ (fun a =&gt; <span class="keyword">by</span></span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>      <span class="keyword">rw</span> [hg,hg]; <span class="keyword">exact</span> weaken (hf n w v hw a) hn) (hz w v)</span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>    <span class="keyword">rw</span> [eq]</span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span>  cases n with</span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span>  | zero =&gt; <span class="keyword">exact</span> agree_iff.mpr fun i hi =&gt; (Nat.not_lt_zero _ hi).elim</span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span>  | succ n =&gt;</span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span>    <span class="keyword">have</span> eq : (cut hn).comp (g w) = (cut hn).comp (g v) := <span class="keyword">by</span></span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span>      <span class="keyword">apply</span> lifts_agree (A := A)</span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span>      · <span class="keyword">intro</span> a</span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span>        <span class="keyword">rw</span> [RingHom.comp_apply, RingHom.comp_apply, hg, hg, cut_reduce, cut_reduce]</span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span>        <span class="keyword">exact</span> hf _ w v hw _</span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span>      · <span class="keyword">intro</span> x</span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span>        <span class="keyword">rw</span> [RingHom.comp_apply, RingHom.comp_apply, atZero_cut, atZero_cut, hz w v]</span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span>    <span class="keyword">rw</span> [← cut_reduce hn, ← cut_reduce hn (representative (g v b)), reduce_rep, reduce_rep]</span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span>    <span class="keyword">exact</span> RingHom.congr_fun eq b</span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span></span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span>/<span class="comment">-- The normalisation is only needed to define the right hand side away</span></span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span>from centred transverse inputs. It is the identity on every solution. -/</span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span><span class="keyword">def</span> centre (p : R[X]) : R[X] := p - C (p.coeff 0)</span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span></span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span><span class="keyword">theorem</span> centre_at_zero (p : R[X]) : (centre p).coeff 0 = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span>  <span class="keyword">simp</span> [centre]</span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span></span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span><span class="keyword">theorem</span> centre_compatible {n : ℕ} {p q : R[X]} (h : reduce n p = reduce n q) :</span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span>    reduce n (centre p) = reduce n (centre q) := <span class="keyword">by</span></span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span>  cases n with</span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span>  | zero =&gt; <span class="keyword">exact</span> agree_iff.mpr fun i hi =&gt; (Nat.not_lt_zero _ hi).elim</span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span>  | succ n =&gt;</span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span>    <span class="keyword">rw</span> [centre, centre, map_sub, map_sub, h, agree_iff.mp h 0 (Nat.succ_pos n)]</span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span></span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span><span class="keyword">variable</span> {D I : Type*} [CommRing D] (φ : D →+* R) (u : Based (0 : I → R) k)</span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span></span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span><span class="keyword">def</span> chartMap (w : J → R[X]) : MvPolynomial (I ⊕ J) D →+* R[X] :=</span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span>  MvPolynomial.eval₂Hom (C.comp φ) (Sum.elim u.poly (fun j =&gt; centre (w j)))</span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span></span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span><span class="keyword">theorem</span> chartMap_zero (w : J → R[X]) (p : MvPolynomial (I ⊕ J) D) :</span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span>    atZero k (reduce (k+1) (chartMap φ u w p)) = MvPolynomial.eval₂Hom φ 0 p := <span class="keyword">by</span></span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span>  <span class="keyword">have</span> h : constantCoeff.comp (C.comp φ) = φ := <span class="keyword">by</span> ext; <span class="keyword">simp</span></span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span>  <span class="keyword">have</span> e : (fun x =&gt; constantCoeff (Sum.elim u.poly (fun j =&gt; centre (w j)) x)) = 0 := <span class="keyword">by</span></span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span>    funext x</span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span>    change (Sum.elim u.poly (fun j =&gt; centre (w j)) x).coeff 0 = 0</span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span>    cases x with</span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span>    | inl i =&gt; <span class="keyword">exact</span> u.centre i</span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span>    | inr j =&gt; <span class="keyword">exact</span> centre_at_zero _</span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span>  change constantCoeff (chartMap φ u w p) = _</span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span>  <span class="keyword">rw</span> [chartMap, MvPolynomial.map_eval₂Hom, e, h]</span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span></span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span><span class="keyword">theorem</span> chartMap_compatible (n : ℕ) (w v : J → R[X])</span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span>    (h : ∀ j, reduce n (w j) = reduce n (v j)) (p : MvPolynomial (I ⊕ J) D) :</span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span>    reduce n (chartMap φ u w p) = reduce n (chartMap φ u v p) := <span class="keyword">by</span></span></span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a><span>  <span class="keyword">have</span> e : (fun x =&gt; reduce n (Sum.elim u.poly (fun j =&gt; centre (w j)) x)) =</span></span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a><span>      (fun x =&gt; reduce n (Sum.elim u.poly (fun j =&gt; centre (v j)) x)) := <span class="keyword">by</span></span></span>
+<span class="line" id="L91"><a class="ln" href="#L91">91</a><span>    funext x</span></span>
+<span class="line" id="L92"><a class="ln" href="#L92">92</a><span>    cases x with</span></span>
+<span class="line" id="L93"><a class="ln" href="#L93">93</a><span>    | inl i =&gt; rfl</span></span>
+<span class="line" id="L94"><a class="ln" href="#L94">94</a><span>    | inr j =&gt; <span class="keyword">exact</span> centre_compatible (h j)</span></span>
+<span class="line" id="L95"><a class="ln" href="#L95">95</a><span>  <span class="keyword">rw</span> [chartMap, chartMap, MvPolynomial.map_eval₂Hom, MvPolynomial.map_eval₂Hom, e]</span></span>
+<span class="line" id="L96"><a class="ln" href="#L96">96</a><span></span></span>
+<span class="line" id="L97"><a class="ln" href="#L97">97</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L98"><a class="ln" href="#L98">98</a><span><span class="keyword">end</span> RationalCurves.Jets</span></span></code></pre></main></body></html>

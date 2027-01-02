@@ -1,0 +1,6 @@
+import RationalCurves.JetAlgebra.CoefficientSourceFrames
+import RationalCurves.JetAlgebra.AffineCoefficientIdealsAudit
+namespace RationalCurves.JetAlgebra
+#print axioms frame_map_iso
+#print axioms fullCurveDualFrame_isFrame
+end RationalCurves.JetAlgebra

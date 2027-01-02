@@ -1,0 +1,209 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RationalCurves/SupportDevissage.lean · Birational Geometry in Lean</title><link rel="stylesheet" href="../../../../../source.css"></head><body><header><a href="../../../../../">Birational Geometry in Lean</a><nav><a href="../../index.html">Source index</a> <a href="../../build.html">Build &amp; verification</a> <a href="../../source.tar.gz" download>Source archive</a> <a href="../../release-manifest.json">Manifest</a></nav></header><main><p><a href="../../index.html">Declaration index</a> · <a href="../../files/RationalCurves/SupportDevissage.lean">Raw source</a></p><h1>RationalCurves/SupportDevissage.lean</h1><p class="checkpoint">Accepted checkpoint 60470c97c96a3c65ecc5c28d48a6d97faab48000</p><pre class="source"><code><span class="line" id="L1"><a class="ln" href="#L1">1</a><span><span class="keyword">import</span> MiyaokaMori.AlgebraicGeometry.Modules.Coherent.CoherentDevissageSupportSubset</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span><span class="keyword">import</span> MiyaokaMori.AlgebraicGeometry.Modules.Coherent.PointClosurePushforwardUnitStalk</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span></span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span>/-! Coherent dévissage adapted from frenzymath/MiyaokaMori-CharZero,</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span>19bb10861c147ef393d002cdb03489130b653880, Apache-2.0,</span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span>AlgebraicGeometry/Modules/Coherent/CoherentDevissageSupportSubset.lean.</span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span>For asymptotic higher cohomology we cannot infer the kernel case.</span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span>Instead take all coherent subobjects of the pushforward of the</span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span><span class="keyword">structure</span> sheaf of each integral closed subscheme as generators.</span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span>In particular the image of the first arrow of the generic span is</span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span>already such a generator, without any assertion on its quotient. -/</span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span></span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span><span class="keyword">namespace</span> RationalCurves.Positivity</span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span>set_option autoImplicit false</span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span>set_option maxHeartbeats 900000</span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span></span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span>universe u</span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span></span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span><span class="keyword">open</span> CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace</span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span><span class="keyword">open</span> scoped AlgebraicGeometry</span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span><span class="keyword">open</span> AlgebraicGeometry.Scheme.Modules</span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span></span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span><span class="keyword">noncomputable</span> section</span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span></span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span><span class="keyword">open</span> MiyaokaMori.CoherentDevissage in</span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span><span class="keyword">theorem</span> devissage</span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span>    {X : AlgebraicGeometry.Scheme.{u}} [AlgebraicGeometry.IsNoetherian X] (T : Set X)</span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span>    (P : X.Modules → Prop)</span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span>    (hzero : ∀ F : X.Modules, F.IsCoherent → CategoryTheory.Limits.IsZero F → P F)</span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span>    (h23 : ∀ S : CategoryTheory.ShortComplex X.Modules, S.ShortExact →</span></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span>      S.X₁.IsCoherent → S.X₂.IsCoherent → S.X₃.IsCoherent →</span></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a><span>      S.X₁.support ⊆ T → S.X₂.support ⊆ T → S.X₃.support ⊆ T →</span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span>      (P S.X₁ → P S.X₂ → P S.X₃) ∧ (P S.X₁ → P S.X₃ → P S.X₂))</span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a><span>    (hgen : ∀ ξ ∈ T, ∀ G : X.Modules, G.IsCoherent →</span></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span>      ∀ j : G ⟶ AlgebraicGeometry.Scheme.Modules.pointClosureUnitPushforward ξ, Mono j → P G)</span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span>    (F : X.Modules) [F.IsCoherent] (hF : F.support ⊆ T) : P F := <span class="keyword">by</span></span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span>  classical</span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span>  <span class="keyword">have</span> hcl : ∀ (H : X.Modules) [H.IsCoherent], IsClosed H.support :=</span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span>    fun H _ =&gt; isClosed_support_of_isCoherent H</span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a><span>  <span class="comment">-- extension and quotient steps</span></span></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span>  <span class="keyword">have</span> h23&#x27; : ∀ (S : ShortComplex X.Modules), S.ShortExact →</span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span>      (S.X₁.IsCoherent ∧ S.X₂.IsCoherent ∧ S.X₃.IsCoherent) →</span></span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a><span>      (S.X₁.support ⊆ T ∧ S.X₂.support ⊆ T ∧ S.X₃.support ⊆ T) →</span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a><span>      (P S.X₁ → P S.X₂ → P S.X₃) ∧ (P S.X₁ → P S.X₃ → P S.X₂) :=</span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span>    fun S hS hc hs =&gt; h23 S hS hc.1 hc.2.1 hc.2.2 hs.1 hs.2.1 hs.2.2</span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span>  <span class="keyword">have</span> hsuppT : ∀ {A B C : X.Modules} {W : Set X}, (A.support ⊆ W ∧ B.support ⊆ W ∧ C.support ⊆ W) →</span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span>      W ⊆ T → (A.support ⊆ T ∧ B.support ⊆ T ∧ C.support ⊆ T) :=</span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span>    fun h hW =&gt; ⟨h.1.trans hW, h.2.1.trans hW, h.2.2.trans hW⟩</span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span>  <span class="comment">-- `P` is invariant under isomorphisms of coherent sheaves supported in `T`</span></span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span>  <span class="keyword">have</span> hiso : ∀ {A B : X.Modules} (e : A ≅ B), A.IsCoherent → A.support ⊆ T → P A → P B := <span class="keyword">by</span></span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span>    <span class="keyword">intro</span> A B e hA hAT hPA</span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span>    <span class="keyword">have</span> := hA</span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span>    <span class="keyword">have</span> hB : B.IsCoherent := isCoherent_of_iso e</span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span>    <span class="keyword">have</span> hC : (cokernel e.hom).IsCoherent := isCoherent_cokernel e.hom</span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span>    <span class="keyword">have</span> hCz : IsZero (cokernel e.hom) := isZero_cokernel_of_epi e.hom</span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span>    <span class="keyword">have</span> hCsupp : (cokernel e.hom).support ⊆ T := <span class="keyword">by</span></span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span>      <span class="keyword">rw</span> [support_eq_empty_of_isZero hCz]; <span class="keyword">exact</span> Set.empty_subset _</span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span>    <span class="keyword">have</span> hBsupp : B.support ⊆ T := (support_eq_of_iso e).symm ▸ hAT</span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span>    <span class="keyword">exact</span> (h23&#x27; (ShortComplex.cokernelSequence e.hom) (cokernelSequence_shortExact e.hom)</span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span>      ⟨hA, hB, hC⟩ ⟨hAT, hBsupp, hCsupp⟩).2 hPA (hzero _ hC hCz)</span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a><span>  <span class="comment">-- Noetherian induction on the closed support</span></span></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span>  suffices key : ∀ Z : Closeds X, ∀ (H : X.Modules), H.IsCoherent → H.support ⊆ (Z : Set X) →</span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a><span>      H.support ⊆ T → P H from key ⟨F.support, hcl F⟩ F inferInstance le_rfl hF</span></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span>  <span class="keyword">intro</span> Z</span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span>  refine WellFounded.induction (C := fun Z : Closeds X =&gt; ∀ (H : X.Modules), H.IsCoherent →</span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span>    H.support ⊆ (Z : Set X) → H.support ⊆ T → P H) (wellFounded_lt (α := Closeds X)) Z ?_</span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span>  clear Z</span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span>  <span class="keyword">intro</span> Z IH F&#x27; hF&#x27;coh hF&#x27;Z hF&#x27;T</span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span>  <span class="keyword">have</span> := hF&#x27;coh</span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span>  <span class="comment">-- sheaves whose support misses a point of `Z` have support strictly inside `Z`</span></span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span>  <span class="keyword">have</span> outer : ∀ (H : X.Modules), H.IsCoherent → H.support ⊆ (Z : Set X) → H.support ⊆ T →</span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span>      (∃ ξ ∈ (Z : Set X), ξ ∉ H.support) → P H := <span class="keyword">by</span></span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span>    <span class="keyword">intro</span> H hH hHZ hHT hξ</span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span>    obtain ⟨ξ, hξZ, hξH⟩ := hξ</span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span>    <span class="keyword">have</span> := hH</span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span>    <span class="keyword">have</span> hle : (⟨H.support, hcl H⟩ : Closeds X) ≤ Z := hHZ</span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span>    <span class="keyword">have</span> hne : (⟨H.support, hcl H⟩ : Closeds X) ≠ Z := <span class="keyword">by</span></span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span>      <span class="keyword">intro</span> heq</span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span>      <span class="keyword">apply</span> hξH</span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span>      <span class="keyword">have</span> : H.support = (Z : Set X) := congrArg SetLike.coe heq</span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span>      <span class="keyword">rw</span> [this]; <span class="keyword">exact</span> hξZ</span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a><span>    <span class="keyword">exact</span> IH _ (lt_of_le_of_ne hle hne) H hH le_rfl hHT</span></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span>  by_cases hZF : F&#x27;.support = (Z : Set X)</span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span>  swap</span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span>  · obtain ⟨ξ, hξZ, hξF⟩ : ∃ ξ ∈ (Z : Set X), ξ ∉ F&#x27;.support := <span class="keyword">by</span></span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span>      by_contra hcon</span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span>      push Not at hcon</span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span>      <span class="keyword">exact</span> hZF (Set.Subset.antisymm hF&#x27;Z hcon)</span></span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a><span>    <span class="keyword">exact</span> outer F&#x27; hF&#x27;coh hF&#x27;Z hF&#x27;T ⟨ξ, hξZ, hξF⟩</span></span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a><span>  rcases (Z : Set X).eq_empty_or_nonempty with hemp | ⟨x, hx⟩</span></span>
+<span class="line" id="L91"><a class="ln" href="#L91">91</a><span>  · <span class="keyword">exact</span> hzero F&#x27; hF&#x27;coh (isZero_of_support_eq_empty F&#x27; (hZF.trans hemp))</span></span>
+<span class="line" id="L92"><a class="ln" href="#L92">92</a><span>  <span class="comment">-- a generic point `ξ` of `Z = Supp F&#x27;`</span></span></span>
+<span class="line" id="L93"><a class="ln" href="#L93">93</a><span>  <span class="keyword">have</span> hxF : x ∈ F&#x27;.support := <span class="keyword">by</span> <span class="keyword">rw</span> [hZF]; <span class="keyword">exact</span> hx</span></span>
+<span class="line" id="L94"><a class="ln" href="#L94">94</a><span>  obtain ⟨ξ, hξgen, -⟩ := exists_mem_genericPoints_specializes F&#x27; hxF</span></span>
+<span class="line" id="L95"><a class="ln" href="#L95">95</a><span>  <span class="keyword">have</span> hξZ : ξ ∈ (Z : Set X) := <span class="keyword">by</span> <span class="keyword">rw</span> [← hZF]; <span class="keyword">exact</span> hξgen.1</span></span>
+<span class="line" id="L96"><a class="ln" href="#L96">96</a><span>  <span class="keyword">have</span> hξmin : ∀ η ∈ (Z : Set X), η ⤳ ξ → η = ξ := <span class="keyword">by</span></span></span>
+<span class="line" id="L97"><a class="ln" href="#L97">97</a><span>    <span class="keyword">intro</span> η hη hs</span></span>
+<span class="line" id="L98"><a class="ln" href="#L98">98</a><span>    <span class="keyword">rw</span> [← hZF] at hη</span></span>
+<span class="line" id="L99"><a class="ln" href="#L99">99</a><span>    <span class="keyword">exact</span> hξgen.2 η hη hs</span></span>
+<span class="line" id="L100"><a class="ln" href="#L100">100</a><span>  <span class="comment">-- inner induction on the length of the stalk at `ξ`</span></span></span>
+<span class="line" id="L101"><a class="ln" href="#L101">101</a><span>  <span class="keyword">have</span> inner : ∀ n : ℕ, ∀ (H : X.Modules), H.IsCoherent → H.support ⊆ (Z : Set X) → H.support ⊆ T →</span></span>
+<span class="line" id="L102"><a class="ln" href="#L102">102</a><span>      Module.length (X.presheaf.stalk ξ) (H.stalk ξ) ≤ n → P H := <span class="keyword">by</span></span></span>
+<span class="line" id="L103"><a class="ln" href="#L103">103</a><span>    <span class="keyword">intro</span> n</span></span>
+<span class="line" id="L104"><a class="ln" href="#L104">104</a><span>    induction n with</span></span>
+<span class="line" id="L105"><a class="ln" href="#L105">105</a><span>    | zero =&gt;</span></span>
+<span class="line" id="L106"><a class="ln" href="#L106">106</a><span>      <span class="keyword">intro</span> H hH hHZ hHT hlen</span></span>
+<span class="line" id="L107"><a class="ln" href="#L107">107</a><span>      <span class="keyword">have</span> hlen0 : Module.length (X.presheaf.stalk ξ) (H.stalk ξ) = 0 :=</span></span>
+<span class="line" id="L108"><a class="ln" href="#L108">108</a><span>        le_antisymm (<span class="keyword">by</span> exact_mod_cast hlen) bot_le</span></span>
+<span class="line" id="L109"><a class="ln" href="#L109">109</a><span>      <span class="keyword">have</span> hsub : Subsingleton (H.stalk ξ) := Module.length_eq_zero_iff.mp hlen0</span></span>
+<span class="line" id="L110"><a class="ln" href="#L110">110</a><span>      <span class="keyword">exact</span> outer H hH hHZ hHT ⟨ξ, hξZ, not_nontrivial_iff_subsingleton.mpr hsub⟩</span></span>
+<span class="line" id="L111"><a class="ln" href="#L111">111</a><span>    | succ n ihn =&gt;</span></span>
+<span class="line" id="L112"><a class="ln" href="#L112">112</a><span>      <span class="keyword">intro</span> H hH hHZ hHT hlen</span></span>
+<span class="line" id="L113"><a class="ln" href="#L113">113</a><span>      <span class="keyword">have</span> := hH</span></span>
+<span class="line" id="L114"><a class="ln" href="#L114">114</a><span>      by_cases hξH : ξ ∈ H.support</span></span>
+<span class="line" id="L115"><a class="ln" href="#L115">115</a><span>      swap</span></span>
+<span class="line" id="L116"><a class="ln" href="#L116">116</a><span>      · <span class="keyword">exact</span> outer H hH hHZ hHT ⟨ξ, hξZ, hξH⟩</span></span>
+<span class="line" id="L117"><a class="ln" href="#L117">117</a><span>      <span class="comment">-- the generator at `ξ` and the injective map `G_ξ → H_ξ`</span></span></span>
+<span class="line" id="L118"><a class="ln" href="#L118">118</a><span>      <span class="keyword">let</span> G := AlgebraicGeometry.Scheme.Modules.pointClosureUnitPushforward ξ</span></span>
+<span class="line" id="L119"><a class="ln" href="#L119">119</a><span>      <span class="keyword">have</span> : G.IsCoherent :=</span></span>
+<span class="line" id="L120"><a class="ln" href="#L120">120</a><span>        AlgebraicGeometry.Scheme.Modules.pointClosureUnitPushforward_isCoherent ξ</span></span>
+<span class="line" id="L121"><a class="ln" href="#L121">121</a><span>      <span class="keyword">have</span> hGsupp : G.support = closure {ξ} :=</span></span>
+<span class="line" id="L122"><a class="ln" href="#L122">122</a><span>        AlgebraicGeometry.Scheme.Modules.pointClosureUnitPushforward_support ξ</span></span>
+<span class="line" id="L123"><a class="ln" href="#L123">123</a><span>      <span class="keyword">have</span> hGlen : Module.length (X.presheaf.stalk ξ) (G.stalk ξ) = 1 :=</span></span>
+<span class="line" id="L124"><a class="ln" href="#L124">124</a><span>        (AlgebraicGeometry.Scheme.Modules.pushforward_unit_pointClosure_stalk ξ).2</span></span>
+<span class="line" id="L125"><a class="ln" href="#L125">125</a><span>      <span class="keyword">have</span> hHnt : Nontrivial (H.stalk ξ) := hξH</span></span>
+<span class="line" id="L126"><a class="ln" href="#L126">126</a><span>      <span class="keyword">have</span> hHfin : Module.length (X.presheaf.stalk ξ) (H.stalk ξ) ≠ ⊤ :=</span></span>
+<span class="line" id="L127"><a class="ln" href="#L127">127</a><span>        ne_top_of_le_ne_top (ENat.natCast_ne_top _) hlen</span></span>
+<span class="line" id="L128"><a class="ln" href="#L128">128</a><span>      obtain ⟨f, hfinj⟩ := exists_injective_linearMap_of_length_eq_one hGlen hHfin</span></span>
+<span class="line" id="L129"><a class="ln" href="#L129">129</a><span>      obtain ⟨G&#x27;, ι, ψ, hG&#x27;coh, hG&#x27;supp, hιbij, hψι⟩ :=</span></span>
+<span class="line" id="L130"><a class="ln" href="#L130">130</a><span>        AlgebraicGeometry.Scheme.Modules.exists_coherent_hom_of_stalk_linearMap G H ξ f</span></span>
+<span class="line" id="L131"><a class="ln" href="#L131">131</a><span>      <span class="keyword">have</span> := hG&#x27;coh</span></span>
+<span class="line" id="L132"><a class="ln" href="#L132">132</a><span>      <span class="comment">-- supports: everything lives inside `Supp H ⊆ Z ∩ T`</span></span></span>
+<span class="line" id="L133"><a class="ln" href="#L133">133</a><span>      <span class="keyword">have</span> hclosure : closure {ξ} ⊆ H.support :=</span></span>
+<span class="line" id="L134"><a class="ln" href="#L134">134</a><span>        (hcl H).closure_subset_iff.mpr (Set.singleton_subset_iff.mpr hξH)</span></span>
+<span class="line" id="L135"><a class="ln" href="#L135">135</a><span>      <span class="keyword">have</span> hGH : G.support ⊆ H.support := <span class="keyword">by</span> <span class="keyword">rw</span> [hGsupp]; <span class="keyword">exact</span> hclosure</span></span>
+<span class="line" id="L136"><a class="ln" href="#L136">136</a><span>      <span class="keyword">have</span> hG&#x27;H : G&#x27;.support ⊆ H.support := hG&#x27;supp.trans (Set.union_subset hGH le_rfl)</span></span>
+<span class="line" id="L137"><a class="ln" href="#L137">137</a><span>      <span class="keyword">have</span> hHZT : H.support ⊆ (Z : Set X) ∩ T := Set.subset_inter hHZ hHT</span></span>
+<span class="line" id="L138"><a class="ln" href="#L138">138</a><span>      <span class="comment">-- stalk maps at `ξ`</span></span></span>
+<span class="line" id="L139"><a class="ln" href="#L139">139</a><span>      <span class="keyword">have</span> hψinj : Function.Injective ((AlgebraicGeometry.Scheme.Modules.stalkFunctor ξ).map ψ).hom := <span class="keyword">by</span></span></span>
+<span class="line" id="L140"><a class="ln" href="#L140">140</a><span>        <span class="keyword">intro</span> a b hab</span></span>
+<span class="line" id="L141"><a class="ln" href="#L141">141</a><span>        <span class="keyword">apply</span> hιbij.1</span></span>
+<span class="line" id="L142"><a class="ln" href="#L142">142</a><span>        <span class="keyword">apply</span> hfinj</span></span>
+<span class="line" id="L143"><a class="ln" href="#L143">143</a><span>        <span class="keyword">exact</span> (hψι a).symm.trans (hab.trans (hψι b))</span></span>
+<span class="line" id="L144"><a class="ln" href="#L144">144</a><span>      <span class="comment">-- Step 1: `P` for the sheaves with zero stalk at `ξ`</span></span></span>
+<span class="line" id="L145"><a class="ln" href="#L145">145</a><span>      <span class="keyword">have</span> hPkerι : P (kernel ι) :=</span></span>
+<span class="line" id="L146"><a class="ln" href="#L146">146</a><span>        outer _ (isCoherent_kernel ι) ((support_subset_of_mono (kernel.ι ι)).trans (hG&#x27;H.trans hHZ))</span></span>
+<span class="line" id="L147"><a class="ln" href="#L147">147</a><span>          ((support_subset_of_mono (kernel.ι ι)).trans (hG&#x27;H.trans hHT))</span></span>
+<span class="line" id="L148"><a class="ln" href="#L148">148</a><span>          ⟨ξ, hξZ, notMem_support_kernel_of_injective ι ξ hιbij.1⟩</span></span>
+<span class="line" id="L149"><a class="ln" href="#L149">149</a><span>      <span class="keyword">have</span> hPkerψ : P (kernel ψ) :=</span></span>
+<span class="line" id="L150"><a class="ln" href="#L150">150</a><span>        outer _ (isCoherent_kernel ψ) ((support_subset_of_mono (kernel.ι ψ)).trans (hG&#x27;H.trans hHZ))</span></span>
+<span class="line" id="L151"><a class="ln" href="#L151">151</a><span>          ((support_subset_of_mono (kernel.ι ψ)).trans (hG&#x27;H.trans hHT))</span></span>
+<span class="line" id="L152"><a class="ln" href="#L152">152</a><span>          ⟨ξ, hξZ, notMem_support_kernel_of_injective ψ ξ hψinj⟩</span></span>
+<span class="line" id="L153"><a class="ln" href="#L153">153</a><span>      <span class="comment">-- Step 2: `P G&#x27;`</span></span></span>
+<span class="line" id="L154"><a class="ln" href="#L154">154</a><span>      <span class="keyword">have</span> hPimι : P (Abelian.image ι) :=</span></span>
+<span class="line" id="L155"><a class="ln" href="#L155">155</a><span>        hgen ξ (hHT hξH) _ (isCoherent_image ι) (Abelian.image.ι ι) inferInstance</span></span>
+<span class="line" id="L156"><a class="ln" href="#L156">156</a><span>      <span class="keyword">have</span> hPcoimι : P (Abelian.coimage ι) :=</span></span>
+<span class="line" id="L157"><a class="ln" href="#L157">157</a><span>        hiso (Abelian.coimageIsoImage ι).symm (isCoherent_image ι)</span></span>
+<span class="line" id="L158"><a class="ln" href="#L158">158</a><span>          ((support_subset_of_mono (kernel.ι (cokernel.π ι))).trans (hGH.trans hHT)) hPimι</span></span>
+<span class="line" id="L159"><a class="ln" href="#L159">159</a><span>      <span class="keyword">have</span> hPG&#x27; : P G&#x27; :=</span></span>
+<span class="line" id="L160"><a class="ln" href="#L160">160</a><span>        (h23&#x27; _ (coimageSequence_shortExact ι) (coimageSequence_isCoherent ι)</span></span>
+<span class="line" id="L161"><a class="ln" href="#L161">161</a><span>          (hsuppT (coimageSequence_support ι) (hG&#x27;H.trans hHT))).2 hPkerι hPcoimι</span></span>
+<span class="line" id="L162"><a class="ln" href="#L162">162</a><span>      <span class="comment">-- Step 3: `P (im ψ)`</span></span></span>
+<span class="line" id="L163"><a class="ln" href="#L163">163</a><span>      <span class="keyword">have</span> hPcoimψ : P (Abelian.coimage ψ) :=</span></span>
+<span class="line" id="L164"><a class="ln" href="#L164">164</a><span>        (h23&#x27; _ (coimageSequence_shortExact ψ) (coimageSequence_isCoherent ψ)</span></span>
+<span class="line" id="L165"><a class="ln" href="#L165">165</a><span>          (hsuppT (coimageSequence_support ψ) (hG&#x27;H.trans hHT))).1 hPkerψ hPG&#x27;</span></span>
+<span class="line" id="L166"><a class="ln" href="#L166">166</a><span>      <span class="keyword">have</span> hPimψ : P (Abelian.image ψ) :=</span></span>
+<span class="line" id="L167"><a class="ln" href="#L167">167</a><span>        hiso (Abelian.coimageIsoImage ψ) (isCoherent_coimage ψ)</span></span>
+<span class="line" id="L168"><a class="ln" href="#L168">168</a><span>          ((support_subset_of_epi (cokernel.π (kernel.ι ψ))).trans (hG&#x27;H.trans hHT)) hPcoimψ</span></span>
+<span class="line" id="L169"><a class="ln" href="#L169">169</a><span>      <span class="comment">-- Step 4: lengths at `ξ`</span></span></span>
+<span class="line" id="L170"><a class="ln" href="#L170">170</a><span>      <span class="keyword">have</span> hlenG&#x27; : Module.length (X.presheaf.stalk ξ) (G&#x27;.stalk ξ) = 1 :=</span></span>
+<span class="line" id="L171"><a class="ln" href="#L171">171</a><span>        (length_stalk_eq_of_bijective ι ξ hιbij).trans hGlen</span></span>
+<span class="line" id="L172"><a class="ln" href="#L172">172</a><span>      <span class="keyword">have</span> hlenkerψ : Module.length (X.presheaf.stalk ξ) ((kernel ψ).stalk ξ) = 0 :=</span></span>
+<span class="line" id="L173"><a class="ln" href="#L173">173</a><span>        Module.length_eq_zero_iff.mpr (subsingleton_stalk_kernel_of_injective ψ ξ hψinj)</span></span>
+<span class="line" id="L174"><a class="ln" href="#L174">174</a><span>      <span class="keyword">have</span> h1 := length_stalk_add_of_shortExact _ (coimageSequence_shortExact ψ) ξ</span></span>
+<span class="line" id="L175"><a class="ln" href="#L175">175</a><span>      <span class="keyword">have</span> hlencoim : Module.length (X.presheaf.stalk ξ) ((Abelian.coimage ψ).stalk ξ) = 1 := <span class="keyword">by</span></span></span>
+<span class="line" id="L176"><a class="ln" href="#L176">176</a><span>        <span class="keyword">have</span> h1&#x27; : Module.length (X.presheaf.stalk ξ) (G&#x27;.stalk ξ) =</span></span>
+<span class="line" id="L177"><a class="ln" href="#L177">177</a><span>            Module.length (X.presheaf.stalk ξ) ((kernel ψ).stalk ξ) +</span></span>
+<span class="line" id="L178"><a class="ln" href="#L178">178</a><span>              Module.length (X.presheaf.stalk ξ) ((Abelian.coimage ψ).stalk ξ) := h1</span></span>
+<span class="line" id="L179"><a class="ln" href="#L179">179</a><span>        <span class="keyword">rw</span> [hlenG&#x27;, hlenkerψ, zero_add] at h1&#x27;</span></span>
+<span class="line" id="L180"><a class="ln" href="#L180">180</a><span>        <span class="keyword">exact</span> h1&#x27;.symm</span></span>
+<span class="line" id="L181"><a class="ln" href="#L181">181</a><span>      <span class="keyword">have</span> hlenim : Module.length (X.presheaf.stalk ξ) ((Abelian.image ψ).stalk ξ) = 1 :=</span></span>
+<span class="line" id="L182"><a class="ln" href="#L182">182</a><span>        (length_stalk_eq_of_iso (Abelian.coimageIsoImage ψ) ξ).symm.trans hlencoim</span></span>
+<span class="line" id="L183"><a class="ln" href="#L183">183</a><span>      <span class="keyword">have</span> h2 := length_stalk_add_of_shortExact _ (imageSequence_shortExact ψ) ξ</span></span>
+<span class="line" id="L184"><a class="ln" href="#L184">184</a><span>      <span class="keyword">have</span> hlencok : Module.length (X.presheaf.stalk ξ) ((cokernel ψ).stalk ξ) ≤ n := <span class="keyword">by</span></span></span>
+<span class="line" id="L185"><a class="ln" href="#L185">185</a><span>        <span class="keyword">have</span> h2&#x27; : Module.length (X.presheaf.stalk ξ) (H.stalk ξ) =</span></span>
+<span class="line" id="L186"><a class="ln" href="#L186">186</a><span>            Module.length (X.presheaf.stalk ξ) ((Abelian.image ψ).stalk ξ) +</span></span>
+<span class="line" id="L187"><a class="ln" href="#L187">187</a><span>              Module.length (X.presheaf.stalk ξ) ((cokernel ψ).stalk ξ) := h2</span></span>
+<span class="line" id="L188"><a class="ln" href="#L188">188</a><span>        <span class="keyword">rw</span> [h2&#x27;, hlenim] at hlen</span></span>
+<span class="line" id="L189"><a class="ln" href="#L189">189</a><span>        <span class="keyword">have</span> hcast : ((n + 1 : ℕ) : ℕ∞) = 1 + (n : ℕ∞) := <span class="keyword">by</span></span></span>
+<span class="line" id="L190"><a class="ln" href="#L190">190</a><span>          push_cast</span></span>
+<span class="line" id="L191"><a class="ln" href="#L191">191</a><span>          ring</span></span>
+<span class="line" id="L192"><a class="ln" href="#L192">192</a><span>        <span class="keyword">rw</span> [hcast] at hlen</span></span>
+<span class="line" id="L193"><a class="ln" href="#L193">193</a><span>        <span class="keyword">exact</span> (ENat.add_le_add_iff_left ENat.one_ne_top).mp hlen</span></span>
+<span class="line" id="L194"><a class="ln" href="#L194">194</a><span>      <span class="keyword">have</span> hPcokψ : P (cokernel ψ) :=</span></span>
+<span class="line" id="L195"><a class="ln" href="#L195">195</a><span>        ihn _ (isCoherent_cokernel ψ) ((support_subset_of_epi (cokernel.π ψ)).trans hHZ)</span></span>
+<span class="line" id="L196"><a class="ln" href="#L196">196</a><span>          ((support_subset_of_epi (cokernel.π ψ)).trans hHT) hlencok</span></span>
+<span class="line" id="L197"><a class="ln" href="#L197">197</a><span>      <span class="comment">-- Step 5: `P H`</span></span></span>
+<span class="line" id="L198"><a class="ln" href="#L198">198</a><span>      <span class="keyword">exact</span> (h23&#x27; _ (imageSequence_shortExact ψ) (imageSequence_isCoherent ψ)</span></span>
+<span class="line" id="L199"><a class="ln" href="#L199">199</a><span>        (hsuppT (imageSequence_support ψ) hHT)).2 hPimψ hPcokψ</span></span>
+<span class="line" id="L200"><a class="ln" href="#L200">200</a><span>  <span class="comment">-- finite length of `F&#x27;_ξ`</span></span></span>
+<span class="line" id="L201"><a class="ln" href="#L201">201</a><span>  <span class="keyword">have</span> hfin : Module.length (X.presheaf.stalk ξ) (F&#x27;.stalk ξ) ≠ ⊤ :=</span></span>
+<span class="line" id="L202"><a class="ln" href="#L202">202</a><span>    AlgebraicGeometry.Scheme.Modules.length_stalk_ne_top_of_forall_specializes F&#x27; ξ</span></span>
+<span class="line" id="L203"><a class="ln" href="#L203">203</a><span>      (fun η hs hη =&gt; hξgen.2 η hη hs)</span></span>
+<span class="line" id="L204"><a class="ln" href="#L204">204</a><span>  obtain ⟨n, hn⟩ := ENat.ne_top_iff_exists.mp hfin</span></span>
+<span class="line" id="L205"><a class="ln" href="#L205">205</a><span>  <span class="keyword">exact</span> inner n F&#x27; hF&#x27;coh hF&#x27;Z hF&#x27;T hn.symm.le</span></span>
+<span class="line" id="L206"><a class="ln" href="#L206">206</a><span></span></span>
+<span class="line" id="L207"><a class="ln" href="#L207">207</a><span><span class="keyword">end</span></span></span>
+<span class="line" id="L208"><a class="ln" href="#L208">208</a><span></span></span>
+<span class="line" id="L209"><a class="ln" href="#L209">209</a><span><span class="keyword">end</span> RationalCurves.Positivity</span></span></code></pre></main></body></html>

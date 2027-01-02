@@ -1,0 +1,6 @@
+import RationalCurves.JetAlgebra.SeedValueRead
+namespace RationalCurves.JetAlgebra
+#print axioms fullConeSeed_preimage
+#print axioms fullCurveSeedValues_cone
+#print axioms fullCurveSeedValues_total
+end RationalCurves.JetAlgebra

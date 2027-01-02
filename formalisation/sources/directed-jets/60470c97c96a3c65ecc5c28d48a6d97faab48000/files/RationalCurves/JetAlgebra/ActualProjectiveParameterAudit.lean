@@ -1,0 +1,4 @@
+import RationalCurves.JetAlgebra.ActualProjectiveParameter
+namespace RationalCurves.JetAlgebra
+#print axioms fullCharacter_projective_parameter
+end RationalCurves.JetAlgebra

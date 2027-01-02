@@ -1,0 +1,9 @@
+import RationalCurves.JetAlgebra.GlobalLinearPieces
+
+namespace RationalCurves.JetAlgebra
+#print axioms globalConeTangent_localFrames
+#print axioms globalConeVectorBundle
+#print axioms fullLinearJetPiece_cotangent
+#print axioms fullLinearJetPiece_dual
+#print axioms fullAugmentationRees_zero
+end RationalCurves.JetAlgebra

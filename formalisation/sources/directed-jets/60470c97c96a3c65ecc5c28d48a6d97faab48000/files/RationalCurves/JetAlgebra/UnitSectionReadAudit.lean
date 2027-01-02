@@ -1,0 +1,5 @@
+import RationalCurves.JetAlgebra.UnitSectionRead
+namespace RationalCurves.JetAlgebra
+#print axioms fullJetSection_unit
+#print axioms fullJetSection_one
+end RationalCurves.JetAlgebra

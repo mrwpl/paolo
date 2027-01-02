@@ -1,0 +1,4 @@
+import RationalCurves.JetAlgebra.ConeVectorMinors
+namespace RationalCurves.JetAlgebra
+#print axioms cone_vector_minors_of_second_eq
+end RationalCurves.JetAlgebra
